@@ -15,8 +15,8 @@ Offline, zero-leakage evaluation across 41 NT holdout verses and span-aligned P.
 | Ordered Content Lemma Recall (LCS) | 0.6528 | Order-preserving gold coverage |
 | **Ordered Inflected Surface F1 (sequence LCS)** | **0.5353** | Order- & accent-preserving surface forms |
 | Morph Accuracy (matched lemmas) | 0.7508 | Case/Num or Mood/Pers/Num |
-| **chrF++ (beta=2)** | **0.4761** | Char 1-6 + word 1-2 |
-| BLEU-4 (smoothed) | 0.2412 | Corpus normalized surface |
+| **chrF++ (beta=2)** | **0.4766** | Char 1-6 + word 1-2 |
+| BLEU-4 (smoothed) | 0.2428 | Corpus normalized surface |
 | Content Length Ratio (pred/gold) | 1.0098 | Target ≈ 1.00 (flags under-/over-translation) |
 | Under-Translated Verses (<75% gold content) | 2 / 41 | Completeness gate (target: 0) |
 
