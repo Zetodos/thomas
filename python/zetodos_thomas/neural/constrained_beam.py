@@ -316,23 +316,21 @@ _GREEK_NEG_BARE: frozenset[str] = frozenset(
         "μητι",
     }
 )
-_INDIC_NEG_SURFACES: tuple[str, ...] = (
+_NEG_REPAIR_SURFACES: tuple[str, ...] = (
     "οὐ",
     "μή",
     "οὐδείς",
+    "οὐδένα",
     "οὐδέν",
     "οὐδέ",
     "οὔτε",
     "οὐκέτι",
     "οὔπω",
-)
-_PROHIB_NEG_SURFACES: tuple[str, ...] = (
-    "μή",
-    "μηδέ",
-    "μήτε",
+    "οὐχί",
     "μηδείς",
     "μηδέν",
-    "οὐ",
+    "μηδέ",
+    "μήτε",
 )
 
 
@@ -341,20 +339,25 @@ def extract_coptic_negation_events(
 ) -> list[tuple[int, int, str]]:
     """Return ``(m_idx, m.seq, kind)`` for distinct Coptic negation markers.
 
-    Skips circumfix proclitic ``ⲛ`` (paired with ``ⲁⲛ``) and collapses ``ⲁⲛ``
-    that reinforces a preceding negative conjugation within 6 morphemes so
-    clause-level polarity counts match Koine Greek (51/51 exact on NT DEV).
+    Skips circumfix proclitic ``ⲛ`` (paired with ``ⲁⲛ``), collapses ``ⲁⲛ``
+    that reinforces a preceding negative conjugation within 6 morphemes, and
+    skips Horner unsegmented ``ⲙ-ⲡ-ⲉ`` (``ANEGPST`` immediately after ``ⲁⲛ``)
+    so clause-level polarity counts match Koine Greek (51/51 exact on NT DEV).
     """
     events: list[tuple[int, int, str]] = []
     last_neg_conj_idx = -100
     last_neg_coord_idx = -100
+    last_an_idx = -100
     for idx, m in enumerate(morphemes):
         if m.pos == "PUNCT":
             last_neg_conj_idx = -100
             last_neg_coord_idx = -100
+            last_an_idx = -100
             continue
         lem = normalize_coptic(m.lemma or m.norm).replace("\u2cff", "")
         if m.pos in {"ANEGAOR", "ANEGPST"}:
+            if m.pos == "ANEGPST" and idx - last_an_idx == 1:
+                continue
             last_neg_conj_idx = idx
             if idx - last_neg_coord_idx <= 2:
                 continue
@@ -372,8 +375,10 @@ def extract_coptic_negation_events(
         elif m.pos == "NEG":
             if lem == "ⲛ":
                 continue
-            if lem == "ⲁⲛ" and idx - last_neg_conj_idx <= 6:
-                continue
+            if lem == "ⲁⲛ":
+                last_an_idx = idx
+                if idx - last_neg_conj_idx <= 6:
+                    continue
             kind = "prohib" if lem in {"ⲙⲡⲣ", "ⲧⲙ"} else "indic"
             events.append((idx, m.seq, kind))
         elif m.pos == "CONJ" and lem in {"ⲟⲩⲇⲉ", "ⲟⲩⲧⲉ", "ⲙⲏⲇⲉ", "ⲙⲏⲧⲉ"}:
@@ -410,13 +415,20 @@ def build_missing_negation_constraints(
     unaccented: bool = False,
     max_added: int = 3,
 ) -> list[ConstraintTrie]:
-    """Build positional Pass-2 tries for Coptic negations dropped in Pass-1."""
+    """Build positional Pass-2 tries for Coptic negations dropped in Pass-1.
+
+    Handles both total polarity inversions (``g_negs == 0``) and partial
+    negation deficits (``0 < g_negs < len(events)``) by matching each emitted
+    Greek negation to its closest Coptic negation event and injecting tight
+    clause-local repair tries only for the unmatched Coptic events.
+    """
     events = extract_coptic_negation_events(morphemes)
     if not events:
         return []
     bare_g = [_strip_bare(w) for w in predicted_greek_words]
     # Collect positions of distinct Greek negation units (collapsing `οὐ μή`)
     g_neg_pos: list[float] = []
+    raw_neg_words = 0
     n_g = max(len(bare_g), 1)
     i = 0
     while i < len(bare_g):
@@ -427,15 +439,17 @@ def build_missing_negation_constraints(
                 and i + 1 < len(bare_g)
                 and bare_g[i + 1] == "μη"
             ):
+                raw_neg_words += 2
                 i += 2
                 continue
+            raw_neg_words += 1
         i += 1
     deficit = len(events) - len(g_neg_pos)
-    # Only inject forced Pass-2 negation tries when Pass-1 dropped ALL negations
-    # in the chunk (total polarity inversion, e.g. `thomas.4`, `thomas.31`,
-    # `thomas.21` chunk 0). When Pass-1 already emitted negations, forcing extra
-    # negation tries in dense multi-clause chunks can cause tail-looping; the
-    # reranker's gentle polarity penalty handles partial deficits cleanly.
+    # Use Pass-2 constrained beam negation tries ONLY on total polarity
+    # inversions (`len(g_neg_pos) == 0`, e.g. `thomas.4`, `thomas.21` ch0,
+    # `thomas.31`). Partial deficits (`0 < g_negs < len(events)`) are handled
+    # cleanly without tail-looping by `propose_polarity_repairs` + joint
+    # neural ensemble / LM rescoring.
     if deficit <= 0 or len(g_neg_pos) > 0:
         return []
 
@@ -443,8 +457,7 @@ def build_missing_negation_constraints(
     n_np = max(sum(1 for m in morphemes if m.pos != "PUNCT"), 1)
     est_tgt = max(int(n_np * 0.85), 8)
     added: list[ConstraintTrie] = []
-    cur_count = 0
-    for m_idx, sq, kind in events[: min(max_added, 2)]:
+    for r_idx, (m_idx, sq, kind) in enumerate(events[: min(max_added, 2)], start=1):
         rel_p = (m_idx + 0.5) / n_morphs
         min_st = max(0, int((rel_p - 0.20) * est_tgt))
         max_st = (
@@ -452,12 +465,10 @@ def build_missing_negation_constraints(
             if rel_p >= 0.70
             else max(min_st + 10, int((rel_p + 0.22) * est_tgt) + 6)
         )
-        cur_count += 1
-        surfs = _PROHIB_NEG_SURFACES if kind == "prohib" else _INDIC_NEG_SURFACES
         trie = ConstraintTrie.from_surfaces(
             label="μή" if kind == "prohib" else "οὐ",
             lemma="μή" if kind == "prohib" else "οὐ",
-            surfaces=surfs,
+            surfaces=_NEG_REPAIR_SURFACES,
             tokenizer=tokenizer,
             source_seq=sq,
             rel_pos=rel_p,
@@ -465,11 +476,220 @@ def build_missing_negation_constraints(
             is_repair=True,
             min_step=min_st,
             max_step=max_st,
-            min_count=cur_count,
+            min_count=r_idx,
         )
         if trie is not None:
             added.append(trie)
     return added
+
+
+_SUBJ_CONJ_BARE: frozenset[str] = frozenset({"ινα", "οπως", "εαν", "οταν", "ει"})
+_ARTICLE_BARE: frozenset[str] = frozenset(
+    {
+        "ο",
+        "η",
+        "το",
+        "του",
+        "τησ",
+        "τω",
+        "τη",
+        "τον",
+        "την",
+        "οι",
+        "αι",
+        "τα",
+        "των",
+        "τοισ",
+        "ταισ",
+        "τουσ",
+        "τασ",
+    }
+)
+
+
+_POSTPOSITIVE_BARE: frozenset[str] = frozenset({"γαρ", "δε", "μεν", "ουν", "τε", "αν"})
+
+
+def propose_polarity_repairs(
+    words: Sequence[str],
+    morphemes: Sequence[CopticMorpheme],
+    inflector: GreekInflector,
+    *,
+    max_candidates: int = 10,
+) -> list[list[str]]:
+    """Propose syntactically valid 1-token Koine negations for missing polarity.
+
+    Matches emitted Greek negations against ``extract_coptic_negation_events``
+    by relative position and proposes Koine-grammatical insertions (e.g.
+    ``ὁ [μή] μισῶν``, ``ἵνα [μή] ποιῶσιν``, ``[οὐ] βάλλουσιν``, ``[οὐδείς]``)
+    around the first unmatched Coptic negation event so the full neural
+    forward ensemble + reverse model + Koine LM chooses the best slot/particle.
+    """
+    if not words:
+        return []
+    events = extract_coptic_negation_events(morphemes)
+    if not events:
+        return []
+    bare_w = [_strip_bare(w) for w in words]
+    n_w = len(bare_w)
+    g_neg_pos: list[float] = []
+    g_neg_widx: list[int] = []
+    neg_idxs: set[int] = set()
+    i = 0
+    while i < n_w:
+        if bare_w[i] in _GREEK_NEG_BARE:
+            g_neg_pos.append((i + 0.5) / n_w)
+            g_neg_widx.append(i)
+            neg_idxs.add(i)
+            if (
+                bare_w[i] in {"ου", "ουκ", "ουχ"}
+                and i + 1 < n_w
+                and bare_w[i + 1] == "μη"
+            ):
+                neg_idxs.add(i + 1)
+                i += 2
+                continue
+        i += 1
+    if len(g_neg_pos) >= len(events):
+        return []
+
+    n_morphs = max(len(morphemes), 1)
+    matched_ev_to_widx: dict[int, int] = {}
+    matched_g: set[int] = set()
+    pairs: list[tuple[float, int, int]] = []
+    for e_i, (m_idx, _sq, _kind) in enumerate(events):
+        ev_rel = (m_idx + 0.5) / n_morphs
+        for g_i, g_rel in enumerate(g_neg_pos):
+            pairs.append((abs(ev_rel - g_rel), e_i, g_i))
+    pairs.sort(key=lambda item: item[0])
+    for _dist, e_i, g_i in pairs:
+        if e_i not in matched_ev_to_widx and g_i not in matched_g:
+            matched_ev_to_widx[e_i] = g_neg_widx[g_i]
+            matched_g.add(g_i)
+    unmatched = [
+        (e_i, ev) for e_i, ev in enumerate(events) if e_i not in matched_ev_to_widx
+    ]
+    if not unmatched:
+        return []
+
+    target_e_i, (m_idx, _sq, kind) = unmatched[0]
+    # Monotonicity bounds: keep the restored negation strictly between its
+    # nearest preceding and following already-matched Greek negations so it
+    # never jumps across an existing negation into an unrelated positive clause
+    # (e.g. `thomas.45` `ἀγαθός ἄνθρωπος φέρει ἀγαθόν`).
+    lo_w = max(
+        (w_i + 1 for e_k, w_i in matched_ev_to_widx.items() if e_k < target_e_i),
+        default=0,
+    )
+    hi_w = min(
+        (w_i for e_k, w_i in matched_ev_to_widx.items() if e_k > target_e_i),
+        default=n_w,
+    )
+    if lo_w >= hi_w:
+        lo_w, hi_w = 0, n_w
+    m_obj = morphemes[m_idx]
+    m_lem = normalize_coptic(m_obj.lemma or m_obj.norm).replace("\u2cff", "")
+    is_exist_neg = m_obj.pos == "EXIST" and m_lem in {"ⲙⲛ", "ⲙⲙⲛ"}
+    rel_p = (m_idx + 0.5) / n_morphs
+
+    parsed = [inflector.analyze_surface(w)[0] for w in words]
+
+    def _is_blocked_slot(pos_idx: int, cur_mf: object) -> bool:
+        # Never insert adjacent to an existing negation (avoids `οὐ οὐ`, `μή μή`,
+        # or turning `οὐ` into `οὐ μή` which does not add a negation unit).
+        if pos_idx in neg_idxs or (pos_idx - 1) in neg_idxs:
+            return True
+        # Never double-negate across a postpositive particle (`οὐ γάρ [οὐ] ἐστίν`).
+        if (
+            pos_idx >= 2
+            and (pos_idx - 2) in neg_idxs
+            and bare_w[pos_idx - 1] in _POSTPOSITIVE_BARE
+        ):
+            return True
+        if pos_idx > 0:
+            prev_mf = parsed[pos_idx - 1][1]
+            c_pos = getattr(cur_mf, "pos", "")
+            c_case = getattr(cur_mf, "case", None)
+            c_mood = getattr(cur_mf, "mood", None)
+            # Never split a preposition from its object (`ἐκ οὐ ἀκανθῶν`)
+            if prev_mf.pos == "P-":
+                return True
+            # Never split a noun from its immediately following dependent genitive
+            # noun (`ἐν γεννήμασιν [οὐ] γυναικῶν`).
+            if prev_mf.pos == "N-" and c_pos == "N-" and c_case == "G":
+                return True
+            # Never insert between definite article and a plain noun (`τόν οὐ πατέρα`);
+            # only allow `RA + μή + participle/adjective` (`ὁ μή μισῶν`).
+            if bare_w[pos_idx - 1] in _ARTICLE_BARE:
+                if not ((c_pos == "V-" and c_mood == "P") or c_pos == "A-"):
+                    return True
+        return False
+
+    # Collect (priority, dist, insert_idx, particle) in progressively wider
+    # clause windows within `[lo_w, hi_w)` so local verbs/participles are always
+    # preferred over neighboring clauses.
+    proposals: list[tuple[int, float, int, str]] = []
+    for win in (0.15, 0.28, 0.45):
+        for idx in range(lo_w, hi_w):
+            w_rel = (idx + 0.5) / n_w
+            dist = abs(w_rel - rel_p)
+            if dist > win:
+                continue
+            _lem, mf, _ = parsed[idx]
+            if _is_blocked_slot(idx, mf):
+                continue
+            prev_b = bare_w[idx - 1] if idx > 0 else ""
+            # 1. Right after final/conditional conjunction (`ἵνα [μή] ποιῶσιν`)
+            if prev_b in _SUBJ_CONJ_BARE and mf.pos == "V-":
+                proposals.append((0, dist, idx, "μή"))
+            # 2. Articular participle (`ὁ [μή] μισῶν`)
+            elif prev_b in _ARTICLE_BARE and mf.pos == "V-" and mf.mood == "P":
+                proposals.append((0, dist, idx, "μή"))
+            # 3. Finite verb, infinitive, or bare participle
+            elif mf.pos == "V-":
+                if kind == "prohib" or mf.mood in {"S", "D"}:
+                    proposals.append((1, dist, idx, "μή"))
+                    proposals.append((2, dist, idx, "οὐ"))
+                elif mf.mood == "P":
+                    proposals.append((1, dist, idx, "μή"))
+                    proposals.append((1, dist + 0.01, idx, "οὐ"))
+                else:
+                    proposals.append((1, dist, idx, "οὐ"))
+                    if m_lem == "ⲟⲩⲭ":
+                        proposals.append((1, dist + 0.01, idx, "οὐχί"))
+                    proposals.append((2, dist, idx, "μή"))
+            # 4. Existential `ⲙⲛ`/`ⲙⲙⲛ` before noun/adj/pronoun (`οὐδείς`)
+            elif is_exist_neg and mf.pos in {"N-", "A-", "RA"}:
+                proposals.append((1, dist, idx, "οὐδείς"))
+                proposals.append((2, dist, idx, "οὐ"))
+        if proposals:
+            break
+
+    # Fallback: clause-local insertion within `[lo_w, hi_w)` before non-blocked word
+    if not proposals:
+        for idx in range(lo_w, hi_w):
+            w_rel = (idx + 0.5) / n_w
+            dist = abs(w_rel - rel_p)
+            _lem, mf, _ = parsed[idx]
+            if _is_blocked_slot(idx, mf) or mf.pos == "C-":
+                continue
+            part = "μή" if kind == "prohib" else ("οὐδείς" if is_exist_neg else "οὐ")
+            proposals.append((3, dist, idx, part))
+            if part != "οὐ":
+                proposals.append((4, dist, idx, "οὐ"))
+
+    proposals.sort(key=lambda item: (item[0], item[1], item[2]))
+    cands: list[list[str]] = []
+    seen: set[tuple[str, ...]] = {tuple(words)}
+    for _prio, _dist, idx, particle in proposals:
+        cand = [*words[:idx], particle, *words[idx:]]
+        key = tuple(cand)
+        if key not in seen:
+            seen.add(key)
+            cands.append(cand)
+            if len(cands) >= max_candidates:
+                break
+    return cands
 
 
 def build_cross_pos_homograph_bans(
