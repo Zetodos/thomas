@@ -2,10 +2,10 @@
   "schema_version": "2",
   "work_id": "philo-quod-deus",
   "title": "Philo, On the Unchangeableness of God",
-  "author": "Philo",
+  "author": null,
   "category": "other_early",
   "date_earliest": null,
   "date_latest": null,
-  "date_label": "first century",
+  "date_label": "",
   "notes": ""
 }
