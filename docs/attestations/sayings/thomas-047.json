@@ -13,10 +13,11 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "The horse sentence has no parallel. Two masters, wine, and the patch are separate Synoptic sayings. Thomas reverses the patch. 2 Clement 6.1 was read in the pinned text."
+    "notes": "The horse sentence has no parallel. Two masters, wine, and the patch are separate Synoptic sayings. Thomas reverses the patch. 2 Clement 6.1 was read in the pinned text. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
   },
   "research_notes": [
     {
@@ -31,7 +32,7 @@
       "display_rank": 0,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 6:24",
@@ -45,13 +46,15 @@
               "name": "verse",
               "value": "24"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.6.24"
         }
       ],
       "display_citation": "Matthew 6:24",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 6:24",
       "relationship": "shared_saying",
@@ -65,7 +68,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -91,7 +94,7 @@
       "display_rank": 1,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 16:13",
@@ -105,13 +108,15 @@
               "name": "verse",
               "value": "13"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.16.13"
         }
       ],
       "display_citation": "Luke 16:13",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 16:13",
       "relationship": "shared_saying",
@@ -125,7 +130,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -185,7 +190,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "P",
       "variants": [],
       "notes": "",
       "links": [
@@ -275,7 +280,7 @@
       "display_rank": 4,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 5:39",
@@ -289,13 +294,15 @@
               "name": "verse",
               "value": "39"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.5.39"
         }
       ],
       "display_citation": "Luke 5:39",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 5:39",
       "relationship": "shared_saying",
@@ -309,7 +316,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -335,7 +342,7 @@
       "display_rank": 5,
       "work_id": "mark",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Mark 2:22",
@@ -349,13 +356,15 @@
               "name": "verse",
               "value": "22"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.2.22"
         }
       ],
       "display_citation": "Mark 2:22",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Mark 2:22",
       "relationship": "shared_saying",
@@ -369,7 +378,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -395,7 +404,7 @@
       "display_rank": 6,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 9:17",
@@ -409,13 +418,15 @@
               "name": "verse",
               "value": "17"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.9.17"
         }
       ],
       "display_citation": "Matthew 9:17",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 9:17",
       "relationship": "shared_saying",
@@ -429,7 +440,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -455,7 +466,7 @@
       "display_rank": 7,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 5:37-38",
@@ -473,13 +484,15 @@
               "name": "verse_to",
               "value": "38"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.5.37"
         }
       ],
       "display_citation": "Luke 5:37-38",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 5:37-38",
       "relationship": "shared_saying",
@@ -493,7 +506,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -519,7 +532,7 @@
       "display_rank": 8,
       "work_id": "mark",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Mark 2:21",
@@ -533,13 +546,15 @@
               "name": "verse",
               "value": "21"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.2.21"
         }
       ],
       "display_citation": "Mark 2:21",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Mark 2:21",
       "relationship": "allusion",
@@ -553,7 +568,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -579,7 +594,7 @@
       "display_rank": 9,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 9:16",
@@ -593,13 +608,15 @@
               "name": "verse",
               "value": "16"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.9.16"
         }
       ],
       "display_citation": "Matthew 9:16",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 9:16",
       "relationship": "allusion",
@@ -613,7 +630,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -639,7 +656,7 @@
       "display_rank": 10,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 5:36",
@@ -653,13 +670,15 @@
               "name": "verse",
               "value": "36"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.5.36"
         }
       ],
       "display_citation": "Luke 5:36",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 5:36",
       "relationship": "allusion",
@@ -673,7 +692,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [

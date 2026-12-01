@@ -13,10 +13,11 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "The Synoptic more-will-be-given saying is shared. The phrases in his hand and the little have no located match."
+    "notes": "The Synoptic more-will-be-given saying is shared. The phrases in his hand and the little have no located match. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
   },
   "research_notes": [
     {
@@ -36,7 +37,7 @@
       "display_rank": 0,
       "work_id": "mark",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Mark 4:25",
@@ -50,13 +51,15 @@
               "name": "verse",
               "value": "25"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.4.25"
         }
       ],
       "display_citation": "Mark 4:25",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Mark 4:25",
       "relationship": "shared_saying",
@@ -70,7 +73,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -96,7 +99,7 @@
       "display_rank": 1,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 13:12",
@@ -110,13 +113,15 @@
               "name": "verse",
               "value": "12"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.13.12"
         }
       ],
       "display_citation": "Matthew 13:12",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 13:12",
       "relationship": "shared_saying",
@@ -130,7 +135,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -156,7 +161,7 @@
       "display_rank": 2,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 8:18",
@@ -170,13 +175,15 @@
               "name": "verse",
               "value": "18"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.8.18"
         }
       ],
       "display_citation": "Luke 8:18",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 8:18",
       "relationship": "shared_saying",
@@ -190,7 +197,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -216,7 +223,7 @@
       "display_rank": 3,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 25:29",
@@ -230,13 +237,15 @@
               "name": "verse",
               "value": "29"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.25.29"
         }
       ],
       "display_citation": "Matthew 25:29",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 25:29",
       "relationship": "shared_saying",
@@ -250,7 +259,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -276,7 +285,7 @@
       "display_rank": 4,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 19:26",
@@ -290,13 +299,15 @@
               "name": "verse",
               "value": "26"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.19.26"
         }
       ],
       "display_citation": "Luke 19:26",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 19:26",
       "relationship": "shared_saying",
@@ -310,7 +321,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [

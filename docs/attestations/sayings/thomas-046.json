@@ -13,10 +13,11 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "Matthew 11:11 and Luke 7:28 are the John saying. The child sentences are a second shared saying. From Adam and the eyes that break have no match. Two proposed repairs are not witnesses."
+    "notes": "Matthew 11:11 and Luke 7:28 are the John saying. The child sentences are a second shared saying. From Adam and the eyes that break have no match. Two proposed repairs are not witnesses. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
   },
   "research_notes": [
     {
@@ -46,7 +47,7 @@
       "display_rank": 0,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 11:11",
@@ -60,13 +61,15 @@
               "name": "verse",
               "value": "11"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.11.11"
         }
       ],
       "display_citation": "Matthew 11:11",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 11:11",
       "relationship": "shared_saying",
@@ -80,7 +83,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -106,7 +109,7 @@
       "display_rank": 1,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 7:28",
@@ -120,13 +123,15 @@
               "name": "verse",
               "value": "28"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.7.28"
         }
       ],
       "display_citation": "Luke 7:28",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 7:28",
       "relationship": "shared_saying",
@@ -140,7 +145,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -166,7 +171,7 @@
       "display_rank": 2,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 18:3",
@@ -180,13 +185,15 @@
               "name": "verse",
               "value": "3"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.3"
         }
       ],
       "display_citation": "Matthew 18:3",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 18:3",
       "relationship": "allusion",
@@ -200,7 +207,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -226,7 +233,7 @@
       "display_rank": 3,
       "work_id": "mark",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Mark 10:15",
@@ -240,13 +247,15 @@
               "name": "verse",
               "value": "15"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.10.15"
         }
       ],
       "display_citation": "Mark 10:15",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Mark 10:15",
       "relationship": "shared_saying",
@@ -260,7 +269,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -286,7 +295,7 @@
       "display_rank": 4,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 18:17",
@@ -300,13 +309,15 @@
               "name": "verse",
               "value": "17"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.18.17"
         }
       ],
       "display_citation": "Luke 18:17",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 18:17",
       "relationship": "shared_saying",
@@ -320,7 +331,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [

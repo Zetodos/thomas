@@ -13,10 +13,11 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "The distinctive already-present answer is Luke 17:20-21 and, as a different claim, 2 Timothy 2:18. Generic end-time questions and generic new-world or rest lines stay off the displayed list."
+    "notes": "The distinctive already-present answer is Luke 17:20-21 and, as a different claim, 2 Timothy 2:18. Generic end-time questions and generic new-world or rest lines stay off the displayed list. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
   },
   "research_notes": [
     {
@@ -86,7 +87,7 @@
       "display_rank": 0,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 17:20-21",
@@ -104,13 +105,15 @@
               "name": "verse_to",
               "value": "21"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.17.20"
         }
       ],
       "display_citation": "Luke 17:20-21",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 17:20-21",
       "relationship": "allusion",
@@ -124,7 +127,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -150,7 +153,7 @@
       "display_rank": 1,
       "work_id": "2timothy",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "2 Timothy 2:18",
@@ -164,13 +167,15 @@
               "name": "verse",
               "value": "18"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "2timothy.2.18"
         }
       ],
       "display_citation": "2 Timothy 2:18",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "2 Timothy 2:18",
       "relationship": "conceptual_parallel",

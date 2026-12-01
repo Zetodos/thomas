@@ -13,10 +13,11 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "The rooftop sentence and the lamp sentence are separate shared sayings. The Naassene citation is an uncertain juxtaposition."
+    "notes": "The rooftop sentence and the lamp sentence are separate shared sayings. The Naassene citation is an uncertain juxtaposition. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
   },
   "research_notes": [],
   "cross_references": [
@@ -25,7 +26,7 @@
       "display_rank": 0,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 10:27",
@@ -39,13 +40,15 @@
               "name": "verse",
               "value": "27"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.10.27"
         }
       ],
       "display_citation": "Matthew 10:27",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 10:27",
       "relationship": "shared_saying",
@@ -59,7 +62,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -85,7 +88,7 @@
       "display_rank": 1,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 12:3",
@@ -99,13 +102,15 @@
               "name": "verse",
               "value": "3"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.3"
         }
       ],
       "display_citation": "Luke 12:3",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 12:3",
       "relationship": "shared_saying",
@@ -119,7 +124,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -145,7 +150,7 @@
       "display_rank": 2,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 5:15",
@@ -159,13 +164,15 @@
               "name": "verse",
               "value": "15"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.5.15"
         }
       ],
       "display_citation": "Matthew 5:15",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 5:15",
       "relationship": "shared_saying",
@@ -179,7 +186,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -205,7 +212,7 @@
       "display_rank": 3,
       "work_id": "mark",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Mark 4:21",
@@ -219,13 +226,15 @@
               "name": "verse",
               "value": "21"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.4.21"
         }
       ],
       "display_citation": "Mark 4:21",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Mark 4:21",
       "relationship": "shared_saying",
@@ -239,7 +248,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -265,7 +274,7 @@
       "display_rank": 4,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 8:16",
@@ -279,13 +288,15 @@
               "name": "verse",
               "value": "16"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.8.16"
         }
       ],
       "display_citation": "Luke 8:16",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 8:16",
       "relationship": "shared_saying",
@@ -299,7 +310,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -325,7 +336,7 @@
       "display_rank": 5,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 11:33",
@@ -339,13 +350,15 @@
               "name": "verse",
               "value": "33"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.11.33"
         }
       ],
       "display_citation": "Luke 11:33",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 11:33",
       "relationship": "shared_saying",
@@ -359,7 +372,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [

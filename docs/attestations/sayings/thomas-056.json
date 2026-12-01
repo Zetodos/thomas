@@ -16,10 +16,11 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "The corpse identification has no outside match. The world-is-not-worthy formula is shared with Hebrews and with two Philo passages that were read in First1K. Gathercole's Legum allegoriae 1.62 is section 44 in that file."
+    "notes": "The corpse identification has no outside match. The world-is-not-worthy formula is shared with Hebrews and with two Philo passages that were read in First1K. Gathercole's Legum allegoriae 1.62 is section 44 in that file. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
   },
   "research_notes": [
     {
@@ -64,7 +65,7 @@
       "display_rank": 0,
       "work_id": "hebrews",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Hebrews 11:38",
@@ -78,13 +79,15 @@
               "name": "verse",
               "value": "38"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "hebrews.11.38"
         }
       ],
       "display_citation": "Hebrews 11:38",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Hebrews 11:38",
       "relationship": "allusion",
@@ -98,7 +101,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -154,7 +157,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "P",
       "variants": [],
       "notes": "",
       "links": [
@@ -214,7 +217,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "P",
       "variants": [],
       "notes": "Pinned section 44. Gathercole's 1.62 is a different numbering of this sentence.",
       "links": [

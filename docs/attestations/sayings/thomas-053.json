@@ -13,10 +13,11 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "The born-circumcised argument is distinctive. Romans 2 and 3 are split because 3:1-2 affirms an advantage Thomas denies. Tanhuma is later reception, not early Greek. Heart-circumcision lines are the broader biblical topic."
+    "notes": "The born-circumcised argument is distinctive. Romans 2 and 3 are split because 3:1-2 affirms an advantage Thomas denies. Tanhuma is later reception, not early Greek. Heart-circumcision lines are the broader biblical topic. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
   },
   "research_notes": [
     {
@@ -96,7 +97,7 @@
       "display_rank": 0,
       "work_id": "romans",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Romans 2:25-29",
@@ -114,13 +115,15 @@
               "name": "verse_to",
               "value": "29"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "romans.2.25"
         }
       ],
       "display_citation": "Romans 2:25-29",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Romans 2:25-29",
       "relationship": "allusion",
@@ -134,7 +137,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -160,7 +163,7 @@
       "display_rank": 1,
       "work_id": "philippians",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Philippians 3:3",
@@ -174,13 +177,15 @@
               "name": "verse",
               "value": "3"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "philippians.3.3"
         }
       ],
       "display_citation": "Philippians 3:3",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Philippians 3:3",
       "relationship": "allusion",
@@ -194,7 +199,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -220,7 +225,7 @@
       "display_rank": 2,
       "work_id": "colossians",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Colossians 2:11",
@@ -234,13 +239,15 @@
               "name": "verse",
               "value": "11"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "colossians.2.11"
         }
       ],
       "display_citation": "Colossians 2:11",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Colossians 2:11",
       "relationship": "allusion",
@@ -254,7 +261,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [

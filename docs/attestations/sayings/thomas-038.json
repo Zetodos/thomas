@@ -13,10 +13,12 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt",
+      "swete-lxx"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "The desire clause and the seek-and-not-find clause are separate. Patristic citations of the second clause were not rechecked in Greek or Latin editions."
+    "notes": "The desire clause and the seek-and-not-find clause are separate. Patristic citations of the second clause were not rechecked in Greek or Latin editions. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Cited LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d."
   },
   "research_notes": [
     {
@@ -31,7 +33,7 @@
       "display_rank": 0,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 13:17",
@@ -45,13 +47,15 @@
               "name": "verse",
               "value": "17"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.13.17"
         }
       ],
       "display_citation": "Matthew 13:17",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 13:17",
       "relationship": "shared_saying",
@@ -65,7 +69,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -91,7 +95,7 @@
       "display_rank": 1,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 10:24",
@@ -105,13 +109,15 @@
               "name": "verse",
               "value": "24"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.10.24"
         }
       ],
       "display_citation": "Luke 10:24",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 10:24",
       "relationship": "shared_saying",
@@ -125,7 +131,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -151,7 +157,7 @@
       "display_rank": 2,
       "work_id": "john",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "John 7:34",
@@ -165,13 +171,15 @@
               "name": "verse",
               "value": "34"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.7.34"
         }
       ],
       "display_citation": "John 7:34",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "John 7:34",
       "relationship": "allusion",
@@ -185,7 +193,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -211,7 +219,7 @@
       "display_rank": 3,
       "work_id": "john",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "John 7:36",
@@ -225,13 +233,15 @@
               "name": "verse",
               "value": "36"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.7.36"
         }
       ],
       "display_citation": "John 7:36",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "John 7:36",
       "relationship": "allusion",
@@ -245,7 +255,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -271,7 +281,7 @@
       "display_rank": 4,
       "work_id": "john",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "John 8:21",
@@ -285,13 +295,15 @@
               "name": "verse",
               "value": "21"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.8.21"
         }
       ],
       "display_citation": "John 8:21",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "John 8:21",
       "relationship": "allusion",
@@ -305,7 +317,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -331,7 +343,7 @@
       "display_rank": 5,
       "work_id": "john",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "John 13:33",
@@ -345,13 +357,15 @@
               "name": "verse",
               "value": "33"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.13.33"
         }
       ],
       "display_citation": "John 13:33",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "John 13:33",
       "relationship": "allusion",
@@ -365,7 +379,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -391,7 +405,7 @@
       "display_rank": 6,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 17:22",
@@ -405,13 +419,15 @@
               "name": "verse",
               "value": "22"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.17.22"
         }
       ],
       "display_citation": "Luke 17:22",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 17:22",
       "relationship": "allusion",
@@ -425,7 +441,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -451,7 +467,7 @@
       "display_rank": 7,
       "work_id": "proverbs",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "swete-lxx",
       "locators": [
         {
           "display": "Proverbs 1:28 (LXX)",
@@ -465,13 +481,15 @@
               "name": "verse",
               "value": "28"
             }
-          ]
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "proverbs.1.28"
         }
       ],
       "display_citation": "Proverbs 1:28 (LXX)",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Proverbs 1:28 (LXX)",
       "relationship": "allusion",
@@ -485,7 +503,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [

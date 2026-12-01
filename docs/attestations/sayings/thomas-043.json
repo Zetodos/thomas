@@ -13,10 +13,11 @@
       "gathercole-2014",
       "dewey-miller-2012",
       "open-apostolic-fathers",
-      "first1k-philo"
+      "first1k-philo",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "John 8:25 is the who-are-you question. The fruit sayings are the Synoptic tree-and-fruit lines. Diognetus 4.2 was read in the pinned text."
+    "notes": "John 8:25 is the who-are-you question. The fruit sayings are the Synoptic tree-and-fruit lines. Diognetus 4.2 was read in the pinned text. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
   },
   "research_notes": [
     {
@@ -28,6 +29,21 @@
       "note_id": "note.thomas-043-luke-11-42",
       "summary": "Luke 11:42. You tithe herbs and neglect justice.",
       "reason_excluded": "Kept as a research lead, not a displayed parallel. You tithe herbs and neglect justice."
+    },
+    {
+      "note_id": "note.thomas-043-matt-11-17",
+      "summary": "Matthew 11:17. We piped and you did not dance. A different complaint, only thematically near the disciples' reply.",
+      "reason_excluded": "Not a displayed parallel of this saying. We piped and you did not dance. A different complaint, only thematically near the disciples' reply."
+    },
+    {
+      "note_id": "note.thomas-043-luke-7-32",
+      "summary": "Luke 7:32. The same piping complaint as Matthew 11:17.",
+      "reason_excluded": "Not a displayed parallel of this saying. The same piping complaint as Matthew 11:17."
+    },
+    {
+      "note_id": "note.thomas-043-diognetus-4-2",
+      "summary": "Diognetus 4.2. Outward religious practice is not the thing itself. Read in the pinned Open Apostolic Fathers text. A thematic link, not the fruit saying.",
+      "reason_excluded": "Not a displayed parallel of this saying. Outward religious practice is not the thing itself. Read in the pinned Open Apostolic Fathers text. A thematic link, not the fruit saying."
     }
   ],
   "cross_references": [
@@ -36,7 +52,7 @@
       "display_rank": 0,
       "work_id": "john",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "John 8:25",
@@ -50,13 +66,15 @@
               "name": "verse",
               "value": "25"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.8.25"
         }
       ],
       "display_citation": "John 8:25",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "John 8:25",
       "relationship": "allusion",
@@ -70,7 +88,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -96,7 +114,7 @@
       "display_rank": 1,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 7:16",
@@ -110,13 +128,15 @@
               "name": "verse",
               "value": "16"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.7.16"
         }
       ],
       "display_citation": "Matthew 7:16",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 7:16",
       "relationship": "shared_saying",
@@ -130,7 +150,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -156,7 +176,7 @@
       "display_rank": 2,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 7:17-20",
@@ -174,13 +194,15 @@
               "name": "verse_to",
               "value": "20"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.7.17"
         }
       ],
       "display_citation": "Matthew 7:17-20",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 7:17-20",
       "relationship": "shared_saying",
@@ -194,7 +216,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -220,7 +242,7 @@
       "display_rank": 3,
       "work_id": "matthew",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Matthew 12:33",
@@ -234,13 +256,15 @@
               "name": "verse",
               "value": "33"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.12.33"
         }
       ],
       "display_citation": "Matthew 12:33",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Matthew 12:33",
       "relationship": "shared_saying",
@@ -254,7 +278,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -280,7 +304,7 @@
       "display_rank": 4,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 6:43",
@@ -294,13 +318,15 @@
               "name": "verse",
               "value": "43"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.43"
         }
       ],
       "display_citation": "Luke 6:43",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 6:43",
       "relationship": "shared_saying",
@@ -314,7 +340,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -340,7 +366,7 @@
       "display_rank": 5,
       "work_id": "luke",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
           "display": "Luke 6:44",
@@ -354,13 +380,15 @@
               "name": "verse",
               "value": "44"
             }
-          ]
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.44"
         }
       ],
       "display_citation": "Luke 6:44",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "Luke 6:44",
       "relationship": "shared_saying",
@@ -374,7 +402,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "variants": [],
       "notes": "",
       "links": [
@@ -396,188 +424,8 @@
       ]
     },
     {
-      "xref_id": "xref.thomas-043-matt-11-17",
-      "display_rank": 6,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Matthew 11:17",
-          "normalized_key": "11.17",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "11"
-            },
-            {
-              "name": "verse",
-              "value": "17"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Matthew 11:17",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Matthew 11:17",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "We piped and you did not dance. A different complaint, only thematically near the disciples' reply.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-043-matt-11-17",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.43",
-          "coptic_span_ids": [],
-          "witness_unit_id": "matthew.11.17",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "We piped and you did not dance. A different complaint, only thematically near the disciples' reply.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-043-luke-7-32",
-      "display_rank": 7,
-      "work_id": "luke",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Luke 7:32",
-          "normalized_key": "7.32",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "7"
-            },
-            {
-              "name": "verse",
-              "value": "32"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Luke 7:32",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Luke 7:32",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "The same piping complaint as Matthew 11:17.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-043-luke-7-32",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.43",
-          "coptic_span_ids": [],
-          "witness_unit_id": "luke.7.32",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "The same piping complaint as Matthew 11:17.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-043-diognetus-4-2",
-      "display_rank": 8,
-      "work_id": "diognetus",
-      "carrier_work_id": null,
-      "edition_id": "open-apostolic-fathers",
-      "locators": [
-        {
-          "display": "Diognetus 4.2",
-          "normalized_key": "4.2",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "4"
-            },
-            {
-              "name": "verse",
-              "value": "2"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Diognetus 4.2",
-      "passage_distinction": "",
-      "verification": "primary_verified",
-      "provenance": "Open Apostolic Fathers commit a07f9207902d",
-      "discovery_source": "Open Apostolic Fathers, commit a07f920",
-      "discovery_locator": "Diognetus 4.2",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Outward religious practice is not the thing itself. Read in the pinned Open Apostolic Fathers text. A thematic link, not the fruit saying.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-043-diognetus-4-2",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.43",
-          "coptic_span_ids": [],
-          "witness_unit_id": "diognetus.4.2",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Outward religious practice is not the thing itself. Read in the pinned Open Apostolic Fathers text. A thematic link, not the fruit saying.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
       "xref_id": "xref.thomas-043-philip-55",
-      "display_rank": 9,
+      "display_rank": 6,
       "work_id": "gospel-of-philip",
       "carrier_work_id": null,
       "edition_id": null,
