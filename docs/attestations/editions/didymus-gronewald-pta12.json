@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "didymus-gronewald-pta12",
+  "title": "Didymus, Psalmenkommentar, Gronewald PTA 12",
+  "work_ids": [
+    "didymus-on-psalms"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "M. Gronewald, Didymos der Blinde: Psalmenkommentar, vol. 5, PTA 12 (Bonn: Habelt, 1970), pp. 138–140, cited from Gathercole 2014. Gronewald was not opened separately.",
+  "url": "",
+  "notes": "The Psalms passage does not name Thomas. The blessing half is absent."
+}

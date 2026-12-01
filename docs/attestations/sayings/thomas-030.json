@@ -1,0 +1,230 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.30",
+  "saying": 30,
+  "kind": "logion",
+  "title": "Where there are three",
+  "summary": "Where there are three gods, they are gods. Where there are two or one, Jesus is with that one.",
+  "dewey_miller_section": "436",
+  "internal_doublets": [
+    "thomas.77"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t30-suda",
+      "summary": "The Suda, about 1000, and a later Albigensian sentence are noted by Gathercole.",
+      "reason_excluded": "Distant echoes of the Greek stone clause and of “where there is one, I am with him.” Medieval, not early citations."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t30-matthew-18-20",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "18.20",
+          "display": "18:20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "20"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.20",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 18:20",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Where two or three are gathered in Jesus’ name, he is there among them. The Coptic claims presence for two or for one, and “in my name” is absent. Read in MorphGNT aaed91e57c8e. The Greek Thomas form is a Thomas manuscript and is not an external witness.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t30-matthew-18-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Presence among two or three. Thomas speaks of three, then of two or one, and lacks “in my name.”",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.30",
+          "witness_unit_id": "matthew.18.20",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §436",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "The Greek papyrus places the stone-and-wood clauses here; the Coptic places them in saying 77. This file does not decide the damaged restoration."
+    },
+    {
+      "xref_id": "xref.t30-clement-3-10",
+      "display_rank": 1,
+      "work_id": "clement-stromateis",
+      "carrier_work_id": null,
+      "edition_id": "clement-staehlin-gcs",
+      "locators": [
+        {
+          "normalized_key": "3.10.68-70",
+          "display": "Stromateis 3.10.68–70",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "3"
+            },
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "section",
+              "value": "68-70"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement of Alexandria, Stromateis 3.10.68–70",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Interpretations of Matthew’s “three,” including the demiurge with husband, wife, and child, and the savior with the single elect. Gathercole says some relationship is almost certain and the precise relationship is not known. The Greek was not re-read.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t30-clement-3-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Matthew’s three, interpreted. The precise relationship to Thomas is not known.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.30",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 30",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t30-ephrem-14-24",
+      "display_rank": 2,
+      "work_id": "ephrem-diatessaron",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "14.24",
+          "display": "Commentary on the Diatessaron 14.24",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "14"
+            },
+            {
+              "name": "paragraph",
+              "value": "24"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Ephrem, Commentary on the Diatessaron 14.24 (Armenian)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "“Where there is one, there am I, and where there are two, there am I.” Gathercole presents this as possible influence of the presence clause. The Armenian was not re-read.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t30-ephrem-14-24",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Presence with one and with two. The three, and the stone clause, are not part of this report.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.30",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 30",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

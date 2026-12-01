@@ -1,0 +1,32 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.15",
+  "saying": 15,
+  "kind": "logion",
+  "title": "One not born of woman",
+  "summary": "When you see one not born of woman, fall on your face and worship. That one is your father.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. No external reference was retained. The exclusions are in the research notes. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t15-prostration",
+      "summary": "Gathercole’s prostration list (Genesis 17:3, Leviticus 9:24, Numbers 14:5, 16:4, 16:22, 16:45, and 22:31, Joshua 5:14 and 7:6, 1 Chronicles 21:16, 2 Chronicles 20:18, Ezekiel 1:28, 3:23, 9:8, 11:13, 43:3, and 44:4, Matthew 17:6 and 26:39, Luke 5:12, 2 Samuel 14:4 and 14:22) was checked.",
+      "reason_excluded": "Falling on one’s face is the ordinary gesture. It is not this saying."
+    },
+    {
+      "note_id": "note.t15-born-of-woman",
+      "summary": "Job 14:1, 15:14, and 25:4, and Matthew 11:11 / Luke 7:28, use “born of woman.”",
+      "reason_excluded": "A stock phrase for a human being or for John the Baptist. Not this saying."
+    }
+  ],
+  "cross_references": []
+}

@@ -1,0 +1,811 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.25",
+  "saying": 25,
+  "kind": "logion",
+  "title": "Love your brother",
+  "summary": "Love your brother like your soul, and guard him like the pupil of your eye.",
+  "dewey_miller_section": "434",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "swete-lxx",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t25-genesis-4-9",
+      "summary": "Genesis 4:9, “am I my brother’s keeper?”, is Plisch’s suggestion as reported by Gathercole.",
+      "reason_excluded": "Not established as the source of “guard him.”"
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t25-leviticus-19-18",
+      "display_rank": 0,
+      "work_id": "leviticus",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "19.18",
+          "display": "19:18",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "19"
+            },
+            {
+              "name": "verse",
+              "value": "18"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "leviticus.19.18",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Leviticus 19:18",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Love your neighbor as yourself. Thomas says love your brother as your soul. Both the person and the measure differ. Read in Swete LXX.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t25-leviticus-19-18",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Neighbor as yourself. Not brother as your soul, and no pupil of the eye. Read in Swete LXX.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "leviticus.19.18",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "Dewey/Miller §434",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ". Read in Swete LXX."
+    },
+    {
+      "xref_id": "xref.t25-matthew-22-39",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "22.39",
+          "display": "22:39",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse",
+              "value": "39"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.22.39",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 22:39",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Love your neighbor as yourself. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t25-matthew-22-39",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Neighbor as yourself. Not brother as your soul.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "matthew.22.39",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §434",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-mark-12-31",
+      "display_rank": 2,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.31",
+          "display": "12:31",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "31"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.12.31",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 12:31",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Love your neighbor as yourself. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t25-mark-12-31",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Neighbor as yourself. Not brother as your soul.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "mark.12.31",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §434",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-luke-10-27",
+      "display_rank": 3,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.27",
+          "display": "10:27",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "27"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.10.27",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 10:27",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Love your neighbor as yourself, inside the double command. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t25-luke-10-27",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Neighbor as yourself. Not brother as your soul.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "luke.10.27",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §434",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-james-2-8",
+      "display_rank": 4,
+      "work_id": "james",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.8",
+          "display": "2:8",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "8"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "james.2.8",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "James 2:8",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "The royal law: love your neighbor as yourself. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t25-james-2-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Neighbor as yourself. Not brother as your soul.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "james.2.8",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "commentary on saying 25",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-didache-1-2",
+      "display_rank": 5,
+      "work_id": "didache",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "1.2",
+          "display": "1:2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "didache.1.2",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Didache 1.2",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek says love the neighbor as yourself, then the negative rule. “As yourself” is not “as your soul” and not “more than your soul.” The negative rule is recorded under saying 6.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t25-didache-1-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Neighbor as yourself. Not brother as your soul.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "didache.1.2",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Didache 1.2",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-didache-2-7",
+      "display_rank": 6,
+      "work_id": "didache",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "2.7",
+          "display": "2:7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "didache.2.7",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Didache 2.7",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek says love some people more than your soul. The measure is “more than,” not “as.” The object is “some,” not “your brother.”",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t25-didache-2-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "“More than your soul,” and the object is some people. Not “your brother as your soul.”",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "didache.2.7",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Didache 2.7",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-barnabas-19-5",
+      "display_rank": 7,
+      "work_id": "barnabas",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "19.5",
+          "display": "19:5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "19"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "barnabas.19.5",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Barnabas 19.5",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek says love your neighbor more than your soul. Neighbor, not brother. “More than,” not “as.” This is a different sentence from Barnabas 19.9.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t25-barnabas-19-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Neighbor more than your soul. Not brother as your soul.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "barnabas.19.5",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Barnabas 19.5",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-barnabas-19-9",
+      "display_rank": 8,
+      "work_id": "barnabas",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "19.9",
+          "display": "19:9",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "19"
+            },
+            {
+              "name": "verse",
+              "value": "9"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "barnabas.19.9",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Barnabas 19.9",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek says love, as the pupil of your eye, everyone who speaks the word of the Lord. The object is that speaker, not “your brother.” A different sentence from 19.5.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t25-barnabas-19-9",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The pupil simile is shared. The person loved is everyone who speaks the Lord’s word, not your brother.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "barnabas.19.9",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Barnabas 19.9",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-deuteronomy-32-10",
+      "display_rank": 9,
+      "work_id": "deuteronomy",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "32.10",
+          "display": "32:10",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "32"
+            },
+            {
+              "name": "verse",
+              "value": "10"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "deuteronomy.32.10",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Deuteronomy 32:10",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Swete says he guarded him as the pupil of the eye. The guarding simile is real. The person guarded is Israel in the wilderness song, not “your brother,” and there is no “as your soul.”",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t25-deuteronomy-32-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The pupil-of-the-eye guard is shared. The object is “him,” not your brother, and the love-as-soul clause is absent.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "deuteronomy.32.10",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "Deuteronomy 32:10",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t25-psalms-16-8",
+      "display_rank": 10,
+      "work_id": "psalms",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "16.8",
+          "display": "16:8",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "8"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "psalms.16.8",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Psalm 16:8 (Swete; Masoretic 17:8)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Swete Psalm 16:8 says guard me as the pupil of the eye. That is the Masoretic 17:8 line. Swete Psalm 17:8 is an earthquake verse and is not this simile.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t25-psalms-16-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "“Guard me as the pupil of the eye” is the simile. The speaker is the psalmist, not a command to love your brother as your soul.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "psalms.16.8",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "Psalm 16:8 (Swete; Masoretic 17:8)",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "LXX numbering in this edition is 16:8. Masoretic 17:8. Swete 17:8 was read and is not the pupil line."
+    },
+    {
+      "xref_id": "xref.t25-proverbs-7-2",
+      "display_rank": 11,
+      "work_id": "proverbs",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "7.2",
+          "display": "7:2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "proverbs.7.2",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Proverbs 7:2",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Swete says guard my commandments and live, and my words like the pupil of the eyes. The simile is real. The object is words, not your brother.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t25-proverbs-7-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The pupil simile is shared. Proverbs guards commandments and words, not a brother as one’s soul.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.25",
+          "witness_unit_id": "proverbs.7.2",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "Proverbs 7:2",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

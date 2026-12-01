@@ -1,0 +1,318 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.21",
+  "saying": 21,
+  "kind": "logion",
+  "title": "The children in a field, the thief, and the harvest",
+  "summary": "Mary asks about the disciples. The reply includes children in a field, a householder and a thief, and a harvest.",
+  "dewey_miller_section": "430, 431",
+  "internal_doublets": [
+    "thomas.103"
+  ],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: no Shenoute passage is checked. Gathercole cites Young, Vigiliae Christianae 24 (1970) 127–137."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t21-thief-day",
+      "summary": "1 Thessalonians 5:2 and 5:4, 2 Peter 3:10, Revelation 3:3 and 16:15, and Pistis Sophia 121 use a thief for an unexpected day or death.",
+      "reason_excluded": "They do not contain the householder."
+    },
+    {
+      "note_id": "note.t21-luke-12-33",
+      "summary": "Luke 12:33 is treasure “where no thief approaches.”",
+      "reason_excluded": "Thematic only. The householder scene is 12:39–40."
+    },
+    {
+      "note_id": "note.t21-gospel-of-mary",
+      "summary": "Gospel of Mary 15.1–5 has a power that wants to claim the soul.",
+      "reason_excluded": "A comparison for the threat, not a parallel text."
+    },
+    {
+      "note_id": "note.t21-shenoute",
+      "summary": "Gathercole, chapter 4, reports D. W. Young, Vigiliae Christianae 24 (1970) 127–137, on a possible use of saying 21.",
+      "reason_excluded": "No Shenoute passage is quoted or checked here."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t21-matthew-24-43",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "24.43-44",
+          "display": "24:43–44",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "verse",
+              "value": "43"
+            },
+            {
+              "name": "verse_to",
+              "value": "44"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.24.43",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 24:43–44",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "If the householder had known when the thief was coming, he would have watched. Thomas turns the picture into a warning against the world. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t21-matthew-24-43",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The householder and the thief are shared. Thomas makes it a warning against the world.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.21",
+          "witness_unit_id": "matthew.24.43",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §430",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t21-luke-12-39",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.39-40",
+          "display": "12:39–40",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "39"
+            },
+            {
+              "name": "verse_to",
+              "value": "40"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.39",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 12:39–40",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Luke’s householder and thief. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t21-luke-12-39",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The householder and the thief are shared. Thomas turns the picture against the world.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.21",
+          "witness_unit_id": "luke.12.39",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §430",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t21-mark-4-26",
+      "display_rank": 2,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.26-29",
+          "display": "4:26–29",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            },
+            {
+              "name": "verse_to",
+              "value": "29"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.4.26",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 4:26–29",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The seed grows, and when the grain is ripe the sickle is sent because the harvest has come. Dewey/Miller print 4:29. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t21-mark-4-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The ripe harvest and the sickle are shared. The growing-seed verses are the same parable.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.21",
+          "witness_unit_id": "mark.4.26",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §431",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t21-ephrem-18-7",
+      "display_rank": 3,
+      "work_id": "ephrem-diatessaron",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "18.7",
+          "display": "Commentary on the Diatessaron 18.7",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "18"
+            },
+            {
+              "name": "paragraph",
+              "value": "7"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Ephrem, Commentary on the Diatessaron 18.7",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "One shared phrase, “house of his kingdom/domain.” Gathercole says it need not be an Aramaism. The commentary was not re-read.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t21-ephrem-18-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "One shared phrase. The thief parable and the harvest are not claimed for this line.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.21",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 21",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

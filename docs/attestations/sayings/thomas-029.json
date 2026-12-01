@@ -1,0 +1,37 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.29",
+  "saying": 29,
+  "kind": "logion",
+  "title": "The spirit came to the body",
+  "summary": "If the flesh came to be because of spirit, it is a wonder. If spirit came to be because of the body, it is a wonder of wonders.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. No external reference was retained. The exclusions are in the research notes. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t29-poverty",
+      "summary": "Gospel of Philip 56.20–26 and Authoritative Teaching 27.25–27 say a soul lives in poverty.",
+      "reason_excluded": "The commonplace. Not this saying."
+    },
+    {
+      "note_id": "note.t29-genesis-2-7",
+      "summary": "Genesis 2:7 is a proposed allusion Gathercole does not adopt.",
+      "reason_excluded": "Not retained."
+    },
+    {
+      "note_id": "note.t29-amazement",
+      "summary": "Mark 6:6, Matthew 8:10, and Luke 7:9 show that Jesus can be amazed.",
+      "reason_excluded": "Amazement is not this saying."
+    }
+  ],
+  "cross_references": []
+}
