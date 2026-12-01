@@ -3,8 +3,8 @@
 Catalog of witnesses outside the *Gospel of Thomas* for sayings 91–114
 (NHC II,2; the usual 114-saying division). Each row is one reference: the
 witness, the passage, how close it is, and a short paraphrase. Quotations,
-clear parallels, and weaker or uncertain connections are all kept. No saying
-in this range is empty.
+clear parallels, and weaker or uncertain connections are kept when they
+bear on a specific clause. A saying with no such reference is marked none.
 
 This file is a research note. It is not a gloss, a training pair, a crib, or
 an input to the reconstruction trainer. It does not reconstruct Coptic or
@@ -65,11 +65,7 @@ Dewey & Miller §478.
 | --- | --- | --- | --- |
 | Luke | 12:54–56. **SBLGNT** and **B\*** both have the verse. | close | Jesus tells the crowds they can read the face of earth and sky and still cannot read the present time. Thomas uses the same pair, earth and sky, and the same charge about the time. Luke has no question about Jesus’ identity, and the addressees are simply the crowds. |
 | Matthew | 16:1 and 16:4. **SBLGNT** and **B\*** both have these verses. | partial | Pharisees and Sadducees ask for a sign from heaven (16:1). Jesus calls them an evil and adulterous generation and speaks of the sign of Jonah (16:4). Thomas has no sign and no Jonah. |
-| Matthew | 16:2b–3. **SBLGNT** prints the weather saying in brackets. **B\*** does not have it. | close | In the Tischendorf/Cozza transcription of Vaticanus, 16:2 is only “he answered and said to them,” and 16:3 has no words. The clauses about a red sky, foul weather, the face of the sky, and the signs of the times are an SBLGNT bracketed reading. They are a valid comparison in that edition. They are not evidence from B\*. Luke 12:56, which B\* does have, is the weather charge on the project spine. Gathercole judges Thomas closer to Luke. |
-| John | 6:30 **checked** | thematic | The crowd asks what sign Jesus will do so that they may see and believe in him. Thomas’s question is “who are you, so that we may believe,” without a request for a sign. |
-| John | 8:25 **checked** | thematic | “Who are you?” Jesus’ reply there is not the weather saying. |
-| John | 9:36 **checked** | partial | “Who is he, sir, so that I may believe in him?” Bruce compares this request to be told who someone is. The someone is the Son of Man, and the answer is not the weather saying. |
-| John | 10:24 **checked** | partial | “If you are the Christ, tell us plainly.” Wilson compares this demand with “tell us who you are.” John’s answer is not the weather saying. |
+| Matthew | 16:2b–3. **SBLGNT** prints the weather saying in brackets. **B\*** does not have it. Sinaiticus is the other early manuscript usually cited for the same omission; a Sinaiticus transcription was not opened here. | close | In the Tischendorf/Cozza transcription of Vaticanus, 16:2 is only “he answered and said to them,” and 16:3 has no words. The clauses about a red sky, foul weather, the face of the sky, and the signs of the times are an SBLGNT bracketed reading. They are a comparison in that edition. They are not attested in B\*. Luke 12:56, which B\* does have, is the weather charge on the project spine. A check of SBLGNT is not a check of Vaticanus. |
 
 “The one in front of you” can be read in Coptic as a person or as a thing.
 Gathercole notes the same ambiguity in saying 5, and a clearly personal use
@@ -92,8 +88,6 @@ and pigs).
 | John | 16:4b–5 **checked** | partial | Jesus says he did not tell them these things at first, because he was with them; now he is going away, and none of them asks where. Thomas has the opposite complaint: they asked then, and now they do not seek. |
 | John | 16:25 **checked** | thematic | A time of speaking in figures, then a time of speaking openly. Gathercole offers this as a possible parallel to the past silence and the present willingness to speak. The fit is loose. |
 | Gospel of Mary | BG 8502, p. 8 | partial | The Savior says that those who seek him will find him, in the same speech as “look here / look there” (see saying 113). It does not carry Thomas’s rebuke that the hearers are not seeking. |
-| Mark; Matthew; Luke | Mark 11:33; Matt 21:27; Luke 20:8; Luke 23:9; Mark 14:61; 15:5 | uncertain | Jesus refuses to answer a question (his authority, Herod, the high priest, Pilate). Gathercole mentions these only as possible background for a time when he had not yet said everything. The sentences are not saying 92. |
-| Gospel of the Hebrews | the seek-until-you-find saying Dewey cross-refers as 6b | uncertain | Dewey points here from the seek/find sayings. That form matches saying 2 (seek, find, marvel, reign, rest), not the imperative of 92 or the knock clause of 94. |
 
 ## 93
 
@@ -162,6 +156,7 @@ closer lending sentence, and the biblical ban on interest.
 | Ezekiel | 18:8, 13, 17, and 22:12, as listed by Gathercole | thematic | Interest among the sins listed. Not re-read here. Each verse was not opened separately. |
 | Apocalypse of Peter | Greek (Akhmim) 31 / Ethiopic 10, as cited by Gathercole | thematic | He reports an early vision of usurers in punishment. The number 31 is the Greek Akhmim text, not the separate Coptic Apocalypse of Peter from Nag Hammadi. Not the lending command. |
 | Philo, *De virtutibus* | 82–83, following Aristotle, *Politics* 1258b, as cited by Gathercole | thematic | A philosophical claim that interest is unnatural because money breeds money. *De virtutibus* is not in the pinned First1K Philo set. |
+| Luke | 14:12–14. **SBLGNT** checked. | partial | When you give a meal, do not invite people who can invite you back. Invite people who cannot repay you; you will be repaid at the resurrection. This is a banquet, not a loan, and it has no interest clause. The “cannot repay” line is the specific overlap with “give it to someone from whom you will not get it back.” |
 
 ## 96
 
@@ -194,11 +189,7 @@ synoptic parallel, and he treats every interpretation as tentative.
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
 | Pseudo-Macarius | *New Homilies* 23.4 (type III) = *Reden und Briefe*, homily 20.1.3, in the editions Gathercole cites (Berthold / Klostermann, TU 72 and GCS) | uncertain | A man walks a long road with a bag of sand that has a small hole. The sand leaks, the load lightens, and at the city he is at rest. The application in that homily is a soul leaving its burden. The vessel, the contents, the traveler, and the empty jar at home differ. Gathercole calls the literary relationship elusive, and he uses the homily to argue that the leaking load can be read as relief. He does not claim Macarius is quoting Thomas. |
-| Numbers; Proverbs | 9:10; 7:19, as cited by Gathercole | thematic | “A long journey” is a biblical phrase. It is not this parable. |
-| 1 Kings | 17:8–16 | partial | Gathercole reports Scott’s comparison, also made by Kim: the widow of Zarephath has a jar of meal that does not run out (17:12–16). Thomas’s jar empties on the road and is empty at home. Same vessel and contents, opposite outcome. Gathercole does not accept Scott’s reading of the kingdom. |
-| John | 4:7–15 | thematic | Gathercole reports Cerfaux’s contrast between this woman and her empty jar and the Samaritan woman, who is offered living water (4:13–14 **checked** in the pinned text). Not the same story. |
-| Gospel of Philip | NHC II,3 63,11–21 | uncertain | Gathercole reports Nagel’s comparison with people whose labor is in vain. Nagel also emends the Coptic. The link is not secure. |
-| Manichaean Psalm-Book, on Luke 10:38–42 | as argued by Helderman and reported by Gathercole | uncertain | Helderman reads the woman as an elect soul free of labor, with saying 96 as the laboring hearer, and he wants a Manichaean setting. Gathercole says that setting is unnecessary once the Macarian story is in view. |
+| 1 Kings | 17:8–16 | partial | Gathercole reports Scott’s comparison, also made by Kim: the widow of Zarephath has a jar of meal that does not run out (17:12–16). Thomas’s jar empties on the road and is empty at home. Same vessel and contents, opposite outcome. Gathercole does not accept Scott’s reading of the kingdom. The Hebrew text was not re-read here. |
 
 No pinned First1K text tells this story.
 
@@ -207,19 +198,12 @@ No pinned First1K text tells this story.
 The kingdom is like a man who wanted to kill a powerful man. At home he
 drove his sword into the wall to see whether his hand was strong enough.
 Then he killed him. Dewey & Miller leave the saying out. Gathercole says it
-has no parallel in the Synoptics or elsewhere. The usual comparison is
-Luke’s cost-of-discipleship pair, and he says the analogy is not exact:
-those Lukan figures sit and count the cost before starting, while this
-parable is usually read as a private test and then the act.
+has no parallel in the Synoptics or elsewhere. Generic planning scenes
+(Luke 14:28–32), the dishonest steward, the “kingdom taken by force”
+sayings, and Ephesians 2:14–16 were considered and dropped. They do not
+share this plot.
 
-| Witness | Reference | Closeness | How it relates |
-| --- | --- | --- | --- |
-| Luke | 14:28–30. **SBLGNT** and **B\*** both have the verses. | background | A man who wants to build a tower sits down first and counts whether he can finish. A generic planning example. No sword and no killing. Not an early attestation of this parable. |
-| Luke | 14:31–32. **SBLGNT** and **B\*** both have the verses. | background | A king considers whether he can meet another king in war. Again, deliberation before the act. Not an early attestation of the assassin parable. |
-| Luke | 16:1–8. **SBLGNT** and **B\*** both have the opening. | background | Gathercole reports Pokorný grouping this with the dishonest steward as a parable whose central act is morally offensive. The plots do not match. A research lead, not an attestation. |
-| Ephesians | 2:14–16. **SBLGNT** and **B\*** both have 2:14. | background | A dividing wall is broken down and hostility is killed. Gathercole calls a reminiscence of that in the sword-and-wall parable unlikely. A research lead, not an early attestation. |
-| Matthew | 11:12. **SBLGNT** and **B\*** both have the verse. | background | From the days of John the kingdom is taken by force, and violent people seize it. Lüdemann’s comparison is another offensive kingdom image. Not the assassin story, and not an early attestation of it. |
-| Luke | 16:16. **SBLGNT** and **B\*** both have the verse. | background | Everyone enters the kingdom violently. Same kind of comparison as Matthew 11:12. Not an early attestation of saying 98. |
+None.
 
 ## 99
 
@@ -280,7 +264,7 @@ mother” clause, where it survives, is not in Matthew or Luke.
 | --- | --- | --- | --- |
 | Luke | 14:26 **checked** | close | The one who comes to Jesus and does not hate father, mother, wife, children, brothers, sisters, and even his own life cannot be his disciple. Thomas, in the extant hate clause, has father and mother and “as I do,” and does not list wife, children, or siblings. |
 | Matthew | 10:37 **checked** | partial | The one who loves father or mother more than Jesus is not worthy of him. Matthew uses “love more than me,” not “hate.” Thomas’s damaged second clause is about loving father and mother. |
-| Gospel of the Hebrews | fragment on the Holy Spirit as mother, as cited by Gathercole (Gospel of the Hebrews fr. 2) | thematic | A maternal Holy Spirit. Gathercole also points to Gospel of Philip 55,24–27 and to Manichaean language of a mother of life. These illuminate “my true mother gave me life” if that restoration is right. They do not restore the lacuna. |
+| Gospel of the Hebrews, quoted by Origen | *Commentary on John*, book 2. Preuschen and the citation “2.12” (also printed as 2.12.87) place the paragraph there; the Ante-Nicene Fathers translation puts the same paragraph in book 2, chapter 6. Blanc’s Sources Chrétiennes edition is cited as II, 11–12. The Greek of Origen was not re-read here. | thematic | Origen says that if one accepts the Gospel according to the Hebrews, the Savior says his mother, the Holy Spirit, took him by a hair to Mount Tabor. That is a maternal Spirit. It is not the damaged “my true mother gave me life” clause of saying 101, and it does not restore the lacuna. |
 | John; 2 Corinthians | 6:63; 3:6 **checked** as the “Spirit gives life” motif in Gathercole’s note | thematic | He derives “the Spirit gives life” from the Jewish Bible and notes these two New Testament uses. They are not the family saying. |
 
 ## 102
@@ -360,15 +344,7 @@ uses of “the Father.”
 
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
-| John | 8:39–47 **checked** at 8:41 | thematic | “We were not born of sexual immorality. We have one Father, God.” Funk lists the whole exchange. The insult is about origins. Thomas’s sentence is a future label for whoever knows the Father and the Mother. |
-| Origen, *Against Celsus* | 1.28; 1.32 | thematic | Meyer reports the charge, which Celsus knew and Origen answers, that Mary bore Jesus to a soldier named Panthera. An illegitimacy insult aimed at Jesus. It does not say that knowing the Father and the Mother earns the name. |
-| Irenaeus, *Against Heresies* | 1.23.2 | uncertain | Meyer notes Simon’s companion Helena, called a prostitute and also the mother of all. A possible other use of “mother” and “prostitute.” Not the Thomas sentence. |
-| Exegesis of the Soul | NHC II,6 | thematic | Meyer compares the soul’s fall into prostitution. A different story. |
-| Book of Thomas the Contender | NHC II,7 144,8–10 | thematic | Meyer quotes a curse on those who love intercourse with women. Not “whoever knows the Father and the Mother.” |
-| Tertullian, *De spectaculis* | 30 | thematic | Gathercole cites the insult “son of a prostitute” thrown at Jesus. That attacks Jesus’ birth. It does not say that knowing the Father and the Mother earns the name. |
-| Liber Graduum | 660,10, as reported by Baker and Gathercole | uncertain | Opponents “call him the son of adultery.” Gathercole calls this one of the clearer phrases shared with Thomas, and he still describes the book’s contact with Thomas as slender and perhaps indirect. The Liber Graduum line is about Jesus, not about “whoever knows.” |
-| Philo | *De migratione* 69; *De decalogo* 8; *De confusione* 144; *De specialibus legibus* 1.331–332 | thematic | Gathercole says Philo calls polytheists offspring of a harlot because they have many divine fathers and do not know the real one. Those four treatises are not in the pinned First1K set. |
-| Gospel of Philip | 52,21–24 | uncertain | Gathercole reports Plisch’s comparison and finds it a poor fit: Philip speaks of orphans who know their mother and not their father. |
+| John | 8:41. **SBLGNT** and **B\*** both have the verse. 8:39–40 and 8:42–47 were not the clause checked. | partial | “We were not born of sexual immorality. We have one Father, God.” Funk lists the exchange around this verse. It is an origins insult. It does not say that whoever knows the Father and the Mother will be called the child of a prostitute. Broader illegitimacy and prostitution material (Celsus’s Panthera story, Helena, the Exegesis of the Soul, the Book of Thomas, Tertullian’s insult, the Liber Graduum, and Philo’s “offspring of a harlot”) was dropped as generic. |
 
 ## 106
 
@@ -385,7 +361,8 @@ Dewey & Miller §490.
 | Matthew | 17:20 **checked** | close | Faith like a mustard seed: you will say to this mountain, “Move from here to there,” and it will move. “From here to there” is the nearest synoptic wording to Thomas’s “move away.” The condition is still faith, not “make the two one.” |
 | Luke | 17:6 **checked** | partial | Faith like a mustard seed uproots a mulberry tree into the sea. No mountain. |
 | 1 Corinthians | 13:2 **checked** | partial | Faith that moves mountains, without love, is nothing. No “two become one.” |
-| Matthew | 18:19 **checked** | partial | If two of you agree on earth about anything they ask, it will be done by the Father. Gathercole thinks Thomas’s “when you make the two one” is related to, and derived from, this verse. Matthew’s two agree in prayer. Thomas’s two become one, and the result is becoming sons of man, then the mountain. |
+| Matthew | 18:19. **SBLGNT** and **B\*** both have the verse. | partial | If two of you agree on earth about anything they ask, it will be done by the Father. Gathercole thinks Thomas’s “when you make the two one” is related to this verse. Matthew’s two agree in prayer. Thomas’s two become one, and the result is becoming sons of man, then the mountain. |
+| Ignatius, *Ephesians* | 5.2 **checked** in the pinned Apostolic Fathers text | partial | “If the prayer of one and of a second has such power, how much more that of the bishop and the whole church.” This is the prayer of two, the same tradition as Matthew 18:19. It does not say “make the two one,” and it has no mountain. |
 | 2 Clement | 12.2 **checked** in the pinned Apostolic Fathers text. 12.3–6 are Clement’s explanation of that saying, also read there. | partial | Asked when his kingdom would come, the Lord said: when the two are one, and the outside as the inside, and the male with the female neither male nor female. The “two are one” clause is shared with saying 106. The mountain clause of 106 is absent, so this is not a quotation of the whole logion. The male/female clause belongs with saying 114, and Clement’s explanation abolishes sexual regard rather than making a woman male. |
 | Latin *Didascalia* | 15, as quoted by Gathercole | uncertain | “If two agree as one, and say to this mountain, ‘Get up and throw yourself into the sea,’ it will happen,” introduced as written in the Gospel. That combination is Matthew 18:19 plus 21:21. It is closer to saying 48 inside Thomas (“if two make peace in one house, they will say to the mountain, ‘Move away’”) than to 106. Uncertain as a witness to 106 specifically. |
 | Ignatius, *Romans* | 6.2 **checked** | thematic | “When I arrive there, I shall be a human being.” Gathercole compares this with Thomas’s “you will become sons of man,” read as true humanity. No mountain and no “two.” |
@@ -404,7 +381,6 @@ Dewey & Miller §491.
 | Matthew | 18:12–14 **checked** | close | A man with a hundred sheep leaves the ninety-nine on the hills to seek the one that wandered, and rejoices over it more than over the ninety-nine. The Father’s will is that none of these little ones be lost. Thomas makes the lost sheep the largest, has the shepherd speak love to it, and has no “little ones.” |
 | Luke | 15:4–7 **checked** | close | A man leaves ninety-nine in the wilderness, finds the lost sheep, carries it home, and calls neighbors to celebrate. Heaven’s joy over one repentant sinner is greater than over ninety-nine righteous people. Thomas has no repentance, no neighbors, and no “sinner.” Gathercole notes that Thomas’s “until he found it” matches Luke’s “until he finds it.” |
 | Gospel of Truth | NHC I,3 31,35–32,30 | partial | The shepherd left the ninety-nine that had not strayed, searched for the one, and rejoiced. Ninety-nine is a left-hand number; finding the one moves the count to the right hand and completes one hundred. The same passage then has him work on the Sabbath for a sheep that fell into a pit (Matthew 12:11). It does not say the sheep was the largest, and it does not have the shepherd declare greater love. |
-| Irenaeus, *Against Heresies* | 1.8.4; 1.16.1; 1.23.2; 2.5.2; 2.24.6; 3.23.1 | thematic | Gathercole lists Valentinian, Marcosian, and Simonian uses of a lost sheep, and Irenaeus’s own reading of the sheep as Adam. He says saying 107 shows no trace of the Valentinian myth in which the shepherd seeks Achamoth, or of the Gospel of Truth’s arithmetic. |
 
 ## 108
 
@@ -567,23 +543,17 @@ Thomas.
 
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
-| Gospel of Mary | BG 8502, pp. 9 and 17–18; Greek pieces in P.Oxy. 3525 and P.Ryl. 463 cover parts of this stretch | partial | Peter’s hostility to Mary as a woman is the scene Gathercole compares (p. 17). On p. 9 Mary tells the others to praise the Savior because he has prepared them and made them human. “Made human” is related to “make male,” and it is not the same sentence. The Gospel of Mary does not say women are unworthy of life, and it does not have Jesus promise to make Mary male. Which book knew the other is not settled by the overlap. |
+| Gospel of Mary | Coptic BG 8502, pp. 9 and 17–18. Greek: P.Ryl. III 463 covers BG 17.5–19.5, the Peter/Mary dispute. P.Oxy. L 3525 covers BG 9.5–10.13. | partial | On BG p. 17 Peter objects to Mary. On BG p. 9 Mary says the Savior has prepared them and made them human. “Made human” is not “make her male,” and the book does not say women are unworthy of life. P.Ryl. 463 is the Greek witness for the dispute. This catalog did not check whether the “made human” sentence falls inside the lines P.Oxy. 3525 preserves, so that fragment is not claimed for that sentence. Neither Greek piece is a copy of saying 114. |
 | Pistis Sophia | 36; 146; and II, 72, as cited by Gathercole and by Kloppenborg, Meyer, Patterson, and Steinhauser | uncertain | Peter again opposes Mary. Not re-read here. |
 | Gospel of Philip | NHC II,3 64,1–3 | uncertain | Gathercole lists it with the Mary parallels. Not re-read here. |
-| John | 12:32; 6:44 **checked** | thematic | “I will draw all people to myself” (12:32). The Father draws the one who comes to Jesus (6:44). Thomas uses “draw” for making Mary male. John does not. |
-| John | 4:27 **checked** | thematic | The disciples are amazed that he is speaking with a woman, and nobody asks why. Grant and Freedman compare Peter’s objection to Mary. |
-| Hippolytus, *Refutation* | 5.8.44 | partial | Meyer quotes a Naassene line: at the gate of heaven they cast off their clothes and all become bridegrooms, having been made male through the virgin spirit. “Made male” is shared. No Mary and no Peter. |
+| Hippolytus, *Refutation* | 5.8.44, as quoted by Meyer. The Greek was not re-read here. | partial | Meyer reports a Naassene line: at the gate of heaven they cast off their clothes and all become bridegrooms, having been made male through the virgin spirit. “Made male” is the shared clause. No Mary and no Peter. This is not evidence for a Greek wording of saying 114. |
 | Zostrianos | NHC VIII,1 131,2–10 | thematic | Meyer, and Gathercole at 131,5–8: flee the madness and bondage of being female, and choose the salvation of being male. No dialogue with Peter. |
-| 1 Corinthians | 6:17 **checked** | thematic | The one who joins himself to the Lord is one spirit with him. Grant and Freedman set this beside “a living spirit.” It does not make a woman male. |
-| Ignatius, *Romans* | 6.2 **checked** | thematic | “When I arrive there, I shall be a human being.” The same sentence is listed under saying 106. Grant and Freedman also compare it with making Mary male. |
-| 2 Clement | 12.5 **checked** | thematic | Clement explains “the male with the female, neither male nor female” as a brother and sister who do not regard each other sexually. Saying 114 makes the woman male so that she may enter. Clement 14.2 **checked** also reads “male and female” in Genesis as Christ and the church. |
+| 2 Clement | 12.5 **checked** in the pinned Apostolic Fathers text. 14.2 was read separately and is a different allegory (male = Christ, female = church). | thematic | Clement explains “the male with the female, neither male nor female” as a brother and sister who do not regard each other sexually. Saying 114 makes the woman male so that she may enter. The pair of terms is shared. The claim is not. |
 | Galatians | 3:28 **checked** | thematic | “There is no male and female, for you are all one in Christ Jesus.” Abolishes the pair. Saying 114 keeps a male standard and moves Mary to it. |
 | Clement, *Excerpts from Theodotus* | 21; 79 | thematic | Gathercole reports Theodotus on the female element changed into a male, and on female matter plus male form becoming male. A “becoming male” scheme. Not this dialogue. |
 | Clement, *Stromateis* | 6.12.100.3 | thematic | Gathercole reports a formula in which “neither male nor female” amounts to male. |
 | Philo | *De fuga* 51; *Quaestiones in Exodum* 170, in the numbering Gathercole uses | thematic | The female falls short of the male; in the Exodus questions, the female is an incomplete male. Gathercole cites these for the deficiency Thomas assumes. Neither work is in the pinned First1K Philo (which stops at *Quod deus*). Pinned *De sacrificiis* does say that female offspring of the soul are vices and male offspring are virtues. That is the same habit of ranking male above female. It is not saying 114. |
 | First Apocalypse of James | NHC V,3 41,15–19 | thematic | Gathercole reports: the perishable has gone up to the imperishable, and the female element has attained the male element. No Mary and no Peter. |
-| Shenoute | as argued by Richardson and Young, and reported by Gathercole (Leipoldt, *Sinuthii opera* IV, p. 38) | uncertain | Shenoute asks whether a wife need not pray and hear preaching, and whether the kingdom is prepared for males alone. His answer is that women enter it. That defends women’s entry. It does not say Jesus will make Mary male. Gathercole records the proposal; the wording does not show a quotation. |
-| Medieval confessions | Arnaud Cicred, William Bélibaste, Jean Maurin, and Pierre Maurin, in Döllinger’s *Beiträge*, as reported by Gathercole from Puech | reception | Women do not enter paradise until they are changed into men. Gathercole says the verbal similarity may suggest indirect dependence. These are medieval reception, not early attestations. The texts were not re-read here. |
 
 ## Limits
 
