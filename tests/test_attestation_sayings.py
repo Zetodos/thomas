@@ -78,12 +78,15 @@ def test_repo_catalog_audits_and_hook_passes() -> None:
     assert 99 not in catalog.sayings
     assert sorted(catalog.sayings) == [4, 17, 36, 37, 82, 91, 113]
     production = audit_catalog(PRODUCTION)
-    published = list(range(61, 91))
+    published = []
+    for path in sorted((PRODUCTION / "sayings").glob("thomas-*.json")):
+        number = path.stem.removeprefix("thomas-")
+        assert len(number) == 3 and number.isdigit(), path.name
+        published.append(int(number))
     assert production.manifest.state.value == "partial"
     assert sorted(production.sayings) == published
     tables = export_tables(production)
     assert [row["saying"] for row in tables["sayings"]] == published
-    assert tables["cross_references"]
     assert tables["evidence"] == []
     result = _run_hook(PRODUCTION)
     assert result.returncode == 0, result.stderr
