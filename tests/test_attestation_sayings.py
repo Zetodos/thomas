@@ -27,18 +27,19 @@ from zetodos_thomas.schemas.attestation import (
     ClauseScope,
     CrossReference,
     GreekEvidenceRole,
-    InvestigationStatus,
     Reception,
     SayingFile,
     VerificationStatus,
     audit_catalog,
     export_tables,
     join_evidence,
+    reader_record,
     witness_rows,
 )
 
 REPO = Path(__file__).resolve().parents[1]
-CATALOG = REPO / "docs" / "attestations"
+PRODUCTION = REPO / "docs" / "attestations"
+CATALOG = REPO / "tests" / "fixtures" / "attestations"
 HOOK = REPO / "scripts" / "check_attestation_sayings.py"
 
 
@@ -73,10 +74,13 @@ def _dump(path: Path, payload: object) -> None:
 def test_repo_catalog_audits_and_hook_passes() -> None:
     catalog = audit_catalog(CATALOG)
     assert catalog.manifest.state.value == "partial"
-    assert sorted(catalog.sayings) == [4, 17, 36, 37, 82, 91, 99, 113]
-    assert catalog.sayings[99].investigation.status is InvestigationStatus.COMPLETE
-    assert catalog.sayings[99].cross_references == []
-    result = _run_hook(CATALOG)
+    assert 99 not in catalog.sayings
+    assert sorted(catalog.sayings) == [4, 17, 36, 37, 82, 91, 113]
+    production = audit_catalog(PRODUCTION)
+    assert production.sayings == {}
+    assert export_tables(production)["sayings"] == []
+    assert export_tables(production)["cross_references"] == []
+    result = _run_hook(PRODUCTION)
     assert result.returncode == 0, result.stderr
 
 
@@ -85,6 +89,7 @@ def test_relationship_fields_stay_independent() -> None:
     row = saying.cross_references[0]
     assert row.relationship.value == "quotation"
     assert row.overlap.value == "partial"
+    assert row.verbal_agreement.value == "unknown"
     assert row.confidence.value == "disputed"
     assert row.attribution.value == "explicit_thomas"
     assert row.reception is Reception.NONE
@@ -116,12 +121,21 @@ def test_greek_role_follows_language_edition_and_category() -> None:
     assert origen.greek_evidence_role is GreekEvidenceRole.NONE
     assert catalog.editions[origen.edition_id or ""].language.value == "latin"
     corinthians = catalog.sayings[17].cross_references[0]
+    assert corinthians.overlap.value == "partial"
+    assert corinthians.verbal_agreement.value == "close"
+    assert corinthians.agreement_basis.value == "lexical"
+    assert corinthians.reception is Reception.NONE
     assert corinthians.greek_evidence_role is GreekEvidenceRole.N
     edition = catalog.editions[corinthians.edition_id or ""]
     assert edition.language.value == "greek"
     assert edition.text_form.value == "surviving"
     restored = catalog.sayings[36].cross_references[2]
-    assert restored.links[0].preservation.value == "restoration"
+    assert restored.discovery_source.startswith("The Oxyrhynchus Papyri 87")
+    assert {link.preservation.value for link in restored.links} == {
+        "restoration",
+        "surviving_letters",
+    }
+    assert catalog.editions[restored.edition_id or ""].text_form.value == "mixed"
     assert restored.greek_evidence_role is GreekEvidenceRole.NONE
 
 
@@ -147,6 +161,16 @@ def test_verification_statuses_are_explicit() -> None:
     edition = catalog.editions[secondary.edition_id or ""]
     assert edition.bibliographic_locator
     assert secondary.greek_evidence_role is GreekEvidenceRole.NONE
+
+
+def test_duplicate_xref_id_across_files_is_rejected(tmp_path: Path) -> None:
+    root = _copy_catalog(tmp_path)
+    path = root / "sayings" / "thomas-017.json"
+    payload = _load(path)
+    payload["cross_references"][0]["xref_id"] = "xref.thomas-4-hippolytus-5-7-20"
+    _dump(path, payload)
+    with pytest.raises(ValueError, match="duplicate xref_id"):
+        audit_catalog(root)
 
 
 def test_ids_survive_reorder_and_dedup_ignores_display(tmp_path: Path) -> None:
@@ -183,32 +207,49 @@ def test_partial_catalog_does_not_weaken_the_complete_gate(tmp_path: Path) -> No
         audit_catalog(root)
 
     fresh = tmp_path / "complete"
-    (fresh / "sayings").mkdir(parents=True)
-    (fresh / "works").mkdir()
+    (fresh / "works").mkdir(parents=True)
     (fresh / "editions").mkdir()
-    empty = json.loads(
-        (CATALOG / "sayings" / "thomas-099.json").read_text(encoding="utf-8")
-    )
+    template = {
+        "schema_version": "2",
+        "unit_id": "thomas.0",
+        "saying": 0,
+        "kind": "prologue",
+        "title": "",
+        "summary": "Schema shape for a finished search that accepted nothing.",
+        "dewey_miller_section": None,
+        "internal_doublets": [],
+        "investigation": {
+            "status": "complete",
+            "corpora": ["declared-corpus"],
+            "discovery_source": "schema shape test",
+            "notes": "No accepted reference in the declared corpus.",
+        },
+        "research_notes": [],
+        "cross_references": [],
+    }
     for number in range(115):
-        item = json.loads(json.dumps(empty))
+        item = json.loads(json.dumps(template))
         item["saying"] = number
         item["unit_id"] = f"thomas.{number}"
         item["kind"] = "prologue" if number == 0 else "logion"
-        item["title"] = ""
-        item["dewey_miller_section"] = None
-        item["internal_doublets"] = []
-        item["cross_references"] = []
         _dump(fresh / "sayings" / f"thomas-{number:03d}.json", item)
     _dump(
         fresh / "catalog.json",
-        {
-            "schema_version": "2",
-            "state": "complete",
-            "sayings_present": list(range(115)),
-            "notes": "complete gate fixture",
-        },
+        {"schema_version": "2", "state": "complete", "notes": "complete gate fixture"},
     )
     assert audit_catalog(fresh).manifest.state is CatalogState.COMPLETE
+    unfinished = _load(fresh / "sayings" / "thomas-050.json")
+    unfinished["investigation"]["status"] = "in_progress"
+    _dump(fresh / "sayings" / "thomas-050.json", unfinished)
+    with pytest.raises(ValueError, match="completed investigation"):
+        audit_catalog(fresh)
+    unfinished["investigation"]["status"] = "complete"
+    _dump(fresh / "sayings" / "thomas-050.json", unfinished)
+    manifest = _load(fresh / "catalog.json")
+    manifest["sayings_present"] = [0]
+    _dump(fresh / "catalog.json", manifest)
+    with pytest.raises(ValueError, match="sayings_present"):
+        audit_catalog(fresh)
 
 
 def test_malformed_files_fail(tmp_path: Path) -> None:
@@ -253,12 +294,14 @@ def test_non_greek_and_restoration_cannot_take_n_or_p(tmp_path: Path) -> None:
     row["verification"] = "primary_verified"
     row["provenance"] = "Oxyrhynchus Papyri 87"
     row["greek_evidence_role"] = "P"
+    for link in row["links"]:
+        link["preservation"] = "restoration"
     _dump(path, payload)
-    with pytest.raises(ValueError, match="surviving Greek"):
+    with pytest.raises(ValueError, match="restored spans"):
         audit_catalog(root)
 
 
-def test_approved_evidence_requires_a_validated_coptic_span(tmp_path: Path) -> None:
+def test_approved_evidence_needs_real_spans_on_both_sides(tmp_path: Path) -> None:
     root = _copy_catalog(tmp_path)
     evidence = {
         "schema_version": "2",
@@ -267,7 +310,7 @@ def test_approved_evidence_requires_a_validated_coptic_span(tmp_path: Path) -> N
         "link_ids": ["link.1cor-2-9-triad"],
         "role": "N",
         "wording_support": "coptic_present",
-        "rationale": "Unit pointer only; spans are not minted.",
+        "rationale": "Bibliographic unit only.",
     }
     _dump(root / "evidence" / "thomas-17-1cor-2-9.json", evidence)
     with pytest.raises(ValueError, match="not span-resolved"):
@@ -278,19 +321,188 @@ def test_approved_evidence_requires_a_validated_coptic_span(tmp_path: Path) -> N
     link = payload["cross_references"][0]["links"][0]
     link["resolution"] = "span"
     link["editorial_validation"] = "validated"
+    link["coptic_span_ids"] = ["v1:dilley-thomas/thomas.17/s/made-up"]
     link["witness_span_ids"] = ["v1:morphgnt-sblgnt/1corinthians.2.9/s/triad"]
     _dump(saying_path, payload)
+    with pytest.raises(ValueError, match="not minted"):
+        audit_catalog(root)
+
+    link["alignment"] = "addition"
+    link["coptic_span_ids"] = ["v1:dilley-thomas/thomas.7/s/makarios"]
+    link["witness_span_ids"] = ["v1:ntvmr-vaticanus-b/john.1.1/s/whole"]
+    _dump(saying_path, payload)
+    with pytest.raises(ValueError, match="not positive wording support"):
+        audit_catalog(root)
+
+
+def test_real_fixture_spans_can_be_approved(tmp_path: Path) -> None:
+    """Uses spans minted in tests/fixtures/alignment. Not a historical claim."""
+    root = tmp_path / "spans"
+    (root / "works").mkdir(parents=True)
+    (root / "editions").mkdir()
+    (root / "memberships").mkdir()
+    (root / "sayings").mkdir()
+    (root / "evidence").mkdir()
+    _dump(
+        root / "catalog.json",
+        {"schema_version": "2", "state": "partial", "notes": "span mechanism only"},
+    )
+    _dump(
+        root / "works" / "john.json",
+        {
+            "schema_version": "2",
+            "work_id": "john",
+            "title": "Gospel of John",
+            "author": None,
+            "category": "new_testament",
+            "date_earliest": 90,
+            "date_latest": 110,
+            "date_label": "first century",
+            "notes": "",
+        },
+    )
+    _dump(
+        root / "editions" / "vaticanus-fixture.json",
+        {
+            "schema_version": "2",
+            "edition_id": "vaticanus-fixture",
+            "title": "Alignment fixture for Vaticanus B",
+            "work_ids": [],
+            "source_id": "ntvmr-vaticanus-b",
+            "version": "v1",
+            "language": "greek",
+            "text_form": "surviving",
+            "license": "custom:not-redistributed",
+            "bibliographic_locator": "",
+            "url": "",
+            "notes": "tests/fixtures/alignment/horner-vaticanus-gold-sample-v1.json",
+        },
+    )
+    _dump(
+        root / "memberships" / "vaticanus-fixture--john.json",
+        {
+            "schema_version": "2",
+            "edition_id": "vaticanus-fixture",
+            "work_id": "john",
+        },
+    )
+    _dump(
+        root / "sayings" / "thomas-007.json",
+        {
+            "schema_version": "2",
+            "unit_id": "thomas.7",
+            "saying": 7,
+            "kind": "logion",
+            "title": "Span mechanism",
+            "summary": "Not a claim that John 1:1 parallels this saying.",
+            "dewey_miller_section": None,
+            "internal_doublets": [],
+            "investigation": {
+                "status": "in_progress",
+                "corpora": ["alignment-fixture"],
+                "discovery_source": "tests/fixtures/alignment",
+                "notes": "Checks minted span ids only.",
+            },
+            "research_notes": [],
+            "cross_references": [
+                {
+                    "xref_id": "xref.thomas-7-span-mechanism",
+                    "display_rank": 0,
+                    "work_id": "john",
+                    "carrier_work_id": None,
+                    "edition_id": "vaticanus-fixture",
+                    "locators": [
+                        {
+                            "normalized_key": "1.1",
+                            "display": "John 1:1",
+                            "divisions": [
+                                {"name": "chapter", "value": "1"},
+                                {"name": "verse", "value": "1"},
+                            ],
+                            "source_id": "ntvmr-vaticanus-b",
+                            "unit_id": "john.1.1",
+                            "span_ids": [],
+                        }
+                    ],
+                    "display_citation": "John 1:1",
+                    "verification": "primary_verified",
+                    "provenance": "tests/fixtures/alignment/"
+                    "horner-vaticanus-gold-sample-v1.json",
+                    "relationship": "shared_saying",
+                    "overlap": "partial",
+                    "verbal_agreement": "unknown",
+                    "agreement_basis": "unknown",
+                    "confidence": "disputed",
+                    "confidence_reason": (
+                        "Mechanism fixture. Not a historical parallel."
+                    ),
+                    "attribution": "unattributed",
+                    "reception": "none",
+                    "dependence_basis": "",
+                    "reader_tier": "secondary",
+                    "reader_display": False,
+                    "greek_evidence_role": "N",
+                    "links": [
+                        {
+                            "link_id": "link.thomas-7-real-spans",
+                            "resolution": "span",
+                            "clause_scope": "coptic_present",
+                            "alignment": "match",
+                            "preservation": "surviving_letters",
+                            "verbal_agreement": "unknown",
+                            "agreement_basis": "unknown",
+                            "wording_difference": (
+                                "Both span ids are already minted "
+                                "in alignment fixtures."
+                            ),
+                            "coptic_span_ids": ["v1:dilley-thomas/thomas.7/s/makarios"],
+                            "witness_span_ids": [
+                                "v1:ntvmr-vaticanus-b/john.1.1/s/whole"
+                            ],
+                            "coptic_unit_id": "thomas.7",
+                            "witness_unit_id": "john.1.1",
+                            "editorial_validation": "validated",
+                            "excerpt": "",
+                            "excerpt_license": "",
+                        }
+                    ],
+                    "discovery_source": "tests/fixtures/alignment",
+                    "discovery_locator": "thomas-7-unit-stub.json",
+                    "passage_distinction": "",
+                    "variants": [],
+                    "notes": "Not a historical claim.",
+                }
+            ],
+        },
+    )
+    _dump(
+        root / "evidence" / "thomas-7-span-mechanism.json",
+        {
+            "schema_version": "2",
+            "evidence_id": "thomas-7-span-mechanism",
+            "xref_id": "xref.thomas-7-span-mechanism",
+            "link_ids": ["link.thomas-7-real-spans"],
+            "role": "N",
+            "wording_support": "coptic_present",
+            "rationale": "Both span ids exist in alignment fixtures.",
+        },
+    )
     catalog = audit_catalog(root)
     joined = join_evidence(catalog)
-    assert joined[0]["work_id"] == "1corinthians"
-    assert joined[0]["language"] == "greek"
-    assert joined[0]["role"] == "N"
+    assert joined[0]["coptic_span_ids"] == "v1:dilley-thomas/thomas.7/s/makarios"
+    assert "v1:ntvmr-vaticanus-b/john.1.1/s/whole" in str(joined[0]["witness_span_ids"])
     tables = export_tables(catalog)
-    assert tables["evidence"][0]["xref_id"] == "xref.thomas-17-1cor-2-9"
-    for row in tables["cross_references"]:
-        for value in row.values():
-            assert value is None or isinstance(value, (str, int))
-            assert not isinstance(value, bool)
+    record = reader_record(tables, "xref.thomas-7-span-mechanism")
+    assert record["reference"]["provenance"].startswith("tests/fixtures/alignment")
+    assert record["links"][0]["wording_difference"]
+    assert record["links"][0]["coptic_span_ids"]
+    fixture = export_tables(audit_catalog(CATALOG))
+    ninety_one = reader_record(fixture, "xref.thomas-91-matt-16-2")
+    assert "Vaticanus" in str(ninety_one["variants"][1]["note"]) or any(
+        "absent" == row["status"] for row in ninety_one["variants"]
+    )
+    assert ninety_one["reference"]["provenance"]
+    assert ninety_one["links"][0]["wording_difference"]
 
 
 def test_short_licensed_excerpt_is_allowed_and_not_training_input(
@@ -352,7 +564,7 @@ def test_sequence_number_is_not_an_id() -> None:
 
 
 def test_readme_states_the_filename_and_the_gate() -> None:
-    readme = (CATALOG / "README.md").read_text(encoding="utf-8")
+    readme = (PRODUCTION / "README.md").read_text(encoding="utf-8")
     assert "thomas-NNN.json" in readme
     assert "thomas-000.json" in readme
     assert "thomas-114.json" in readme

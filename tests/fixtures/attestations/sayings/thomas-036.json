@@ -197,12 +197,31 @@
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
+        },
+        {
+          "link_id": "link.poxy-5575-surviving",
+          "resolution": "unresolved",
+          "clause_scope": "greek_thomas_only",
+          "alignment": "match",
+          "preservation": "surviving_letters",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "The edition also preserves letters. This candidate has no minted span yet, so it is not approved evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": null,
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
         }
       ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 36",
+      "discovery_source": "The Oxyrhynchus Papyri 87 (2023)",
+      "discovery_locator": "5575",
       "variants": [],
-      "notes": ""
+      "notes": "",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown"
     }
   ]
 }

@@ -2,10 +2,7 @@
   "schema_version": "2",
   "edition_id": "morphgnt-sblgnt",
   "title": "SBL Greek New Testament (MorphGNT)",
-  "work_ids": [
-    "matthew",
-    "1corinthians"
-  ],
+  "work_ids": [],
   "source_id": "morphgnt-sblgnt",
   "version": "aaed91e57c8e",
   "language": "greek",

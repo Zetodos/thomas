@@ -1,15 +1,5 @@
 {
   "schema_version": "2",
   "state": "partial",
-  "sayings_present": [
-    4,
-    17,
-    36,
-    37,
-    82,
-    91,
-    99,
-    113
-  ],
-  "notes": "Partial contract fixtures for sayings 4, 17, 36, 37, 82, 91, 99, and 113. State complete still requires thomas.0 through thomas.114. The markdown catalogs are not migrated."
+  "notes": "No saying files are published here yet. Contract examples live under tests/fixtures/attestations and are not part of this tree. A complete catalog still requires thomas.0 through thomas.114, each with a completed investigation. The markdown catalogs are not migrated."
 }

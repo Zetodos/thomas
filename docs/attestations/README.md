@@ -7,6 +7,27 @@ The files are research notes and, separately, approved Greek evidence. They
 are not training data and they are not read by the deterministic decoder.
 Nothing in this tree belongs under `data/`.
 
+Contract examples used by the tests live in `tests/fixtures/attestations`.
+They are not part of this tree, and `export_tables` on this directory does not
+emit them. Do not mark a saying complete here until that saying has actually
+been investigated.
+
+Extent (`overlap`) is how much of the saying is covered. Verbal agreement
+(`exact`, `close`, `limited`, `none`, `unknown`) and `agreement_basis`
+(`lexical` or `semantic`) are separate, on the reference and on each link.
+Neither one sets `reception` or the reader tier.
+
+An edition that mixes surviving letters and restorations uses `text_form`
+`mixed`. Each link records its own `preservation`. Restored links cannot be
+approved as Coptic wording, and a role of N or P cannot rest only on them.
+Add `memberships/{edition_id}--{work_id}.json` when an edition covers another
+work. Do not append that work to a shared `work_ids` list.
+
+`sayings_present` is optional. Omit it and the files on disk are the list.
+If it is present it must match those files. `state: complete` still requires
+`thomas-000.json` through `thomas-114.json`, and every investigation must be
+`complete` with declared corpora and a discovery source.
+
 ## Filenames
 
 | Record | File |
@@ -16,6 +37,7 @@ Nothing in this tree belongs under `data/`.
 | Edition | `editions/{edition_id}.json` |
 | Saying | `sayings/thomas-NNN.json` |
 | Approved evidence | `evidence/{evidence_id}.json` |
+| Edition membership | `memberships/{edition_id}--{work_id}.json` |
 | Book-level mention | `testimonia/{testimonia_id}.json` |
 
 `NNN` is the saying number in ASCII digits, from `thomas-000.json` (prologue,

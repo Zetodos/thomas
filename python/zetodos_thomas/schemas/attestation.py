@@ -25,13 +25,14 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from typing import Any
 from enum import StrEnum
 from pathlib import Path
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from zetodos_thomas.schemas.ids import parse_span_id
+from zetodos_thomas.schemas.ids import ID_SCHEME_VERSION, parse_span_id
 
 ATTESTATION_SCHEMA_VERSION = "2"
 SAYING_COUNT = 114
@@ -72,11 +73,12 @@ class ExtantLanguage(StrEnum):
 
 
 class TextForm(StrEnum):
-    """Surviving text, a translation, or an editorial restoration."""
+    """Surviving text, a translation, a restoration, or a mix of those."""
 
     SURVIVING = "surviving"
     TRANSLATION = "translation"
     RESTORATION = "restoration"
+    MIXED = "mixed"
 
 
 class InvestigationStatus(StrEnum):
@@ -94,9 +96,29 @@ class RelationshipKind(StrEnum):
 
 
 class Overlap(StrEnum):
+    """How much of the saying the reference covers. Not verbal closeness."""
+
     WHOLE = "whole"
     PARTIAL = "partial"
     NONE = "none"
+
+
+class VerbalAgreement(StrEnum):
+    """How closely the wording matches. Independent of overlap."""
+
+    EXACT = "exact"
+    CLOSE = "close"
+    LIMITED = "limited"
+    NONE = "none"
+    UNKNOWN = "unknown"
+
+
+class AgreementBasis(StrEnum):
+    """PLAN.md section 3.2: lexical agreement is not semantic similarity."""
+
+    LEXICAL = "lexical"
+    SEMANTIC = "semantic"
+    UNKNOWN = "unknown"
 
 
 class Attribution(StrEnum):
@@ -252,6 +274,8 @@ class ClauseLink(BaseModel):
     clause_scope: ClauseScope
     alignment: AlignmentKind
     preservation: Preservation
+    verbal_agreement: VerbalAgreement = VerbalAgreement.UNKNOWN
+    agreement_basis: AgreementBasis = AgreementBasis.UNKNOWN
     wording_difference: str = Field(min_length=1, max_length=500)
     coptic_span_ids: list[str] = Field(default_factory=list)
     witness_span_ids: list[str] = Field(default_factory=list)
@@ -323,6 +347,8 @@ class CrossReference(BaseModel):
     provenance: str = ""
     relationship: RelationshipKind
     overlap: Overlap
+    verbal_agreement: VerbalAgreement = VerbalAgreement.UNKNOWN
+    agreement_basis: AgreementBasis = AgreementBasis.UNKNOWN
     confidence: Confidence
     confidence_reason: str = Field(min_length=1, max_length=500)
     attribution: Attribution
@@ -334,6 +360,7 @@ class CrossReference(BaseModel):
     links: list[ClauseLink] = Field(min_length=1)
     discovery_source: str = Field(min_length=1, max_length=200)
     discovery_locator: str = ""
+    passage_distinction: str = ""
     variants: list[TextualVariant] = Field(default_factory=list)
     notes: str = ""
 
@@ -385,8 +412,12 @@ class CrossReference(BaseModel):
         if (
             self.verification is VerificationStatus.SECONDARY_ONLY
             and self.edition_id is None
+            and not self.discovery_locator
         ):
-            msg = "secondary_only rows require an edition with a bibliographic locator"
+            msg = (
+                "secondary_only rows need an edition or a precise "
+                "discovery_locator when the edition is unknown"
+            )
             raise ValueError(msg)
         link_ids = [link.link_id for link in self.links]
         if len(link_ids) != len(set(link_ids)):
@@ -544,7 +575,7 @@ class Edition(BaseModel):
     schema_version: str
     edition_id: str
     title: str = Field(min_length=1)
-    work_ids: list[str] = Field(min_length=1)
+    work_ids: list[str] = Field(default_factory=list)
     source_id: str | None = None
     version: str = ""
     language: ExtantLanguage
@@ -623,12 +654,29 @@ class Testimonium(BaseModel):
         return self
 
 
+class EditionWork(BaseModel):
+    """One edition-to-work membership. One file, so saying PRs do not share a list."""
+
+    model_config = _STRICT
+
+    schema_version: str
+    edition_id: str
+    work_id: str
+
+    @model_validator(mode="after")
+    def _version(self) -> Self:
+        if self.schema_version != ATTESTATION_SCHEMA_VERSION:
+            msg = f"schema_version must be {ATTESTATION_SCHEMA_VERSION!r}"
+            raise ValueError(msg)
+        return self
+
+
 class CatalogManifest(BaseModel):
     model_config = _STRICT
 
     schema_version: str
     state: CatalogState
-    sayings_present: list[int]
+    sayings_present: list[int] | None = None
     notes: str = ""
 
     @model_validator(mode="after")
@@ -636,10 +684,11 @@ class CatalogManifest(BaseModel):
         if self.schema_version != ATTESTATION_SCHEMA_VERSION:
             msg = f"schema_version must be {ATTESTATION_SCHEMA_VERSION!r}"
             raise ValueError(msg)
-        if len(self.sayings_present) != len(set(self.sayings_present)):
+        listed = self.sayings_present or []
+        if len(listed) != len(set(listed)):
             msg = "sayings_present contains a duplicate"
             raise ValueError(msg)
-        for saying in self.sayings_present:
+        for saying in listed:
             if not 0 <= saying <= SAYING_COUNT:
                 msg = f"saying {saying} is outside 0..114"
                 raise ValueError(msg)
@@ -692,6 +741,7 @@ class AttestationCatalog:
     sayings: dict[int, SayingFile] = field(default_factory=dict)
     evidence: dict[str, ApprovedEvidence] = field(default_factory=dict)
     testimonia: dict[str, Testimonium] = field(default_factory=dict)
+    memberships: dict[str, set[str]] = field(default_factory=dict)
 
     def xref(self, xref_id: str) -> tuple[SayingFile, CrossReference] | None:
         for saying in self.sayings.values():
@@ -736,15 +786,68 @@ def _dir_models(
     return found
 
 
-def _qualifies(role: GreekEvidenceRole, edition: Edition, extant: Work) -> str | None:
+def _repo_root() -> Path:
+    here = Path(__file__).resolve()
+    for candidate in here.parents:
+        if (candidate / "pyproject.toml").is_file():
+            return candidate
+    return here.parents[3]
+
+
+def known_span_ids(repo_root: Path | None = None) -> set[str]:
+    """Span ids actually minted in alignment fixtures. Invented ids are absent."""
+    root = repo_root or _repo_root()
+    found: set[str] = set()
+    folder = root / "tests" / "fixtures" / "alignment"
+    if not folder.is_dir():
+        return found
+    pattern = re.compile(r"v\d+:[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/s/[A-Za-z0-9._-]+")
+    for path in folder.glob("*.json"):
+        found.update(pattern.findall(path.read_text(encoding="utf-8")))
+    return found
+
+
+def _verse_range(key: str) -> tuple[str, int, int] | None:
+    match = re.fullmatch(r"(\d+)\.(\d+)[a-z]?(?:-(\d+)[a-z]?)?", key)
+    if match is None:
+        return None
+    start = int(match.group(2))
+    end = int(match.group(3) or match.group(2))
+    return (match.group(1), min(start, end), max(start, end))
+
+
+def _locator_key_problem(locator: PassageLocator) -> str | None:
+    key = locator.normalized_key
+    if key != key.lower() or any(character.isspace() for character in key):
+        return "normalized_key must be lowercase and must not contain spaces"
+    divisions = {item.name: item.value.lower() for item in locator.divisions}
+    if "chapter" in divisions and divisions["chapter"] not in key:
+        return "normalized_key must contain the chapter division"
+    if "verse" in divisions:
+        verse = re.sub(r"[a-z]+$", "", divisions["verse"])
+        if verse and verse not in key:
+            return "normalized_key must contain the verse division"
+    return None
+
+
+def _ranges_overlap(left: tuple[str, int, int], right: tuple[str, int, int]) -> bool:
+    if left[0] != right[0]:
+        return False
+    return left[1] <= right[2] and right[1] <= left[2]
+
+
+def _qualifies(
+    role: GreekEvidenceRole,
+    edition: Edition,
+    extant: Work,
+    links: list[ClauseLink],
+) -> str | None:
     if role is GreekEvidenceRole.NONE:
         return None
     if edition.language is not ExtantLanguage.GREEK:
         return f"role {role.value} requires Greek, not {edition.language.value}"
-    if edition.text_form is not TextForm.SURVIVING:
-        return (
-            f"role {role.value} requires surviving Greek, not {edition.text_form.value}"
-        )
+    if links and all(link.preservation is Preservation.RESTORATION for link in links):
+        return f"role {role.value} cannot rest only on restored spans"
     if role is GreekEvidenceRole.N and extant.category.value not in _N_CATEGORIES:
         return (
             "N requires a New Testament or Septuagint work, "
@@ -753,6 +856,63 @@ def _qualifies(role: GreekEvidenceRole, edition: Edition, extant: Work) -> str |
     if role is GreekEvidenceRole.P and extant.category.value not in _GREEK_P_CATEGORIES:
         return f"P requires other early Greek literature, not {extant.category.value}"
     return None
+
+
+def _reject_unreal_spans(
+    errors: list[str],
+    *,
+    evidence_id: str,
+    link: ClauseLink,
+    saying: SayingFile,
+    edition: Edition | None,
+    locators: list[PassageLocator],
+    spans: set[str],
+) -> None:
+    """Approved links must cite minted spans on both sides."""
+    units = {locator.unit_id for locator in locators if locator.unit_id}
+    for span_id in link.coptic_span_ids:
+        try:
+            parsed = parse_span_id(span_id)
+        except ValueError as exc:
+            errors.append(f"evidence {evidence_id}: {exc}")
+            continue
+        if parsed.scheme_version != ID_SCHEME_VERSION:
+            errors.append(f"evidence {evidence_id}: span {span_id} is not scheme v1")
+        if parsed.source_id != "dilley-thomas" or parsed.unit_id != saying.unit_id:
+            errors.append(
+                f"evidence {evidence_id}: Coptic span {span_id} "
+                f"must be dilley-thomas/{saying.unit_id}"
+            )
+        if span_id not in spans:
+            errors.append(
+                f"evidence {evidence_id}: Coptic span {span_id} is not minted"
+            )
+    for span_id in link.witness_span_ids:
+        try:
+            parsed = parse_span_id(span_id)
+        except ValueError as exc:
+            errors.append(f"evidence {evidence_id}: {exc}")
+            continue
+        if parsed.scheme_version != ID_SCHEME_VERSION:
+            errors.append(f"evidence {evidence_id}: span {span_id} is not scheme v1")
+        if edition is None or parsed.source_id != edition.source_id:
+            errors.append(
+                f"evidence {evidence_id}: witness span {span_id} "
+                "does not match the edition source"
+            )
+        if parsed.source_id in THOMAS_MANUSCRIPT_SOURCE_IDS:
+            errors.append(
+                f"evidence {evidence_id}: witness span {span_id} is a Thomas manuscript"
+            )
+        if units and parsed.unit_id not in units:
+            errors.append(
+                f"evidence {evidence_id}: witness span {span_id} "
+                "does not match the locator unit"
+            )
+        if span_id not in spans:
+            errors.append(
+                f"evidence {evidence_id}: witness span {span_id} is not minted"
+            )
 
 
 def audit_catalog(root: Path) -> AttestationCatalog:
@@ -773,6 +933,20 @@ def audit_catalog(root: Path) -> AttestationCatalog:
     editions = _dir_models(root, "editions", Edition, "edition_id", errors)
     evidence = _dir_models(root, "evidence", ApprovedEvidence, "evidence_id", errors)
     testimonia = _dir_models(root, "testimonia", Testimonium, "testimonia_id", errors)
+    memberships: dict[str, set[str]] = {}
+    membership_dir = root / "memberships"
+    if membership_dir.is_dir():
+        for path in sorted(membership_dir.glob("*.json")):
+            try:
+                item = _validate(path, EditionWork)
+            except ValueError as exc:
+                errors.append(str(exc))
+                continue
+            assert isinstance(item, EditionWork)
+            expected_name = f"{item.edition_id}--{item.work_id}.json"
+            if path.name != expected_name:
+                errors.append(f"{path.name}: filename must be {expected_name}")
+            memberships.setdefault(item.edition_id, set()).add(item.work_id)
 
     sayings: dict[int, SayingFile] = {}
     sayings_dir = root / "sayings"
@@ -805,7 +979,14 @@ def audit_catalog(root: Path) -> AttestationCatalog:
             sayings[number] = saying
 
     present = set(sayings)
-    listed = set(manifest.sayings_present)
+    if (
+        manifest.sayings_present is not None
+        and set(manifest.sayings_present) != present
+    ):
+        errors.append(
+            "sayings_present does not match the saying files "
+            f"(files {sorted(present)}, listed {sorted(manifest.sayings_present)})"
+        )
     if manifest.state is CatalogState.COMPLETE:
         expected = set(range(SAYING_COUNT + 1))
         if present != expected:
@@ -814,19 +995,74 @@ def audit_catalog(root: Path) -> AttestationCatalog:
                 "complete catalog requires thomas.0 through thomas.114; "
                 f"missing {missing[:8]}"
             )
-    elif present != listed:
-        errors.append(
-            "partial catalog sayings_present must match the saying files exactly "
-            f"(files {sorted(present)}, listed {sorted(listed)})"
-        )
+        for saying in sayings.values():
+            if saying.investigation.status is not InvestigationStatus.COMPLETE:
+                errors.append(
+                    f"{saying.unit_id}: complete catalog requires "
+                    "a completed investigation"
+                )
+            if (
+                not saying.investigation.corpora
+                or not saying.investigation.discovery_source
+            ):
+                errors.append(
+                    f"{saying.unit_id}: completed investigation needs "
+                    "corpora and a source"
+                )
+
+    def transmits(edition_id: str) -> set[str]:
+        edition = editions.get(edition_id)
+        listed_ids = set(edition.work_ids) if isinstance(edition, Edition) else set()
+        return listed_ids | memberships.get(edition_id, set())
+
+    repo = _repo_root()
+    spans = known_span_ids(repo)
+    from zetodos_thomas.ingest.manifests import load_all_manifests
+
+    manifests = {
+        item.id: item for item in load_all_manifests(repo / "data" / "manifests")
+    }
+    seen_xrefs: dict[str, int] = {}
+    seen_links: dict[str, str] = {}
+    seen_variants: dict[str, str] = {}
 
     for edition in editions.values():
         assert isinstance(edition, Edition)
-        for work_id in edition.work_ids:
+        for work_id in transmits(edition.edition_id):
             if work_id not in works:
                 errors.append(
                     f"edition {edition.edition_id} transmits unknown {work_id}"
                 )
+        if edition.source_id is None:
+            continue
+        source = manifests.get(edition.source_id)
+        if source is None:
+            owned = False
+            for span_id in spans:
+                try:
+                    parsed = parse_span_id(span_id)
+                except ValueError:
+                    continue
+                if parsed.source_id == edition.source_id:
+                    owned = True
+                    break
+            if not owned:
+                errors.append(
+                    f"edition {edition.edition_id}: source {edition.source_id} "
+                    "is not a pinned manifest or a minted alignment span"
+                )
+        elif edition.version and (
+            edition.version not in source.version
+            and source.version not in edition.version
+        ):
+            errors.append(
+                f"edition {edition.edition_id}: version {edition.version} "
+                f"does not match manifest {source.version}"
+            )
+        elif not edition.version:
+            errors.append(
+                f"edition {edition.edition_id}: pinned source needs a version"
+            )
 
     for item in testimonia.values():
         assert isinstance(item, Testimonium)
@@ -835,8 +1071,40 @@ def audit_catalog(root: Path) -> AttestationCatalog:
         if item.edition_id not in editions:
             errors.append(f"testimonium {item.testimonia_id} edition is unknown")
 
+    xref_home: dict[str, SayingFile] = {}
     for saying in sayings.values():
+        covered: list[tuple[CrossReference, tuple[str, int, int]]] = []
         for row in saying.cross_references:
+            previous = seen_xrefs.get(row.xref_id)
+            if previous is not None:
+                errors.append(
+                    f"duplicate xref_id {row.xref_id} in thomas.{previous} "
+                    f"and {saying.unit_id}"
+                )
+            seen_xrefs[row.xref_id] = saying.saying
+            xref_home[row.xref_id] = saying
+            for link in row.links:
+                other = seen_links.get(link.link_id)
+                if other is not None:
+                    errors.append(
+                        f"duplicate link_id {link.link_id} on {other} and {row.xref_id}"
+                    )
+                seen_links[link.link_id] = row.xref_id
+            for variant in row.variants:
+                other = seen_variants.get(variant.variant_id)
+                if other is not None:
+                    errors.append(
+                        f"duplicate variant_id {variant.variant_id} "
+                        f"on {other} and {row.xref_id}"
+                    )
+                seen_variants[variant.variant_id] = row.xref_id
+            for locator in row.locators:
+                key_problem = _locator_key_problem(locator)
+                if key_problem is not None:
+                    errors.append(f"{row.xref_id}: {key_problem}")
+                parsed_range = _verse_range(locator.normalized_key)
+                if parsed_range is not None:
+                    covered.append((row, parsed_range))
             if row.work_id not in works:
                 errors.append(f"{row.xref_id}: unknown work {row.work_id}")
                 continue
@@ -844,6 +1112,13 @@ def audit_catalog(root: Path) -> AttestationCatalog:
                 errors.append(f"{row.xref_id}: unknown carrier {row.carrier_work_id}")
                 continue
             if row.edition_id is None:
+                if (
+                    row.verification is VerificationStatus.SECONDARY_ONLY
+                    and not row.discovery_locator
+                ):
+                    errors.append(
+                        f"{row.xref_id}: unknown edition needs discovery_locator"
+                    )
                 continue
             edition = editions.get(row.edition_id)
             if edition is None:
@@ -851,37 +1126,70 @@ def audit_catalog(root: Path) -> AttestationCatalog:
                 continue
             assert isinstance(edition, Edition)
             extant_id = row.carrier_work_id or row.work_id
-            if extant_id not in edition.work_ids:
+            if extant_id not in transmits(edition.edition_id):
                 errors.append(
                     f"{row.xref_id}: edition {edition.edition_id} "
                     f"does not transmit {extant_id}"
                 )
-            if (
-                row.verification is VerificationStatus.SECONDARY_ONLY
-                and not edition.bibliographic_locator
+            if row.verification is VerificationStatus.SECONDARY_ONLY and not (
+                edition.bibliographic_locator or row.discovery_locator
             ):
                 errors.append(
-                    f"{row.xref_id}: secondary_only edition needs "
-                    "a bibliographic locator"
+                    f"{row.xref_id}: secondary_only needs a bibliographic locator"
                 )
+            if row.verification is VerificationStatus.PRIMARY_VERIFIED and not (
+                edition.source_id or edition.bibliographic_locator
+            ):
+                errors.append(
+                    f"{row.xref_id}: primary_verified needs a pinned source "
+                    "or a bibliographic locator"
+                )
+            for locator in row.locators:
+                if locator.source_id and locator.source_id != edition.source_id:
+                    errors.append(
+                        f"{row.xref_id}: locator source {locator.source_id} "
+                        f"does not match edition {edition.source_id}"
+                    )
             extant = works[extant_id]
             assert isinstance(extant, Work)
-            problem = _qualifies(row.greek_evidence_role, edition, extant)
+            problem = _qualifies(row.greek_evidence_role, edition, extant, row.links)
             if problem is not None:
                 errors.append(f"{row.xref_id}: {problem}")
             for variant in row.variants:
                 variant_edition = editions.get(variant.edition_id)
                 if variant_edition is None:
                     errors.append(f"{variant.variant_id}: unknown edition")
+                    continue
+                if row.work_id not in transmits(variant.edition_id):
+                    errors.append(
+                        f"{variant.variant_id}: edition does not transmit {row.work_id}"
+                    )
+        for index, (row, span) in enumerate(covered):
+            if row.passage_distinction:
+                continue
+            for other, other_span in covered[index + 1 :]:
+                if other.passage_distinction:
+                    continue
+                if (
+                    row.work_id != other.work_id
+                    or row.carrier_work_id != other.carrier_work_id
+                ):
+                    continue
+                if _ranges_overlap(span, other_span):
+                    errors.append(
+                        f"{saying.unit_id}: overlapping passages {row.xref_id} "
+                        f"and {other.xref_id} need passage_distinction"
+                    )
 
     for item in evidence.values():
         assert isinstance(item, ApprovedEvidence)
+        home = xref_home.get(item.xref_id)
         located = None
-        for saying in sayings.values():
-            for row in saying.cross_references:
+        if home is not None:
+            for row in home.cross_references:
                 if row.xref_id == item.xref_id:
                     located = row
-        if located is None:
+        if home is None or located is None:
             errors.append(f"evidence {item.evidence_id} xref {item.xref_id} is missing")
             continue
         if located.greek_evidence_role is not item.role:
@@ -892,12 +1200,18 @@ def audit_catalog(root: Path) -> AttestationCatalog:
             errors.append(
                 f"evidence {item.evidence_id} requires a primary_verified reference"
             )
+        edition = editions.get(located.edition_id or "")
         by_id = {link.link_id: link for link in located.links}
         for link_id in item.link_ids:
             link = by_id.get(link_id)
             if link is None:
                 errors.append(f"evidence {item.evidence_id} missing link {link_id}")
                 continue
+            if link.alignment in {AlignmentKind.ADDITION, AlignmentKind.OMISSION}:
+                errors.append(
+                    f"evidence {item.evidence_id} link {link_id} "
+                    "addition or omission is not positive wording support"
+                )
             if link.resolution is not Resolution.SPAN:
                 errors.append(
                     f"evidence {item.evidence_id} link {link_id} is not span-resolved"
@@ -914,6 +1228,20 @@ def audit_catalog(root: Path) -> AttestationCatalog:
                 errors.append(
                     f"evidence {item.evidence_id} link {link_id} is a restoration"
                 )
+            if not link.coptic_span_ids or not link.witness_span_ids:
+                errors.append(
+                    f"evidence {item.evidence_id} link {link_id} "
+                    "needs both a Coptic span and a witness span"
+                )
+            _reject_unreal_spans(
+                errors,
+                evidence_id=item.evidence_id,
+                link=link,
+                saying=home,
+                edition=edition if isinstance(edition, Edition) else None,
+                locators=located.locators,
+                spans=spans,
+            )
 
     if errors:
         raise ValueError("\n".join(errors))
@@ -935,6 +1263,7 @@ def audit_catalog(root: Path) -> AttestationCatalog:
             for key, value in testimonia.items()
             if isinstance(value, Testimonium)
         },
+        memberships=memberships,
     )
 
 
@@ -1003,21 +1332,32 @@ def export_tables(
                 "source_id": edition.source_id,
                 "license": edition.license,
                 "bibliographic_locator": edition.bibliographic_locator,
-                "work_ids": " ".join(edition.work_ids),
+                "url": edition.url,
+                "work_ids": " ".join(
+                    sorted(
+                        set(edition.work_ids)
+                        | catalog.memberships.get(edition.edition_id, set())
+                    )
+                ),
             }
         )
     sayings: list[dict[str, str | int | None]] = []
     references: list[dict[str, str | int | None]] = []
     locators: list[dict[str, str | int | None]] = []
+    divisions: list[dict[str, str | int | None]] = []
     links: list[dict[str, str | int | None]] = []
     variants: list[dict[str, str | int | None]] = []
+    doublets: list[dict[str, str | int | None]] = []
     for saying in catalog.sayings.values():
         sayings.append(
             {
                 "unit_id": saying.unit_id,
                 "saying": saying.saying,
                 "kind": saying.kind.value,
+                "title": saying.title,
+                "summary": saying.summary,
                 "investigation": saying.investigation.status.value,
+                "investigation_notes": saying.investigation.notes,
                 "reference_count": len(saying.cross_references),
                 "search_text": " ".join(
                     part
@@ -1030,6 +1370,8 @@ def export_tables(
                 ),
             }
         )
+        for doublet in saying.internal_doublets:
+            doublets.append({"unit_id": saying.unit_id, "doublet_unit_id": doublet})
         for row in saying.cross_references:
             references.append(
                 {
@@ -1041,9 +1383,17 @@ def export_tables(
                     "edition_id": row.edition_id,
                     "display_citation": row.display_citation,
                     "verification": row.verification.value,
+                    "provenance": row.provenance,
                     "relationship": row.relationship.value,
                     "overlap": row.overlap.value,
+                    "verbal_agreement": row.verbal_agreement.value,
+                    "agreement_basis": row.agreement_basis.value,
                     "confidence": row.confidence.value,
+                    "confidence_reason": row.confidence_reason,
+                    "dependence_basis": row.dependence_basis,
+                    "discovery_source": row.discovery_source,
+                    "discovery_locator": row.discovery_locator,
+                    "notes": row.notes,
                     "attribution": row.attribution.value,
                     "reception": row.reception.value,
                     "reader_tier": row.reader_tier.value,
@@ -1069,6 +1419,15 @@ def export_tables(
                         "span_ids": " ".join(locator.span_ids),
                     }
                 )
+                for division in locator.divisions:
+                    divisions.append(
+                        {
+                            "xref_id": row.xref_id,
+                            "normalized_key": locator.normalized_key,
+                            "name": division.name,
+                            "value": division.value,
+                        }
+                    )
             for link in row.links:
                 links.append(
                     {
@@ -1078,6 +1437,15 @@ def export_tables(
                         "clause_scope": link.clause_scope.value,
                         "alignment": link.alignment.value,
                         "preservation": link.preservation.value,
+                        "verbal_agreement": link.verbal_agreement.value,
+                        "agreement_basis": link.agreement_basis.value,
+                        "wording_difference": link.wording_difference,
+                        "coptic_unit_id": link.coptic_unit_id,
+                        "witness_unit_id": link.witness_unit_id,
+                        "coptic_span_ids": " ".join(link.coptic_span_ids),
+                        "witness_span_ids": " ".join(link.witness_span_ids),
+                        "excerpt": link.excerpt,
+                        "excerpt_license": link.excerpt_license,
                         "editorial_validation": link.editorial_validation.value,
                     }
                 )
@@ -1089,6 +1457,7 @@ def export_tables(
                         "edition_id": variant.edition_id,
                         "normalized_key": variant.normalized_key,
                         "status": variant.status.value,
+                        "note": variant.note,
                     }
                 )
     evidence_rows: list[dict[str, str | int | None]] = []
@@ -1100,17 +1469,39 @@ def export_tables(
                 "role": item.role.value,
                 "wording_support": item.wording_support.value,
                 "link_ids": " ".join(item.link_ids),
+                "rationale": item.rationale,
             }
         )
+    testimonia_rows: list[dict[str, str | int | None]] = [
+        {
+            "testimonia_id": item.testimonia_id,
+            "work_id": item.work_id,
+            "edition_id": item.edition_id,
+            "display_citation": item.display_citation,
+            "normalized_key": item.normalized_key,
+            "discovery_source": item.discovery_source,
+            "notes": item.notes,
+        }
+        for item in catalog.testimonia.values()
+    ]
+    membership_rows: list[dict[str, str | int | None]] = [
+        {"edition_id": edition_id, "work_id": work_id}
+        for edition_id, work_ids in catalog.memberships.items()
+        for work_id in sorted(work_ids)
+    ]
     return {
         "works": works,
         "editions": editions,
+        "memberships": membership_rows,
         "sayings": sayings,
+        "doublets": doublets,
         "cross_references": references,
         "locators": locators,
+        "divisions": divisions,
         "links": links,
         "variants": variants,
         "evidence": evidence_rows,
+        "testimonia": testimonia_rows,
     }
 
 
@@ -1128,17 +1519,42 @@ def join_evidence(
         saying, row = by_xref[item.xref_id]
         edition = catalog.editions[row.edition_id or ""]
         work = catalog.works[row.work_id]
-        joined.append(
-            {
-                "evidence_id": item.evidence_id,
-                "xref_id": row.xref_id,
-                "saying": saying.saying,
-                "work_id": work.work_id,
-                "work_category": work.category.value,
-                "edition_id": edition.edition_id,
-                "language": edition.language.value,
-                "text_form": edition.text_form.value,
-                "role": _cell(item.role),
-            }
-        )
+        approved = [link for link in row.links if link.link_id in item.link_ids]
+        for link in approved:
+            joined.append(
+                {
+                    "evidence_id": item.evidence_id,
+                    "xref_id": row.xref_id,
+                    "saying": saying.saying,
+                    "work_id": work.work_id,
+                    "work_category": work.category.value,
+                    "edition_id": edition.edition_id,
+                    "language": edition.language.value,
+                    "text_form": edition.text_form.value,
+                    "role": _cell(item.role),
+                    "link_id": link.link_id,
+                    "clause_scope": link.clause_scope.value,
+                    "coptic_span_ids": " ".join(link.coptic_span_ids),
+                    "witness_span_ids": " ".join(link.witness_span_ids),
+                    "wording_difference": link.wording_difference,
+                    "provenance": row.provenance,
+                }
+            )
     return joined
+
+
+def reader_record(
+    tables: dict[str, list[dict[str, str | int | None]]],
+    xref_id: str,
+) -> dict[str, Any]:
+    """Rebuild one reader-facing reference from exported tables alone."""
+    reference = next(
+        row for row in tables["cross_references"] if row["xref_id"] == xref_id
+    )
+    return {
+        "reference": reference,
+        "locators": [row for row in tables["locators"] if row["xref_id"] == xref_id],
+        "divisions": [row for row in tables["divisions"] if row["xref_id"] == xref_id],
+        "links": [row for row in tables["links"] if row["xref_id"] == xref_id],
+        "variants": [row for row in tables["variants"] if row["xref_id"] == xref_id],
+    }
