@@ -269,7 +269,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-77-john-1-3",
@@ -338,7 +338,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-77-col-1-16",
@@ -352,7 +352,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.77",
-          "witness_unit_id": "colossians.1.16",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

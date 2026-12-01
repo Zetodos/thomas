@@ -453,7 +453,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-71-mark-13-1",
@@ -467,7 +467,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.71",
-          "witness_unit_id": "mark.13.1",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -522,7 +522,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-71-matt-24-1",
@@ -536,7 +536,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.71",
-          "witness_unit_id": "matthew.24.1",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -591,7 +591,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-71-luke-21-5",
@@ -605,7 +605,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.71",
-          "witness_unit_id": "luke.21.5",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -729,7 +729,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "P",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-71-barnabas-16-2",

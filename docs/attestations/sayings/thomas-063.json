@@ -77,7 +77,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.63",
-          "witness_unit_id": "luke.12.16",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -146,7 +146,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.63",
-          "witness_unit_id": "sirach.11.18",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -201,7 +201,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-63-james-4-13",
@@ -215,7 +215,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.63",
-          "witness_unit_id": "james.4.13",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

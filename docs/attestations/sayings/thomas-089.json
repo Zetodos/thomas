@@ -76,7 +76,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.89",
-          "witness_unit_id": "luke.11.39",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -145,7 +145,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.89",
-          "witness_unit_id": "matthew.23.25",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -196,7 +196,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-89-mark-7-18",
@@ -261,7 +261,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-89-matt-15-17",

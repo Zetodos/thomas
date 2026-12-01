@@ -76,7 +76,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.76",
-          "witness_unit_id": "matthew.13.45",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -145,7 +145,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.76",
-          "witness_unit_id": "matthew.6.19",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

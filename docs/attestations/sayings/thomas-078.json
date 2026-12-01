@@ -82,7 +82,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.78",
-          "witness_unit_id": "matthew.11.7",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -151,7 +151,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.78",
-          "witness_unit_id": "luke.7.24",
+          "witness_unit_id": null,
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -202,7 +202,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-78-mark-1-6",
@@ -267,7 +267,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "N",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-78-matt-3-4",

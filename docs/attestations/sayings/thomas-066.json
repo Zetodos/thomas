@@ -40,12 +40,12 @@
       "edition_id": "swete-lxx",
       "locators": [
         {
-          "normalized_key": "118.22",
+          "normalized_key": "117.22",
           "display": "Psalm 118:22 (Septuagint 117:22)",
           "divisions": [
             {
               "name": "chapter",
-              "value": "118"
+              "value": "117"
             },
             {
               "name": "verse",
@@ -53,7 +53,7 @@
             }
           ],
           "source_id": "swete-lxx",
-          "unit_id": "psalms.118.22",
+          "unit_id": "psalms.117.22",
           "span_ids": []
         }
       ],
@@ -85,7 +85,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": "psalms.118.22",
+          "witness_unit_id": "psalms.117.22",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -95,7 +95,7 @@
       "discovery_locator": "commentary on saying 66",
       "passage_distinction": "",
       "variants": [],
-      "notes": ""
+      "notes": "Hebrew 118:22 is the display alias. The Swete text uses 117:22."
     },
     {
       "xref_id": "xref.thomas-66-mark-12-10",

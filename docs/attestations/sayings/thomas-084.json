@@ -131,7 +131,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "P",
+      "greek_evidence_role": "none",
       "links": [
         {
           "link_id": "link.thomas-84-philo-opif-134",
