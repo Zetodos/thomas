@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "origen-joshua-english",
+  "title": "Origen, Homilies on Joshua, public English",
+  "work_ids": [
+    "origen-joshua-homilies"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "english",
+  "text_form": "translation",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Public English of Joshua homily 4.3 (intertextual.bible). Sources Chretiennes 71 was not re-read.",
+  "url": "",
+  "notes": "Latin homily in an English report. The kingdom clause is absent. Not a Greek text."
+}

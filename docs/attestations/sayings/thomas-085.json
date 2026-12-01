@@ -1,0 +1,233 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.85",
+  "saying": 85,
+  "kind": "logion",
+  "title": "Adam",
+  "summary": "Adam came from a great power and a great wealth and was not worthy of you. The damaged second clause is not printed as a restoration. No quotation was found.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "morphgnt-sblgnt",
+      "swete-lxx",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Thematic only. Not close verbal evidence. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-85-rev-5-12",
+      "summary": "Revelation 5:12 ascribes wealth and power to the lamb.",
+      "reason_excluded": "Not this sentence about Adam."
+    },
+    {
+      "note_id": "note.thomas-85-silvanus",
+      "summary": "Teachings of Silvanus has been cited for a great power and a great glory.",
+      "reason_excluded": "No page and line were verified, and the sentence is not about Adam."
+    },
+    {
+      "note_id": "note.thomas-85-gen-2-7",
+      "summary": "Genesis 2:7 was set aside.",
+      "reason_excluded": "Formed from the earth. No great power and no great wealth."
+    },
+    {
+      "note_id": "note.thomas-85-gen-3-19",
+      "summary": "Genesis 3:19 was set aside.",
+      "reason_excluded": "Return to dust. Not this sentence."
+    },
+    {
+      "note_id": "note.thomas-85-barnabas-6-9",
+      "summary": "Barnabas 6:9 was set aside.",
+      "reason_excluded": "Adam formed from the earth. Read in the pinned Greek text. Not the power and wealth contrast."
+    },
+    {
+      "note_id": "note.thomas-85-rom-5-12",
+      "summary": "Romans 5:12 was set aside.",
+      "reason_excluded": "Death through Adam. No power and wealth contrast."
+    },
+    {
+      "note_id": "note.thomas-85-rom-5-14",
+      "summary": "Romans 5:14 was set aside.",
+      "reason_excluded": "Death reigned from Adam. Not this sentence."
+    },
+    {
+      "note_id": "note.thomas-85-1cor-15-22",
+      "summary": "1 Corinthians 15:22 was set aside.",
+      "reason_excluded": "In Adam all die. Not this sentence."
+    },
+    {
+      "note_id": "note.thomas-85-1cor-15-45",
+      "summary": "1 Corinthians 15:45 was set aside.",
+      "reason_excluded": "Adam became a living soul. Not this sentence."
+    },
+    {
+      "note_id": "note.thomas-85-heb-2-9",
+      "summary": "Hebrews 2:9 was set aside.",
+      "reason_excluded": "Jesus tasted death. A contact only if Thomas's damaged clause is restored."
+    },
+    {
+      "note_id": "note.thomas-85-john-8-52",
+      "summary": "John 8:52 was set aside.",
+      "reason_excluded": "Will not taste death. Only if the damaged clause is restored."
+    },
+    {
+      "note_id": "note.thomas-85-irenaeus-1-5-2",
+      "summary": "Irenaeus, Against Heresies 1.5.2 was set aside.",
+      "reason_excluded": "A Valentinian creator. Not Adam's power and wealth."
+    },
+    {
+      "note_id": "note.thomas-85-irenaeus-1-28-1",
+      "summary": "Irenaeus, Against Heresies 1.28.1 was set aside.",
+      "reason_excluded": "Tatian's view of Adam, as reported. Not this sentence."
+    },
+    {
+      "note_id": "note.thomas-85-irenaeus-3-23-8",
+      "summary": "Irenaeus, Against Heresies 3.23.8 was set aside.",
+      "reason_excluded": "Irenaeus's defense of Adam. Not this sentence."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-85-irenaeus-1-24-1",
+      "display_rank": 0,
+      "work_id": "irenaeus-against-heresies",
+      "carrier_work_id": null,
+      "edition_id": "irenaeus-ah-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "1.24.1",
+          "display": "Irenaeus, Against Heresies 1.24.1",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "1"
+            },
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "section",
+              "value": "1"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Irenaeus, Against Heresies 1.24.1",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "In the account of Saturninus, the first human receives a spark from the Power.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-85-irenaeus-1-24-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not a quotation of this sentence. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.85",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 85",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-85-hippolytus-5-7-6",
+      "display_rank": 1,
+      "work_id": "hippolytus-refutatio",
+      "carrier_work_id": null,
+      "edition_id": "hippolytus-refutatio-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "5.7.6",
+          "display": "Hippolytus, Refutation 5.7.6",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "5"
+            },
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "section",
+              "value": "6"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Hippolytus, Refutation 5.7.6",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "In the Naassene report, Adam is enlivened by many powers.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-85-hippolytus-5-7-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Powers is the contact. Not close verbal evidence. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.85",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 85",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

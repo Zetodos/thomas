@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "gospel-of-the-savior-emmel",
+  "title": "Gospel of the Savior, Emmel",
+  "work_ids": [
+    "gospel-of-the-savior"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "coptic",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Emmel, Harvard Theological Review 95 (2002), saying 71. Not re-read.",
+  "url": "",
+  "notes": "The second clause has life, not kingdom."
+}

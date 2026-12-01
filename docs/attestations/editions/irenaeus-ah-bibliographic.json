@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "irenaeus-ah-bibliographic",
+  "title": "Irenaeus, Against Heresies",
+  "work_ids": [
+    "irenaeus-against-heresies"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "latin",
+  "text_form": "translation",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Irenaeus, Against Heresies, by book and chapter. Not re-read.",
+  "url": "",
+  "notes": "The complete work survives in Latin."
+}

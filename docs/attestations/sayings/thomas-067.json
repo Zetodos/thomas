@@ -1,0 +1,321 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.67",
+  "saying": 67,
+  "kind": "logion",
+  "title": "Knowing the All",
+  "summary": "Whoever knows the All but falls short in one respect falls short entirely. The unemended sense is followed. No early quotation was found.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "morphgnt-sblgnt",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Thematic only. Not close verbal evidence. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-67-mark-8-36",
+      "summary": "Mark 8:36 was set aside.",
+      "reason_excluded": "Gaining the world is a different sentence, without knowing the All."
+    },
+    {
+      "note_id": "note.thomas-67-matt-16-26",
+      "summary": "Matthew 16:26 was set aside.",
+      "reason_excluded": "The same whole-world sentence as Mark 8:36."
+    },
+    {
+      "note_id": "note.thomas-67-luke-9-25",
+      "summary": "Luke 9:25 was set aside.",
+      "reason_excluded": "The same whole-world sentence as Mark 8:36."
+    },
+    {
+      "note_id": "note.thomas-67-didache-6-2",
+      "summary": "Didache 6:2 was set aside.",
+      "reason_excluded": "A different yoke sentence. Read in the pinned Greek text and set aside."
+    },
+    {
+      "note_id": "note.thomas-67-james-2-10",
+      "summary": "James 2:10 was set aside after the verse was located.",
+      "reason_excluded": "Failure in one point of the law. Not knowing the All."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-67-mark-10-21",
+      "display_rank": 0,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.21",
+          "display": "Mark 10:21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.10.21",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 10:21",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "One thing is still lacking after the commandments.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-67-mark-10-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not knowledge of the All. Not close verbal evidence. No early quotation of this sentence was found.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.67",
+          "witness_unit_id": "mark.10.21",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 67",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-67-matt-19-20",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "19.20-21",
+          "display": "Matthew 19:20-21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "19"
+            },
+            {
+              "name": "verse_from",
+              "value": "20"
+            },
+            {
+              "name": "verse_to",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 19:20-21",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The same all and one thing.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-67-matt-19-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not knowledge of the All.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.67",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 67",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-67-luke-18-21",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "18.21-22",
+          "display": "Luke 18:21-22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse_from",
+              "value": "21"
+            },
+            {
+              "name": "verse_to",
+              "value": "22"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 18:21-22",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The same all and one thing.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-67-luke-18-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not knowledge of the All.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.67",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 67",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-67-book-of-thomas-138",
+      "display_rank": 3,
+      "work_id": "book-of-thomas-the-contender",
+      "carrier_work_id": null,
+      "edition_id": "nag-hammadi-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "138.15-18",
+          "display": "Book of Thomas the Contender, NHC II 138,15-18",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "138"
+            },
+            {
+              "name": "line_from",
+              "value": "15"
+            },
+            {
+              "name": "line_to",
+              "value": "18"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Book of Thomas the Contender, NHC II 138,15-18",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Whoever has not known himself has known nothing.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-67-book-of-thomas-138",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "A different book. The direction is reversed. Not close verbal evidence. Not re-collated.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.67",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 67",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

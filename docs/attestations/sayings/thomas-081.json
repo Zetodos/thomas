@@ -1,0 +1,180 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.81",
+  "saying": 81,
+  "kind": "logion",
+  "title": "Wealth and rule",
+  "summary": "Whoever has become rich should reign, and whoever has power should renounce it.",
+  "dewey_miller_section": "473",
+  "internal_doublets": [
+    "thomas.110"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Partial: 1 Corinthians 4:8 and the Dialogue of the Savior. Saying 110 is internal. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-81-mark-10-23",
+      "summary": "Mark 10:23 was set aside.",
+      "reason_excluded": "How hard it is for a rich person to enter the kingdom. The opposite mood."
+    },
+    {
+      "note_id": "note.thomas-81-matt-19-23",
+      "summary": "Matthew 19:23 was set aside.",
+      "reason_excluded": "The same hard-for-the-rich saying."
+    },
+    {
+      "note_id": "note.thomas-81-luke-18-24",
+      "summary": "Luke 18:24 was set aside.",
+      "reason_excluded": "The same hard-for-the-rich saying."
+    },
+    {
+      "note_id": "note.thomas-81-plotinus-1-4-14",
+      "summary": "Plotinus, Ennead 1.4.14 was set aside.",
+      "reason_excluded": "A sage who would lay rulership aside. Not a saying of Jesus."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-81-1cor-4-8",
+      "display_rank": 0,
+      "work_id": "1corinthians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.8",
+          "display": "1 Corinthians 4:8",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "8"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1corinthians.4.8",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Corinthians 4:8",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Already you are rich, already you reign.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-81-1cor-4-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Paul is sarcastic. Thomas is an imperative. One reading of Thomas, not the only one.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.81",
+          "witness_unit_id": "1corinthians.4.8",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 81",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-81-dialogue-19",
+      "display_rank": 1,
+      "work_id": "dialogue-of-the-savior",
+      "carrier_work_id": null,
+      "edition_id": "nag-hammadi-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "19.13-14",
+          "display": "Dialogue of the Savior, NHC III 19,13-14",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "19"
+            },
+            {
+              "name": "line_from",
+              "value": "13"
+            },
+            {
+              "name": "line_to",
+              "value": "14"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Dialogue of the Savior, NHC III 19,13-14",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "The one who has power should renounce it and repent.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-81-dialogue-19",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "The line was not re-collated. The public sense has the renunciation and does not have become rich and reign.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.81",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 81",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

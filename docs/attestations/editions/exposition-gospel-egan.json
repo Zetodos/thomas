@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "exposition-gospel-egan",
+  "title": "Exposition of the Gospel, Egan",
+  "work_ids": [
+    "exposition-of-the-gospel"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "other",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Egan, CSCO, Exposition of the Gospel 83. Not re-read.",
+  "url": "",
+  "notes": "Armenian. The Syriac original is lost. Authorship is disputed. The second clause has life, not kingdom."
+}

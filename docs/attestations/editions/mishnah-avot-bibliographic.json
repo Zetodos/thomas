@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "mishnah-avot-bibliographic",
+  "title": "Mishnah Avot",
+  "work_ids": [
+    "mishnah-avot"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "other",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Mishnah Avot 2:15 (also numbered 2:19 or 2:20). Not re-read.",
+  "url": "",
+  "notes": "Hebrew. Not a saying of Jesus."
+}
