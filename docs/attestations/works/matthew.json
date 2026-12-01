@@ -1,9 +1,11 @@
 {
   "schema_version": "2",
   "work_id": "matthew",
-  "title": "Gospel of Matthew",
+  "title": "Matthew",
   "author": null,
   "category": "new_testament",
-  "date_label": "first century",
-  "notes": "Registered for the saying 31-60 candidate catalog. No edition is attached, and no Greek evidence role is claimed."
+  "date_earliest": null,
+  "date_latest": null,
+  "date_label": "late first century",
+  "notes": "Gospel of Matthew in the Greek New Testament. The pinned text does not name an author."
 }
