@@ -23,6 +23,21 @@
       "note_id": "note.thomas-036-epictetus",
       "summary": "Epictetus, Discourses 1.14.3, is sometimes compared with worry about the body.",
       "reason_excluded": "The pinned Epictetus files are gnomologia, not the Discourses. The lead was not checked and is not a reference."
+    },
+    {
+      "note_id": "note.thomas-036-poxy-5575-recto-1",
+      "summary": "P.Oxy. LXXXVII 5575 recto line 1 is a death-verb scrap.",
+      "reason_excluded": "Saying 63, not saying 36. Letters before the verb are lost and the start is bracketed. The readable ending is the death verb. The rich man is not in the editors' text. Coordinated with the saying 61-90 check."
+    },
+    {
+      "note_id": "note.thomas-036-poxy-5575-recto-fast",
+      "summary": "P.Oxy. LXXXVII 5575 recto carries a fast-from-the-world cluster.",
+      "reason_excluded": "Saying 27, not saying 36. Mattison's rendering brackets unless, the world, and the kingdom supplement. Those are restorations. The cluster is on the recto, not the verso."
+    },
+    {
+      "note_id": "note.thomas-036-poxy-5575-recto-3",
+      "summary": "P.Oxy. LXXXVII 5575 recto line 3 is the eat clause.",
+      "reason_excluded": "Cate reports preserved letters there for what you will eat. That is Matthew and Luke, not the Coptic clothing saying."
     }
   ],
   "cross_references": [
@@ -311,7 +326,7 @@
       "reader_display": true,
       "greek_evidence_role": "none",
       "variants": [],
-      "notes": "",
+      "notes": "Codex Sinaiticus, London BL Add. MS 43725, scribe A, first hand at Matthew 6:28, is a variant of this Matthew verse, not another work. Skeat's ultraviolet reading reported carding and spinning rather than growing. Jongkind discusses the erasure. 2009 images show erasure traces, not recoverable letters. Reported erased reading, not ink preserved now, and not a restoration of Thomas.",
       "links": [
         {
           "link_id": "link.thomas-036-matt-6-28",
@@ -643,35 +658,39 @@
       ]
     },
     {
-      "xref_id": "xref.thomas-036-poxy-5575-recto",
+      "xref_id": "xref.thomas-036-poxy-5575-recto-4",
       "display_rank": 10,
       "work_id": "poxy-5575",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "poxy-5575-op87",
       "locators": [
         {
-          "display": "P.Oxy. LXXXVII 5575, recto",
-          "normalized_key": "recto",
+          "display": "P.Oxy. LXXXVII 5575, recto line 4",
+          "normalized_key": "recto-4",
           "divisions": [
             {
-              "name": "locator",
+              "name": "side",
               "value": "recto"
+            },
+            {
+              "name": "line",
+              "value": "4"
             }
           ]
         }
       ],
-      "display_citation": "P.Oxy. LXXXVII 5575, recto",
-      "passage_distinction": "",
+      "display_citation": "P.Oxy. LXXXVII 5575, recto line 4",
+      "passage_distinction": "body clause; not recto line 1 and not the fast cluster",
       "verification": "secondary_only",
       "provenance": "",
-      "discovery_source": "The Oxyrhynchus Papyri 87 (2023), pp. 6-14",
-      "discovery_locator": "P.Oxy. LXXXVII 5575 recto",
+      "discovery_source": "Cate, ETC comment 13 Sept 2023; Mattison",
+      "discovery_locator": "recto line 4; editors' transcription p. 9 not re-opened",
       "relationship": "allusion",
       "overlap": "partial",
       "verbal_agreement": "limited",
       "agreement_basis": "unknown",
       "confidence": "disputed",
-      "confidence_reason": "The edition's lilies and worry overlap is largely restored. Preserved letters and restorations are separate links. This is not a Thomas manuscript, and it is not Coptic.",
+      "confidence_reason": "Recto line 4 preserves the body clause, which meets the Coptic worry about what you will wear. Cate reports those letters. Recto line 3 is the eat clause and is not this Coptic saying. The EES page was not opened.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
@@ -679,35 +698,20 @@
       "reader_display": true,
       "greek_evidence_role": "none",
       "variants": [],
-      "notes": "",
+      "notes": "Not a Thomas manuscript. The opening 'do not be anxious' is bracketed in Mattison's rendering.",
       "links": [
         {
-          "link_id": "link.thomas-036-poxy-5575-recto-restored",
-          "resolution": "unresolved",
-          "clause_scope": "greek_thomas_only",
-          "coptic_unit_id": null,
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "restoration",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Overlap with lilies and worry is largely restored in the edition. Do not treat restorations as preserved wording.",
-          "excerpt": "",
-          "excerpt_license": ""
-        },
-        {
-          "link_id": "link.thomas-036-poxy-5575-recto-preserved",
-          "resolution": "unresolved",
-          "clause_scope": "greek_thomas_only",
-          "coptic_unit_id": null,
+          "link_id": "link.thomas-036-poxy-5575-recto-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.36",
           "coptic_span_ids": [],
           "witness_unit_id": null,
           "witness_span_ids": [],
           "alignment": "match",
           "preservation": "surviving_letters",
           "editorial_validation": "unvalidated",
-          "wording_difference": "Only the letters the edition marks as preserved count as surviving text. Those letters were not re-collated here.",
+          "wording_difference": "Recto line 4 preserves the body clause, which meets the Coptic worry about what you will wear. Cate reports those letters. Recto line 3 is the eat clause and is not this Coptic saying. The EES page was not opened.",
           "excerpt": "",
           "excerpt_license": ""
         }
@@ -718,31 +722,39 @@
       "display_rank": 11,
       "work_id": "poxy-5575",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "poxy-5575-op87",
       "locators": [
         {
-          "display": "P.Oxy. LXXXVII 5575, verso",
-          "normalized_key": "verso",
+          "display": "P.Oxy. LXXXVII 5575, verso lines 11-16",
+          "normalized_key": "verso-11-16",
           "divisions": [
             {
-              "name": "locator",
+              "name": "side",
               "value": "verso"
+            },
+            {
+              "name": "line_from",
+              "value": "11"
+            },
+            {
+              "name": "line_to",
+              "value": "16"
             }
           ]
         }
       ],
-      "display_citation": "P.Oxy. LXXXVII 5575, verso",
-      "passage_distinction": "",
+      "display_citation": "P.Oxy. LXXXVII 5575, verso lines 11-16",
+      "passage_distinction": "lilies on the verso; not the recto",
       "verification": "secondary_only",
       "provenance": "",
-      "discovery_source": "The Oxyrhynchus Papyri 87 (2023), pp. 6-14",
-      "discovery_locator": "P.Oxy. LXXXVII 5575 verso",
+      "discovery_source": "Gurry synopsis; Cate, ETC comment 13 Sept 2023; Mattison",
+      "discovery_locator": "verso lines 11, 13, and 15; editors' transcription p. 9 not re-opened",
       "relationship": "allusion",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
       "agreement_basis": "unknown",
       "confidence": "disputed",
-      "confidence_reason": "The verso is edited separately. A restored fast-from-the-world clause matches saying 27, which is outside this Coptic saying, and a scrap may belong to saying 63.",
+      "confidence_reason": "Cate, on Gurry's 12 September 2023 synopsis, reports preserved letters on verso line 11 for the pronoun, verso line 13 for the Father clause, and verso line 15 for the seek clause. The EES page was not opened. No phrase is approved.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
@@ -750,10 +762,10 @@
       "reader_display": true,
       "greek_evidence_role": "none",
       "variants": [],
-      "notes": "",
+      "notes": "Not a Thomas manuscript. Lilies, Solomon, and the kingdom are Greek Thomas, not the Coptic saying.",
       "links": [
         {
-          "link_id": "link.thomas-036-poxy-5575-verso",
+          "link_id": "link.thomas-036-poxy-5575-verso-restored",
           "resolution": "unresolved",
           "clause_scope": "greek_thomas_only",
           "coptic_unit_id": null,
@@ -763,53 +775,12 @@
           "alignment": "match",
           "preservation": "restoration",
           "editorial_validation": "unvalidated",
-          "wording_difference": "The verso is edited separately. A restored fast-from-the-world clause matches saying 27, which is outside this Coptic saying, and a scrap may belong to saying 63.",
+          "wording_difference": "Verso lilies passage, Greek Thomas only, not the Coptic saying. Mattison's public-domain rendering of the editors' text brackets the lilies, how they grow, clothes, dries up, and the clothing and kingdom supplements. Brackets are not surviving letters.",
           "excerpt": "",
           "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-036-sinaiticus-matt-6-28",
-      "display_rank": 12,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
+        },
         {
-          "display": "Codex Sinaiticus, Matthew 6:28, first hand",
-          "normalized_key": "sinaiticus-6-28",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "sinaiticus-6-28"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Codex Sinaiticus, Matthew 6:28, first hand",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Skeat, ZNW 37 (1938); Jongkind, NovT 48 (2006)",
-      "discovery_locator": "London, BL Add. MS 43725, Matthew 6:28, scribe A, first hand",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "disputed",
-      "confidence_reason": "Skeat's ultraviolet reading reported carding and spinning rather than growing. Jongkind discusses the erasure. 2009 images show erasure traces, not recoverable letters. This is a report of an erased reading, not ink that is preserved now, and not a restoration of Thomas.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "Reported erased reading. Not now-preserved ink. Not a Thomas lacuna restoration.",
-      "links": [
-        {
-          "link_id": "link.thomas-036-sinaiticus-matt-6-28",
+          "link_id": "link.thomas-036-poxy-5575-verso-preserved",
           "resolution": "unresolved",
           "clause_scope": "greek_thomas_only",
           "coptic_unit_id": null,
@@ -817,9 +788,9 @@
           "witness_unit_id": null,
           "witness_span_ids": [],
           "alignment": "match",
-          "preservation": "not_applicable",
+          "preservation": "surviving_letters",
           "editorial_validation": "unvalidated",
-          "wording_difference": "Skeat's ultraviolet reading reported carding and spinning rather than growing. Jongkind discusses the erasure. 2009 images show erasure traces, not recoverable letters. This is a report of an erased reading, not ink that is preserved now, and not a restoration of Thomas.",
+          "wording_difference": "Cate, on Gurry's 12 September 2023 synopsis, reports preserved letters on verso line 11 for the pronoun, verso line 13 for the Father clause, and verso line 15 for the seek clause. The EES page was not opened. No phrase is approved.",
           "excerpt": "",
           "excerpt_license": ""
         }

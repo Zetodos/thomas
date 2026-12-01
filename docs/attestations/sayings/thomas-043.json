@@ -18,7 +18,18 @@
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
     "notes": "John 8:25 is the who-are-you question. The fruit sayings are the Synoptic tree-and-fruit lines. Diognetus 4.2 was read in the pinned text."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-043-matt-23-23",
+      "summary": "Matthew 23:23. You tithe herbs and neglect justice. A different charge about outward practice.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. You tithe herbs and neglect justice. A different charge about outward practice."
+    },
+    {
+      "note_id": "note.thomas-043-luke-11-42",
+      "summary": "Luke 11:42. You tithe herbs and neglect justice.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. You tithe herbs and neglect justice."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-043-john-8-25",
@@ -505,131 +516,11 @@
       ]
     },
     {
-      "xref_id": "xref.thomas-043-matt-23-23",
-      "display_rank": 8,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Matthew 23:23",
-          "normalized_key": "23.23",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "23"
-            },
-            {
-              "name": "verse",
-              "value": "23"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Matthew 23:23",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Matthew 23:23",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "You tithe herbs and neglect justice. A different charge about outward practice.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-043-matt-23-23",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.43",
-          "coptic_span_ids": [],
-          "witness_unit_id": "matthew.23.23",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "You tithe herbs and neglect justice. A different charge about outward practice.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-043-luke-11-42",
-      "display_rank": 9,
-      "work_id": "luke",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Luke 11:42",
-          "normalized_key": "11.42",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "11"
-            },
-            {
-              "name": "verse",
-              "value": "42"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Luke 11:42",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Luke 11:42",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "You tithe herbs and neglect justice.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-043-luke-11-42",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.43",
-          "coptic_span_ids": [],
-          "witness_unit_id": "luke.11.42",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "You tithe herbs and neglect justice.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
       "xref_id": "xref.thomas-043-diognetus-4-2",
-      "display_rank": 10,
+      "display_rank": 8,
       "work_id": "diognetus",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "display": "Diognetus 4.2",
@@ -648,8 +539,8 @@
       ],
       "display_citation": "Diognetus 4.2",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
       "discovery_source": "Open Apostolic Fathers, commit a07f920",
       "discovery_locator": "Diognetus 4.2",
       "relationship": "conceptual_parallel",
@@ -686,7 +577,7 @@
     },
     {
       "xref_id": "xref.thomas-043-philip-55",
-      "display_rank": 11,
+      "display_rank": 9,
       "work_id": "gospel-of-philip",
       "carrier_work_id": null,
       "edition_id": null,

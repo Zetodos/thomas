@@ -93,7 +93,7 @@
     {
       "xref_id": "xref.thomas-057-excerpta-53",
       "display_rank": 1,
-      "work_id": "clement-excerpta",
+      "work_id": "excerpta-ex-theodoto",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [
@@ -139,7 +139,7 @@
           "clause_scope": "coptic_present",
           "coptic_unit_id": "thomas.57",
           "coptic_span_ids": [],
-          "witness_unit_id": "clement-excerpta.53.1",
+          "witness_unit_id": "excerpta-ex-theodoto.53.1",
           "witness_span_ids": [],
           "alignment": "match",
           "preservation": "not_applicable",

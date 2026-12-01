@@ -16,193 +16,24 @@
       "first1k-philo"
     ],
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
-    "notes": "No shared parable was found. Luke 10:30-35 is a different Samaritan story. Gospel of Philip 73 is about eating a corpse, not this scene. Heracleon is uncertain."
+    "notes": "No displayed parallel. Luke 10:30-35 is a different Samaritan story. Gospel of Philip 73 and Heracleon fragment 12 stay as research notes."
   },
-  "research_notes": [],
-  "cross_references": [
+  "research_notes": [
     {
-      "xref_id": "xref.thomas-060-luke-10-30",
-      "display_rank": 0,
-      "work_id": "luke",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Luke 10:30-35",
-          "normalized_key": "10.30-35",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "10"
-            },
-            {
-              "name": "verse_from",
-              "value": "30"
-            },
-            {
-              "name": "verse_to",
-              "value": "35"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Luke 10:30-35",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Luke 10:30-35",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "probable",
-      "confidence_reason": "A different Samaritan story. A traveler is beaten, and a Samaritan cares for him. Not the lamb being carried to Judea, and not a parallel of this scene.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "Kept because both scenes use a Samaritan. Not a parallel of the lamb.",
-      "links": [
-        {
-          "link_id": "link.thomas-060-luke-10-30",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.60",
-          "coptic_span_ids": [],
-          "witness_unit_id": "luke.10.30",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A different Samaritan story. A traveler is beaten, and a Samaritan cares for him. Not the lamb being carried to Judea, and not a parallel of this scene.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
+      "note_id": "note.thomas-060-luke-10-30",
+      "summary": "Luke 10:30-35. A different Samaritan story. A traveler is beaten, and a Samaritan cares for him. Not the lamb being carried to Judea, and not a parallel of this scene.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A different Samaritan story. A traveler is beaten, and a Samaritan cares for him. Not the lamb being carried to Judea, and not a parallel of this scene."
     },
     {
-      "xref_id": "xref.thomas-060-philip-73",
-      "display_rank": 1,
-      "work_id": "gospel-of-philip",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Gospel of Philip 73.19-22",
-          "normalized_key": "73.19-22",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "73"
-            },
-            {
-              "name": "verse_from",
-              "value": "19"
-            },
-            {
-              "name": "verse_to",
-              "value": "22"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Gospel of Philip 73.19-22",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gospel of Philip 73.19-22",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "A corpse-eater application. Thematic, not the lamb scene. Not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-060-philip-73",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.60",
-          "coptic_span_ids": [],
-          "witness_unit_id": "gospel-of-philip.73.19",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A corpse-eater application. Thematic, not the lamb scene. Not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
+      "note_id": "note.thomas-060-philip-73",
+      "summary": "Gospel of Philip 73.19-22. A corpse-eater application. Thematic, not the lamb scene. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A corpse-eater application. Thematic, not the lamb scene. Not rechecked."
     },
     {
-      "xref_id": "xref.thomas-060-heracleon-12",
-      "display_rank": 2,
-      "work_id": "heracleon",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Heracleon, fragment 12, on John 2:13",
-          "normalized_key": "fr-12",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "fr-12"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Heracleon, fragment 12, on John 2:13",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Heracleon, fragment 12, on John 2:13",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Gathercole says a comparison with the Passover lamb is probably coincidental. Uncertain. The fragment was not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-060-heracleon-12",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.60",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Gathercole says a comparison with the Passover lamb is probably coincidental. Uncertain. The fragment was not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
+      "note_id": "note.thomas-060-heracleon-12",
+      "summary": "Heracleon, fragment 12, on John 2:13. Gathercole says a comparison with the Passover lamb is probably coincidental. Uncertain. The fragment was not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Gathercole says a comparison with the Passover lamb is probably coincidental. Uncertain. The fragment was not rechecked."
     }
-  ]
+  ],
+  "cross_references": []
 }

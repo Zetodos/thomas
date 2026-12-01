@@ -18,7 +18,33 @@
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
     "notes": "No close shared saying was found. The persecution beatitudes and the rest saying are partial or thematic. Crates is not an early Christian citation."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-058-matt-11-28",
+      "summary": "Matthew 11:28-30. Come to me and I will give you rest. Grant and Freedman pair this with saying 90 more than with 58. Thematic only.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Come to me and I will give you rest. Grant and Freedman pair this with saying 90 more than with 58. Thematic only."
+    },
+    {
+      "note_id": "note.thomas-058-prov-8-34",
+      "summary": "Proverbs 8:34-36. Whoever finds wisdom finds life. Thematic, and the Greek was not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Whoever finds wisdom finds life. Thematic, and the Greek was not rechecked."
+    },
+    {
+      "note_id": "note.thomas-058-sir-51-26",
+      "summary": "Sirach 51:26-27. Put your neck under wisdom's yoke and find rest. Thematic.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Put your neck under wisdom's yoke and find rest. Thematic."
+    },
+    {
+      "note_id": "note.thomas-058-crates-15",
+      "summary": "Crates, Epistle 15. A Cynic letter on toil. Not an early Christian citation of this beatitude. Meyer compares the theme. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A Cynic letter on toil. Not an early Christian citation of this beatitude. Meyer compares the theme. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-058-crates-16",
+      "summary": "Crates, Epistle 16. A second Cynic letter, separate from Epistle 15. Not an early Christian citation.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A second Cynic letter, separate from Epistle 15. Not an early Christian citation."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-058-matt-5-10",
@@ -315,310 +341,6 @@
           "preservation": "not_applicable",
           "editorial_validation": "unvalidated",
           "wording_difference": "Blessed is the one who endures trial. The verb can mean laboured or suffered. Uncertain.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-058-matt-11-28",
-      "display_rank": 5,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Matthew 11:28-30",
-          "normalized_key": "11.28-30",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "11"
-            },
-            {
-              "name": "verse_from",
-              "value": "28"
-            },
-            {
-              "name": "verse_to",
-              "value": "30"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Matthew 11:28-30",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Matthew 11:28-30",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Come to me and I will give you rest. Grant and Freedman pair this with saying 90 more than with 58. Thematic only.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-058-matt-11-28",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.58",
-          "coptic_span_ids": [],
-          "witness_unit_id": "matthew.11.28",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Come to me and I will give you rest. Grant and Freedman pair this with saying 90 more than with 58. Thematic only.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-058-prov-8-34",
-      "display_rank": 6,
-      "work_id": "proverbs",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Proverbs 8:34-36",
-          "normalized_key": "8.34-36",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "8"
-            },
-            {
-              "name": "verse_from",
-              "value": "34"
-            },
-            {
-              "name": "verse_to",
-              "value": "36"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Proverbs 8:34-36",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Proverbs 8:34-36",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Whoever finds wisdom finds life. Thematic, and the Greek was not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-058-prov-8-34",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.58",
-          "coptic_span_ids": [],
-          "witness_unit_id": "proverbs.8.34",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Whoever finds wisdom finds life. Thematic, and the Greek was not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-058-sir-51-26",
-      "display_rank": 7,
-      "work_id": "sirach",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Sirach 51:26-27",
-          "normalized_key": "51.26-27",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "51"
-            },
-            {
-              "name": "verse_from",
-              "value": "26"
-            },
-            {
-              "name": "verse_to",
-              "value": "27"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Sirach 51:26-27",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Sirach 51:26-27",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Put your neck under wisdom's yoke and find rest. Thematic.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-058-sir-51-26",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.58",
-          "coptic_span_ids": [],
-          "witness_unit_id": "sirach.51.26",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Put your neck under wisdom's yoke and find rest. Thematic.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-058-crates-15",
-      "display_rank": 8,
-      "work_id": "crates-epistles",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Crates, Epistle 15",
-          "normalized_key": "15",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "15"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Crates, Epistle 15",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Crates, Epistle 15",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "A Cynic letter on toil. Not an early Christian citation of this beatitude. Meyer compares the theme. Not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-058-crates-15",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.58",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A Cynic letter on toil. Not an early Christian citation of this beatitude. Meyer compares the theme. Not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-058-crates-16",
-      "display_rank": 9,
-      "work_id": "crates-epistles",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Crates, Epistle 16",
-          "normalized_key": "16",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "16"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Crates, Epistle 16",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Crates, Epistle 16",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "A second Cynic letter, separate from Epistle 15. Not an early Christian citation.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-058-crates-16",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.58",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A second Cynic letter, separate from Epistle 15. Not an early Christian citation.",
           "excerpt": "",
           "excerpt_license": ""
         }

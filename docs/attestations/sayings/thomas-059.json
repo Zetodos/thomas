@@ -18,71 +18,22 @@
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
     "notes": "Isaiah 55:6 is the seek-while-he-may-be-found theme. The Johannine seek-and-not-find lines are closer to saying 38 than to this one."
   },
-  "research_notes": [],
-  "cross_references": [
+  "research_notes": [
     {
-      "xref_id": "xref.thomas-059-isa-55-6",
-      "display_rank": 0,
-      "work_id": "isaiah",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Isaiah 55:6",
-          "normalized_key": "55.6",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "55"
-            },
-            {
-              "name": "verse",
-              "value": "6"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Isaiah 55:6",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Isaiah 55:6",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Seek the Lord while he may be found. Thematic. The Greek or Hebrew was not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-059-isa-55-6",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.59",
-          "coptic_span_ids": [],
-          "witness_unit_id": "isaiah.55.6",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Seek the Lord while he may be found. Thematic. The Greek or Hebrew was not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
+      "note_id": "note.thomas-059-isa-55-6",
+      "summary": "Isaiah 55:6. Seek the Lord while he may be found. Thematic. The Greek or Hebrew was not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Seek the Lord while he may be found. Thematic. The Greek or Hebrew was not rechecked."
     },
     {
+      "note_id": "note.thomas-059-john-12-35",
+      "summary": "John 12:35. Walk while you have the light, so that darkness does not overtake you. Thematic.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Walk while you have the light, so that darkness does not overtake you. Thematic."
+    }
+  ],
+  "cross_references": [
+    {
       "xref_id": "xref.thomas-059-john-7-34",
-      "display_rank": 1,
+      "display_rank": 0,
       "work_id": "john",
       "carrier_work_id": null,
       "edition_id": null,
@@ -142,7 +93,7 @@
     },
     {
       "xref_id": "xref.thomas-059-john-8-21",
-      "display_rank": 2,
+      "display_rank": 1,
       "work_id": "john",
       "carrier_work_id": null,
       "edition_id": null,
@@ -202,7 +153,7 @@
     },
     {
       "xref_id": "xref.thomas-059-john-13-33",
-      "display_rank": 3,
+      "display_rank": 2,
       "work_id": "john",
       "carrier_work_id": null,
       "edition_id": null,
@@ -255,66 +206,6 @@
           "preservation": "not_applicable",
           "editorial_validation": "unvalidated",
           "wording_difference": "You will seek me. Closer to saying 38.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-059-john-12-35",
-      "display_rank": 4,
-      "work_id": "john",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "John 12:35",
-          "normalized_key": "12.35",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "12"
-            },
-            {
-              "name": "verse",
-              "value": "35"
-            }
-          ]
-        }
-      ],
-      "display_citation": "John 12:35",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "John 12:35",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Walk while you have the light, so that darkness does not overtake you. Thematic.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-059-john-12-35",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.59",
-          "coptic_span_ids": [],
-          "witness_unit_id": "john.12.35",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Walk while you have the light, so that darkness does not overtake you. Thematic.",
           "excerpt": "",
           "excerpt_license": ""
         }

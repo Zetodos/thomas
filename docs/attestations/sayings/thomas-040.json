@@ -91,7 +91,7 @@
       "display_rank": 1,
       "work_id": "ignatius-to-the-trallians",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "display": "Ignatius, To the Trallians 11.1",
@@ -110,8 +110,8 @@
       ],
       "display_citation": "Ignatius, To the Trallians 11.1",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
       "discovery_source": "Open Apostolic Fathers, commit a07f920",
       "discovery_locator": "Ignatius, To the Trallians 11.1",
       "relationship": "shared_saying",

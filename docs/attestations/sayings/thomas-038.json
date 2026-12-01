@@ -18,7 +18,13 @@
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
     "notes": "The desire clause and the seek-and-not-find clause are separate. Patristic citations of the second clause were not rechecked in Greek or Latin editions."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-038-acts-of-john-98",
+      "summary": "Acts of John 98. A distant seek-and-not-find line. Not a shared saying.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A distant seek-and-not-find line. Not a shared saying."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-038-matt-13-17",
@@ -667,62 +673,6 @@
           "preservation": "not_applicable",
           "editorial_validation": "unvalidated",
           "wording_difference": "Three manuscripts are said to carry a form of this line. The Latin was not rechecked, and the manuscript claim is uncertain.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-038-acts-of-john-98",
-      "display_rank": 11,
-      "work_id": "acts-of-john",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Acts of John 98",
-          "normalized_key": "98",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "98"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Acts of John 98",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Acts of John 98",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "A distant seek-and-not-find line. Not a shared saying.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-038-acts-of-john-98",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.38",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A distant seek-and-not-find line. Not a shared saying.",
           "excerpt": "",
           "excerpt_license": ""
         }

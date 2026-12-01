@@ -151,7 +151,7 @@
       "display_rank": 2,
       "work_id": "2clement",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "display": "2 Clement 6.1",
@@ -170,8 +170,8 @@
       ],
       "display_citation": "2 Clement 6.1",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
       "discovery_source": "Open Apostolic Fathers, commit a07f920",
       "discovery_locator": "2 Clement 6.1",
       "relationship": "shared_saying",

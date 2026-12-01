@@ -18,7 +18,78 @@
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
     "notes": "The born-circumcised argument is distinctive. Romans 2 and 3 are split because 3:1-2 affirms an advantage Thomas denies. Tanhuma is later reception, not early Greek. Heart-circumcision lines are the broader biblical topic."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-053-rom-3-1",
+      "summary": "Romans 3:1-2. Contrast within the same letter. Paul asks what advantage circumcision has and answers, much in every way. Thomas denies the benefit.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast within the same letter. Paul asks what advantage circumcision has and answers, much in every way. Thomas denies the benefit."
+    },
+    {
+      "note_id": "note.thomas-053-justin-19-3",
+      "summary": "Justin, Dialogue 19.3. Justin says Adam was created uncircumcised. That is not Thomas's claim that children would be born circumcised if the rite helped. Partial only.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Justin says Adam was created uncircumcised. That is not Thomas's claim that children would be born circumcised if the rite helped. Partial only."
+    },
+    {
+      "note_id": "note.thomas-053-barnabas-9-4",
+      "summary": "Barnabas 9.4-6. Circumcision of the hearing and the heart. Read in the pinned Open Apostolic Fathers text. Not the birth argument.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcision of the hearing and the heart. Read in the pinned Open Apostolic Fathers text. Not the birth argument."
+    },
+    {
+      "note_id": "note.thomas-053-diognetus-4-4",
+      "summary": "Diognetus 4.4. Circumcision of the flesh is rejected. Read in the pinned text. Not the birth argument.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcision of the flesh is rejected. Read in the pinned text. Not the birth argument."
+    },
+    {
+      "note_id": "note.thomas-053-deut-10-16",
+      "summary": "Deuteronomy 10:16. Circumcise the foreskin of your heart. The biblical image behind spiritual circumcision, not the birth argument.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcise the foreskin of your heart. The biblical image behind spiritual circumcision, not the birth argument."
+    },
+    {
+      "note_id": "note.thomas-053-jer-4-4",
+      "summary": "Jeremiah 4:4. Circumcise yourselves to the Lord and remove the foreskin of the heart.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcise yourselves to the Lord and remove the foreskin of the heart."
+    },
+    {
+      "note_id": "note.thomas-053-justin-92-2",
+      "summary": "Justin, Dialogue 92.2. A second Justin passage on circumcision of the heart. Separate from 19.3. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A second Justin passage on circumcision of the heart. Separate from 19.3. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-cyprian-1-8",
+      "summary": "Cyprian, Testimonia 1.8. A Latin testimony on spiritual circumcision. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A Latin testimony on spiritual circumcision. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-tertullian-2",
+      "summary": "Tertullian, Against the Jews 2. Tertullian argues from the uncircumcised patriarchs. Not Thomas's birth argument. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Tertullian argues from the uncircumcised patriarchs. Not Thomas's birth argument. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-philo-spec-1-8",
+      "summary": "Philo, Special Laws 1.8-10. Philo's allegorical circumcision. Special Laws is not in the pinned tlg001-tlg008 files. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Philo's allegorical circumcision. Special Laws is not in the pinned tlg001-tlg008 files. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-odes-11",
+      "summary": "Odes of Solomon 11.1-3. Circumcision of the heart in the Odes. Not rechecked, and not the birth argument.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcision of the heart in the Odes. Not rechecked, and not the birth argument."
+    },
+    {
+      "note_id": "note.thomas-053-philip-82",
+      "summary": "Gospel of Philip 82.26-29. A circumcision passage. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A circumcision passage. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-tanhuma-b-7",
+      "summary": "Tanhuma B 7 (18a). Later Jewish reception of a born-circumcised argument. Not early Greek, and not a Christian citation of Thomas.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Later Jewish reception of a born-circumcised argument. Not early Greek, and not a Christian citation of Thomas."
+    },
+    {
+      "note_id": "note.thomas-053-no-early-birth-clause",
+      "summary": "No early witness of the born-circumcised clause was verified.",
+      "reason_excluded": "Justin, Dialogue 19.3, says Adam was created uncircumcised, which is not Thomas's sentence. Tanhuma B 7 (18a) has the birth argument and is later, not early Greek. The displayed rows are Romans 2:25-29, Philippians 3:3, and Colossians 2:11."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-053-rom-2-25",
@@ -85,72 +156,8 @@
       ]
     },
     {
-      "xref_id": "xref.thomas-053-rom-3-1",
-      "display_rank": 1,
-      "work_id": "romans",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Romans 3:1-2",
-          "normalized_key": "3.1-2",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "3"
-            },
-            {
-              "name": "verse_from",
-              "value": "1"
-            },
-            {
-              "name": "verse_to",
-              "value": "2"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Romans 3:1-2",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Romans 3:1-2",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "probable",
-      "confidence_reason": "Contrast within the same letter. Paul asks what advantage circumcision has and answers, much in every way. Thomas denies the benefit.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "Contrast. Separate from 2:25-29.",
-      "links": [
-        {
-          "link_id": "link.thomas-053-rom-3-1",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "romans.3.1",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Contrast within the same letter. Paul asks what advantage circumcision has and answers, much in every way. Thomas denies the benefit.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
       "xref_id": "xref.thomas-053-phil-3-3",
-      "display_rank": 2,
+      "display_rank": 1,
       "work_id": "philippians",
       "carrier_work_id": null,
       "edition_id": null,
@@ -210,7 +217,7 @@
     },
     {
       "xref_id": "xref.thomas-053-col-2-11",
-      "display_rank": 3,
+      "display_rank": 2,
       "work_id": "colossians",
       "carrier_work_id": null,
       "edition_id": null,
@@ -263,734 +270,6 @@
           "preservation": "not_applicable",
           "editorial_validation": "unvalidated",
           "wording_difference": "A circumcision not made by hands.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-justin-19-3",
-      "display_rank": 4,
-      "work_id": "justin-dialogue",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Justin, Dialogue 19.3",
-          "normalized_key": "19.3",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "19"
-            },
-            {
-              "name": "verse",
-              "value": "3"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Justin, Dialogue 19.3",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Justin, Dialogue 19.3",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "possible",
-      "confidence_reason": "Justin says Adam was created uncircumcised. That is not Thomas's claim that children would be born circumcised if the rite helped. Partial only.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-justin-19-3",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "justin-dialogue.19.3",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Justin says Adam was created uncircumcised. That is not Thomas's claim that children would be born circumcised if the rite helped. Partial only.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-barnabas-9-4",
-      "display_rank": 5,
-      "work_id": "barnabas",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Barnabas 9.4-6",
-          "normalized_key": "9.4-6",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "9"
-            },
-            {
-              "name": "verse_from",
-              "value": "4"
-            },
-            {
-              "name": "verse_to",
-              "value": "6"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Barnabas 9.4-6",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Open Apostolic Fathers, commit a07f920",
-      "discovery_locator": "Barnabas 9.4-6",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "possible",
-      "confidence_reason": "Circumcision of the hearing and the heart. Read in the pinned Open Apostolic Fathers text. Not the birth argument.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-barnabas-9-4",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "barnabas.9.4",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Circumcision of the hearing and the heart. Read in the pinned Open Apostolic Fathers text. Not the birth argument.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-diognetus-4-4",
-      "display_rank": 6,
-      "work_id": "diognetus",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Diognetus 4.4",
-          "normalized_key": "4.4",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "4"
-            },
-            {
-              "name": "verse",
-              "value": "4"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Diognetus 4.4",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Open Apostolic Fathers, commit a07f920",
-      "discovery_locator": "Diognetus 4.4",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "possible",
-      "confidence_reason": "Circumcision of the flesh is rejected. Read in the pinned text. Not the birth argument.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-diognetus-4-4",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "diognetus.4.4",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Circumcision of the flesh is rejected. Read in the pinned text. Not the birth argument.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-deut-10-16",
-      "display_rank": 7,
-      "work_id": "deuteronomy",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Deuteronomy 10:16",
-          "normalized_key": "10.16",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "10"
-            },
-            {
-              "name": "verse",
-              "value": "16"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Deuteronomy 10:16",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Deuteronomy 10:16",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Circumcise the foreskin of your heart. The biblical image behind spiritual circumcision, not the birth argument.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-deut-10-16",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "deuteronomy.10.16",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Circumcise the foreskin of your heart. The biblical image behind spiritual circumcision, not the birth argument.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-jer-4-4",
-      "display_rank": 8,
-      "work_id": "jeremiah",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Jeremiah 4:4",
-          "normalized_key": "4.4",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "4"
-            },
-            {
-              "name": "verse",
-              "value": "4"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Jeremiah 4:4",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Jeremiah 4:4",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Circumcise yourselves to the Lord and remove the foreskin of the heart.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-jer-4-4",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "jeremiah.4.4",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Circumcise yourselves to the Lord and remove the foreskin of the heart.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-justin-92-2",
-      "display_rank": 9,
-      "work_id": "justin-dialogue",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Justin, Dialogue 92.2",
-          "normalized_key": "92.2",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "92"
-            },
-            {
-              "name": "verse",
-              "value": "2"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Justin, Dialogue 92.2",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Justin, Dialogue 92.2",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "A second Justin passage on circumcision of the heart. Separate from 19.3. Not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-justin-92-2",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "justin-dialogue.92.2",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A second Justin passage on circumcision of the heart. Separate from 19.3. Not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-cyprian-1-8",
-      "display_rank": 10,
-      "work_id": "cyprian-testimonia",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Cyprian, Testimonia 1.8",
-          "normalized_key": "1.8",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "1"
-            },
-            {
-              "name": "verse",
-              "value": "8"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Cyprian, Testimonia 1.8",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Cyprian, Testimonia 1.8",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "A Latin testimony on spiritual circumcision. Not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-cyprian-1-8",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "cyprian-testimonia.1.8",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A Latin testimony on spiritual circumcision. Not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-tertullian-2",
-      "display_rank": 11,
-      "work_id": "tertullian-against-the-jews",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Tertullian, Against the Jews 2",
-          "normalized_key": "2",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "2"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Tertullian, Against the Jews 2",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Tertullian, Against the Jews 2",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Tertullian argues from the uncircumcised patriarchs. Not Thomas's birth argument. Not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-tertullian-2",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Tertullian argues from the uncircumcised patriarchs. Not Thomas's birth argument. Not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-philo-spec-1-8",
-      "display_rank": 12,
-      "work_id": "philo-special-laws",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Philo, Special Laws 1.8-10",
-          "normalized_key": "1.8-10",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "1"
-            },
-            {
-              "name": "verse_from",
-              "value": "8"
-            },
-            {
-              "name": "verse_to",
-              "value": "10"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Philo, Special Laws 1.8-10",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014; Philo not in the pinned files",
-      "discovery_locator": "Philo, Special Laws 1.8-10",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "disputed",
-      "confidence_reason": "Philo's allegorical circumcision. Special Laws is not in the pinned tlg001-tlg008 files. Not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-philo-spec-1-8",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "philo-special-laws.1.8",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Philo's allegorical circumcision. Special Laws is not in the pinned tlg001-tlg008 files. Not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-odes-11",
-      "display_rank": 13,
-      "work_id": "odes-of-solomon",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Odes of Solomon 11.1-3",
-          "normalized_key": "11.1-3",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "11"
-            },
-            {
-              "name": "verse_from",
-              "value": "1"
-            },
-            {
-              "name": "verse_to",
-              "value": "3"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Odes of Solomon 11.1-3",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Odes of Solomon 11.1-3",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Circumcision of the heart in the Odes. Not rechecked, and not the birth argument.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-odes-11",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "odes-of-solomon.11.1",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Circumcision of the heart in the Odes. Not rechecked, and not the birth argument.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-philip-82",
-      "display_rank": 14,
-      "work_id": "gospel-of-philip",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Gospel of Philip 82.26-29",
-          "normalized_key": "82.26-29",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "82"
-            },
-            {
-              "name": "verse_from",
-              "value": "26"
-            },
-            {
-              "name": "verse_to",
-              "value": "29"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Gospel of Philip 82.26-29",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gospel of Philip 82.26-29",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "possible",
-      "confidence_reason": "A circumcision passage. Not rechecked.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-philip-82",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": "gospel-of-philip.82.26",
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A circumcision passage. Not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-053-tanhuma-b-7",
-      "display_rank": 15,
-      "work_id": "tanhuma",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Tanhuma B 7 (18a)",
-          "normalized_key": "b-7-18a",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "b-7-18a"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Tanhuma B 7 (18a)",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014, citing Tanhuma B 7 (18a)",
-      "discovery_locator": "Tanhuma B 7 (18a)",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Later Jewish reception of a born-circumcised argument. Not early Greek, and not a Christian citation of Thomas.",
-      "attribution": "unattributed",
-      "reception": "later_reception",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-053-tanhuma-b-7",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.53",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Later Jewish reception of a born-circumcised argument. Not early Greek, and not a Christian citation of Thomas.",
           "excerpt": "",
           "excerpt_license": ""
         }

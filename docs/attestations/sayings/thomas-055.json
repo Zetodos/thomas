@@ -25,6 +25,26 @@
       "note_id": "note.thomas-055-save-life",
       "summary": "Matthew 16:25 and Luke 9:24 say whoever wants to save his life will lose it.",
       "reason_excluded": "Those are the next verses. They were not added as parallels of the cross sentence."
+    },
+    {
+      "note_id": "note.thomas-055-mark-15-21",
+      "summary": "Mark 15:21. Simon of Cyrene carries Jesus' cross. Passion narration, not the discipleship saying.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Simon of Cyrene carries Jesus' cross. Passion narration, not the discipleship saying."
+    },
+    {
+      "note_id": "note.thomas-055-matt-27-32",
+      "summary": "Matthew 27:32. Simon of Cyrene carries the cross. Passion narration.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Simon of Cyrene carries the cross. Passion narration."
+    },
+    {
+      "note_id": "note.thomas-055-luke-23-26",
+      "summary": "Luke 23:26. Simon of Cyrene carries the cross. Passion narration.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Simon of Cyrene carries the cross. Passion narration."
+    },
+    {
+      "note_id": "note.thomas-055-john-19-17",
+      "summary": "John 19:17. Jesus carries his own cross. Passion narration, not the discipleship saying.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Jesus carries his own cross. Passion narration, not the discipleship saying."
     }
   ],
   "cross_references": [
@@ -443,246 +463,6 @@
           "preservation": "not_applicable",
           "editorial_validation": "unvalidated",
           "wording_difference": "Let him deny himself, take up his cross daily, and follow me. Verse 24 was not added.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-055-mark-15-21",
-      "display_rank": 7,
-      "work_id": "mark",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Mark 15:21",
-          "normalized_key": "15.21",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "15"
-            },
-            {
-              "name": "verse",
-              "value": "21"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Mark 15:21",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Mark 15:21",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Simon of Cyrene carries Jesus' cross. Passion narration, not the discipleship saying.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-055-mark-15-21",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.55",
-          "coptic_span_ids": [],
-          "witness_unit_id": "mark.15.21",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Simon of Cyrene carries Jesus' cross. Passion narration, not the discipleship saying.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-055-matt-27-32",
-      "display_rank": 8,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Matthew 27:32",
-          "normalized_key": "27.32",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "27"
-            },
-            {
-              "name": "verse",
-              "value": "32"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Matthew 27:32",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Matthew 27:32",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Simon of Cyrene carries the cross. Passion narration.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-055-matt-27-32",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.55",
-          "coptic_span_ids": [],
-          "witness_unit_id": "matthew.27.32",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Simon of Cyrene carries the cross. Passion narration.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-055-luke-23-26",
-      "display_rank": 9,
-      "work_id": "luke",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Luke 23:26",
-          "normalized_key": "23.26",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "23"
-            },
-            {
-              "name": "verse",
-              "value": "26"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Luke 23:26",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Luke 23:26",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Simon of Cyrene carries the cross. Passion narration.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-055-luke-23-26",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.55",
-          "coptic_span_ids": [],
-          "witness_unit_id": "luke.23.26",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Simon of Cyrene carries the cross. Passion narration.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-055-john-19-17",
-      "display_rank": 10,
-      "work_id": "john",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "John 19:17",
-          "normalized_key": "19.17",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "19"
-            },
-            {
-              "name": "verse",
-              "value": "17"
-            }
-          ]
-        }
-      ],
-      "display_citation": "John 19:17",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "John 19:17",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Jesus carries his own cross. Passion narration, not the discipleship saying.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-055-john-19-17",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.55",
-          "coptic_span_ids": [],
-          "witness_unit_id": "john.19.17",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Jesus carries his own cross. Passion narration, not the discipleship saying.",
           "excerpt": "",
           "excerpt_license": ""
         }

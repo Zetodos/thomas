@@ -48,6 +48,26 @@
       "note_id": "note.thomas-050-2-jeu",
       "summary": "The Books of Jeu are cited for ascent questions.",
       "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-luke-16-8",
+      "summary": "Luke 16:8. The sons of light. A title only, not the question-and-answer dialogue.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. The sons of light. A title only, not the question-and-answer dialogue."
+    },
+    {
+      "note_id": "note.thomas-050-john-12-36",
+      "summary": "John 12:36. Become sons of light. A title only.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Become sons of light. A title only."
+    },
+    {
+      "note_id": "note.thomas-050-1thess-5-5",
+      "summary": "1 Thessalonians 5:5. You are all sons of light. A title only.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. You are all sons of light. A title only."
+    },
+    {
+      "note_id": "note.thomas-050-parmenides-145e",
+      "summary": "Plato, Parmenides 145e. A conceptual remark about motion and rest. Not an early Christian attestation of the dialogue.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A conceptual remark about motion and rest. Not an early Christian attestation of the dialogue."
     }
   ],
   "cross_references": [
@@ -170,242 +190,6 @@
           "preservation": "not_applicable",
           "editorial_validation": "unvalidated",
           "wording_difference": "I am a son from the Father. A separate work from Origen's report. Not rechecked.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-050-luke-16-8",
-      "display_rank": 2,
-      "work_id": "luke",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Luke 16:8",
-          "normalized_key": "16.8",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "16"
-            },
-            {
-              "name": "verse",
-              "value": "8"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Luke 16:8",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Luke 16:8",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "The sons of light. A title only, not the question-and-answer dialogue.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-050-luke-16-8",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.50",
-          "coptic_span_ids": [],
-          "witness_unit_id": "luke.16.8",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "The sons of light. A title only, not the question-and-answer dialogue.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-050-john-12-36",
-      "display_rank": 3,
-      "work_id": "john",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "John 12:36",
-          "normalized_key": "12.36",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "12"
-            },
-            {
-              "name": "verse",
-              "value": "36"
-            }
-          ]
-        }
-      ],
-      "display_citation": "John 12:36",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "John 12:36",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Become sons of light. A title only.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-050-john-12-36",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.50",
-          "coptic_span_ids": [],
-          "witness_unit_id": "john.12.36",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Become sons of light. A title only.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-050-1thess-5-5",
-      "display_rank": 4,
-      "work_id": "1thessalonians",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "1 Thessalonians 5:5",
-          "normalized_key": "5.5",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "5"
-            },
-            {
-              "name": "verse",
-              "value": "5"
-            }
-          ]
-        }
-      ],
-      "display_citation": "1 Thessalonians 5:5",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "1 Thessalonians 5:5",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "You are all sons of light. A title only.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-050-1thess-5-5",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.50",
-          "coptic_span_ids": [],
-          "witness_unit_id": "1thessalonians.5.5",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "You are all sons of light. A title only.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-050-parmenides-145e",
-      "display_rank": 5,
-      "work_id": "plato-parmenides",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Plato, Parmenides 145e",
-          "normalized_key": "145e",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "145e"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Plato, Parmenides 145e",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Plato, Parmenides 145e",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "A conceptual remark about motion and rest. Not an early Christian attestation of the dialogue.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-050-parmenides-145e",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.50",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A conceptual remark about motion and rest. Not an early Christian attestation of the dialogue.",
           "excerpt": "",
           "excerpt_license": ""
         }

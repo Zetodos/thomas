@@ -145,7 +145,7 @@
       "display_rank": 2,
       "work_id": "polycarp-philippians",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "display": "Polycarp, Philippians 2.3",
@@ -164,8 +164,8 @@
       ],
       "display_citation": "Polycarp, Philippians 2.3",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
       "discovery_source": "Open Apostolic Fathers, commit a07f920",
       "discovery_locator": "Polycarp, Philippians 2.3",
       "relationship": "allusion",

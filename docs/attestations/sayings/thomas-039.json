@@ -628,7 +628,7 @@
     {
       "xref_id": "xref.thomas-039-apoc-peter-78",
       "display_rank": 10,
-      "work_id": "apocalypse-of-peter",
+      "work_id": "apocalypse-of-peter-nhc",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [
@@ -678,7 +678,7 @@
           "clause_scope": "coptic_present",
           "coptic_unit_id": "thomas.39",
           "coptic_span_ids": [],
-          "witness_unit_id": "apocalypse-of-peter.78.26",
+          "witness_unit_id": "apocalypse-of-peter-nhc.78.26",
           "witness_span_ids": [],
           "alignment": "match",
           "preservation": "not_applicable",
@@ -752,9 +752,9 @@
     {
       "xref_id": "xref.thomas-039-ignatius-pol-2-2",
       "display_rank": 12,
-      "work_id": "ignatius-to-polycarp",
+      "work_id": "ignatius-polycarp",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "display": "Ignatius, To Polycarp 2.2",
@@ -773,8 +773,8 @@
       ],
       "display_citation": "Ignatius, To Polycarp 2.2",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
       "discovery_source": "Open Apostolic Fathers, commit a07f920",
       "discovery_locator": "Ignatius, To Polycarp 2.2",
       "relationship": "shared_saying",
@@ -798,7 +798,7 @@
           "clause_scope": "coptic_present",
           "coptic_unit_id": "thomas.39",
           "coptic_span_ids": [],
-          "witness_unit_id": "ignatius-to-polycarp.2.2",
+          "witness_unit_id": "ignatius-polycarp.2.2",
           "witness_span_ids": [],
           "alignment": "match",
           "preservation": "not_applicable",

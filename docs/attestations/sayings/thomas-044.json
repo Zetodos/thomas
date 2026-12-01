@@ -18,7 +18,33 @@
     "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
     "notes": "The Synoptic unforgivable-sin saying is shared. Didache 11.7 was read in the pinned text. The two Kephalaia passages are later reception of the two-stage forgiveness. Baptismal formulas, the Cathar report, and the Tuscan harmony are not early Greek evidence."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-044-matt-28-19",
+      "summary": "Matthew 28:19. The baptismal name of Father, Son, and Holy Spirit. Formula only. Not the blasphemy saying.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. The baptismal name of Father, Son, and Holy Spirit. Formula only. Not the blasphemy saying."
+    },
+    {
+      "note_id": "note.thomas-044-didache-7-1",
+      "summary": "Didache 7.1. Baptism in the name of the Father, the Son, and the Holy Spirit. Formula only. Read in the pinned text.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Baptism in the name of the Father, the Son, and the Holy Spirit. Formula only. Read in the pinned text."
+    },
+    {
+      "note_id": "note.thomas-044-didache-7-3",
+      "summary": "Didache 7.3. The same baptismal formula when water is scarce. Not the blasphemy saying.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. The same baptismal formula when water is scarce. Not the blasphemy saying."
+    },
+    {
+      "note_id": "note.thomas-044-cathar",
+      "summary": "Medieval Cathar confession (Baarda). A medieval report of a two-stage blasphemy saying. Later reception, not early Greek.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A medieval report of a two-stage blasphemy saying. Later reception, not early Greek."
+    },
+    {
+      "note_id": "note.thomas-044-tuscan",
+      "summary": "Tuscan harmony, p. 244. Todesco, Vaccari, and Vattasso 1938, p. 244, print a medieval harmony form. Later reception, not early Greek. The page was not reopened.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Todesco, Vaccari, and Vattasso 1938, p. 244, print a medieval harmony form. Later reception, not early Greek. The page was not reopened."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-044-mark-3-28",
@@ -213,7 +239,7 @@
       "display_rank": 3,
       "work_id": "didache",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "display": "Didache 11.7",
@@ -232,8 +258,8 @@
       ],
       "display_citation": "Didache 11.7",
       "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
       "discovery_source": "Open Apostolic Fathers, commit a07f920",
       "discovery_locator": "Didache 11.7",
       "relationship": "allusion",
@@ -391,298 +417,6 @@
           "preservation": "not_applicable",
           "editorial_validation": "unvalidated",
           "wording_difference": "The same forgiveness pattern, and this passage also keeps Mark's eternal condemnation. Separate from 416.12-16.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-044-matt-28-19",
-      "display_rank": 6,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Matthew 28:19",
-          "normalized_key": "28.19",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "28"
-            },
-            {
-              "name": "verse",
-              "value": "19"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Matthew 28:19",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Matthew 28:19",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "The baptismal name of Father, Son, and Holy Spirit. Formula only. Not the blasphemy saying.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-044-matt-28-19",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.44",
-          "coptic_span_ids": [],
-          "witness_unit_id": "matthew.28.19",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "The baptismal name of Father, Son, and Holy Spirit. Formula only. Not the blasphemy saying.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-044-didache-7-1",
-      "display_rank": 7,
-      "work_id": "didache",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Didache 7.1",
-          "normalized_key": "7.1",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "7"
-            },
-            {
-              "name": "verse",
-              "value": "1"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Didache 7.1",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Open Apostolic Fathers, commit a07f920",
-      "discovery_locator": "Didache 7.1",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Baptism in the name of the Father, the Son, and the Holy Spirit. Formula only. Read in the pinned text.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-044-didache-7-1",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.44",
-          "coptic_span_ids": [],
-          "witness_unit_id": "didache.7.1",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Baptism in the name of the Father, the Son, and the Holy Spirit. Formula only. Read in the pinned text.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-044-didache-7-3",
-      "display_rank": 8,
-      "work_id": "didache",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Didache 7.3",
-          "normalized_key": "7.3",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "7"
-            },
-            {
-              "name": "verse",
-              "value": "3"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Didache 7.3",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Open Apostolic Fathers, commit a07f920",
-      "discovery_locator": "Didache 7.3",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "The same baptismal formula when water is scarce. Not the blasphemy saying.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-044-didache-7-3",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.44",
-          "coptic_span_ids": [],
-          "witness_unit_id": "didache.7.3",
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "The same baptismal formula when water is scarce. Not the blasphemy saying.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-044-cathar",
-      "display_rank": 9,
-      "work_id": "cathar-confession",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Medieval Cathar confession (Baarda)",
-          "normalized_key": "baarda",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "baarda"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Medieval Cathar confession (Baarda)",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Baarda, as cited by Gathercole 2014",
-      "discovery_locator": "Medieval Cathar confession (Baarda)",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "A medieval report of a two-stage blasphemy saying. Later reception, not early Greek.",
-      "attribution": "unattributed",
-      "reception": "later_reception",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-044-cathar",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.44",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "A medieval report of a two-stage blasphemy saying. Later reception, not early Greek.",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ]
-    },
-    {
-      "xref_id": "xref.thomas-044-tuscan",
-      "display_rank": 10,
-      "work_id": "tuscan-harmony",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "display": "Tuscan harmony, p. 244",
-          "normalized_key": "244",
-          "divisions": [
-            {
-              "name": "locator",
-              "value": "244"
-            }
-          ]
-        }
-      ],
-      "display_citation": "Tuscan harmony, p. 244",
-      "passage_distinction": "",
-      "verification": "secondary_only",
-      "provenance": "",
-      "discovery_source": "Todesco, Vaccari, and Vattasso 1938, p. 244",
-      "discovery_locator": "Tuscan harmony, p. 244",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Todesco, Vaccari, and Vattasso 1938, p. 244, print a medieval harmony form. Later reception, not early Greek. The page was not reopened.",
-      "attribution": "unattributed",
-      "reception": "later_reception",
-      "dependence_basis": "",
-      "reader_tier": "excluded_note",
-      "reader_display": false,
-      "greek_evidence_role": "none",
-      "variants": [],
-      "notes": "",
-      "links": [
-        {
-          "link_id": "link.thomas-044-tuscan",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "coptic_unit_id": "thomas.44",
-          "coptic_span_ids": [],
-          "witness_unit_id": null,
-          "witness_span_ids": [],
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "editorial_validation": "unvalidated",
-          "wording_difference": "Todesco, Vaccari, and Vattasso 1938, p. 244, print a medieval harmony form. Later reception, not early Greek. The page was not reopened.",
           "excerpt": "",
           "excerpt_license": ""
         }
