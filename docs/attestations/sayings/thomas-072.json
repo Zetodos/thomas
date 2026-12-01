@@ -1,0 +1,229 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.72",
+  "saying": 72,
+  "kind": "logion",
+  "title": "Not a divider",
+  "summary": "Jesus refuses to divide a father's property. The opening is damaged.",
+  "dewey_miller_section": "466",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt",
+      "swete-lxx"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Clear scene: Luke 12:13-14. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-72-marcion-augustine",
+      "summary": "Later writers discuss Luke 12:13-14.",
+      "reason_excluded": "That discussion is about Luke, not an independent copy of Thomas."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-72-luke-12-13",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.13-14",
+          "display": "Luke 12:13-14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse_from",
+              "value": "13"
+            },
+            {
+              "name": "verse_to",
+              "value": "14"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 12:13-14",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "whole",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared scene: Jesus refuses to divide an inheritance.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-72-luke-12-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "In Luke one brother will not divide with the speaker. In Thomas the brothers are plural. Luke 12:15, the warning against greed, is not in Thomas. No Matthew or Mark parallel.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.72",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 72",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-72-exodus-2-14",
+      "display_rank": 1,
+      "work_id": "exodus",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "2.14",
+          "display": "Exodus 2:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "exodus.2.14",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Exodus 2:14",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Who made you a ruler and a judge?",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-72-exodus-2-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Background of Luke's question. Not a second copy of Thomas.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.72",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 72",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-72-acts-7-35",
+      "display_rank": 2,
+      "work_id": "acts",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "7.35",
+          "display": "Acts 7:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "35"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "acts.7.35",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Acts 7:35",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Stephen cites the same question.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-72-acts-7-35",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not a second copy of Thomas.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.72",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 72",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "plato-republic-bibliographic",
+  "title": "Plato, Republic",
+  "work_ids": [
+    "plato-republic"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Plato, Republic 7. Not re-read.",
+  "url": "",
+  "notes": "Book 7, the released prisoner. No tighter locus was verified."
+}

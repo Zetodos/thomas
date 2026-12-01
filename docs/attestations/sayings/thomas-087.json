@@ -1,0 +1,94 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.87",
+  "saying": 87,
+  "kind": "logion",
+  "title": "Body and soul",
+  "summary": "Wretched is the body that depends on a body, and wretched is the soul that depends on those two. No early quotation was found.",
+  "dewey_miller_section": null,
+  "internal_doublets": [
+    "thomas.112"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Uncertain later woe in Pseudo-Macarius. Saying 112 is internal. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-87-body-soul-cluster",
+      "summary": "Plato, Phaedo 83d; Philo, Posterity 61; Hippolytus, Refutation 6.36.7; an Epictetus banquet maxim; and a Book of Thomas body passage have been set beside this woe.",
+      "reason_excluded": "They are broad body-and-soul talk, not this sentence."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-87-macarius-9-3-7",
+      "display_rank": 0,
+      "work_id": "pseudo-macarius",
+      "carrier_work_id": null,
+      "edition_id": "macarius-berthold",
+      "locators": [
+        {
+          "normalized_key": "9.3.7",
+          "display": "Pseudo-Macarius, Berthold homily 9.3.7",
+          "divisions": [
+            {
+              "name": "homily",
+              "value": "9"
+            },
+            {
+              "name": "section",
+              "value": "3.7"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pseudo-Macarius, Berthold homily 9.3.7",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Woe to the body when it remains on its own nature, and woe to the soul when it trusts only its own works.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-87-macarius-9-3-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Structure and woe language are similar. Thomas's depends on a body and depends on these two is not what Macarius says. The strongest case for Macarius knowing Thomas is saying 113, not this one. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.87",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 87",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "The fifty homilies, Dorries, Klostermann, and Kroeger, p. 12, have the same woe and are not a second row."
+    }
+  ]
+}

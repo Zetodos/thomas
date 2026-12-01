@@ -1,0 +1,960 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.61",
+  "saying": 61,
+  "kind": "logion",
+  "title": "Two on a couch",
+  "summary": "Two on one couch, one dying and one living, then Salome's question and light or darkness. The couch question has no outside parallel. The last word is not decided here.",
+  "dewey_miller_section": "457",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Partial: Luke 17:34. Not close verbal evidence for the light and the handover. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-61-salome-name",
+      "summary": "Mark 15:40 and 16:1 name Salome among the women at the cross and the tomb.",
+      "reason_excluded": "The verses only share a name. They are not this dialogue."
+    },
+    {
+      "note_id": "note.thomas-61-noah-and-lot",
+      "summary": "Luke 17:26-30 and Matthew 24:37-39 tell the days of Noah and of Lot.",
+      "reason_excluded": "They are the setting of the synoptic saying, not a separate parallel to the couch."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-61-luke-17-34",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "17.34",
+          "display": "Luke 17:34",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "34"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "luke.17.34",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 17:34",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Two people are on one bed; one is taken and one is left. Thomas has one die and one live.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-luke-17-34",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "No night, flood, or coming of the son of man. The couch question itself has no outside parallel.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-luke-17-35",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "17.35",
+          "display": "Luke 17:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "35"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "luke.17.35",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 17:35",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Two women grind; one is taken and one is left.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-luke-17-35",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Same separation pattern, different place, and no couch.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "Verse 35 is the mill, not the bed in 17:34.",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-matt-24-40",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "24.40-41",
+          "display": "Matthew 24:40-41",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "verse_from",
+              "value": "40"
+            },
+            {
+              "name": "verse_to",
+              "value": "41"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 24:40-41",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Two in a field, or two grinding: one taken, one left.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-matt-24-40",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Same separation pattern. Not the couch, and not Salome.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-matt-11-27",
+      "display_rank": 3,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "11.27",
+          "display": "Matthew 11:27",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "27"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "matthew.11.27",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 11:27",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Everything has been handed over by the Father.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-matt-11-27",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas has a shorter claim of receiving what belongs to the Father, without the reciprocity.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-luke-10-22",
+      "display_rank": 4,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.22",
+          "display": "Luke 10:22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "22"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "luke.10.22",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 10:22",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The same handover sentence as Matthew 11:27.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-luke-10-22",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "No Salome and no couch.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-john-3-35",
+      "display_rank": 5,
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "3.35",
+          "display": "John 3:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "35"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "john.3.35",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 3:35",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The Father has given all things into the Son's hands.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-john-3-35",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Same handover. Not this dialogue.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-john-13-3",
+      "display_rank": 6,
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "13.3",
+          "display": "John 13:3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "john.13.3",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 13:3",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Jesus knows that the Father has given all things into his hands.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-john-13-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Same handover. Not this dialogue.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-matt-6-22",
+      "display_rank": 7,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.22-23",
+          "display": "Matthew 6:22-23",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse_from",
+              "value": "22"
+            },
+            {
+              "name": "verse_to",
+              "value": "23"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 6:22-23",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "If the inner light is darkness, the darkness is great.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-matt-6-22",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas ties light and darkness to being divided, not to the eye.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-luke-11-34",
+      "display_rank": 8,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "11.34-36",
+          "display": "Luke 11:34-36",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse_from",
+              "value": "34"
+            },
+            {
+              "name": "verse_to",
+              "value": "36"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 11:34-36",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Luke adds a warning to keep the inner light from being darkness.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-luke-11-34",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not the eye saying, and not the couch.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-egyptians-3-9-64",
+      "display_rank": 9,
+      "work_id": "gospel-of-the-egyptians",
+      "carrier_work_id": "clement-stromateis",
+      "edition_id": "clement-stromateis-gcs",
+      "locators": [
+        {
+          "normalized_key": "3.9.64",
+          "display": "Gospel according to the Egyptians, in Clement, Stromateis 3.9.64.1",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "3"
+            },
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "section",
+              "value": "64"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel according to the Egyptians, in Clement, Stromateis 3.9.64.1",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Salome asks how long death will last. A saved part is distinguished from a visible part.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-egyptians-3-9-64",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "A different conversation. Not the couch scene. Gathercole treats it as one reading of one dies, one lives.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-psalms-of-thomas-16",
+      "display_rank": 10,
+      "work_id": "psalms-of-thomas",
+      "carrier_work_id": null,
+      "edition_id": "psalms-of-thomas-allberry",
+      "locators": [
+        {
+          "normalized_key": "psalm-16",
+          "display": "Manichaean Psalm-Book II, Psalms of Thomas 16 (Allberry, p. 223)",
+          "divisions": [
+            {
+              "name": "psalm",
+              "value": "16"
+            },
+            {
+              "name": "page",
+              "value": "223"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Manichaean Psalm-Book II, Psalms of Thomas 16 (Allberry, p. 223)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Salome says she is not double-minded.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-psalms-of-thomas-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thematic only. This is not the Gospel of Thomas.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-rev-2-28",
+      "display_rank": 11,
+      "work_id": "revelation",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.28",
+          "display": "Revelation 2:28",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "28"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "revelation.2.28",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Revelation 2:28",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Sometimes set beside what belongs to my Father.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-rev-2-28",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "It does not tell this story.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-luke-2-49",
+      "display_rank": 12,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.49",
+          "display": "Luke 2:49",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "49"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "luke.2.49",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 2:49",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Sometimes set beside what belongs to my Father.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-luke-2-49",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "It does not tell this story.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-61-theodotus-36-1",
+      "display_rank": 13,
+      "work_id": "excerpta-ex-theodoto",
+      "carrier_work_id": null,
+      "edition_id": "excerpta-theodoto-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "36.1",
+          "display": "Excerpta ex Theodoto 36.1",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "36"
+            },
+            {
+              "name": "subsection",
+              "value": "1"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Excerpta ex Theodoto 36.1",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "One proposal for a disputed phrase in Salome's question.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-61-theodotus-36-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not this dialogue.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.61",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 61",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

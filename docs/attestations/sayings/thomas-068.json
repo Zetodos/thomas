@@ -1,0 +1,291 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.68",
+  "saying": 68,
+  "kind": "logion",
+  "title": "Persecution",
+  "summary": "Blessed are you when they hate and persecute you. A second clause says they will find no place where they persecuted you.",
+  "dewey_miller_section": "463",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Clear first clause: Matthew 5:11 and Luke 6:22. Clement's place clause is a different form. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-68-matt-5-11",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "5.11",
+          "display": "Matthew 5:11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "matthew.5.11",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 5:11",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared persecution beatitude in the first clause.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-68-matt-5-11",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas has hate and persecute, and no for my sake. The second clause, about finding no place, is not here.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.68",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 68",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-68-luke-6-22",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.22",
+          "display": "Luke 6:22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "22"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "luke.6.22",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 6:22",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared persecution beatitude: hate, exclude, revile, and cast out your name.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-68-luke-6-22",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "No for my sake or son of man. The place clause is not here.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.68",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 68",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-68-1peter-4-14",
+      "display_rank": 2,
+      "work_id": "1peter",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.12-14",
+          "display": "1 Peter 4:12-14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse_from",
+              "value": "12"
+            },
+            {
+              "name": "verse_to",
+              "value": "14"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Peter 4:12-14",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "If you are insulted for the name of Christ, you are blessed.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-68-1peter-4-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "No they will find no place.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.68",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 68",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-68-clement-4-6-41",
+      "display_rank": 3,
+      "work_id": "clement-stromateis",
+      "carrier_work_id": null,
+      "edition_id": "clement-stromateis-gcs",
+      "locators": [
+        {
+          "normalized_key": "4.6.41",
+          "display": "Clement, Stromateis 4.6.41.2-4",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "4"
+            },
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "section",
+              "value": "41"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement, Stromateis 4.6.41.2-4",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "An early persecution beatitude. Not a secure quotation of Thomas.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-68-clement-4-6-41",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Clement's place clause blesses the persecuted, who gain a place free of persecution. Coptic Thomas, if not emended, says the persecutors will find no place. Do not collapse the two forms.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.68",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 68",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "It remains possible that Thomas is among Clement's sources. It is not shown. GCS was not re-read."
+    }
+  ]
+}

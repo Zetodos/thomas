@@ -1,0 +1,14 @@
+{
+  "schema_version": "2",
+  "edition_id": "apostolic-fathers-lake",
+  "title": "Open Apostolic Fathers (Lake text, Tauber and Macdonald)",
+  "work_ids": [],
+  "source_id": "apostolic-fathers",
+  "version": "a07f9207902d",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "CC-BY-SA-4.0",
+  "bibliographic_locator": "jtauber/apostolic-fathers, commit a07f9207902d",
+  "url": "https://github.com/jtauber/apostolic-fathers",
+  "notes": "Greek text. Rows marked primary were read in this pin. They are unit candidates, not approved phrase evidence."
+}

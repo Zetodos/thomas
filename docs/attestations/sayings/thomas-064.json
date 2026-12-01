@@ -1,0 +1,361 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.64",
+  "saying": 64,
+  "kind": "logion",
+  "title": "The banquet",
+  "summary": "A host's guests excuse themselves, and buyers and merchants will not enter the Father's places.",
+  "dewey_miller_section": "460",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt",
+      "swete-lxx"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Clear: Luke 14:16-24. Verse 24 is inside that range. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-64-luke-14-16",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "14.16-24",
+          "display": "Luke 14:16-24",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse_from",
+              "value": "16"
+            },
+            {
+              "name": "verse_to",
+              "value": "24"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 14:16-24",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "whole",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared banquet parable. Verse 24, the exclusion of the first guests, is inside this range and is not a second row.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-64-luke-14-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Luke names the poor and the disabled. Thomas says to bring whoever is found, has four excuses, and a separate ban on buyers and merchants. Verse 24 is not that merchant sentence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.64",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 64",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-64-matt-22-1",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "22.1-14",
+          "display": "Matthew 22:1-14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse_from",
+              "value": "1"
+            },
+            {
+              "name": "verse_to",
+              "value": "14"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 22:1-14",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "A king gives a wedding and the invited guests refuse.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-64-matt-22-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Dewey and Miller align the summons. The story ends in violence and a wedding garment. The merchant sentence is not here. Matthew 22:14 is inside this range and is not a second row.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.64",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 64",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-64-deut-20-5",
+      "display_rank": 2,
+      "work_id": "deuteronomy",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "20.5-7",
+          "display": "Deuteronomy 20:5-7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "20"
+            },
+            {
+              "name": "verse_from",
+              "value": "5"
+            },
+            {
+              "name": "verse_to",
+              "value": "7"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Deuteronomy 20:5-7",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Exemptions for a new house, a new vineyard, and a betrothed wife.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-64-deut-20-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Luke is closer to these excuses than Thomas is. Thomas's house is bought, not built.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.64",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 64",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-64-deut-24-5",
+      "display_rank": 3,
+      "work_id": "deuteronomy",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "24.5",
+          "display": "Deuteronomy 24:5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "deuteronomy.24.5",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Deuteronomy 24:5",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A newly married man is exempt.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-64-deut-24-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not Thomas's bought house or estate.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.64",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 64",
+      "passage_distinction": "A different exemption from 20:5-7.",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-64-sirach-26-29",
+      "display_rank": 4,
+      "work_id": "sirach",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "26.29",
+          "display": "Sirach 26:29",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "26"
+            },
+            {
+              "name": "verse",
+              "value": "29"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "sirach.26.29",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Sirach 26:29",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "A merchant can hardly keep from wrongdoing.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-64-sirach-26-29",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "The closing sentence only. Not the dinner, and not a quotation of Thomas's merchant line.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.64",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 64",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

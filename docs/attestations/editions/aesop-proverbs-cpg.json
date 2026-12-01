@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "aesop-proverbs-cpg",
+  "title": "Corpus Paroemiographorum Graecorum",
+  "work_ids": [
+    "aesop-proverbs"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Leutsch and Schneidewin, Corpus Paroemiographorum Graecorum II.228. Not re-read.",
+  "url": "",
+  "notes": ""
+}

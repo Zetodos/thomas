@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "clement-stromateis-gcs",
+  "title": "Clement, Stromateis (GCS Stahlin)",
+  "work_ids": [
+    "clement-stromateis"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "GCS, Stahlin, Stromateis. Not re-read.",
+  "url": "",
+  "notes": "Greek. Public agraphon lists and Gathercole supply the sense."
+}

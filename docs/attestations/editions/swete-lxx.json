@@ -1,14 +1,14 @@
 {
   "schema_version": "2",
   "edition_id": "swete-lxx",
-  "title": "Swete, The Old Testament in Greek (lxx-swete)",
+  "title": "Swete, The Old Testament in Greek",
   "work_ids": [],
   "source_id": "swete-lxx",
-  "version": "26bad3eb42bba98471d154c954e36a6f30a0279d",
+  "version": "26bad3eb42bb",
   "language": "greek",
   "text_form": "surviving",
   "license": "CC-BY-SA-4.0",
-  "bibliographic_locator": "",
+  "bibliographic_locator": "Swete, The Old Testament in Greek, by chapter and verse. Not re-read in the pin for this catalog.",
   "url": "https://github.com/nathans/lxx-swete",
-  "notes": "Septuagint text of Swete, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d."
+  "notes": "Pinned Septuagint. Rows are secondary. Sirach and the psalms were not collated against this pin."
 }

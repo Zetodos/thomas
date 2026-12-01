@@ -1,14 +1,14 @@
 {
   "schema_version": "2",
   "edition_id": "first1k-koine-prose",
-  "title": "First1KGreek selected Koine prose",
+  "title": "First1KGreek, Philo and Epictetus selection",
   "work_ids": [],
   "source_id": "first1k-koine-prose",
   "version": "ed91552c5253",
   "language": "greek",
   "text_form": "surviving",
   "license": "CC-BY-SA-4.0",
-  "bibliographic_locator": "",
+  "bibliographic_locator": "OpenGreekAndLatin/First1KGreek, commit ed91552c5253",
   "url": "https://github.com/OpenGreekAndLatin/First1KGreek",
-  "notes": "Selected Koine prose from OpenGreekAndLatin/First1KGreek, commit ed91552c5253."
+  "notes": "Pinned Greek prose. Rows marked primary were read in this pin. They are unit candidates, not approved phrase evidence."
 }
