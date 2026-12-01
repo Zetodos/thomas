@@ -109,6 +109,17 @@ def test_hook_rejects_ancient_scripts_and_bad_names(tmp_path: Path) -> None:
     assert coptic_result.returncode == 1
     assert "Greek or Coptic" in coptic_result.stderr
 
+    # Compatibility forms sit outside the Greek block but NFKC to Greek letters.
+    for value in (
+        "A note with subscript beta \u1d66 in it.",
+        "A note with mathematical alpha \U0001d6c2 in it.",
+    ):
+        payload = _attested(how_it_relates=value)
+        path = _write(tmp_path / "thomas-007.json", payload)
+        result = _run_hook(path)
+        assert result.returncode == 1
+        assert "Greek or Coptic" in result.stderr
+
     bad_name = _write(tmp_path / "saying-007.json", _attested())
     bad_name_result = _run_hook(bad_name)
     assert bad_name_result.returncode == 1
@@ -206,6 +217,19 @@ def test_dewey_section_accepts_catalog_numbers() -> None:
     payload["dewey_miller_section"] = "section 413"
     with pytest.raises(ValidationError, match="dewey_miller_section"):
         SayingAttestations.model_validate(payload)
+
+
+def test_non_greek_compatibility_text_is_stored_unchanged() -> None:
+    original = "A ligature \ufb01 stays."
+    doc = SayingAttestations.model_validate(_attested(how_it_relates=original))
+    assert doc.attestations[0].how_it_relates == original
+
+
+def test_hook_rejects_fullwidth_filename_digits(tmp_path: Path) -> None:
+    path = _write(tmp_path / "thomas-\uff10\uff10\uff17.json", _attested())
+    result = _run_hook(path)
+    assert result.returncode == 1
+    assert "thomas-NNN.json" in result.stderr
 
 
 def test_hook_rejects_saying_above_114(tmp_path: Path) -> None:

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from enum import StrEnum
 from pathlib import Path
 from typing import Self, TypedDict
@@ -40,7 +41,9 @@ SAYINGS_DIR = "docs/attestations/sayings"
 # Greek, Greek Extended, and Coptic. English notes must not carry either script.
 ANCIENT_SCRIPT_RE = re.compile(r"[\u0370-\u03FF\u1F00-\u1FFF\u2C80-\u2CFF]")
 UNIT_ID_RE = re.compile(r"^thomas\.(0|[1-9][0-9]?|10[0-9]|11[0-4])$")
-SAYING_FILENAME_RE = re.compile(r"^thomas-(?P<num>\d{3})\.json$")
+# ASCII digits only. ``\d`` also matches other Nd digits, which would accept
+# a second filename for the same saying while sqlite_rows reports the ASCII name.
+SAYING_FILENAME_RE = re.compile(r"^thomas-(?P<num>[0-9]{3})\.json$")
 DEWEY_SECTION_RE = re.compile(
     r"^[0-9]+[a-z]?(?:\s*[,;–\-]\s*[0-9]+[a-z]?)*$",
 )
@@ -151,7 +154,14 @@ def saying_filename(saying: int) -> str:
 
 
 def _reject_ancient_script(value: str, label: str) -> None:
-    if ANCIENT_SCRIPT_RE.search(value):
+    """Reject Greek and Coptic letters, including compatibility forms.
+
+    Subscript beta and mathematical bold alpha are outside the Greek block
+    but NFKC-normalize to ordinary Greek letters. The stored text is not
+    rewritten.
+    """
+    normalized = unicodedata.normalize("NFKC", value)
+    if ANCIENT_SCRIPT_RE.search(value) or ANCIENT_SCRIPT_RE.search(normalized):
         msg = f"{label} must be English and must not contain Greek or Coptic letters"
         raise ValueError(msg)
 

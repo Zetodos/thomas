@@ -15,8 +15,9 @@ until each saying is one file that passes the schema.
 | Prologue | `thomas-000.json` | `thomas.0` | `prologue` |
 | Logion N (1–114) | `thomas-NNN.json` | `thomas.N` | `logion` |
 
-`NNN` is the saying number zero-padded to three digits, from `thomas-000.json`
-through `thomas-114.json`. The number in the filename is the `saying` field.
+`NNN` is the saying number zero-padded to three ASCII digits (`0`–`9`), from
+`thomas-000.json` through `thomas-114.json`. The number in the filename is
+the `saying` field. Fullwidth digits are not a second filename for the same saying.
 `unit_id` is not padded (`thomas.7`, not `thomas.007`).
 
 Schema: `SayingAttestations` in `zetodos_thomas.schemas.attestation`.
