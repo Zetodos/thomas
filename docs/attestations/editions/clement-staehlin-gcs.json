@@ -1,0 +1,14 @@
+{
+  "schema_version": "2",
+  "edition_id": "clement-staehlin-gcs",
+  "title": "Clement of Alexandria, GCS (Stählin)",
+  "work_ids": [],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Clement of Alexandria, Die griechischen christlichen Schriftsteller (Stählin).",
+  "url": "",
+  "notes": "Greek text of Clement of Alexandria in the GCS edition."
+}
