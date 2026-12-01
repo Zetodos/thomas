@@ -33,24 +33,71 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "8.34-37",
-          "display": "Mark 8:34-37",
+          "normalized_key": "8.34",
+          "display": "8:34",
           "divisions": [
             {
               "name": "chapter",
               "value": "8"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "34"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.8.34",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "8.35",
+          "display": "8:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "35"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.8.35",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "8.36",
+          "display": "8:36",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "36"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.8.36",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "8.37",
+          "display": "8:37",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
               "value": "37"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "mark.8.37",
           "span_ids": []
         }
       ],
@@ -111,7 +158,7 @@
       "locators": [
         {
           "normalized_key": "16.26",
-          "display": "Matthew 16:26",
+          "display": "16:26",
           "divisions": [
             {
               "name": "chapter",
@@ -123,7 +170,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.16.26",
           "span_ids": []
         }
       ],
@@ -155,7 +202,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.110",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.16.26",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -184,7 +231,7 @@
       "locators": [
         {
           "normalized_key": "9.25",
-          "display": "Luke 9:25",
+          "display": "9:25",
           "divisions": [
             {
               "name": "chapter",
@@ -196,7 +243,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.9.25",
           "span_ids": []
         }
       ],
@@ -228,7 +275,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.110",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.9.25",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -257,7 +304,7 @@
       "locators": [
         {
           "normalized_key": "14.33",
-          "display": "Luke 14:33",
+          "display": "14:33",
           "divisions": [
             {
               "name": "chapter",
@@ -269,7 +316,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.14.33",
           "span_ids": []
         }
       ],
@@ -301,7 +348,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.110",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.14.33",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -329,24 +376,37 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "2.15-16",
-          "display": "1 John 2:15-16",
+          "normalized_key": "2.15",
+          "display": "2:15",
           "divisions": [
             {
               "name": "chapter",
               "value": "2"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "15"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1john.2.15",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "2.16",
+          "display": "2:16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
               "value": "16"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "1john.2.16",
           "span_ids": []
         }
       ],
@@ -407,7 +467,7 @@
       "locators": [
         {
           "normalized_key": "2.12",
-          "display": "Titus 2:12",
+          "display": "2:12",
           "divisions": [
             {
               "name": "chapter",
@@ -419,7 +479,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "titus.2.12",
           "span_ids": []
         }
       ],
@@ -451,7 +511,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.110",
-          "witness_unit_id": null,
+          "witness_unit_id": "titus.2.12",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -480,7 +540,7 @@
       "locators": [
         {
           "normalized_key": "2.17",
-          "display": "1 John 2:17",
+          "display": "2:17",
           "divisions": [
             {
               "name": "chapter",
@@ -492,7 +552,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "1john.2.17",
           "span_ids": []
         }
       ],
@@ -524,7 +584,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.110",
-          "witness_unit_id": null,
+          "witness_unit_id": "1john.2.17",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

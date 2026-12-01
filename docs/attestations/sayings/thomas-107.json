@@ -35,24 +35,54 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "18.12-14",
-          "display": "Matthew 18:12-14",
+          "normalized_key": "18.12",
+          "display": "18:12",
           "divisions": [
             {
               "name": "chapter",
               "value": "18"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.12",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "18.13",
+          "display": "18:13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "13"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.13",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "18.14",
+          "display": "18:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
               "value": "14"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.18.14",
           "span_ids": []
         }
       ],
@@ -112,24 +142,71 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "15.4-7",
-          "display": "Luke 15:4-7",
+          "normalized_key": "15.4",
+          "display": "15:4",
           "divisions": [
             {
               "name": "chapter",
               "value": "15"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "4"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.15.4",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "15.5",
+          "display": "15:5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "5"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.15.5",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "15.6",
+          "display": "15:6",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
+              "value": "6"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.15.6",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "15.7",
+          "display": "15:7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
               "value": "7"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.15.7",
           "span_ids": []
         }
       ],

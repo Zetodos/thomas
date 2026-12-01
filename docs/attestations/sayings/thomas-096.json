@@ -36,7 +36,7 @@
       "locators": [
         {
           "normalized_key": "13.33",
-          "display": "Matthew 13:33",
+          "display": "13:33",
           "divisions": [
             {
               "name": "chapter",
@@ -48,7 +48,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.13.33",
           "span_ids": []
         }
       ],
@@ -80,7 +80,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.96",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.13.33",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -108,24 +108,37 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "13.20-21",
-          "display": "Luke 13:20-21",
+          "normalized_key": "13.20",
+          "display": "13:20",
           "divisions": [
             {
               "name": "chapter",
               "value": "13"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "20"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.13.20",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "13.21",
+          "display": "13:21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
               "value": "21"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.13.21",
           "span_ids": []
         }
       ],
@@ -186,7 +199,7 @@
       "locators": [
         {
           "normalized_key": "5.6",
-          "display": "1 Corinthians 5:6",
+          "display": "5:6",
           "divisions": [
             {
               "name": "chapter",
@@ -198,7 +211,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "1corinthians.5.6",
           "span_ids": []
         }
       ],
@@ -230,7 +243,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.96",
-          "witness_unit_id": null,
+          "witness_unit_id": "1corinthians.5.6",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -324,7 +337,7 @@
       "locators": [
         {
           "normalized_key": "11.15",
-          "display": "Matthew 11:15",
+          "display": "11:15",
           "divisions": [
             {
               "name": "chapter",
@@ -336,7 +349,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.11.15",
           "span_ids": []
         }
       ],
@@ -368,7 +381,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.96",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.11.15",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -397,7 +410,7 @@
       "locators": [
         {
           "normalized_key": "13.9",
-          "display": "Matthew 13:9",
+          "display": "13:9",
           "divisions": [
             {
               "name": "chapter",
@@ -409,7 +422,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.13.9",
           "span_ids": []
         }
       ],
@@ -441,7 +454,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.96",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.13.9",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -470,7 +483,7 @@
       "locators": [
         {
           "normalized_key": "4.9",
-          "display": "Mark 4:9",
+          "display": "4:9",
           "divisions": [
             {
               "name": "chapter",
@@ -482,7 +495,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "mark.4.9",
           "span_ids": []
         }
       ],
@@ -514,7 +527,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.96",
-          "witness_unit_id": null,
+          "witness_unit_id": "mark.4.9",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -537,7 +550,7 @@
     },
     {
       "xref_id": "xref.thomas-96-hippolytus-5-8-8",
-      "work_id": "hippolytus-refutation",
+      "work_id": "hippolytus-refutatio",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [
@@ -598,7 +611,7 @@
     },
     {
       "xref_id": "xref.thomas-96-theodotus-1-1-3",
-      "work_id": "clement-excerpts-from-theodotus",
+      "work_id": "excerpta-ex-theodoto",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [

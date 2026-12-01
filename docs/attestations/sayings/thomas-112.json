@@ -148,7 +148,7 @@
     },
     {
       "xref_id": "xref.thomas-112-hippolytus-6-36-7",
-      "work_id": "hippolytus-refutation",
+      "work_id": "hippolytus-refutatio",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [
@@ -275,24 +275,37 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "5.16-17",
-          "display": "Galatians 5:16-17",
+          "normalized_key": "5.16",
+          "display": "5:16",
           "divisions": [
             {
               "name": "chapter",
               "value": "5"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "16"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "galatians.5.16",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "5.17",
+          "display": "5:17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
               "value": "17"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "galatians.5.17",
           "span_ids": []
         }
       ],

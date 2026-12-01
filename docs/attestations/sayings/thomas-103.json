@@ -32,7 +32,7 @@
       "locators": [
         {
           "normalized_key": "24.43",
-          "display": "Matthew 24:43",
+          "display": "24:43",
           "divisions": [
             {
               "name": "chapter",
@@ -44,7 +44,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.24.43",
           "span_ids": []
         }
       ],
@@ -76,7 +76,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.103",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.24.43",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -105,7 +105,7 @@
       "locators": [
         {
           "normalized_key": "12.39",
-          "display": "Luke 12:39",
+          "display": "12:39",
           "divisions": [
             {
               "name": "chapter",
@@ -117,7 +117,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.12.39",
           "span_ids": []
         }
       ],
@@ -149,7 +149,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.103",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.12.39",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -178,7 +178,7 @@
       "locators": [
         {
           "normalized_key": "12.35",
-          "display": "Luke 12:35",
+          "display": "12:35",
           "divisions": [
             {
               "name": "chapter",
@@ -190,7 +190,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.12.35",
           "span_ids": []
         }
       ],
@@ -222,7 +222,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.103",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.12.35",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -251,7 +251,7 @@
       "locators": [
         {
           "normalized_key": "24.44",
-          "display": "Matthew 24:44",
+          "display": "24:44",
           "divisions": [
             {
               "name": "chapter",
@@ -263,7 +263,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.24.44",
           "span_ids": []
         }
       ],
@@ -295,7 +295,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.103",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.24.44",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -324,7 +324,7 @@
       "locators": [
         {
           "normalized_key": "12.40",
-          "display": "Luke 12:40",
+          "display": "12:40",
           "divisions": [
             {
               "name": "chapter",
@@ -336,7 +336,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.12.40",
           "span_ids": []
         }
       ],
@@ -368,7 +368,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.103",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.12.40",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -397,7 +397,7 @@
       "locators": [
         {
           "normalized_key": "5.2",
-          "display": "1 Thessalonians 5:2 and 5:4 [5.2]",
+          "display": "5:2",
           "divisions": [
             {
               "name": "chapter",
@@ -409,12 +409,12 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "1thessalonians.5.2",
           "span_ids": []
         },
         {
           "normalized_key": "5.4",
-          "display": "1 Thessalonians 5:2 and 5:4 [5.4]",
+          "display": "5:4",
           "divisions": [
             {
               "name": "chapter",
@@ -426,7 +426,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "1thessalonians.5.4",
           "span_ids": []
         }
       ],
@@ -494,7 +494,7 @@
       "locators": [
         {
           "normalized_key": "3.10",
-          "display": "2 Peter 3:10",
+          "display": "3:10",
           "divisions": [
             {
               "name": "chapter",
@@ -506,7 +506,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "2peter.3.10",
           "span_ids": []
         }
       ],
@@ -538,7 +538,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.103",
-          "witness_unit_id": null,
+          "witness_unit_id": "2peter.3.10",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -567,7 +567,7 @@
       "locators": [
         {
           "normalized_key": "3.3",
-          "display": "Revelation 3:3",
+          "display": "3:3",
           "divisions": [
             {
               "name": "chapter",
@@ -579,7 +579,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "revelation.3.3",
           "span_ids": []
         }
       ],
@@ -611,7 +611,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.103",
-          "witness_unit_id": null,
+          "witness_unit_id": "revelation.3.3",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -640,7 +640,7 @@
       "locators": [
         {
           "normalized_key": "16.15",
-          "display": "Revelation 16:15",
+          "display": "16:15",
           "divisions": [
             {
               "name": "chapter",
@@ -652,7 +652,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "revelation.16.15",
           "span_ids": []
         }
       ],
@@ -684,7 +684,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.103",
-          "witness_unit_id": null,
+          "witness_unit_id": "revelation.16.15",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

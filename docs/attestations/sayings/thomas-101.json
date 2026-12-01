@@ -30,7 +30,7 @@
       "locators": [
         {
           "normalized_key": "14.26",
-          "display": "Luke 14:26",
+          "display": "14:26",
           "divisions": [
             {
               "name": "chapter",
@@ -42,7 +42,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.14.26",
           "span_ids": []
         }
       ],
@@ -74,7 +74,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.101",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.14.26",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -103,7 +103,7 @@
       "locators": [
         {
           "normalized_key": "10.37",
-          "display": "Matthew 10:37",
+          "display": "10:37",
           "divisions": [
             {
               "name": "chapter",
@@ -115,7 +115,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.10.37",
           "span_ids": []
         }
       ],
@@ -147,7 +147,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.101",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.10.37",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -237,7 +237,7 @@
       "locators": [
         {
           "normalized_key": "6.63",
-          "display": "John 6:63",
+          "display": "6:63",
           "divisions": [
             {
               "name": "chapter",
@@ -249,7 +249,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "john.6.63",
           "span_ids": []
         }
       ],
@@ -281,7 +281,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.101",
-          "witness_unit_id": null,
+          "witness_unit_id": "john.6.63",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -310,7 +310,7 @@
       "locators": [
         {
           "normalized_key": "3.6",
-          "display": "2 Corinthians 3:6",
+          "display": "3:6",
           "divisions": [
             {
               "name": "chapter",
@@ -322,7 +322,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "2corinthians.3.6",
           "span_ids": []
         }
       ],
@@ -354,7 +354,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.101",
-          "witness_unit_id": null,
+          "witness_unit_id": "2corinthians.3.6",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

@@ -30,7 +30,7 @@
       "locators": [
         {
           "normalized_key": "7.6",
-          "display": "Matthew 7:6",
+          "display": "7:6",
           "divisions": [
             {
               "name": "chapter",
@@ -42,7 +42,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.7.6",
           "span_ids": []
         }
       ],
@@ -74,7 +74,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.93",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.7.6",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -179,7 +179,7 @@
     },
     {
       "xref_id": "xref.thomas-93-hippolytus-5-8-33",
-      "work_id": "hippolytus-refutation",
+      "work_id": "hippolytus-refutatio",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [
@@ -301,7 +301,7 @@
     },
     {
       "xref_id": "xref.thomas-93-hippolytus-9-17-1",
-      "work_id": "hippolytus-refutation",
+      "work_id": "hippolytus-refutatio",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [
@@ -667,7 +667,7 @@
     },
     {
       "xref_id": "xref.thomas-93-origen-joshua-21",
-      "work_id": "origen-homilies-on-joshua",
+      "work_id": "origen-joshua-homilies",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [
@@ -734,7 +734,7 @@
       "locators": [
         {
           "normalized_key": "2.22",
-          "display": "2 Peter 2:22",
+          "display": "2:22",
           "divisions": [
             {
               "name": "chapter",
@@ -746,7 +746,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "2peter.2.22",
           "span_ids": []
         }
       ],
@@ -778,7 +778,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.93",
-          "witness_unit_id": null,
+          "witness_unit_id": "2peter.2.22",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

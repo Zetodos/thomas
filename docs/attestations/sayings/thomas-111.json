@@ -34,6 +34,11 @@
       "note_id": "note.thomas-111-pass-away-also",
       "summary": "Matthew 5:18 and Luke 16:17 also speak of heaven and earth passing.",
       "reason_excluded": "Named beside the three synoptic pass-away verses. They were not opened as separate checks."
+    },
+    {
+      "note_id": "note.thomas-111-pass-away-and-other-death",
+      "summary": "Mark 13:31, Matthew 24:35, Luke 21:33, 2 Peter 3:10, and 1 John 2:17 say heaven or the world will pass away. Luke 2:26 and Hebrews 11:5 also say someone will not see death.",
+      "reason_excluded": "Passing away is not roll up. Simeon and Enoch are not John 8:51. Psalm 102:25-27, Sibylline Oracles 3.82, and Pistis Sophia book 3 were not opened."
     }
   ],
   "cross_references": [
@@ -45,7 +50,7 @@
       "locators": [
         {
           "normalized_key": "6.14",
-          "display": "Revelation 6:14",
+          "display": "6:14",
           "divisions": [
             {
               "name": "chapter",
@@ -57,23 +62,23 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "revelation.6.14",
           "span_ids": []
         }
       ],
       "display_citation": "Revelation 6:14",
       "verification": "primary_verified",
       "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "allusion",
+      "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
       "agreement_basis": "lexical",
       "confidence": "probable",
-      "confidence_reason": "The sky was split apart like a scroll being rolled up. Thomas rolls up heavens and earth in your presence, and then speaks of not seeing death.",
+      "confidence_reason": "SBLGNT says the sky split like a scroll being rolled up, and the mountains and islands moved. Thomas says the heavens and the earth will roll up in your presence. The roll-up of the sky is the shared clause. It is not the same sentence, and it is not in B*.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
-      "reader_tier": "secondary",
+      "reader_tier": "primary",
       "reader_display": true,
       "greek_evidence_role": "N",
       "links": [
@@ -85,11 +90,11 @@
           "preservation": "not_applicable",
           "verbal_agreement": "limited",
           "agreement_basis": "lexical",
-          "wording_difference": "The roll-up image. SBLGNT only. Beyond extant B*.",
+          "wording_difference": "SBLGNT says the sky split like a scroll being rolled up, and the mountains and islands moved. Thomas says the heavens and the earth will roll up in your presence. The roll-up of the sky is the shared clause. It is not the same sentence, and it is not in B*.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
+          "witness_unit_id": "revelation.6.14",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -117,40 +122,70 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "1.10-12",
-          "display": "Hebrews 1:10-12",
+          "normalized_key": "1.10",
+          "display": "1:10",
           "divisions": [
             {
               "name": "chapter",
               "value": "1"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "10"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "hebrews.1.10",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "1.11",
+          "display": "1:11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "hebrews.1.11",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "1.12",
+          "display": "1:12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
               "value": "12"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "hebrews.1.12",
           "span_ids": []
         }
       ],
       "display_citation": "Hebrews 1:10-12",
       "verification": "primary_verified",
       "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "allusion",
+      "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
       "agreement_basis": "lexical",
       "confidence": "probable",
-      "confidence_reason": "The earth and the heavens will perish, and the Lord will roll them up like a cloak. Thomas's contrast is the living one and not seeing death.",
+      "confidence_reason": "SBLGNT Hebrews 1:10-11 names the earth and the heavens, and 1:12 says they will be rolled up like a cloak. Thomas rolls up heavens and earth. The contrast differs: the Lord remains, rather than not seeing death. These verses are present in B*.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
-      "reader_tier": "secondary",
+      "reader_tier": "primary",
       "reader_display": true,
       "greek_evidence_role": "N",
       "links": [
@@ -162,7 +197,7 @@
           "preservation": "not_applicable",
           "verbal_agreement": "limited",
           "agreement_basis": "lexical",
-          "wording_difference": "A roll-up of heaven and earth. Present in B*. The firsthand text breaks later, at Hebrews 9:14.",
+          "wording_difference": "SBLGNT Hebrews 1:10-11 names the earth and the heavens, and 1:12 says they will be rolled up like a cloak. Thomas rolls up heavens and earth. The contrast differs: the Lord remains, rather than not seeing death. These verses are present in B*.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.111",
@@ -249,359 +284,6 @@
       "display_rank": 2
     },
     {
-      "xref_id": "xref.thomas-111-psalm-102",
-      "work_id": "psalms",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "102.25-27",
-          "display": "Psalm 102:25-27",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "102.25-27"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Psalm 102:25-27",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Funk lists this psalm with saying 111. Hebrews 1:10-12, already a separate reference, quotes it.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-111-psalm-102",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "The psalm itself was not opened in a pinned Septuagint file, so not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 111, reporting Funk on Psalm 102:25-27; not opened",
-      "passage_distinction": "the psalm, not the Hebrews quotation of it",
-      "variants": [],
-      "notes": "",
-      "display_rank": 3
-    },
-    {
-      "xref_id": "xref.thomas-111-2peter-3-10",
-      "work_id": "2peter",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "3.10",
-          "display": "2 Peter 3:10",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "3"
-            },
-            {
-              "name": "verse",
-              "value": "10"
-            }
-          ],
-          "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "2 Peter 3:10",
-      "verification": "primary_verified",
-      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "probable",
-      "confidence_reason": "The heavens will pass away with a roar. The verb is pass away, not roll up.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "N",
-      "links": [
-        {
-          "link_id": "link.thomas-111-2peter-3-10",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "lexical",
-          "wording_difference": "The heavens clause. The thief clause of the same verse is the saying 103 reference, not this one.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 111",
-      "passage_distinction": "heavens passing away, not the thief simile",
-      "variants": [
-        {
-          "variant_id": "var.thomas-111-2peter-3-10-3-10-b-present",
-          "edition_id": "vaticanus-b",
-          "normalized_key": "3.10",
-          "status": "present",
-          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
-        }
-      ],
-      "notes": "",
-      "display_rank": 4
-    },
-    {
-      "xref_id": "xref.thomas-111-mark-13-31",
-      "work_id": "mark",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "13.31",
-          "display": "Mark 13:31",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "13"
-            },
-            {
-              "name": "verse",
-              "value": "31"
-            }
-          ],
-          "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Mark 13:31",
-      "verification": "primary_verified",
-      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "possible",
-      "confidence_reason": "Heaven and earth will pass away; Jesus' words will not.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "N",
-      "links": [
-        {
-          "link_id": "link.thomas-111-mark-13-31",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "lexical",
-          "wording_difference": "Pass away is the verb of saying 11 inside Thomas. Saying 111 says roll up.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 111",
-      "passage_distinction": "Mark's pass-away sentence",
-      "variants": [
-        {
-          "variant_id": "var.thomas-111-mark-13-31-13-31-b-present",
-          "edition_id": "vaticanus-b",
-          "normalized_key": "13.31",
-          "status": "present",
-          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
-        }
-      ],
-      "notes": "",
-      "display_rank": 5
-    },
-    {
-      "xref_id": "xref.thomas-111-matthew-24-35",
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "24.35",
-          "display": "Matthew 24:35",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "24"
-            },
-            {
-              "name": "verse",
-              "value": "35"
-            }
-          ],
-          "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 24:35",
-      "verification": "primary_verified",
-      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "possible",
-      "confidence_reason": "Heaven and earth will pass away; Jesus' words will not.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "N",
-      "links": [
-        {
-          "link_id": "link.thomas-111-matthew-24-35",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "lexical",
-          "wording_difference": "Matthew's form of the same sentence, checked separately from Mark 13:31.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 111",
-      "passage_distinction": "Matthew's pass-away sentence",
-      "variants": [
-        {
-          "variant_id": "var.thomas-111-matthew-24-35-24-35-b-present",
-          "edition_id": "vaticanus-b",
-          "normalized_key": "24.35",
-          "status": "present",
-          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
-        }
-      ],
-      "notes": "",
-      "display_rank": 6
-    },
-    {
-      "xref_id": "xref.thomas-111-luke-21-33",
-      "work_id": "luke",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "21.33",
-          "display": "Luke 21:33",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "21"
-            },
-            {
-              "name": "verse",
-              "value": "33"
-            }
-          ],
-          "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Luke 21:33",
-      "verification": "primary_verified",
-      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "possible",
-      "confidence_reason": "Heaven and earth will pass away; Jesus' words will not.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "N",
-      "links": [
-        {
-          "link_id": "link.thomas-111-luke-21-33",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "lexical",
-          "wording_difference": "Luke's form, checked separately.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 111",
-      "passage_distinction": "Luke's pass-away sentence",
-      "variants": [
-        {
-          "variant_id": "var.thomas-111-luke-21-33-21-33-b-present",
-          "edition_id": "vaticanus-b",
-          "normalized_key": "21.33",
-          "status": "present",
-          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
-        }
-      ],
-      "notes": "",
-      "display_rank": 7
-    },
-    {
       "xref_id": "xref.thomas-111-john-8-51",
       "work_id": "john",
       "carrier_work_id": null,
@@ -609,7 +291,7 @@
       "locators": [
         {
           "normalized_key": "8.51",
-          "display": "John 8:51",
+          "display": "8:51",
           "divisions": [
             {
               "name": "chapter",
@@ -621,7 +303,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "john.8.51",
           "span_ids": []
         }
       ],
@@ -633,7 +315,7 @@
       "verbal_agreement": "limited",
       "agreement_basis": "lexical",
       "confidence": "probable",
-      "confidence_reason": "If anyone keeps my word, he will never see death. Thomas says the one who lives from the living one will not see death.",
+      "confidence_reason": "SBLGNT says the one who keeps Jesus' word will not see death. Thomas says the one who lives from the living one will not see death. The shared words are not seeing death. The condition differs, so this stays a partial clause rather than the whole saying.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
@@ -649,11 +331,11 @@
           "preservation": "not_applicable",
           "verbal_agreement": "limited",
           "agreement_basis": "lexical",
-          "wording_difference": "Shared see death. The condition differs. Thomas more often says taste death.",
+          "wording_difference": "Shared not-seeing-death clause. John requires keeping his word. Thomas requires living from the living one.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
+          "witness_unit_id": "john.8.51",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -672,153 +354,7 @@
         }
       ],
       "notes": "",
-      "display_rank": 8
-    },
-    {
-      "xref_id": "xref.thomas-111-luke-2-26",
-      "work_id": "luke",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "2.26",
-          "display": "Luke 2:26",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "2"
-            },
-            {
-              "name": "verse",
-              "value": "26"
-            }
-          ],
-          "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Luke 2:26",
-      "verification": "primary_verified",
-      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "probable",
-      "confidence_reason": "Simeon would not see death before he saw the Christ.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "N",
-      "links": [
-        {
-          "link_id": "link.thomas-111-luke-2-26",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "lexical",
-          "wording_difference": "The shared words are see death. Checked separately from John 8:51.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 111",
-      "passage_distinction": "Simeon will not see death, not John 8:51",
-      "variants": [
-        {
-          "variant_id": "var.thomas-111-luke-2-26-2-26-b-present",
-          "edition_id": "vaticanus-b",
-          "normalized_key": "2.26",
-          "status": "present",
-          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
-        }
-      ],
-      "notes": "",
-      "display_rank": 9
-    },
-    {
-      "xref_id": "xref.thomas-111-hebrews-11-5",
-      "work_id": "hebrews",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "11.5",
-          "display": "Hebrews 11:5",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "11"
-            },
-            {
-              "name": "verse",
-              "value": "5"
-            }
-          ],
-          "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Hebrews 11:5",
-      "verification": "primary_verified",
-      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "allusion",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "lexical",
-      "confidence": "probable",
-      "confidence_reason": "Enoch did not see death.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "N",
-      "links": [
-        {
-          "link_id": "link.thomas-111-hebrews-11-5",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "lexical",
-          "wording_difference": "SBLGNT only. B* ends at Hebrews 9:14, and 11:5 is empty in the Tischendorf/Cozza transcription.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 111",
-      "passage_distinction": "",
-      "variants": [
-        {
-          "variant_id": "var.thomas-111-hebrews-11-5-11-5-b-absent",
-          "edition_id": "vaticanus-b",
-          "normalized_key": "11.5",
-          "status": "absent",
-          "note": "No firsthand text in the Tischendorf/Cozza transcription. The parallel is from SBLGNT only and is beyond extant B*."
-        }
-      ],
-      "notes": "",
-      "display_rank": 10
+      "display_rank": 3
     },
     {
       "xref_id": "xref.thomas-111-hebrews-11-38",
@@ -828,7 +364,7 @@
       "locators": [
         {
           "normalized_key": "11.38",
-          "display": "Hebrews 11:38",
+          "display": "11:38",
           "divisions": [
             {
               "name": "chapter",
@@ -840,7 +376,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "hebrews.11.38",
           "span_ids": []
         }
       ],
@@ -872,7 +408,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
+          "witness_unit_id": "hebrews.11.38",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -891,7 +427,7 @@
         }
       ],
       "notes": "",
-      "display_rank": 11
+      "display_rank": 4
     },
     {
       "xref_id": "xref.thomas-111-manichaean-psalm",
@@ -952,202 +488,7 @@
       "passage_distinction": "",
       "variants": [],
       "notes": "",
-      "display_rank": 12
-    },
-    {
-      "xref_id": "xref.thomas-111-1john-2-17",
-      "work_id": "1john",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "2.17",
-          "display": "1 John 2:17",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "2"
-            },
-            {
-              "name": "verse",
-              "value": "17"
-            }
-          ],
-          "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "1 John 2:17",
-      "verification": "primary_verified",
-      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "limited",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "The world is passing away.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "N",
-      "links": [
-        {
-          "link_id": "link.thomas-111-1john-2-17",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "semantic",
-          "wording_difference": "Gathercole cites this as a Greek pattern like the heavens will roll up. The verbs differ. This verse is also a separate reference under saying 110.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 111",
-      "passage_distinction": "passing away of the world, for the roll-up comparison",
-      "variants": [
-        {
-          "variant_id": "var.thomas-111-1john-2-17-2-17-b-present",
-          "edition_id": "vaticanus-b",
-          "normalized_key": "2.17",
-          "status": "present",
-          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
-        }
-      ],
-      "notes": "",
-      "display_rank": 13
-    },
-    {
-      "xref_id": "xref.thomas-111-sibylline-3-82",
-      "work_id": "sibylline-oracles",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "3.82",
-          "display": "Sibylline Oracles 3.82",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "3.82"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Sibylline Oracles 3.82",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "allusion",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "disputed",
-      "confidence_reason": "Gathercole names this as a further comparison for roll up.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-111-sibylline-3-82",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "Not re-read.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 111, naming Sibylline Oracles 3.82; not re-read",
-      "passage_distinction": "Sibylline Oracles, not Pistis Sophia",
-      "variants": [],
-      "notes": "",
-      "display_rank": 14
-    },
-    {
-      "xref_id": "xref.thomas-111-pistis-book-3",
-      "work_id": "pistis-sophia",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "book-3",
-          "display": "Pistis Sophia, book 3",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "book-3"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Pistis Sophia, book 3",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "allusion",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "disputed",
-      "confidence_reason": "Gathercole names book 3 as a further comparison for roll up.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-111-pistis-book-3",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "Not re-read. Not the passages cited under sayings 100, 108, and 114.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 111, naming Pistis Sophia book 3; not re-read",
-      "passage_distinction": "book 3 roll-up comparison, not a numbered chapter used elsewhere",
-      "variants": [],
-      "notes": "",
-      "display_rank": 15
+      "display_rank": 5
     }
   ]
 }

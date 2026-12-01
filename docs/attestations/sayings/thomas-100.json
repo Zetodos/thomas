@@ -29,24 +29,88 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "12.13-17",
-          "display": "Mark 12:13-17",
+          "normalized_key": "12.13",
+          "display": "12:13",
           "divisions": [
             {
               "name": "chapter",
               "value": "12"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "13"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.12.13",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.14",
+          "display": "12:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.12.14",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.15",
+          "display": "12:15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "15"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.12.15",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.16",
+          "display": "12:16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.12.16",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.17",
+          "display": "12:17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
               "value": "17"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "mark.12.17",
           "span_ids": []
         }
       ],
@@ -106,24 +170,139 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "22.15-22",
-          "display": "Matthew 22:15-22",
+          "normalized_key": "22.15",
+          "display": "22:15",
           "divisions": [
             {
               "name": "chapter",
               "value": "22"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "15"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.22.15",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "22.16",
+          "display": "22:16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "16"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.22.16",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "22.17",
+          "display": "22:17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse",
+              "value": "17"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.22.17",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "22.18",
+          "display": "22:18",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse",
+              "value": "18"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.22.18",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "22.19",
+          "display": "22:19",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse",
+              "value": "19"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.22.19",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "22.20",
+          "display": "22:20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse",
+              "value": "20"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.22.20",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "22.21",
+          "display": "22:21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.22.21",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "22.22",
+          "display": "22:22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse",
               "value": "22"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.22.22",
           "span_ids": []
         }
       ],
@@ -183,24 +362,71 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "20.22-25",
-          "display": "Luke 20:22-25",
+          "normalized_key": "20.22",
+          "display": "20:22",
           "divisions": [
             {
               "name": "chapter",
               "value": "20"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "22"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.20.22",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "20.23",
+          "display": "20:23",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "20"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "23"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.20.23",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "20.24",
+          "display": "20:24",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "20"
+            },
+            {
+              "name": "verse",
+              "value": "24"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.20.24",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "20.25",
+          "display": "20:25",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "20"
+            },
+            {
+              "name": "verse",
               "value": "25"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.20.25",
           "span_ids": []
         }
       ],
@@ -438,7 +664,7 @@
     },
     {
       "xref_id": "xref.thomas-100-theodotus-86",
-      "work_id": "clement-excerpts-from-theodotus",
+      "work_id": "excerpta-ex-theodoto",
       "carrier_work_id": null,
       "edition_id": null,
       "locators": [

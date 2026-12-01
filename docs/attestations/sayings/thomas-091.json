@@ -35,24 +35,54 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "12.54-56",
-          "display": "Luke 12:54-56",
+          "normalized_key": "12.54",
+          "display": "12:54",
           "divisions": [
             {
               "name": "chapter",
               "value": "12"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "54"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.54",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.55",
+          "display": "12:55",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "55"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.55",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.56",
+          "display": "12:56",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
               "value": "56"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.12.56",
           "span_ids": []
         }
       ],
@@ -113,7 +143,7 @@
       "locators": [
         {
           "normalized_key": "16.1",
-          "display": "Matthew 16:1",
+          "display": "16:1",
           "divisions": [
             {
               "name": "chapter",
@@ -125,7 +155,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.16.1",
           "span_ids": []
         }
       ],
@@ -157,7 +187,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.91",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.16.1",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -186,7 +216,7 @@
       "locators": [
         {
           "normalized_key": "16.4",
-          "display": "Matthew 16:4",
+          "display": "16:4",
           "divisions": [
             {
               "name": "chapter",
@@ -198,7 +228,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.16.4",
           "span_ids": []
         }
       ],
@@ -230,7 +260,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.91",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.16.4",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

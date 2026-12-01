@@ -6,7 +6,10 @@
   "title": "Drink from my mouth",
   "summary": "Whoever drinks from Jesus' mouth will become like him, and what is hidden will be revealed to that person.",
   "dewey_miller_section": null,
-  "internal_doublets": [],
+  "internal_doublets": [
+    "thomas.5",
+    "thomas.6"
+  ],
   "investigation": {
     "status": "complete",
     "corpora": [
@@ -35,24 +38,37 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "4.13-14",
-          "display": "John 4:13-14",
+          "normalized_key": "4.13",
+          "display": "4:13",
           "divisions": [
             {
               "name": "chapter",
               "value": "4"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "13"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.4.13",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "4.14",
+          "display": "4:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
               "value": "14"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "john.4.14",
           "span_ids": []
         }
       ],
@@ -112,24 +128,37 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "7.37-38",
-          "display": "John 7:37-38",
+          "normalized_key": "7.37",
+          "display": "7:37",
           "divisions": [
             {
               "name": "chapter",
               "value": "7"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "37"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.7.37",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "7.38",
+          "display": "7:38",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
               "value": "38"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "john.7.38",
           "span_ids": []
         }
       ],
@@ -495,7 +524,7 @@
       "locators": [
         {
           "normalized_key": "22.17",
-          "display": "Revelation 22:17",
+          "display": "22:17",
           "divisions": [
             {
               "name": "chapter",
@@ -507,7 +536,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "revelation.22.17",
           "span_ids": []
         }
       ],
@@ -539,7 +568,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.108",
-          "witness_unit_id": null,
+          "witness_unit_id": "revelation.22.17",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -568,7 +597,7 @@
       "locators": [
         {
           "normalized_key": "10.4",
-          "display": "1 Corinthians 10:4",
+          "display": "10:4",
           "divisions": [
             {
               "name": "chapter",
@@ -580,7 +609,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "1corinthians.10.4",
           "span_ids": []
         }
       ],
@@ -612,7 +641,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.108",
-          "witness_unit_id": null,
+          "witness_unit_id": "1corinthians.10.4",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -693,6 +722,266 @@
       "variants": [],
       "notes": "",
       "display_rank": 9
+    },
+    {
+      "xref_id": "xref.thomas-108-mark-4-22",
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.22",
+          "display": "4:22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "22"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.4.22",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 4:22",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in SBLGNT. The hidden/revealed clause matches one clause of saying 108. The drink and the mutual identity are absent, so this is not the whole logion. Vaticanus was not re-opened for this verse.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-108-mark-4-22",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Nothing hidden stays hidden: it is revealed or becomes known. Saying 108 also says the hidden things are revealed, after drinking from Jesus' mouth and becoming him. This verse has neither the mouth nor the identity clause. It is the saying in Thomas 5 and 6.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": "mark.4.22",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "SBLGNT commit aaed91e57c8e",
+      "discovery_locator": "hidden/revealed clause compared with saying 108",
+      "passage_distinction": "Mark 4:22",
+      "variants": [],
+      "notes": "Not included from a topic list. The verse was read. No span is minted.",
+      "display_rank": 10
+    },
+    {
+      "xref_id": "xref.thomas-108-matthew-10-26",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.26",
+          "display": "10:26",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.10.26",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 10:26",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in SBLGNT. The hidden/revealed clause matches one clause of saying 108. The drink and the mutual identity are absent, so this is not the whole logion. Vaticanus was not re-opened for this verse.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-108-matthew-10-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Nothing hidden stays hidden: it is revealed or becomes known. Saying 108 also says the hidden things are revealed, after drinking from Jesus' mouth and becoming him. This verse has neither the mouth nor the identity clause. It is the saying in Thomas 5 and 6.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": "matthew.10.26",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "SBLGNT commit aaed91e57c8e",
+      "discovery_locator": "hidden/revealed clause compared with saying 108",
+      "passage_distinction": "Matthew 10:26",
+      "variants": [],
+      "notes": "Not included from a topic list. The verse was read. No span is minted.",
+      "display_rank": 11
+    },
+    {
+      "xref_id": "xref.thomas-108-luke-8-17",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.17",
+          "display": "8:17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "17"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.8.17",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 8:17",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in SBLGNT. The hidden/revealed clause matches one clause of saying 108. The drink and the mutual identity are absent, so this is not the whole logion. Vaticanus was not re-opened for this verse.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-108-luke-8-17",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Nothing hidden stays hidden: it is revealed or becomes known. Saying 108 also says the hidden things are revealed, after drinking from Jesus' mouth and becoming him. This verse has neither the mouth nor the identity clause. It is the saying in Thomas 5 and 6.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": "luke.8.17",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "SBLGNT commit aaed91e57c8e",
+      "discovery_locator": "hidden/revealed clause compared with saying 108",
+      "passage_distinction": "Luke 8:17",
+      "variants": [],
+      "notes": "Not included from a topic list. The verse was read. No span is minted.",
+      "display_rank": 12
+    },
+    {
+      "xref_id": "xref.thomas-108-luke-12-2",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.2",
+          "display": "12:2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.2",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 12:2",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in SBLGNT. The hidden/revealed clause matches one clause of saying 108. The drink and the mutual identity are absent, so this is not the whole logion. Vaticanus was not re-opened for this verse.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-108-luke-12-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Nothing hidden stays hidden: it is revealed or becomes known. Saying 108 also says the hidden things are revealed, after drinking from Jesus' mouth and becoming him. This verse has neither the mouth nor the identity clause. It is the saying in Thomas 5 and 6.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": "luke.12.2",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "SBLGNT commit aaed91e57c8e",
+      "discovery_locator": "hidden/revealed clause compared with saying 108",
+      "passage_distinction": "Luke 12:2",
+      "variants": [],
+      "notes": "Not included from a topic list. The verse was read. No span is minted.",
+      "display_rank": 13
     }
   ]
 }

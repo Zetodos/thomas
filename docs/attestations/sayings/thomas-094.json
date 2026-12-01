@@ -30,7 +30,7 @@
       "locators": [
         {
           "normalized_key": "7.8",
-          "display": "Matthew 7:8",
+          "display": "7:8",
           "divisions": [
             {
               "name": "chapter",
@@ -42,7 +42,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.7.8",
           "span_ids": []
         }
       ],
@@ -74,7 +74,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.94",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.7.8",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -103,7 +103,7 @@
       "locators": [
         {
           "normalized_key": "11.10",
-          "display": "Luke 11:10",
+          "display": "11:10",
           "divisions": [
             {
               "name": "chapter",
@@ -115,7 +115,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.11.10",
           "span_ids": []
         }
       ],
@@ -147,7 +147,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.94",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.11.10",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -236,24 +236,37 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "16.23-24",
-          "display": "John 16:23-24",
+          "normalized_key": "16.23",
+          "display": "16:23",
           "divisions": [
             {
               "name": "chapter",
               "value": "16"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "23"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.16.23",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "16.24",
+          "display": "16:24",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
               "value": "24"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "john.16.24",
           "span_ids": []
         }
       ],

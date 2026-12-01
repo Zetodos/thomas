@@ -30,7 +30,7 @@
       "locators": [
         {
           "normalized_key": "13.44",
-          "display": "Matthew 13:44",
+          "display": "13:44",
           "divisions": [
             {
               "name": "chapter",
@@ -42,7 +42,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.13.44",
           "span_ids": []
         }
       ],
@@ -54,11 +54,11 @@
       "verbal_agreement": "limited",
       "agreement_basis": "lexical",
       "confidence": "probable",
-      "confidence_reason": "The kingdom is like treasure hidden in a field. The finder hides it and sells everything to buy the field. In Thomas the owner and heir never know it, and the buyer finds it by plowing and lends at interest.",
+      "confidence_reason": "SBLGNT compares the kingdom to treasure hidden in a field. That image is the shared parable. Matthew's finder hides it and sells everything to buy the field. Thomas's owner and heir never know it, and the buyer lends at interest.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
-      "reader_tier": "secondary",
+      "reader_tier": "primary",
       "reader_display": true,
       "greek_evidence_role": "N",
       "links": [
@@ -74,7 +74,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.109",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.13.44",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -103,7 +103,7 @@
       "locators": [
         {
           "normalized_key": "25.27",
-          "display": "Matthew 25:27",
+          "display": "25:27",
           "divisions": [
             {
               "name": "chapter",
@@ -115,7 +115,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.25.27",
           "span_ids": []
         }
       ],
@@ -147,7 +147,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.109",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.25.27",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -176,7 +176,7 @@
       "locators": [
         {
           "normalized_key": "19.23",
-          "display": "Luke 19:23",
+          "display": "19:23",
           "divisions": [
             {
               "name": "chapter",
@@ -188,7 +188,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.19.23",
           "span_ids": []
         }
       ],
@@ -220,7 +220,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.109",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.19.23",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

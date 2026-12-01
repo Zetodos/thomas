@@ -20,7 +20,13 @@
     "discovery_source": "Gathercole 2014",
     "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. The interest prohibition and the refusal of repayment are the extant point."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-95-interest-concordance",
+      "summary": "Interest bans and complaints in Exodus 22:25, Leviticus 25:35-37, Deuteronomy 23:19-20, Nehemiah 5:7 and 5:10, Psalm 15:5, and Ezekiel 18:8, 18:13, 18:17, and 22:12, plus Philo, On the Virtues 82-83.",
+      "reason_excluded": "Not the lending command, and not re-read. Greek Akhmim Apocalypse of Peter 31 and Ethiopic 10, which are not the Nag Hammadi Coptic text, punish usurers. They were not re-read and are not one locator."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-95-luke-6-34",
@@ -29,24 +35,37 @@
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "6.34-35",
-          "display": "Luke 6:34-35",
+          "normalized_key": "6.34",
+          "display": "6:34",
           "divisions": [
             {
               "name": "chapter",
               "value": "6"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "34"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.34",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "6.35",
+          "display": "6:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
               "value": "35"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.6.35",
           "span_ids": []
         }
       ],
@@ -107,7 +126,7 @@
       "locators": [
         {
           "normalized_key": "6.30",
-          "display": "Luke 6:30",
+          "display": "6:30",
           "divisions": [
             {
               "name": "chapter",
@@ -119,7 +138,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.6.30",
           "span_ids": []
         }
       ],
@@ -151,7 +170,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.6.30",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -180,7 +199,7 @@
       "locators": [
         {
           "normalized_key": "5.42",
-          "display": "Matthew 5:42",
+          "display": "5:42",
           "divisions": [
             {
               "name": "chapter",
@@ -192,7 +211,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.5.42",
           "span_ids": []
         }
       ],
@@ -224,7 +243,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.5.42",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -433,762 +452,60 @@
       "display_rank": 5
     },
     {
-      "xref_id": "xref.thomas-95-exodus-22-25",
-      "work_id": "exodus",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "22.25",
-          "display": "Exodus 22:25",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "22.25"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Exodus 22:25",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "A ban on interest. Not re-read.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-exodus-22-25",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Exodus 22:25; not re-read",
-      "passage_distinction": "Exodus 22:25",
-      "variants": [],
-      "notes": "",
-      "display_rank": 6
-    },
-    {
-      "xref_id": "xref.thomas-95-leviticus-25-35-37",
-      "work_id": "leviticus",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "25.35-37",
-          "display": "Leviticus 25:35-37",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "25.35-37"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Leviticus 25:35-37",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "A ban on interest. Not re-read.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-leviticus-25-35-37",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Leviticus 25:35-37; not re-read",
-      "passage_distinction": "Leviticus 25:35-37",
-      "variants": [],
-      "notes": "",
-      "display_rank": 7
-    },
-    {
-      "xref_id": "xref.thomas-95-deuteronomy-23-19-20",
-      "work_id": "deuteronomy",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "23.19-20",
-          "display": "Deuteronomy 23:19-20",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "23.19-20"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Deuteronomy 23:19-20",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Gathercole notes that this passage restricts the ban. Not re-read.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-deuteronomy-23-19-20",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Deuteronomy 23:19-20; not re-read",
-      "passage_distinction": "Deuteronomy 23:19-20",
-      "variants": [],
-      "notes": "",
-      "display_rank": 8
-    },
-    {
-      "xref_id": "xref.thomas-95-nehemiah-5-7",
-      "work_id": "nehemiah",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "5.7",
-          "display": "Nehemiah 5:7",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "5.7"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Nehemiah 5:7",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "A complaint about interest. Not re-read. Separate from 5:10.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-nehemiah-5-7",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Nehemiah 5:7; not re-read",
-      "passage_distinction": "Nehemiah 5:7",
-      "variants": [],
-      "notes": "",
-      "display_rank": 9
-    },
-    {
-      "xref_id": "xref.thomas-95-nehemiah-5-10",
-      "work_id": "nehemiah",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "5.10",
-          "display": "Nehemiah 5:10",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "5.10"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Nehemiah 5:10",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "A complaint about interest. Not re-read. Separate from 5:7.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-nehemiah-5-10",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Nehemiah 5:10; not re-read",
-      "passage_distinction": "Nehemiah 5:10",
-      "variants": [],
-      "notes": "",
-      "display_rank": 10
-    },
-    {
-      "xref_id": "xref.thomas-95-psalms-15-5",
-      "work_id": "psalms",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "15.5",
-          "display": "Psalm 15:5",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "15.5"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Psalm 15:5",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "The one who does not put out money at interest. Not re-read.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-psalms-15-5",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Psalm 15:5; not re-read",
-      "passage_distinction": "Psalm 15:5",
-      "variants": [],
-      "notes": "",
-      "display_rank": 11
-    },
-    {
-      "xref_id": "xref.thomas-95-ezekiel-18-8",
-      "work_id": "ezekiel",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "18.8",
-          "display": "Ezekiel 18:8",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "18.8"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Ezekiel 18:8",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Interest among listed sins. This verse was not opened.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-ezekiel-18-8",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Ezekiel 18:8; not re-read",
-      "passage_distinction": "Ezekiel 18:8",
-      "variants": [],
-      "notes": "",
-      "display_rank": 12
-    },
-    {
-      "xref_id": "xref.thomas-95-ezekiel-18-13",
-      "work_id": "ezekiel",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "18.13",
-          "display": "Ezekiel 18:13",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "18.13"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Ezekiel 18:13",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Interest among listed sins. This verse was not opened.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-ezekiel-18-13",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Ezekiel 18:13; not re-read",
-      "passage_distinction": "Ezekiel 18:13",
-      "variants": [],
-      "notes": "",
-      "display_rank": 13
-    },
-    {
-      "xref_id": "xref.thomas-95-ezekiel-18-17",
-      "work_id": "ezekiel",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "18.17",
-          "display": "Ezekiel 18:17",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "18.17"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Ezekiel 18:17",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Interest among listed sins. This verse was not opened.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-ezekiel-18-17",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Ezekiel 18:17; not re-read",
-      "passage_distinction": "Ezekiel 18:17",
-      "variants": [],
-      "notes": "",
-      "display_rank": 14
-    },
-    {
-      "xref_id": "xref.thomas-95-ezekiel-22-12",
-      "work_id": "ezekiel",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "22.12",
-          "display": "Ezekiel 22:12",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "22.12"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Ezekiel 22:12",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Interest among listed sins. This verse was not opened.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-ezekiel-22-12",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "A biblical interest rule or complaint. Not the lending command, and not opened in a pinned Septuagint file, so this is not N evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, listing Ezekiel 22:12; not re-read",
-      "passage_distinction": "Ezekiel 22:12",
-      "variants": [],
-      "notes": "",
-      "display_rank": 15
-    },
-    {
-      "xref_id": "xref.thomas-95-apocalypse-of-peter",
-      "work_id": "apocalypse-of-peter",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "akhmim-31",
-          "display": "Apocalypse of Peter, Greek Akhmim 31 / Ethiopic 10",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "akhmim-31"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Apocalypse of Peter, Greek Akhmim 31 / Ethiopic 10",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Gathercole reports a vision of usurers in punishment. Not the lending command.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-apocalypse-of-peter",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "The number 31 is the Greek Akhmim text, not the Coptic Apocalypse of Peter from Nag Hammadi. Not re-read.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95; Greek Akhmim 31 and Ethiopic 10, not NHC VII",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": "",
-      "display_rank": 16
-    },
-    {
-      "xref_id": "xref.thomas-95-philo-virtues",
-      "work_id": "philo-de-virtutibus",
-      "carrier_work_id": null,
-      "edition_id": null,
-      "locators": [
-        {
-          "normalized_key": "82-83",
-          "display": "Philo, On the Virtues 82-83",
-          "divisions": [
-            {
-              "name": "section",
-              "value": "82-83"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Philo, On the Virtues 82-83",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Gathercole cites a claim, following Aristotle, Politics 1258b, that interest is unnatural because money breeds money.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-95-philo-virtues",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "On the Virtues is not in the pinned First1K Philo set. Not re-read, and not P evidence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.95",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 95, citing De virtutibus 82-83; outside the pinned First1K set",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": "",
-      "display_rank": 17
-    },
-    {
       "xref_id": "xref.thomas-95-luke-14-12",
       "work_id": "luke",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "14.12-14",
-          "display": "Luke 14:12-14",
+          "normalized_key": "14.12",
+          "display": "14:12",
           "divisions": [
             {
               "name": "chapter",
               "value": "14"
             },
             {
-              "name": "verse_from",
+              "name": "verse",
               "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.12",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "14.13",
+          "display": "14:13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
             },
             {
-              "name": "verse_to",
+              "name": "verse",
+              "value": "13"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.13",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "14.14",
+          "display": "14:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse",
               "value": "14"
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.14.14",
           "span_ids": []
         }
       ],
@@ -1239,7 +556,7 @@
         }
       ],
       "notes": "",
-      "display_rank": 18
+      "display_rank": 6
     }
   ]
 }

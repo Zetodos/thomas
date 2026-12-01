@@ -36,7 +36,7 @@
       "locators": [
         {
           "normalized_key": "8.41",
-          "display": "John 8:41",
+          "display": "8:41",
           "divisions": [
             {
               "name": "chapter",
@@ -48,7 +48,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "john.8.41",
           "span_ids": []
         }
       ],
@@ -80,7 +80,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.105",
-          "witness_unit_id": null,
+          "witness_unit_id": "john.8.41",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

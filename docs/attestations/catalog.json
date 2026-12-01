@@ -1,31 +1,5 @@
 {
   "schema_version": "2",
   "state": "partial",
-  "sayings_present": [
-    91,
-    92,
-    93,
-    94,
-    95,
-    96,
-    97,
-    98,
-    99,
-    100,
-    101,
-    102,
-    103,
-    104,
-    105,
-    106,
-    107,
-    108,
-    109,
-    110,
-    111,
-    112,
-    113,
-    114
-  ],
-  "notes": "Sayings 91-114 are unit-level candidates migrated from the markdown catalog. No span is minted and no phrase is approved as Greek evidence. state stays partial until thomas.0 through thomas.114 all exist."
+  "notes": "Partial catalog. The saying files on disk are the published list. No span is minted and no phrase is approved as Greek evidence. State stays partial until thomas.0 through thomas.114 exist, and a completed catalog remains valid."
 }

@@ -32,7 +32,7 @@
       "locators": [
         {
           "normalized_key": "21.21",
-          "display": "Matthew 21:21",
+          "display": "21:21",
           "divisions": [
             {
               "name": "chapter",
@@ -44,7 +44,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.21.21",
           "span_ids": []
         }
       ],
@@ -76,7 +76,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.21.21",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -105,7 +105,7 @@
       "locators": [
         {
           "normalized_key": "11.23",
-          "display": "Mark 11:23",
+          "display": "11:23",
           "divisions": [
             {
               "name": "chapter",
@@ -117,7 +117,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "mark.11.23",
           "span_ids": []
         }
       ],
@@ -149,7 +149,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
-          "witness_unit_id": null,
+          "witness_unit_id": "mark.11.23",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -178,7 +178,7 @@
       "locators": [
         {
           "normalized_key": "17.20",
-          "display": "Matthew 17:20",
+          "display": "17:20",
           "divisions": [
             {
               "name": "chapter",
@@ -190,7 +190,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.17.20",
           "span_ids": []
         }
       ],
@@ -222,7 +222,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.17.20",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -251,7 +251,7 @@
       "locators": [
         {
           "normalized_key": "17.6",
-          "display": "Luke 17:6",
+          "display": "17:6",
           "divisions": [
             {
               "name": "chapter",
@@ -263,7 +263,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "luke.17.6",
           "span_ids": []
         }
       ],
@@ -295,7 +295,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.17.6",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -324,7 +324,7 @@
       "locators": [
         {
           "normalized_key": "13.2",
-          "display": "1 Corinthians 13:2",
+          "display": "13:2",
           "divisions": [
             {
               "name": "chapter",
@@ -336,7 +336,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "1corinthians.13.2",
           "span_ids": []
         }
       ],
@@ -368,7 +368,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
-          "witness_unit_id": null,
+          "witness_unit_id": "1corinthians.13.2",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -397,7 +397,7 @@
       "locators": [
         {
           "normalized_key": "18.19",
-          "display": "Matthew 18:19",
+          "display": "18:19",
           "divisions": [
             {
               "name": "chapter",
@@ -409,7 +409,7 @@
             }
           ],
           "source_id": "morphgnt-sblgnt",
-          "unit_id": null,
+          "unit_id": "matthew.18.19",
           "span_ids": []
         }
       ],
@@ -441,7 +441,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.18.19",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
