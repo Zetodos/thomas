@@ -1,0 +1,15 @@
+{
+  "schema_version": "2",
+  "state": "partial",
+  "sayings_present": [
+    4,
+    17,
+    36,
+    37,
+    82,
+    91,
+    99,
+    113
+  ],
+  "notes": "Partial contract fixtures for sayings 4, 17, 36, 37, 82, 91, 99, and 113. State complete still requires thomas.0 through thomas.114. The markdown catalogs are not migrated."
+}

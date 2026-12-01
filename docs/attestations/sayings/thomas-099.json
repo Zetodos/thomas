@@ -1,0 +1,20 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.99",
+  "saying": 99,
+  "kind": "logion",
+  "title": "Contract fixture for a completed empty search",
+  "summary": "Completed investigation of the declared fixture corpus, with no accepted reference. This is not an absolute claim, and it is not a migrated catalog.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "contract-fixture"
+    ],
+    "discovery_source": "attestation contract fixture",
+    "notes": "Zero accepted references after the declared search. References may still exist outside that search."
+  },
+  "research_notes": [],
+  "cross_references": []
+}

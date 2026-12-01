@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "hippolytus-refutatio-bibliographic",
+  "title": "Hippolytus, Refutatio, bibliographic locator",
+  "work_ids": [
+    "hippolytus-refutatio"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Refutatio 5.7.20-21",
+  "url": "",
+  "notes": ""
+}

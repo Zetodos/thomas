@@ -62,8 +62,8 @@ repos:
         files: ^(python|tests)/
 
       - id: attestation-sayings
-        name: attestation saying JSON
+        name: attestation catalog
         entry: uv run python scripts/check_attestation_sayings.py
         language: system
-        pass_filenames: true
-        files: ^docs/attestations/sayings/.+\.json$
+        pass_filenames: false
+        files: ^docs/attestations/

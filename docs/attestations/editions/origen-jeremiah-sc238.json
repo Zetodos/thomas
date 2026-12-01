@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "origen-jeremiah-sc238",
+  "title": "Origen, Homilies on Jeremiah, Sources Chretiennes 238",
+  "work_ids": [
+    "origen-jeremiah-homilies"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "latin",
+  "text_form": "translation",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Sources Chretiennes 238, homily I (III), 3",
+  "url": "",
+  "notes": ""
+}

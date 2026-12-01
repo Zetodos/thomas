@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "vaticanus-b",
+  "title": "Codex Vaticanus B, GA 03",
+  "work_ids": [
+    "matthew"
+  ],
+  "source_id": null,
+  "version": "GA 03",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "GA 03 firsthand; Matthew 16:2b-3 is absent",
+  "url": "",
+  "notes": ""
+}

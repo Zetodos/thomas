@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Reject malformed Gospel of Thomas attestation saying files.
+"""Reject a malformed attestation catalog.
 
-Pre-commit passes the staged paths. Each path must be ``thomas-NNN.json``
-and must validate as ``SayingAttestations``. No arguments is a no-op so a
-commit that does not touch these files still succeeds.
+With no arguments, checks ``docs/attestations`` in this checkout. One
+argument that is a directory checks that catalog instead.
 """
 
 from __future__ import annotations
@@ -11,22 +10,28 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from zetodos_thomas.schemas.attestation import load_saying_file
+from zetodos_thomas.schemas.attestation import audit_catalog
+
+
+def _repo_root() -> Path:
+    here = Path(__file__).resolve()
+    for candidate in here.parents:
+        if (candidate / "pyproject.toml").is_file():
+            return candidate
+    return here.parents[1]
 
 
 def main(argv: list[str]) -> int:
-    if not argv:
-        return 0
-
-    failed = False
-    for raw in argv:
-        path = Path(raw)
-        try:
-            load_saying_file(path)
-        except (OSError, ValueError) as exc:
-            print(f"{path}: {exc}", file=sys.stderr)
-            failed = True
-    return 1 if failed else 0
+    if len(argv) > 1:
+        print("usage: check_attestation_sayings.py [CATALOG_DIR]", file=sys.stderr)
+        return 2
+    root = Path(argv[0]) if argv else _repo_root() / "docs" / "attestations"
+    try:
+        audit_catalog(root)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
