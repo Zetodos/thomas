@@ -1,0 +1,26 @@
+{
+  "schema_version": "1",
+  "unit_id": "thomas.7",
+  "saying": 7,
+  "kind": "logion",
+  "title": "Schema example",
+  "summary": "Structural example for the attestation file schema. Not a catalog entry.",
+  "dewey_miller_section": null,
+  "coverage": "attested",
+  "internal_doublets": ["thomas.14"],
+  "notes": "Example only. Do not ingest this file as evidence.",
+  "attestations": [
+    {
+      "id": "thomas.7.0",
+      "sequence": 0,
+      "witness": "Example Witness",
+      "reference": "1:1",
+      "closeness": "thematic",
+      "uncertain": false,
+      "evidence_class": "P",
+      "checked": "unchecked",
+      "scope": "",
+      "how_it_relates": "English note of how the passage relates. No ancient wording."
+    }
+  ]
+}
