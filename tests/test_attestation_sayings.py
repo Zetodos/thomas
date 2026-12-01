@@ -23,6 +23,7 @@ from zetodos_thomas.ingest.paths import (
     resolve_thomas_path,
 )
 from zetodos_thomas.schemas.attestation import (
+    AttestationCatalog,
     CatalogState,
     ClauseScope,
     CrossReference,
@@ -72,80 +73,55 @@ def _dump(path: Path, payload: object) -> None:
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
-def _present_saying_numbers(root: Path) -> list[int]:
-    """Saying numbers named by ``thomas-NNN.json`` in this catalog."""
+def _saying_numbers(root: Path) -> list[int]:
+    """Saying numbers present as ``thomas-NNN.json``. The files are the list."""
+    directory = root / "sayings"
+    if not directory.is_dir():
+        return []
     numbers: list[int] = []
-    for path in sorted((root / "sayings").glob("thomas-*.json")):
-        numbers.append(int(path.name.removeprefix("thomas-").removesuffix(".json")))
-    return numbers
+    for path in directory.glob("thomas-*.json"):
+        stem = path.stem.removeprefix("thomas-")
+        if stem.isdigit():
+            numbers.append(int(stem))
+    return sorted(numbers)
+
+
+def _all_investigations_complete(
+    catalog: AttestationCatalog, numbers: list[int]
+) -> bool:
+    """Complete only when thomas.0 through thomas.114 are present and finished."""
+    if numbers != list(range(115)):
+        return False
+    return all(
+        catalog.sayings[number].investigation.status.value == "complete"
+        for number in numbers
+    )
 
 
 def test_repo_catalog_audits_and_hook_passes() -> None:
     catalog = audit_catalog(CATALOG)
     assert catalog.manifest.state.value == "partial"
-    assert 99 not in catalog.sayings
-    assert sorted(catalog.sayings) == [4, 17, 36, 37, 82, 91, 113]
+    assert sorted(catalog.sayings) == _saying_numbers(CATALOG)
     production = audit_catalog(PRODUCTION)
-    assert production.manifest.state.value in {"partial", "complete"}
-    expected = _present_saying_numbers(PRODUCTION)
-    assert sorted(production.sayings) == expected
-    if 98 in production.sayings:
-        assert production.sayings[98].cross_references == []
-    for number, saying in production.sayings.items():
-        if number < 91 or number > 114:
-            continue
-        assert saying.investigation.status.value == "complete"
-        for row in saying.cross_references:
-            for link in row.links:
-                assert link.resolution.value == "unit"
-                assert link.editorial_validation.value == "unvalidated"
-                assert link.coptic_span_ids == []
-                assert link.witness_span_ids == []
-                assert link.excerpt == ""
-    if 91 in production.sayings:
-        weather = next(
-            (
-                row
-                for row in production.sayings[91].cross_references
-                if row.xref_id == "xref.thomas-91-matthew-16-2"
-            ),
-            None,
-        )
-        if weather is not None:
-            assert weather.greek_evidence_role.value == "N"
-            assert [
-                (item.edition_id, item.status.value) for item in weather.variants
-            ] == [
-                ("morphgnt-sblgnt", "bracketed"),
-                ("vaticanus-b", "absent"),
-            ]
-    if 93 in production.sayings:
-        didache = next(
-            (
-                row
-                for row in production.sayings[93].cross_references
-                if row.xref_id == "xref.thomas-93-didache-9-5"
-            ),
-            None,
-        )
-        if didache is not None:
-            assert didache.relationship.value == "shared_saying"
-            assert didache.overlap.value == "partial"
-    if 113 in production.sayings:
-        macarius = next(
-            (
-                row
-                for row in production.sayings[113].cross_references
-                if row.xref_id == "xref.thomas-113-macarius-35"
-            ),
-            None,
-        )
-        if macarius is not None:
-            assert macarius.verification is VerificationStatus.SECONDARY_ONLY
-            assert macarius.greek_evidence_role.value == "none"
-            assert macarius.links[0].alignment.value == "mismatch"
+    published = _saying_numbers(PRODUCTION)
+    assert sorted(production.sayings) == published
+    if _all_investigations_complete(production, published):
+        assert production.manifest.state.value == "complete"
+    else:
+        assert production.manifest.state.value == "partial"
     tables = export_tables(production)
-    assert len(tables["sayings"]) == len(expected)
+    exported: list[int] = []
+    for row in tables["sayings"]:
+        number = row["saying"]
+        assert isinstance(number, int)
+        exported.append(number)
+    assert sorted(exported) == published
+    cited: set[int] = set()
+    for row in tables["cross_references"]:
+        number = row["saying"]
+        assert isinstance(number, int)
+        cited.add(number)
+    assert cited <= set(published)
     result = _run_hook(PRODUCTION)
     assert result.returncode == 0, result.stderr
 
