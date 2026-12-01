@@ -27,11 +27,10 @@ Closeness, from nearest to furthest:
 | partial | A shared clause, image, or scene, with a different point, object, or sequel. |
 | thematic | A motif or formula only. |
 | uncertain | The link is disputed, the Thomas text is damaged at the point of contact, or the witness may be using another text. |
+| background | A generic comparison kept as a research lead. Not an early attestation of this saying. |
+| reception | A later use or echo. Not an early attestation. |
 
-A citation of “the Lord” is a citation of a saying. It is a citation of
-*Thomas* only when the writer names that book. No writer in this range names
-*Thomas* as the source of sayings 91–114. Hippolytus names a Gospel according
-to Thomas for a form of saying 4, which is outside this range.
+A “quotation” mark is used only when the writer presents the words as a saying and the overlap is the whole logion. A Lord-formula that covers one clause, or a shared line that is only part of the saying, is **partial**. No writer in this range names *Thomas* as the source of sayings 91–114. Hippolytus names a Gospel according to Thomas for a form of saying 4, which is outside this range. English paraphrases are not Greek, and a Coptic parallel is not a Greek text.
 
 ## Sources checked
 
@@ -39,7 +38,8 @@ to Thomas for a form of saying 4, which is outside this range.
 | --- | --- |
 | Simon Gathercole, *The Gospel of Thomas: Introduction and Commentary* (Brill, 2014) | Commentary on sayings 91–114, and the survey of early references (his chapters 3–4). Paraphrased. Not quoted at length. |
 | Arthur J. Dewey and Robert J. Miller, *The Complete Gospel Parallels* (Polebridge, 2012) | Thomas synopsis and index. They print a saying here only when they judge it to have a parallel. Their index has no column for 97, 98, 105, 108, 111, 112, or 114. Their introduction says unique passages are omitted on purpose. |
-| MorphGNT / SBLGNT, commit `aaed91e57c8e` | Pinned Greek New Testament (`data/manifests/morphgnt-sblgnt.json`). Verses below marked **checked** were read in that text. SBLGNT double brackets (⸂ ⸃) mark wording the edition treats as textually uncertain. |
+| MorphGNT / SBLGNT, commit `aaed91e57c8e` | Comparison edition, not the project spine. Verses marked **SBLGNT** were read there. Brackets (⸂ ⸃) mark wording that edition treats as uncertain. A bracketed SBLGNT reading is not evidence from Vaticanus. |
+| Vaticanus B\* (GA 03, Vat. gr. 1209), firsthand | The Greek NT spine in `docs/id-scheme.md`. The NTVMR TEI was not in this checkout. Presence and absence below were read in the diplomatic transcription “Vaticanus B, Tischendorf 1867 corrected against Cozza and Vercelloni 1868.” The first hand ends in Hebrews 9:14 at καθα. 1–2 Timothy, Titus, Philemon, and Revelation have no first-hand text in that transcription (verse labels for Titus, Hebrews 9:15–13:25, and Revelation are empty). Other SBLGNT verses cited here were present in that transcription except Matthew 16:2b–3, Matthew 12:47, Hebrews 11, Titus, and Revelation, which are named on the rows. |
 | Open Apostolic Fathers, commit `a07f9207902d` | Pinned edition (`data/manifests/apostolic-fathers.json`): 1–2 Clement, Ignatius, Polycarp, Didache, Barnabas, Hermas, Martyrdom, Diognetus. Passages marked **checked** were read there. |
 | First1KGreek, commit `ed91552c5253` | Pinned selection (`data/manifests/first1k-koine-prose.json`): Philo, *De opificio mundi* through *Quod deus sit immutabilis*, and two Epictetus gnomologia drawn from Stobaeus (not the *Discourses*). Searched for the distinctive images in this range. |
 | Public transcriptions | Gospel of Mary (BG 8502), Gospel of Truth (NHC I,3), and Papyrus Egerton 2, fragment 2 recto, checked on the web against more than one transcription. |
@@ -63,11 +63,11 @@ Dewey & Miller §478.
 
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
-| Luke | 12:54–56 **checked** | close | Jesus tells the crowds they can read the face of earth and sky and still cannot read the present time. Thomas uses the same pair, earth and sky, and the same charge about the time. Luke has no question about Jesus’ identity, and the addressees are simply the crowds. |
-| Matthew | 16:1–3 **checked** | close | Pharisees and Sadducees ask for a sign. In SBLGNT the weather saying (16:2–3) is bracketed as textually uncertain: they know how to read the face of the sky and cannot read the signs of the times. Thomas has no request for a sign. The word for “time/season” is Matthew’s, while “earth and sky” together is Luke’s. Gathercole judges Thomas closer to Luke 12:56. |
+| Luke | 12:54–56. **SBLGNT** and **B\*** both have the verse. | close | Jesus tells the crowds they can read the face of earth and sky and still cannot read the present time. Thomas uses the same pair, earth and sky, and the same charge about the time. Luke has no question about Jesus’ identity, and the addressees are simply the crowds. |
+| Matthew | 16:1 and 16:4. **SBLGNT** and **B\*** both have these verses. | partial | Pharisees and Sadducees ask for a sign from heaven (16:1). Jesus calls them an evil and adulterous generation and speaks of the sign of Jonah (16:4). Thomas has no sign and no Jonah. |
+| Matthew | 16:2b–3. **SBLGNT** prints the weather saying in brackets. **B\*** does not have it. | close | In the Tischendorf/Cozza transcription of Vaticanus, 16:2 is only “he answered and said to them,” and 16:3 has no words. The clauses about a red sky, foul weather, the face of the sky, and the signs of the times are an SBLGNT bracketed reading. They are a valid comparison in that edition. They are not evidence from B\*. Luke 12:56, which B\* does have, is the weather charge on the project spine. Gathercole judges Thomas closer to Luke. |
 | John | 6:30 **checked** | thematic | The crowd asks what sign Jesus will do so that they may see and believe in him. Thomas’s question is “who are you, so that we may believe,” without a request for a sign. |
 | John | 8:25 **checked** | thematic | “Who are you?” Jesus’ reply there is not the weather saying. |
-| Matthew | 16:4 **checked** | partial | An evil and adulterous generation looks for a sign, and none will be given except the sign of Jonah. Funk’s list for this saying is Matthew 16:1–4 with Luke 12:54–56. Thomas has no sign and no Jonah. |
 | John | 9:36 **checked** | partial | “Who is he, sir, so that I may believe in him?” Bruce compares this request to be told who someone is. The someone is the Son of Man, and the answer is not the weather saying. |
 | John | 10:24 **checked** | partial | “If you are the Christ, tell us plainly.” Wilson compares this demand with “tell us who you are.” John’s answer is not the weather saying. |
 
@@ -110,7 +110,7 @@ Dewey & Miller §480.
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
 | Matthew | 7:6 **checked** | close | “Do not give what is holy to the dogs, and do not throw your pearls before the pigs,” with a result clause about trampling and tearing. Thomas splits the two warnings and changes the dogs’ result. The pig result is lost. |
-| Didache | 9.5 **checked** | quotation | After restricting the eucharist to the baptized, the Didache says the Lord has said not to give what is holy to the dogs. It does not mention pearls or pigs. This cites the saying as the Lord’s. It does not name Thomas, and the eucharistic application is the Didache’s. |
+| Didache | 9.5 **checked** in the pinned Apostolic Fathers text | partial | After restricting the eucharist to the baptized, the Didache says the Lord said not to give what is holy to the dogs. That Lord-formula covers only the holy/dogs clause. It does not quote the pearls clause or the rest of saying 93. It does not name Thomas. The eucharistic application is the Didache’s. Compare Matthew 7:6, which has both clauses. |
 | Hippolytus, *Refutation* | 5.8.33 | partial | Gathercole reports a Naassene reading in which pearls are souls cast into the world, and dogs and pigs stand for sexual intercourse. An interpretation of this saying, not a second copy of it. |
 | Gospel of Philip | NHC II,3 80,23–81,14 | partial | Gathercole reports an application in which dogs and pigs receive lesser food (bones and acorns) and children receive the perfect teaching. |
 | Hippolytus, *Refutation* | 9.17.1 | partial | Gathercole reports Elchasaites using the saying to keep mysteries from outsiders. |
@@ -151,8 +151,15 @@ closer lending sentence, and the biblical ban on interest.
 | Luke | 6:34–35 **checked** | close | If you lend to those from whom you hope to receive, what credit is that. Lend, expecting nothing in return. Thomas adds an explicit ban on interest and then the same “do not expect it back.” |
 | Luke | 6:30 **checked** | partial | Give to everyone who asks, and do not demand back what someone takes. No interest. |
 | Matthew | 5:42 **checked** | partial | Give to the one who asks, and do not turn away the one who wants to borrow. No interest, and no gift to someone who will not repay. |
-| Didache | 1.5 **checked** | thematic | Give to everyone who asks, and do not demand it back. Gathercole cites this beside Clement, *Stromateis* 2.18.84.4, and Tertullian, *Against Marcion* 4.17, as early Christian forms of giving without recovery. The Didache has no interest clause. |
-| Exodus, Leviticus, Deuteronomy, and related passages | Exod 22:25; Lev 25:35–37; Deut 23:19–20; also Neh 5; Ps 15:5; Ezek 18 and 22, as listed by Gathercole | thematic | Bans or limits on taking interest. Gathercole notes Deuteronomy restricts the ban rather than applying it to every borrower. These books are not in the pinned New Testament, Apostolic Fathers, or First1K files, and were not re-read here. |
+| Didache | 1.5 **checked** in the pinned Apostolic Fathers text | thematic | Give to everyone who asks, and do not demand it back. No interest clause. |
+| Clement, *Stromateis* | 2.18.84.4, as cited by Gathercole | thematic | He lists this with the Didache as giving without recovery. This passage was not re-read here. |
+| Tertullian, *Against Marcion* | 4.17, as cited by Gathercole | thematic | He lists this with the Didache as giving without recovery. This passage was not re-read here. |
+| Exodus | 22:25, as listed by Gathercole | thematic | A ban on interest. Not re-read here. |
+| Leviticus | 25:35–37, as listed by Gathercole | thematic | A ban on interest. Not re-read here. |
+| Deuteronomy | 23:19–20, as listed by Gathercole | thematic | Gathercole notes that this passage restricts the ban rather than applying it to every borrower. Not re-read here. |
+| Nehemiah | 5:7 and 5:10, as listed by Gathercole | thematic | A complaint about interest. Not re-read here. |
+| Psalm | 15:5, as listed by Gathercole | thematic | The one who does not put out money at interest. Not re-read here. |
+| Ezekiel | 18:8, 13, 17, and 22:12, as listed by Gathercole | thematic | Interest among the sins listed. Not re-read here. Each verse was not opened separately. |
 | Apocalypse of Peter | Greek (Akhmim) 31 / Ethiopic 10, as cited by Gathercole | thematic | He reports an early vision of usurers in punishment. The number 31 is the Greek Akhmim text, not the separate Coptic Apocalypse of Peter from Nag Hammadi. Not the lending command. |
 | Philo, *De virtutibus* | 82–83, following Aristotle, *Politics* 1258b, as cited by Gathercole | thematic | A philosophical claim that interest is unnatural because money breeds money. *De virtutibus* is not in the pinned First1K Philo set. |
 
@@ -207,11 +214,12 @@ parable is usually read as a private test and then the act.
 
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
-| Luke | 14:28–30 **checked** | thematic | A man who wants to build a tower sits down first and counts whether he can finish. Preparation before a costly act. No sword, no killing. |
-| Luke | 14:31–32 **checked** | thematic | A king considers whether he can meet another king in war. Again, deliberation before the act. Thomas’s man tests his hand and then kills. |
-| Luke | 16:1–8 **checked** | thematic | Gathercole reports Pokorný grouping this with the dishonest steward, and with saying 109, as a parable whose central act is morally offensive. The plots do not match. |
-| Ephesians | 2:14–16 | uncertain | A dividing wall is broken down and hostility is killed. Gathercole calls a reminiscence of that in the sword-and-wall parable unlikely. |
-| Matthew; Luke | 11:12; 16:16 **checked** | thematic | From the days of John the kingdom is taken by force, and violent people seize it (Matthew); everyone enters it violently (Luke). Lüdemann sets this beside saying 98 as another offensive kingdom image. The sentences are not the assassin story. Funk’s list for 98 is Luke 14:31, already included. |
+| Luke | 14:28–30. **SBLGNT** and **B\*** both have the verses. | background | A man who wants to build a tower sits down first and counts whether he can finish. A generic planning example. No sword and no killing. Not an early attestation of this parable. |
+| Luke | 14:31–32. **SBLGNT** and **B\*** both have the verses. | background | A king considers whether he can meet another king in war. Again, deliberation before the act. Not an early attestation of the assassin parable. |
+| Luke | 16:1–8. **SBLGNT** and **B\*** both have the opening. | background | Gathercole reports Pokorný grouping this with the dishonest steward as a parable whose central act is morally offensive. The plots do not match. A research lead, not an attestation. |
+| Ephesians | 2:14–16. **SBLGNT** and **B\*** both have 2:14. | background | A dividing wall is broken down and hostility is killed. Gathercole calls a reminiscence of that in the sword-and-wall parable unlikely. A research lead, not an early attestation. |
+| Matthew | 11:12. **SBLGNT** and **B\*** both have the verse. | background | From the days of John the kingdom is taken by force, and violent people seize it. Lüdemann’s comparison is another offensive kingdom image. Not the assassin story, and not an early attestation of it. |
+| Luke | 16:16. **SBLGNT** and **B\*** both have the verse. | background | Everyone enters the kingdom violently. Same kind of comparison as Matthew 11:12. Not an early attestation of saying 98. |
 
 ## 99
 
@@ -225,9 +233,9 @@ Dewey & Miller §484.
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
 | Mark | 3:31–35 **checked** | close | Mother and brothers are outside. Jesus says that whoever does the will of God is his brother and sister and mother. Thomas names the disciples as the speakers, says “my Father,” drops “sister,” and adds entry into the Father’s kingdom. |
-| Matthew | 12:46–50 **checked** | close | The same scene. Whoever does the will of “my Father in heaven” is brother, sister, and mother. Verse 47, the message that they are outside, is bracketed in SBLGNT. Thomas’s kingdom clause is not in Matthew. |
+| Matthew | 12:46 and 12:48–50. **SBLGNT** and **B\*** both have these verses. 12:47 is bracketed in SBLGNT and empty in **B\***. | close | Whoever does the will of “my Father in heaven” is brother, sister, and mother. The sentence that someone tells Jesus the family is outside (12:47) is not in B\*. Thomas’s kingdom clause is not in Matthew. |
 | Luke | 8:19–21 **checked** | close | Mother and brothers cannot reach him because of the crowd. His mother and brothers are those who hear the word of God and do it. No “sister,” and no kingdom clause. The criterion is hearing and doing the word, which is close to “doing the will.” |
-| 2 Clement | 9.11 **checked** | quotation | “For the Lord said: My brothers are those who do the will of my Father.” Brothers only. No mother, no sister, no kingdom clause. A citation of the Lord, not of a book named Thomas. |
+| 2 Clement | 9.11 **checked** in the pinned Apostolic Fathers text | partial | “For the Lord said: My brothers are those who do the will of my Father.” A shared saying of one clause. It has no mother, no sister, and no kingdom clause, so it is not a quotation of the whole logion. It does not name Thomas. |
 | Gospel of the Ebionites | as quoted by Epiphanius, *Panarion* 30.14.5, according to Gathercole | close | He lists this with the synoptic family scene. The Panarion Greek was not re-read for this catalog. |
 
 ## 100
@@ -245,7 +253,7 @@ Dewey & Miller §485.
 | Matthew | 22:15–22 **checked** | close | The same two-part answer, with a denarius of the census tax. |
 | Luke | 20:22–25 **checked** | close | The same two-part answer. Luke says “tax” (φόρος) rather than Matthew and Mark’s “census” (κῆνσος). Gathercole notes that Thomas’s word is likewise a general tax, and that some small agreements with Luke have been argued. The gold coin and the third clause remain Thomas’s. |
 | Papyrus Egerton 2 | fragment 2 recto | partial | Questioners test Jesus: is it lawful to give kings what belongs to their rule, or not? He rebukes them and quotes Isaiah on honor from the lips. The published fragment does not preserve a “Caesar / God / me” answer. Parallel to the question, not to Thomas’s three clauses. |
-| Justin, *1 Apology* | 17.2 | quotation | Gathercole lists Justin among users of the dialogue. Justin cites Jesus’ teaching to pay taxes and to render Caesar’s things to Caesar and God’s to God. That is the synoptic pair. It has no third clause for Jesus. |
+| Justin, *1 Apology* | 17.2, as cited by Gathercole. Not re-read here. | partial | Gathercole lists Justin among users of the dialogue. On his report, Justin cites Jesus’ teaching to pay taxes and to give Caesar’s things to Caesar and God’s things to God. That is the two-part synoptic answer. It has no third clause for Jesus, so it is not a quotation of the whole logion. |
 | Sentences of Sextus | 20, in the context of 18–21, as quoted by Gathercole | partial | Render the world’s things to the world and God’s things to God. “World” stands where Thomas and the Synoptics have Caesar. No gold coin and no “give me what is mine.” |
 | Clement, *Excerpts from Theodotus* | 86 | uncertain | Gathercole lists it. The passage interprets the image on the coin. Thomas 100 has no image. It belongs with the synoptic form. |
 | Pistis Sophia | 113 | uncertain | Gathercole lists it among parallels of the dialogue. That passage was not re-read for this catalog. |
@@ -312,8 +320,8 @@ Dewey & Miller §488.
 | Matthew; Luke | 24:44; 12:40 **checked** | partial | Be ready: the Son of Man is coming at an hour you do not expect. The next sentence after the householder saying. Thomas has no Son of Man and no hour. |
 | 1 Thessalonians | 5:2, 4 **checked** | partial | The day of the Lord comes like a thief in the night. The readers are not in darkness, so that day will not catch them like a thief. Funk lists 5:2 with saying 103. The thief is the day, not brigands breaking into a house. |
 | 2 Peter | 3:10 **checked** | partial | The day of the Lord will come like a thief, and the heavens will pass away with a roar. The thief simile belongs here. The heavens clause is also listed under saying 111. |
-| Revelation | 3:3 **checked** | partial | If you do not wake up, “I will come like a thief, and you will not know at what hour I come.” |
-| Revelation | 16:15 **checked** | partial | “I am coming like a thief. Blessed is the one who stays awake and keeps his clothes.” A beatitude, like Thomas. The blessing is on staying awake and clothed, not on knowing where brigands will enter. |
+| Revelation | 3:3. **SBLGNT** checked. **B\*** has no first-hand text of Revelation. | partial | If you do not wake up, “I will come like a thief, and you will not know at what hour I come.” The parallel is from SBLGNT only. It is beyond extant Vaticanus. |
+| Revelation | 16:15. **SBLGNT** checked. **B\*** has no first-hand text of Revelation. | partial | “I am coming like a thief. Blessed is the one who stays awake and keeps his clothes.” A beatitude, like Thomas. The blessing is on staying awake and clothed, not on knowing where brigands will enter. Beyond extant Vaticanus. |
 
 Saying 21 has the householder form (owners who know a thief is coming and
 keep watch). That is inside Thomas, so it is not an external witness. It is
@@ -334,7 +342,8 @@ Dewey & Miller §489.
 | Luke | 5:33–35 **checked** | close | John’s disciples fast often and offer prayers; Jesus’ disciples eat and drink. Then they will fast, in those days. Gathercole argues that Thomas’s pairing of prayer with fasting reflects Luke’s wording. |
 | Didache | 8.1 **checked** | thematic | Fixed fast days, Wednesday and Friday, against the hypocrites’ Monday and Thursday. Gathercole suggests the invitation “today” may assume a fixed fast. The Didache does not have the bridegroom. |
 | John | 8:46 **checked** | thematic | “Who among you convicts me of sin?” Thomas’s question expects the answer that Jesus has no sin to fast over. John does not connect that claim to fasting. |
-| Hebrews; 1 Peter | 4:15; 2:22 **checked** | thematic | Jesus is tested like us and is without sin (Hebrews). He committed no sin (1 Peter, citing Isaiah). Background for the protest of innocence, not for the fast. |
+| Hebrews | 4:15. **SBLGNT** and **B\*** both have the verse. | thematic | Jesus was tested like us and is without sin. Background for the protest of innocence, not for the fast. |
+| 1 Peter | 2:22. **SBLGNT** and **B\*** both have the verse. | thematic | He committed no sin, and no deceit was found in his mouth. Checked separately from Hebrews 4:15. |
 | Gospel of the Nazoraeans | in Jerome, *Against the Pelagians* 3.2, as cited by Gathercole | uncertain | “What sin have I done, that I should go and be baptized by him?” The question of innocence is similar. The occasion is baptism, not fasting and prayer. Gathercole rejects the further claim that this proves a Hebrew-gospel source behind Thomas. |
 | Gospel of Philip | NHC II,3 52,25–33; 68,8–17; 86,4–7 | thematic | Gathercole reports Philip’s bridal-chamber language and a scheme in which prayer belongs to one season and not another. Useful background for “when the bridegroom leaves the chamber.” Not the same dialogue. |
 
@@ -377,7 +386,7 @@ Dewey & Miller §490.
 | Luke | 17:6 **checked** | partial | Faith like a mustard seed uproots a mulberry tree into the sea. No mountain. |
 | 1 Corinthians | 13:2 **checked** | partial | Faith that moves mountains, without love, is nothing. No “two become one.” |
 | Matthew | 18:19 **checked** | partial | If two of you agree on earth about anything they ask, it will be done by the Father. Gathercole thinks Thomas’s “when you make the two one” is related to, and derived from, this verse. Matthew’s two agree in prayer. Thomas’s two become one, and the result is becoming sons of man, then the mountain. |
-| 2 Clement | 12.2–6 **checked** | quotation | Asked when his kingdom would come, the Lord said: when the two are one, and the outside as the inside, and the male with the female neither male nor female. Clement then explains the pairs. The “two are one” clause is shared with saying 106. The mountain is absent. The male/female clause is the concern of saying 114, and Clement’s explanation abolishes sexual regard rather than making a woman male. The question “when will the kingdom come” is saying 113’s question, with this answer instead of 113’s. |
+| 2 Clement | 12.2 **checked** in the pinned Apostolic Fathers text. 12.3–6 are Clement’s explanation of that saying, also read there. | partial | Asked when his kingdom would come, the Lord said: when the two are one, and the outside as the inside, and the male with the female neither male nor female. The “two are one” clause is shared with saying 106. The mountain clause of 106 is absent, so this is not a quotation of the whole logion. The male/female clause belongs with saying 114, and Clement’s explanation abolishes sexual regard rather than making a woman male. |
 | Latin *Didascalia* | 15, as quoted by Gathercole | uncertain | “If two agree as one, and say to this mountain, ‘Get up and throw yourself into the sea,’ it will happen,” introduced as written in the Gospel. That combination is Matthew 18:19 plus 21:21. It is closer to saying 48 inside Thomas (“if two make peace in one house, they will say to the mountain, ‘Move away’”) than to 106. Uncertain as a witness to 106 specifically. |
 | Ignatius, *Romans* | 6.2 **checked** | thematic | “When I arrive there, I shall be a human being.” Gathercole compares this with Thomas’s “you will become sons of man,” read as true humanity. No mountain and no “two.” |
 | Genesis; Daniel | 1:26, 28; 7:13–14, as Gathercole’s possible background | thematic | Dominion of the human being, and “one like a son of man.” He offers these as background for “sons of man,” not as copies of the saying. Not re-read in a pinned edition here. |
@@ -413,7 +422,7 @@ Miller leave the saying out. There is no synoptic sentence of this form.
 | Pistis Sophia | 96 | uncertain | Gathercole says very similar identity language appears there. Not re-read here. |
 | Acts of Thomas | twin motif | uncertain | Gathercole argues that saying 108 speaks of identity, and that a twin theology cannot be read out of this saying without the later Acts. The Acts are not a witness that this sentence already meant twinship. |
 | Odes of Solomon | 30:1, 5 | partial | Meyer: living water flows from the lips of the Lord, and those who drink find rest. Public translations of Ode 30 agree. There is no “I will become him.” |
-| Revelation | 22:17 **checked** | thematic | Let the thirsty one come and take the water of life freely. Grant and Freedman list this with John 4 and 7. No identity formula. |
+| Revelation | 22:17. **SBLGNT** checked. **B\*** has no first-hand text of Revelation. | thematic | Let the thirsty one come and take the water of life freely. Grant and Freedman list this with John 4 and 7. No identity formula. Beyond extant Vaticanus. |
 | 1 Corinthians | 10:4 **checked** | thematic | They drank the same spiritual drink, and the rock was Christ. Drinking from Christ, not from his mouth, and not becoming him. |
 | Sirach | 24:21 | thematic | Meyer compares drinking from Wisdom. Not re-read in a pinned text. In Sirach the drink leaves the drinker thirsty again. |
 
@@ -458,7 +467,7 @@ learned how to profit from the world). The sentence itself does not decide.
 | Luke | 9:25 **checked** | thematic | What does a person gain by gaining the whole world and losing or forfeiting himself? |
 | Luke | 14:33 **checked** | partial | Whoever does not renounce all that he has cannot be my disciple. A renunciation command. It does not say “found the world and become rich.” |
 | 1 John | 2:15–16 **checked** | thematic | Do not love the world or the things in the world. The desire of the flesh, the desire of the eyes, and pride in one’s way of life are from the world. Verse 2:17 is the next row. |
-| Titus | 2:12 **checked** | thematic | The grace of God trains us to renounce impiety and worldly desires. Shared “renounce” and “world.” Titus does not say “found the world and become rich.” |
+| Titus | 2:12. **SBLGNT** checked. **B\*** has no first-hand text of Titus. | thematic | The grace of God trains us to renounce impiety and worldly desires. Shared “renounce” and “world.” Titus does not say “found the world and become rich.” Beyond extant Vaticanus. |
 | 1 John | 2:17 **checked** | thematic | The world and its desire are passing away; the one who does the will of God remains. A world that does not last. No renunciation command in this verse. |
 
 Sayings 56, 80, and 81 inside Thomas are the nearest wording. They are not
@@ -476,14 +485,16 @@ on the previous clause. That reading is not certain. Dewey & Miller leave
 
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
-| Revelation | 6:14 **checked** | partial | The sky was split apart like a scroll being rolled up, and every mountain and island moved. Thomas rolls up heavens and earth “in your presence,” and then speaks of not seeing death. |
-| Hebrews | 1:10–12 **checked** | partial | Quoting Psalm 102: the earth and the heavens will perish, and the Lord will roll them up like a cloak. The contrast is the Lord’s remaining. Thomas’s contrast is the living one and not seeing death. |
+| Revelation | 6:14. **SBLGNT** checked. **B\*** has no first-hand text of Revelation. | partial | The sky was split apart like a scroll being rolled up, and every mountain and island moved. Thomas rolls up heavens and earth “in your presence,” and then speaks of not seeing death. The parallel is from SBLGNT. It is beyond extant Vaticanus. |
+| Hebrews | 1:10–12. **SBLGNT** and **B\*** both have these verses. The first hand of B still has them; it breaks off later, at 9:14. | partial | The earth and the heavens will perish, and the Lord will roll them up like a cloak. The contrast is the Lord’s remaining. Thomas’s contrast is the living one and not seeing death. |
 | Isaiah | 34:4 | partial | Gathercole names Isaiah’s rolled-up heavens with Revelation 6:14. Isaiah was not opened in a pinned Septuagint file for this catalog. Revelation’s scroll image was checked. |
 | Psalm | 102:25–27 | partial | Funk lists this psalm with saying 111. Hebrews 1:10–12, already listed, quotes it: the earth and the heavens will perish and be rolled up like a cloak. The psalm itself was not opened in a pinned Septuagint file. |
 | 2 Peter | 3:10 **checked** | partial | The day of the Lord will come like a thief, and the heavens will pass away with a roar. The verb is “pass away,” not “roll up.” The thief clause is also listed under saying 103. |
 | Mark; Matthew; Luke | 13:31; 24:35; 21:33 **checked** | thematic | Heaven and earth will pass away; Jesus’ words will not. Also Matthew 5:18 and Luke 16:17 (heaven and earth passing, and the law). “Pass away” is the verb of saying 11 inside Thomas. Saying 111 says “roll up.” |
-| John | 8:51 **checked** | partial | “If anyone keeps my word, he will never see death.” Also Luke 2:26 (Simeon would not see death before seeing the Christ) and Hebrews 11:5 (Enoch did not see death), both **checked**. Thomas’s phrase is “will not see death,” said of the one who lives from the living one, at the rolling up of the world. Gathercole notes that Thomas more often says “taste death” (sayings 1, 18, 19, 85). |
-| Hebrews | 11:38 **checked** | uncertain | “Of whom the world was not worthy,” of the faithful who wandered in deserts. This matches the disputed third clause of 111, and it also matches the wording of sayings 56 and 80. It should not be treated as a settled parallel until the Coptic clause is parsed. |
+| John | 8:51. **SBLGNT** and **B\*** both have the verse. | partial | “If anyone keeps my word, he will never see death.” Thomas says the one who lives from the living one will not see death. Gathercole notes that Thomas more often says “taste death” (sayings 1, 18, 19, 85). |
+| Luke | 2:26. **SBLGNT** and **B\*** both have the verse. | partial | Simeon would not see death before he saw the Christ. The shared words are “see death.” Checked separately from John 8:51. |
+| Hebrews | 11:5. **SBLGNT** has the verse. **B\*** does not: the first hand ends at Hebrews 9:14, and 11:5 is empty in the Tischendorf/Cozza transcription. | partial | Enoch did not see death. The parallel is from SBLGNT only. It is beyond extant Vaticanus. |
+| Hebrews | 11:38. **SBLGNT** has the verse. **B\*** does not: 11:38 is empty in the Tischendorf/Cozza transcription, after the break at 9:14. | uncertain | “Of whom the world was not worthy,” of the faithful who wandered in deserts. This matches the disputed third clause of 111, and it also matches the wording of sayings 56 and 80. It is not a settled parallel, and it is not evidence from B\*. |
 | Manichaean Psalm-Book | II, p. 190 in Allberry, as cited by Gathercole | uncertain | A line to the effect that the universe will roll up and the addressee will not. Gathercole cites it as comparable. It does not name Thomas. |
 | 1 John | 2:17 **checked** | thematic | Gathercole cites the passing away of the world as a Greek pattern like “the heavens will roll up, and the earth….” The verbs differ. |
 | Sibylline Oracles; Pistis Sophia | 3.82; book 3, as named by Gathercole | uncertain | He names both as further comparisons for “roll up.” Neither was re-read here. |
@@ -520,11 +531,19 @@ Dewey & Miller §494.
 | Luke | 17:20–21 **checked** | close | Pharisees ask when the kingdom of God is coming. It does not come with observation. People will not say “look, here” or “there.” The kingdom of God is within you (or among you). Thomas’s question comes from the disciples. The negative clauses match. The positive clause differs: spread out on the earth and unseen, rather than “within you.” |
 | Matthew; Mark | 24:23; 13:21 **checked** | partial | “Look, here is the Christ” or “there.” Do not believe it. The warning formula is shared. The subject is a false Christ, not the kingdom’s arrival. |
 | Gospel of Mary | BG 8502, p. 8 | partial | Beware of people who say “look here” or “look there,” for the Son of Man is within you. Follow him. Those who seek him will find him. The “within you” clause matches Luke and saying 3 inside Thomas. It does not say the kingdom is spread out on the earth. |
-| Pseudo-Macarius | homily 35.1.5 in Berthold, *Makarios/Symeon: Reden und Briefe* (GCS, 1973), 2:43 | quotation | Gathercole prints a saying introduced as what the Lord said: the kingdom of God is spread out on the earth, and people do not look at it. He, Quispel, and the homily editors treat this as the strongest Macarian contact with Thomas. The homily does not name the Gospel of Thomas. It says “God” where the Coptic saying says “the Father,” and “do not look at it” where the Coptic says “do not see it.” The GCS volume was not re-opened for this catalog; the report follows Gathercole’s citation of Berthold. This numbering belongs to the longer Macarian corpus, not to homily 35 of the popular set of fifty. |
+| Pseudo-Macarius | Homily 35.1.5 in Berthold, *Makarios/Symeon: Reden und Briefe* (GCS, 1973), vol. 2, p. 43, as cited by Gathercole. Not re-read in Berthold. | uncertain | Gathercole reports a saying introduced as what the Lord said, and he gives this page for it. On his report the Macarian line says “kingdom of God,” where the Coptic says “kingdom of the Father,” and “people do not look at it,” where the Coptic says “people do not see it.” That would be a partial overlap with 113.4 only, not with the question or the “look here / look there” clauses, and the homily would not name Thomas. This catalog did not open the GCS volume, so the line is not an unqualified attestation and no Greek is printed here. The numbering is the longer Macarian corpus, not homily 35 of the set of fifty. |
 | 2 Clement | 12.1–2 **checked** | partial | Wait for the kingdom of God, because the day is unknown. Asked when his kingdom would come, the Lord answered with the “two are one” saying (see 106), not with “spread out on the earth.” |
-| Didache | 8.2 **checked** | thematic | The prayer “let your kingdom come,” in the Didache’s form of the Lord’s Prayer. Also Matthew 6:10 and Luke 11:2 **checked**. |
-| Matthew; Luke | 12:28; 11:20 **checked** | thematic | If Jesus casts out demons by the Spirit (Matthew) or the finger (Luke) of God, then the kingdom has come upon you. A present kingdom, by exorcism, not by being spread out unseen. |
-| Ignatius; Polycarp; 1 Clement; 2 Clement | *Ephesians* 16.1; *Philadelphians* 3.3 (Gathercole prints 2.3); *Philippians* 5.3 **checked**; 1 Clement 42.3 and 50.3 **checked**; 2 Clement 5.5 **checked** | thematic | Inheriting the kingdom, the kingdom about to come, the future appearance of Christ’s kingdom, the rest of the kingdom that is coming. Gathercole sets Thomas’s “it will not come by watching” against this future use. These sentences are not copies of 113. |
+| Didache | 8.2 **checked** in the pinned Apostolic Fathers text | thematic | The prayer says “let your kingdom come.” A future-kingdom petition, not saying 113. |
+| Matthew | 6:10. **SBLGNT** and **B\*** both have the verse. | thematic | The same petition, “let your kingdom come.” Checked separately from the Didache. |
+| Luke | 11:2. **SBLGNT** and **B\*** both have the verse. | thematic | Luke’s form of the same petition. Checked separately from Matthew 6:10. |
+| Matthew | 12:28. **SBLGNT** and **B\*** both have the verse. | thematic | If Jesus casts out demons by the Spirit of God, the kingdom has come upon you. A present kingdom, by exorcism. |
+| Luke | 11:20. **SBLGNT** and **B\*** both have the verse. | thematic | The same scene, with the finger of God rather than the Spirit. Checked separately from Matthew 12:28. |
+| Ignatius, *Ephesians* | 16.1 **checked** in the pinned Apostolic Fathers text | thematic | People who corrupt households will not inherit the kingdom of God. A future inheritance, not a copy of 113. |
+| Ignatius, *Philadelphians* | 3.3 **checked** in the pinned text. Gathercole prints this line as 2.3. | thematic | The one who follows a maker of schism does not inherit the kingdom of God. Checked separately from Ephesians 16.1. |
+| Polycarp, *Philippians* | 5.3 **checked** in the pinned text | thematic | A list of people who will not inherit the kingdom of God, citing the sense of 1 Corinthians 6:9–10. Not a copy of 113. |
+| 1 Clement | 42.3 **checked** in the pinned text | thematic | The apostles went out preaching that the kingdom of God was about to come. |
+| 1 Clement | 50.3 **checked** in the pinned text | thematic | Those perfected in love will be revealed at the visitation of the kingdom of Christ. Checked separately from 42.3. |
+| 2 Clement | 5.5 **checked** in the pinned text | thematic | The stay in the flesh is short, and the rest of the coming kingdom is great. Not the answer in saying 113. |
 | Hippolytus, *Refutation* | 5.7.20; 5.8.8 | uncertain | Gathercole reports Grant and Freedman’s observation that Naassenes favor Luke 17:21. Hippolytus 5.7.20 names the Gospel according to Thomas for a different saying (a form of saying 4). It is not a citation of 113. |
 
 Saying 3 inside Thomas (“the kingdom is inside you and outside you”) is the
@@ -564,21 +583,24 @@ Thomas.
 | Philo | *De fuga* 51; *Quaestiones in Exodum* 170, in the numbering Gathercole uses | thematic | The female falls short of the male; in the Exodus questions, the female is an incomplete male. Gathercole cites these for the deficiency Thomas assumes. Neither work is in the pinned First1K Philo (which stops at *Quod deus*). Pinned *De sacrificiis* does say that female offspring of the soul are vices and male offspring are virtues. That is the same habit of ranking male above female. It is not saying 114. |
 | First Apocalypse of James | NHC V,3 41,15–19 | thematic | Gathercole reports: the perishable has gone up to the imperishable, and the female element has attained the male element. No Mary and no Peter. |
 | Shenoute | as argued by Richardson and Young, and reported by Gathercole (Leipoldt, *Sinuthii opera* IV, p. 38) | uncertain | Shenoute asks whether a wife need not pray and hear preaching, and whether the kingdom is prepared for males alone. His answer is that women enter it. That defends women’s entry. It does not say Jesus will make Mary male. Gathercole records the proposal; the wording does not show a quotation. |
-| Medieval confessions | Arnaud Cicred, William Bélibaste, Jean Maurin, and Pierre Maurin, in Döllinger’s *Beiträge*, as reported by Gathercole from Puech | uncertain | Women do not enter paradise until they are changed into men. Gathercole says the verbal similarity may suggest indirect dependence on the content of 114. These are medieval. They are not early citations. |
+| Medieval confessions | Arnaud Cicred, William Bélibaste, Jean Maurin, and Pierre Maurin, in Döllinger’s *Beiträge*, as reported by Gathercole from Puech | reception | Women do not enter paradise until they are changed into men. Gathercole says the verbal similarity may suggest indirect dependence. These are medieval reception, not early attestations. The texts were not re-read here. |
 
 ## Limits
 
-- Wording marked **checked** was read in the pinned SBLGNT, the pinned
-  Apostolic Fathers, or the pinned First1K file named above. Other rows
-  follow Gathercole’s references or a public transcription, as the source
-  table says.
+- **SBLGNT** means the verse was read in MorphGNT commit `aaed91e57c8e`.
+  **B\*** means presence or absence was read in the Tischendorf/Cozza
+  transcription of Vat. gr. 1209 named above, not in the NTVMR TEI.
+  **Checked** on a patristic row means that one passage was read in the
+  pinned Apostolic Fathers text. A row that was not opened says so.
+  No Greek wording in this catalog is inferred from an English or Coptic
+  parallel.
 - Where the Coptic is damaged (93.2, 94.2, 95, 96.2, 101, 109), the
   paraphrase follows the extant words and says so. Proposed restorations
   are not treated as attestations.
 - Closeness is marked on every row. Weaker and uncertain rows stay in the list.
-- Shared sayings in Matthew, Luke, the Didache, and 2 Clement are evidence
-  of the saying. A quotation of “the Lord” is a quotation of *Thomas* only
-  when the writer names that book. None of these sayings is so named.
+- Didache 9.5, 2 Clement 9.11, and 2 Clement 12.2 are partial shared
+  sayings. None of them quotes a whole logion from this range, and none
+  names *Thomas*.
 - The pinned First1K search did not turn up a second overlap close enough
   to add, beyond Philo, *Quod deus* 91–92, on saying 109, and the negative
   result on the dog in the manger.
