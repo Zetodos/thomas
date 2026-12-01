@@ -1,9 +1,8 @@
 # Attestation catalog
 
-Cross-references for the Gospel of Thomas. Sayings 31-60 are published here
-as unit-level candidates, converted from `sayings-031-060.md`. No phrase spans
-are approved. The other markdown catalogs are not transcribed here. The
-catalog stays partial until `thomas-000.json` through `thomas-114.json` exist.
+Cross-references for the Gospel of Thomas. Published saying files are
+unit-level candidates. No span is minted and no phrase is approved as
+Greek evidence. A partial catalog is valid, and so is a completed one.
 
 The files are research notes and, separately, approved Greek evidence. They
 are not training data and they are not read by the deterministic decoder.
