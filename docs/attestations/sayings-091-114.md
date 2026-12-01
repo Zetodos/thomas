@@ -67,6 +67,9 @@ Dewey & Miller §478.
 | Matthew | 16:1–3 **checked** | close | Pharisees and Sadducees ask for a sign. In SBLGNT the weather saying (16:2–3) is bracketed as textually uncertain: they know how to read the face of the sky and cannot read the signs of the times. Thomas has no request for a sign. The word for “time/season” is Matthew’s, while “earth and sky” together is Luke’s. Gathercole judges Thomas closer to Luke 12:56. |
 | John | 6:30 **checked** | thematic | The crowd asks what sign Jesus will do so that they may see and believe in him. Thomas’s question is “who are you, so that we may believe,” without a request for a sign. |
 | John | 8:25 **checked** | thematic | “Who are you?” Jesus’ reply there is not the weather saying. |
+| Matthew | 16:4 **checked** | partial | An evil and adulterous generation looks for a sign, and none will be given except the sign of Jonah. Funk’s list for this saying is Matthew 16:1–4 with Luke 12:54–56. Thomas has no sign and no Jonah. |
+| John | 9:36 **checked** | partial | “Who is he, sir, so that I may believe in him?” Bruce compares this request to be told who someone is. The someone is the Son of Man, and the answer is not the weather saying. |
+| John | 10:24 **checked** | partial | “If you are the Christ, tell us plainly.” Wilson compares this demand with “tell us who you are.” John’s answer is not the weather saying. |
 
 “The one in front of you” can be read in Coptic as a person or as a thing.
 Gathercole notes the same ambiguity in saying 5, and a clearly personal use
@@ -168,6 +171,7 @@ Dewey & Miller §483.
 | Luke | 13:20–21 **checked** | close | The same parable as Matthew, introduced as “to what shall I compare the kingdom.” Same differences from Thomas. |
 | 1 Corinthians | 5:6 **checked** | thematic | “A little leaven leavens the whole lump,” used against boasting. Thomas’s little leaven is the kingdom image and is positive. |
 | Ignatius, *Magnesians* | 10.2 **checked** | thematic | Put away the bad old leaven and change to new leaven, which is Jesus Christ. The image is moral, and the old leaven is to be discarded. |
+| Matthew; Mark; Luke | 11:15; 13:9; Mark 4:9 **checked**; Dewey also lists Matt 13:43, Mark 4:23, Luke 8:8, 14:35 | partial | “Whoever has ears, let him hear.” Thomas adds this line at the end of the leaven parable. It is the hearing formula, not the leaven story. Dewey prints the cluster in the note under saying 96. |
 | Hippolytus, *Refutation* | 5.8.8 | thematic | Gathercole reports Naassenes reading the leaven with Luke 17:21 as the kingdom within. |
 | Clement, *Excerpts from Theodotus* | 1.1.3 | thematic | Gathercole reports the leaven identified, at least in part, with the elect seed. |
 | Irenaeus, *Against Heresies* | 1.8.3 | thematic | The Valentinian reading he reports: the woman is Sophia, the three measures of meal are three kinds of people, and the leaven is the savior. Gathercole notes that this depends on Matthew’s three measures, which Thomas does not have. |
@@ -184,6 +188,9 @@ synoptic parallel, and he treats every interpretation as tentative.
 | --- | --- | --- | --- |
 | Pseudo-Macarius | *New Homilies* 23.4 (type III) = *Reden und Briefe*, homily 20.1.3, in the editions Gathercole cites (Berthold / Klostermann, TU 72 and GCS) | uncertain | A man walks a long road with a bag of sand that has a small hole. The sand leaks, the load lightens, and at the city he is at rest. The application in that homily is a soul leaving its burden. The vessel, the contents, the traveler, and the empty jar at home differ. Gathercole calls the literary relationship elusive, and he uses the homily to argue that the leaking load can be read as relief. He does not claim Macarius is quoting Thomas. |
 | Numbers; Proverbs | 9:10; 7:19, as cited by Gathercole | thematic | “A long journey” is a biblical phrase. It is not this parable. |
+| 1 Kings | 17:8–16 | partial | Gathercole reports Scott’s comparison, also made by Kim: the widow of Zarephath has a jar of meal that does not run out (17:12–16). Thomas’s jar empties on the road and is empty at home. Same vessel and contents, opposite outcome. Gathercole does not accept Scott’s reading of the kingdom. |
+| John | 4:7–15 | thematic | Gathercole reports Cerfaux’s contrast between this woman and her empty jar and the Samaritan woman, who is offered living water (4:13–14 **checked** in the pinned text). Not the same story. |
+| Gospel of Philip | NHC II,3 63,11–21 | uncertain | Gathercole reports Nagel’s comparison with people whose labor is in vain. Nagel also emends the Coptic. The link is not secure. |
 | Manichaean Psalm-Book, on Luke 10:38–42 | as argued by Helderman and reported by Gathercole | uncertain | Helderman reads the woman as an elect soul free of labor, with saying 96 as the laboring hearer, and he wants a Manichaean setting. Gathercole says that setting is unnecessary once the Macarian story is in view. |
 
 No pinned First1K text tells this story.
@@ -204,6 +211,7 @@ parable is usually read as a private test and then the act.
 | Luke | 14:31–32 **checked** | thematic | A king considers whether he can meet another king in war. Again, deliberation before the act. Thomas’s man tests his hand and then kills. |
 | Luke | 16:1–8 **checked** | thematic | Gathercole reports Pokorný grouping this with the dishonest steward, and with saying 109, as a parable whose central act is morally offensive. The plots do not match. |
 | Ephesians | 2:14–16 | uncertain | A dividing wall is broken down and hostility is killed. Gathercole calls a reminiscence of that in the sword-and-wall parable unlikely. |
+| Matthew; Luke | 11:12; 16:16 **checked** | thematic | From the days of John the kingdom is taken by force, and violent people seize it (Matthew); everyone enters it violently (Luke). Lüdemann sets this beside saying 98 as another offensive kingdom image. The sentences are not the assassin story. Funk’s list for 98 is Luke 14:31, already included. |
 
 ## 99
 
@@ -280,6 +288,7 @@ enter is the synoptic parallel. The dog in the manger is not in the Gospels.
 | Matthew | 23:13 **checked** | partial | Woe to the scribes and Pharisees: they shut the kingdom of heaven in people’s faces, do not enter, and do not allow others to enter. No dog and no manger. |
 | Luke | 11:52 **checked** | partial | Woe to the lawyers: they have taken away the key of knowledge, have not entered, and have hindered those who were entering. No dog. |
 | Lucian | *Adversus indoctum* 30; *Timon* 14 | close | Gathercole reports both passages: a dog in a manger that neither eats the barley nor lets the horse eat it. He judges *Adversus indoctum* slightly closer to Thomas. Lucian is not in the pinned corpora. This is the proverb, not a citation of Thomas. |
+| Greek proverb tradition | the dog in the manger, in the collection attributed to Aesop, and a Latin fable, as cited by Crossan from Perry | partial | A dog lies in the manger, does not eat, and stops the donkey or the cattle. Crossan treats this as the older proverb behind Lucian and Thomas. The fodder and the hindered animals vary. It is not a citation of Thomas. |
 | Strato of Sardis | *Greek Anthology* 12.236, attribution uncertain, as Gathercole notes | partial | A dog in the manger among the roses, barking, that neither enjoys the good thing nor lets another have it. Gathercole dates Strato’s activity under Hadrian and says this form is less close to Thomas than Lucian’s. |
 | Hesychius | lexicon entry, fifth century, as cited by Gathercole from Moravcsik | uncertain | The proverb continues in Hesychius and in later fable collections. Not an early citation of this saying. |
 
@@ -300,6 +309,11 @@ Dewey & Miller §488.
 | Matthew | 24:43 **checked** | close | If the householder had known in which watch the thief was coming, he would have stayed awake and not let his house be dug into. A condition about a thief. Thomas is a blessing on the one who knows where brigands will enter, and it adds readiness of “his kingdom.” |
 | Luke | 12:39 **checked** | close | If the householder had known at what hour the thief was coming, he would not have let his house be dug into. SBLGNT does not include the extra “he would have watched,” which many manuscripts add. |
 | Luke | 12:35 **checked** | thematic | “Let your loins be girded and your lamps burning,” shortly before 12:39. Gathercole treats Thomas’s “gird / gather” wording as possibly in contact with this Lukan context. The sentences are not the same. |
+| Matthew; Luke | 24:44; 12:40 **checked** | partial | Be ready: the Son of Man is coming at an hour you do not expect. The next sentence after the householder saying. Thomas has no Son of Man and no hour. |
+| 1 Thessalonians | 5:2, 4 **checked** | partial | The day of the Lord comes like a thief in the night. The readers are not in darkness, so that day will not catch them like a thief. Funk lists 5:2 with saying 103. The thief is the day, not brigands breaking into a house. |
+| 2 Peter | 3:10 **checked** | partial | The day of the Lord will come like a thief, and the heavens will pass away with a roar. The thief simile belongs here. The heavens clause is also listed under saying 111. |
+| Revelation | 3:3 **checked** | partial | If you do not wake up, “I will come like a thief, and you will not know at what hour I come.” |
+| Revelation | 16:15 **checked** | partial | “I am coming like a thief. Blessed is the one who stays awake and keeps his clothes.” A beatitude, like Thomas. The blessing is on staying awake and clothed, not on knowing where brigands will enter. |
 
 Saying 21 has the householder form (owners who know a thief is coming and
 keep watch). That is inside Thomas, so it is not an external witness. It is
@@ -337,7 +351,11 @@ uses of “the Father.”
 
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
-| John | 8:41 **checked** | thematic | “We were not born of sexual immorality.” An insult about origins, aimed by Jesus’ opponents at themselves in denial, or at him. Thomas’s sentence is a future label for whoever knows the Father and the Mother. |
+| John | 8:39–47 **checked** at 8:41 | thematic | “We were not born of sexual immorality. We have one Father, God.” Funk lists the whole exchange. The insult is about origins. Thomas’s sentence is a future label for whoever knows the Father and the Mother. |
+| Origen, *Against Celsus* | 1.28; 1.32 | thematic | Meyer reports the charge, which Celsus knew and Origen answers, that Mary bore Jesus to a soldier named Panthera. An illegitimacy insult aimed at Jesus. It does not say that knowing the Father and the Mother earns the name. |
+| Irenaeus, *Against Heresies* | 1.23.2 | uncertain | Meyer notes Simon’s companion Helena, called a prostitute and also the mother of all. A possible other use of “mother” and “prostitute.” Not the Thomas sentence. |
+| Exegesis of the Soul | NHC II,6 | thematic | Meyer compares the soul’s fall into prostitution. A different story. |
+| Book of Thomas the Contender | NHC II,7 144,8–10 | thematic | Meyer quotes a curse on those who love intercourse with women. Not “whoever knows the Father and the Mother.” |
 | Tertullian, *De spectaculis* | 30 | thematic | Gathercole cites the insult “son of a prostitute” thrown at Jesus. That attacks Jesus’ birth. It does not say that knowing the Father and the Mother earns the name. |
 | Liber Graduum | 660,10, as reported by Baker and Gathercole | uncertain | Opponents “call him the son of adultery.” Gathercole calls this one of the clearer phrases shared with Thomas, and he still describes the book’s contact with Thomas as slender and perhaps indirect. The Liber Graduum line is about Jesus, not about “whoever knows.” |
 | Philo | *De migratione* 69; *De decalogo* 8; *De confusione* 144; *De specialibus legibus* 1.331–332 | thematic | Gathercole says Philo calls polytheists offspring of a harlot because they have many divine fathers and do not know the real one. Those four treatises are not in the pinned First1K set. |
@@ -394,6 +412,10 @@ Miller leave the saying out. There is no synoptic sentence of this form.
 | Gospel of Philip | NHC II,3 67,26–27; 61,20–35 | thematic | Gathercole reports: the person who receives the name in chrism is no longer a Christian but a Christ, in line with Philip’s idea of becoming like what one sees. |
 | Pistis Sophia | 96 | uncertain | Gathercole says very similar identity language appears there. Not re-read here. |
 | Acts of Thomas | twin motif | uncertain | Gathercole argues that saying 108 speaks of identity, and that a twin theology cannot be read out of this saying without the later Acts. The Acts are not a witness that this sentence already meant twinship. |
+| Odes of Solomon | 30:1, 5 | partial | Meyer: living water flows from the lips of the Lord, and those who drink find rest. Public translations of Ode 30 agree. There is no “I will become him.” |
+| Revelation | 22:17 **checked** | thematic | Let the thirsty one come and take the water of life freely. Grant and Freedman list this with John 4 and 7. No identity formula. |
+| 1 Corinthians | 10:4 **checked** | thematic | They drank the same spiritual drink, and the rock was Christ. Drinking from Christ, not from his mouth, and not becoming him. |
+| Sirach | 24:21 | thematic | Meyer compares drinking from Wisdom. Not re-read in a pinned text. In Sirach the drink leaves the drinker thirsty again. |
 
 “Assimilation to God” in Greek philosophy is the wider background Gathercole
 points to. The pinned Philo files use that kind of language in general. They
@@ -417,6 +439,8 @@ Luke blank.
 | Matthew; Luke | 25:27; 19:23 **checked** | thematic | The unused sum should have been left with the bankers so the master could receive it with interest. Gathercole cites this as another interest motif inside a parable. Saying 95 forbids interest in practice. He says a parable can use the motif without teaching it. |
 | Philo, *Quod deus sit immutabilis* | 91–92 **checked** | thematic | People tell of a farmer who, digging to plant a tree, unexpectedly hits treasure. Philo compares the ascetic who, when God hands over wisdom’s teachings, suddenly finds a treasure of happiness without labor. Thomas’s buyer is plowing, and the plot runs through an ignorant heir and a sale. Gathercole cites this passage and stresses the difference in labor. |
 | Horace, *Satires* | 2.6.10–13, as cited by Gathercole | thematic | He says Horace alludes to a well-known treasure story. Not re-read here. |
+| Aesop | the fable of treasure hidden in a vineyard, as quoted by Meyer from Perry’s collection | partial | A dying farmer tells his sons a treasure is hidden in a vineyard. They dig the ground, find no treasure, and the vineyard yields a large harvest. Heirs, a hidden treasure, and work. They do not find the treasure, and nobody lends at interest. |
+| Midrash on the Song of Songs | 4:12, as quoted by Jeremias | partial | An heir sells a rubbish-filled property. The buyer digs, finds a treasure, and becomes rich, and the seller is enraged. Jeremias treats Thomas’s plot, an heir who sells and a buyer who finds, as closer to this story than to Matthew’s finder, who sells everything to buy the field. Gathercole still calls such parallels loose. |
 
 ## 110
 
@@ -430,6 +454,10 @@ learned how to profit from the world). The sentence itself does not decide.
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
 | Mark | 8:34–37 **checked** | thematic | Deny yourself and take up the cross. What does it profit a person to gain the whole world and forfeit his life? Thomas pairs finding the world and becoming rich with renouncing the world. Mark pairs gaining the world with losing one’s life. |
+| Matthew | 16:26 **checked** | thematic | What will a person gain by gaining the whole world and forfeiting his life? The same sentence as Mark 8:36. |
+| Luke | 9:25 **checked** | thematic | What does a person gain by gaining the whole world and losing or forfeiting himself? |
+| Luke | 14:33 **checked** | partial | Whoever does not renounce all that he has cannot be my disciple. A renunciation command. It does not say “found the world and become rich.” |
+| 1 John | 2:15–16 **checked** | thematic | Do not love the world or the things in the world. The desire of the flesh, the desire of the eyes, and pride in one’s way of life are from the world. Verse 2:17 is the next row. |
 | Titus | 2:12 **checked** | thematic | The grace of God trains us to renounce impiety and worldly desires. Shared “renounce” and “world.” Titus does not say “found the world and become rich.” |
 | 1 John | 2:17 **checked** | thematic | The world and its desire are passing away; the one who does the will of God remains. A world that does not last. No renunciation command in this verse. |
 
@@ -451,6 +479,8 @@ on the previous clause. That reading is not certain. Dewey & Miller leave
 | Revelation | 6:14 **checked** | partial | The sky was split apart like a scroll being rolled up, and every mountain and island moved. Thomas rolls up heavens and earth “in your presence,” and then speaks of not seeing death. |
 | Hebrews | 1:10–12 **checked** | partial | Quoting Psalm 102: the earth and the heavens will perish, and the Lord will roll them up like a cloak. The contrast is the Lord’s remaining. Thomas’s contrast is the living one and not seeing death. |
 | Isaiah | 34:4 | partial | Gathercole names Isaiah’s rolled-up heavens with Revelation 6:14. Isaiah was not opened in a pinned Septuagint file for this catalog. Revelation’s scroll image was checked. |
+| Psalm | 102:25–27 | partial | Funk lists this psalm with saying 111. Hebrews 1:10–12, already listed, quotes it: the earth and the heavens will perish and be rolled up like a cloak. The psalm itself was not opened in a pinned Septuagint file. |
+| 2 Peter | 3:10 **checked** | partial | The day of the Lord will come like a thief, and the heavens will pass away with a roar. The verb is “pass away,” not “roll up.” The thief clause is also listed under saying 103. |
 | Mark; Matthew; Luke | 13:31; 24:35; 21:33 **checked** | thematic | Heaven and earth will pass away; Jesus’ words will not. Also Matthew 5:18 and Luke 16:17 (heaven and earth passing, and the law). “Pass away” is the verb of saying 11 inside Thomas. Saying 111 says “roll up.” |
 | John | 8:51 **checked** | partial | “If anyone keeps my word, he will never see death.” Also Luke 2:26 (Simeon would not see death before seeing the Christ) and Hebrews 11:5 (Enoch did not see death), both **checked**. Thomas’s phrase is “will not see death,” said of the one who lives from the living one, at the rolling up of the world. Gathercole notes that Thomas more often says “taste death” (sayings 1, 18, 19, 85). |
 | Hebrews | 11:38 **checked** | uncertain | “Of whom the world was not worthy,” of the faithful who wandered in deserts. This matches the disputed third clause of 111, and it also matches the wording of sayings 56 and 80. It should not be treated as a settled parallel until the Coptic clause is parsed. |
@@ -519,9 +549,14 @@ Thomas.
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
 | Gospel of Mary | BG 8502, pp. 9 and 17–18; Greek pieces in P.Oxy. 3525 and P.Ryl. 463 cover parts of this stretch | partial | Peter’s hostility to Mary as a woman is the scene Gathercole compares (p. 17). On p. 9 Mary tells the others to praise the Savior because he has prepared them and made them human. “Made human” is related to “make male,” and it is not the same sentence. The Gospel of Mary does not say women are unworthy of life, and it does not have Jesus promise to make Mary male. Which book knew the other is not settled by the overlap. |
-| Pistis Sophia | 36 and 146, as cited by Gathercole | uncertain | He reports Peter again opposing Mary. Not re-read here. |
+| Pistis Sophia | 36; 146; and II, 72, as cited by Gathercole and by Kloppenborg, Meyer, Patterson, and Steinhauser | uncertain | Peter again opposes Mary. Not re-read here. |
 | Gospel of Philip | NHC II,3 64,1–3 | uncertain | Gathercole lists it with the Mary parallels. Not re-read here. |
 | John | 12:32; 6:44 **checked** | thematic | “I will draw all people to myself” (12:32). The Father draws the one who comes to Jesus (6:44). Thomas uses “draw” for making Mary male. John does not. |
+| John | 4:27 **checked** | thematic | The disciples are amazed that he is speaking with a woman, and nobody asks why. Grant and Freedman compare Peter’s objection to Mary. |
+| Hippolytus, *Refutation* | 5.8.44 | partial | Meyer quotes a Naassene line: at the gate of heaven they cast off their clothes and all become bridegrooms, having been made male through the virgin spirit. “Made male” is shared. No Mary and no Peter. |
+| Zostrianos | NHC VIII,1 131,2–10 | thematic | Meyer, and Gathercole at 131,5–8: flee the madness and bondage of being female, and choose the salvation of being male. No dialogue with Peter. |
+| 1 Corinthians | 6:17 **checked** | thematic | The one who joins himself to the Lord is one spirit with him. Grant and Freedman set this beside “a living spirit.” It does not make a woman male. |
+| Ignatius, *Romans* | 6.2 **checked** | thematic | “When I arrive there, I shall be a human being.” The same sentence is listed under saying 106. Grant and Freedman also compare it with making Mary male. |
 | 2 Clement | 12.5 **checked** | thematic | Clement explains “the male with the female, neither male nor female” as a brother and sister who do not regard each other sexually. Saying 114 makes the woman male so that she may enter. Clement 14.2 **checked** also reads “male and female” in Genesis as Christ and the church. |
 | Galatians | 3:28 **checked** | thematic | “There is no male and female, for you are all one in Christ Jesus.” Abolishes the pair. Saying 114 keeps a male standard and moves Mary to it. |
 | Clement, *Excerpts from Theodotus* | 21; 79 | thematic | Gathercole reports Theodotus on the female element changed into a male, and on female matter plus male form becoming male. A “becoming male” scheme. Not this dialogue. |
