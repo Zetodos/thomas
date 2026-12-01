@@ -1,0 +1,698 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.47",
+  "saying": 47,
+  "kind": "logion",
+  "title": "Two horses, two masters, wine, and a patch",
+  "summary": "Two riders cannot ride two horses, two masters cannot both be served, old wine is preferred, and an old patch is not sewn onto a new garment.",
+  "dewey_miller_section": "451, 452",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The horse sentence has no parallel. Two masters, wine, and the patch are separate Synoptic sayings. Thomas reverses the patch. 2 Clement 6.1 was read in the pinned text."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-047-horses",
+      "summary": "No parallel was found for riding two horses or stringing two bows.",
+      "reason_excluded": "The Latin word desultor is an image in commentators, not a text that attests the saying."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-047-matt-6-24",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 6:24",
+          "normalized_key": "6.24",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "24"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 6:24",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 6:24",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "No one can serve two masters. The person will hate one and love the other, or be devoted to one and despise the other. You cannot serve God and mammon.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-matt-6-24",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.6.24",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "No one can serve two masters. The person will hate one and love the other, or be devoted to one and despise the other. You cannot serve God and mammon.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-luke-16-13",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 16:13",
+          "normalized_key": "16.13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "13"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 16:13",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 16:13",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The same two-masters saying, with God and mammon.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-luke-16-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.16.13",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The same two-masters saying, with God and mammon.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-2clem-6-1",
+      "display_rank": 2,
+      "work_id": "2clement",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "2 Clement 6.1",
+          "normalized_key": "6.1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "display_citation": "2 Clement 6.1",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Open Apostolic Fathers, commit a07f920",
+      "discovery_locator": "2 Clement 6.1",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "No servant can serve two masters. Read in the pinned Open Apostolic Fathers text. 2 Clement adds a second sentence about God and mammon that is not a second witness.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-2clem-6-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "2clement.6.1",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "No servant can serve two masters. Read in the pinned Open Apostolic Fathers text. 2 Clement adds a second sentence about God and mammon that is not a second witness.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-psalm-book-179",
+      "display_rank": 3,
+      "work_id": "manichaean-psalm-book",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Manichaean Psalm-Book I 179.24-27",
+          "normalized_key": "179.24-27",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "179"
+            },
+            {
+              "name": "verse_from",
+              "value": "24"
+            },
+            {
+              "name": "verse_to",
+              "value": "27"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Manichaean Psalm-Book I 179.24-27",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Allberry; Nagel and Gathercole",
+      "discovery_locator": "Manichaean Psalm-Book I 179.24-27",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "It is impossible for a servant. The psalm says despise, like Matthew and Luke, not insult, like Thomas. It does not say God and mammon. Not rechecked against the Coptic.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-psalm-book-179",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "manichaean-psalm-book.179.24",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "It is impossible for a servant. The psalm says despise, like Matthew and Luke, not insult, like Thomas. It does not say God and mammon. Not rechecked against the Coptic.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-luke-5-39",
+      "display_rank": 4,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 5:39",
+          "normalized_key": "5.39",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "39"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 5:39",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 5:39",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The old wine is better. Thomas and Luke agree on preferring the old. Mark and Matthew do not have this sentence.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-luke-5-39",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.5.39",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The old wine is better. Thomas and Luke agree on preferring the old. Mark and Matthew do not have this sentence.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-mark-2-22",
+      "display_rank": 5,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Mark 2:22",
+          "normalized_key": "2.22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "22"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Mark 2:22",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Mark 2:22",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "New wine bursts old wineskins.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-mark-2-22",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mark.2.22",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "New wine bursts old wineskins.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-matt-9-17",
+      "display_rank": 6,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 9:17",
+          "normalized_key": "9.17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "17"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 9:17",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 9:17",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "New wine bursts old wineskins.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-matt-9-17",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.9.17",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "New wine bursts old wineskins.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-luke-5-37",
+      "display_rank": 7,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 5:37-38",
+          "normalized_key": "5.37-38",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse_from",
+              "value": "37"
+            },
+            {
+              "name": "verse_to",
+              "value": "38"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 5:37-38",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 5:37-38",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "New wine must go into new wineskins.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-luke-5-37",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.5.37",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "New wine must go into new wineskins.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-mark-2-21",
+      "display_rank": 8,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Mark 2:21",
+          "normalized_key": "2.21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "21"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Mark 2:21",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Mark 2:21",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "An unshrunk patch tears the old garment. Thomas reverses this and sews an old patch on a new garment.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-mark-2-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mark.2.21",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "An unshrunk patch tears the old garment. Thomas reverses this and sews an old patch on a new garment.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-matt-9-16",
+      "display_rank": 9,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 9:16",
+          "normalized_key": "9.16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 9:16",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 9:16",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The same patch saying, reversed in Thomas.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-matt-9-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.9.16",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The same patch saying, reversed in Thomas.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-047-luke-5-36",
+      "display_rank": 10,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 5:36",
+          "normalized_key": "5.36",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "36"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 5:36",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 5:36",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The same patch saying, reversed in Thomas.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-047-luke-5-36",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.47",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.5.36",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The same patch saying, reversed in Thomas.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,415 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.50",
+  "saying": 50,
+  "kind": "logion",
+  "title": "If they ask you where you come from",
+  "summary": "If they ask where you come from, say from the light. If they ask who you are, say we are the children and the elect of the living Father.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Located rows are split by work. Pages that were not fixed stay in the research notes and are not given dash locators."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-050-gospel-of-mary",
+      "summary": "The Gospel of Mary is cited for an ascent-question dialogue.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-epiphanius-philip",
+      "summary": "Epiphanius reports a Gospel of Philip ascent formula.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-irenaeus-apolytrosis",
+      "summary": "Irenaeus, Against Heresies, describes an apolytrosis rite.",
+      "reason_excluded": "The subsection was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-epiphanius-rite",
+      "summary": "Epiphanius, Panarion, describes a similar rite.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-pistis-sophia",
+      "summary": "Pistis Sophia is cited for ascent questions.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-2-jeu",
+      "summary": "The Books of Jeu are cited for ascent questions.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-050-origen-6-31",
+      "display_rank": 0,
+      "work_id": "origen-against-celsus",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Origen, Against Celsus 6.31",
+          "normalized_key": "6.31",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "31"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Origen, Against Celsus 6.31",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Origen, Against Celsus 6.31",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A partial from-the-light answer in an ascent formula Origen reports. The Greek was not rechecked. This is not the other ascent works.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-050-origen-6-31",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.50",
+          "coptic_span_ids": [],
+          "witness_unit_id": "origen-against-celsus.6.31",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A partial from-the-light answer in an ascent formula Origen reports. The Greek was not rechecked. This is not the other ascent works.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-050-1apoc-james-33",
+      "display_rank": 1,
+      "work_id": "first-apocalypse-of-james",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "First Apocalypse of James 33.16-18",
+          "normalized_key": "33.16-18",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "33"
+            },
+            {
+              "name": "verse_from",
+              "value": "16"
+            },
+            {
+              "name": "verse_to",
+              "value": "18"
+            }
+          ]
+        }
+      ],
+      "display_citation": "First Apocalypse of James 33.16-18",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "First Apocalypse of James 33.16-18",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "I am a son from the Father. A separate work from Origen's report. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-050-1apoc-james-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.50",
+          "coptic_span_ids": [],
+          "witness_unit_id": "first-apocalypse-of-james.33.16",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "I am a son from the Father. A separate work from Origen's report. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-050-luke-16-8",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 16:8",
+          "normalized_key": "16.8",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "8"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 16:8",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 16:8",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "The sons of light. A title only, not the question-and-answer dialogue.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-050-luke-16-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.50",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.16.8",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The sons of light. A title only, not the question-and-answer dialogue.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-050-john-12-36",
+      "display_rank": 3,
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "John 12:36",
+          "normalized_key": "12.36",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "36"
+            }
+          ]
+        }
+      ],
+      "display_citation": "John 12:36",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "John 12:36",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Become sons of light. A title only.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-050-john-12-36",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.50",
+          "coptic_span_ids": [],
+          "witness_unit_id": "john.12.36",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Become sons of light. A title only.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-050-1thess-5-5",
+      "display_rank": 4,
+      "work_id": "1thessalonians",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "1 Thessalonians 5:5",
+          "normalized_key": "5.5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ]
+        }
+      ],
+      "display_citation": "1 Thessalonians 5:5",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "1 Thessalonians 5:5",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "You are all sons of light. A title only.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-050-1thess-5-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.50",
+          "coptic_span_ids": [],
+          "witness_unit_id": "1thessalonians.5.5",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "You are all sons of light. A title only.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-050-parmenides-145e",
+      "display_rank": 5,
+      "work_id": "plato-parmenides",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Plato, Parmenides 145e",
+          "normalized_key": "145e",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "145e"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Plato, Parmenides 145e",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Plato, Parmenides 145e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A conceptual remark about motion and rest. Not an early Christian attestation of the dialogue.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-050-parmenides-145e",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.50",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A conceptual remark about motion and rest. Not an early Christian attestation of the dialogue.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

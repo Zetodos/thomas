@@ -1,0 +1,869 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.39",
+  "saying": 39,
+  "kind": "logion",
+  "title": "Keys, and serpents and doves",
+  "summary": "The Pharisees have taken the keys of knowledge, and the disciples are to be wise as serpents and innocent as doves.",
+  "dewey_miller_section": "445, 446",
+  "internal_doublets": [
+    "thomas.102"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Luke 11:52 is the close keys saying. Matthew 23:13 is the related woe. The serpent and dove line is Matthew 10:16. Ignatius was read in the pinned Apostolic Fathers text. Western and Syriac variants, and P.Oxy. 4009, stay uncertain."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-039-minuscule-1424",
+      "summary": "Minuscule 1424 is cited for a Jewish-gospel note at the keys saying.",
+      "reason_excluded": "A medieval marginal note is not an early witness. It is not a reference."
+    },
+    {
+      "note_id": "note.thomas-039-canticles-rabbah",
+      "summary": "Canticles Rabbah 2.14 is sometimes compared with hidden keys.",
+      "reason_excluded": "It was not checked, and it is not an early Christian citation of this saying."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-039-luke-11-52",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 11:52",
+          "normalized_key": "11.52",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "52"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 11:52",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 11:52",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "You have taken away the key of knowledge. You did not enter, and you hindered those who were entering.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-luke-11-52",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.11.52",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "You have taken away the key of knowledge. You did not enter, and you hindered those who were entering.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-matt-23-13",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 23:13",
+          "normalized_key": "23.13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "23"
+            },
+            {
+              "name": "verse",
+              "value": "13"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 23:13",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 23:13",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "You shut the kingdom. You do not enter, and you do not let others enter. Matthew does not say keys.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-matt-23-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.23.13",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "You shut the kingdom. You do not enter, and you do not let others enter. Matthew does not say keys.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-bezae-luke-11-52",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Codex Bezae and Old Latin at Luke 11:52",
+          "normalized_key": "bezae-11-52",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "bezae-11-52"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Codex Bezae and Old Latin at Luke 11:52",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Codex Bezae and Old Latin at Luke 11:52",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Some Western texts are reported with a plural or a hidden-key wording. The manuscripts were not re-collated.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "Uncertain variant. Not a second passage.",
+      "links": [
+        {
+          "link_id": "link.thomas-039-bezae-luke-11-52",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Some Western texts are reported with a plural or a hidden-key wording. The manuscripts were not re-collated.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-old-syriac-matt-23",
+      "display_rank": 3,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Old Syriac (syr-s, syr-c) at Matthew 23:13",
+          "normalized_key": "syriac-23-13",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "syriac-23-13"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Old Syriac (syr-s, syr-c) at Matthew 23:13",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Old Syriac (syr-s, syr-c) at Matthew 23:13",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "The Old Syriac is reported with a hidden or keys wording. The Syriac was not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-old-syriac-matt-23",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The Old Syriac is reported with a hidden or keys wording. The Syriac was not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-justin-17-4",
+      "display_rank": 4,
+      "work_id": "justin-dialogue",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Justin, Dialogue 17.4",
+          "normalized_key": "17.4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Justin, Dialogue 17.4",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Justin, Dialogue 17.4",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Justin accuses teachers of taking away the key. The Greek was not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-justin-17-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "justin-dialogue.17.4",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Justin accuses teachers of taking away the key. The Greek was not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-hom-18-16",
+      "display_rank": 5,
+      "work_id": "pseudo-clementine-homilies",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Pseudo-Clementine Homilies 18.16",
+          "normalized_key": "18.16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Pseudo-Clementine Homilies 18.16",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Pseudo-Clementine Homilies 18.16",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The homily uses the key-of-knowledge charge. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-hom-18-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "pseudo-clementine-homilies.18.16",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The homily uses the key-of-knowledge charge. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-rec-1-54",
+      "display_rank": 6,
+      "work_id": "pseudo-clementine-recognitions",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Pseudo-Clementine Recognitions 1.54",
+          "normalized_key": "1.54",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "54"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Pseudo-Clementine Recognitions 1.54",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Pseudo-Clementine Recognitions 1.54",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A keys charge in the Latin Recognitions. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-rec-1-54",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "pseudo-clementine-recognitions.1.54",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A keys charge in the Latin Recognitions. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-rec-2-30",
+      "display_rank": 7,
+      "work_id": "pseudo-clementine-recognitions",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Pseudo-Clementine Recognitions 2.30",
+          "normalized_key": "2.30",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "30"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Pseudo-Clementine Recognitions 2.30",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Pseudo-Clementine Recognitions 2.30",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A second keys passage in the Recognitions. Not the same sentence as 1.54.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-rec-2-30",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "pseudo-clementine-recognitions.2.30",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A second keys passage in the Recognitions. Not the same sentence as 1.54.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-hermas-72",
+      "display_rank": 8,
+      "work_id": "shepherd-of-hermas",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Hermas, Similitude 8.6.5 (72)",
+          "normalized_key": "sim-8.6.5",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "sim-8.6.5"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Hermas, Similitude 8.6.5 (72)",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Hermas, Similitude 8.6.5 (72)",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A key image in Hermas. The pinned text was not re-read for this line, and the overlap is only the key image.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-hermas-72",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A key image in Hermas. The pinned text was not re-read for this line, and the overlap is only the key image.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-auth-teach-33",
+      "display_rank": 9,
+      "work_id": "authoritative-teaching",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Authoritative Teaching 33.4-21",
+          "normalized_key": "33.4-21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "33"
+            },
+            {
+              "name": "verse_from",
+              "value": "4"
+            },
+            {
+              "name": "verse_to",
+              "value": "21"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Authoritative Teaching 33.4-21",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Authoritative Teaching 33.4-21",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A Nag Hammadi passage about keys or hidden knowledge. Not rechecked against the Coptic.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-auth-teach-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "authoritative-teaching.33.4",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A Nag Hammadi passage about keys or hidden knowledge. Not rechecked against the Coptic.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-apoc-peter-78",
+      "display_rank": 10,
+      "work_id": "apocalypse-of-peter",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Apocalypse of Peter 78.26-31",
+          "normalized_key": "78.26-31",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "78"
+            },
+            {
+              "name": "verse_from",
+              "value": "26"
+            },
+            {
+              "name": "verse_to",
+              "value": "31"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Apocalypse of Peter 78.26-31",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Apocalypse of Peter 78.26-31",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A keys passage in the Nag Hammadi apocalypse. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-apoc-peter-78",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "apocalypse-of-peter.78.26",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A keys passage in the Nag Hammadi apocalypse. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-matt-10-16",
+      "display_rank": 11,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 10:16",
+          "normalized_key": "10.16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 10:16",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 10:16",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Be wise as serpents and innocent as doves.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-matt-10-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.10.16",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Be wise as serpents and innocent as doves.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-ignatius-pol-2-2",
+      "display_rank": 12,
+      "work_id": "ignatius-to-polycarp",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Ignatius, To Polycarp 2.2",
+          "normalized_key": "2.2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Ignatius, To Polycarp 2.2",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Open Apostolic Fathers, commit a07f920",
+      "discovery_locator": "Ignatius, To Polycarp 2.2",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Wise as a serpent and pure as a dove. Read in the pinned Open Apostolic Fathers text.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-ignatius-pol-2-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": "ignatius-to-polycarp.2.2",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Wise as a serpent and pure as a dove. Read in the pinned Open Apostolic Fathers text.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-039-poxy-4009",
+      "display_rank": 13,
+      "work_id": "poxy-4009",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "P.Oxy. LX 4009",
+          "normalized_key": "4009",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "4009"
+            }
+          ]
+        }
+      ],
+      "display_citation": "P.Oxy. LX 4009",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Foster, NTS 52 (2006)",
+      "discovery_locator": "P.Oxy. LX 4009",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A papyrus with a serpent-and-dove line. Foster, NTS 52 (2006), disputes the assignment to the Gospel of Peter. The papyrus was not re-collated. Not a Thomas manuscript.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-039-poxy-4009",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.39",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A papyrus with a serpent-and-dove line. Foster, NTS 52 (2006), disputes the assignment to the Gospel of Peter. The papyrus was not re-collated. Not a Thomas manuscript.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

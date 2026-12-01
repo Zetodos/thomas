@@ -1,0 +1,440 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.33",
+  "saying": 33,
+  "kind": "logion",
+  "title": "Proclaim what you hear, and the lamp",
+  "summary": "What you hear in the ear, preach from the housetops. Nobody lights a lamp and hides it.",
+  "dewey_miller_section": "439, 440",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The rooftop sentence and the lamp sentence are separate shared sayings. The Naassene citation is an uncertain juxtaposition."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-033-matt-10-27",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 10:27",
+          "normalized_key": "10.27",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "27"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 10:27",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 10:27",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "What you hear in the ear, proclaim on the housetops.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-033-matt-10-27",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.33",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.10.27",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "What you hear in the ear, proclaim on the housetops.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-033-luke-12-3",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 12:3",
+          "normalized_key": "12.3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 12:3",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 12:3",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "What you have said in the inner room will be proclaimed on the housetops.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-033-luke-12-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.33",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.12.3",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "What you have said in the inner room will be proclaimed on the housetops.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-033-matt-5-15",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 5:15",
+          "normalized_key": "5.15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "15"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 5:15",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 5:15",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A lamp is not put under a basket but on a stand.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-033-matt-5-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.33",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.5.15",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A lamp is not put under a basket but on a stand.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-033-mark-4-21",
+      "display_rank": 3,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Mark 4:21",
+          "normalized_key": "4.21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "21"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Mark 4:21",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Mark 4:21",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A lamp is not brought to be put under a basket or a bed.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-033-mark-4-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.33",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mark.4.21",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A lamp is not brought to be put under a basket or a bed.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-033-luke-8-16",
+      "display_rank": 4,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 8:16",
+          "normalized_key": "8.16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 8:16",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 8:16",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A lamp is put on a stand so that those who enter see the light.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-033-luke-8-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.33",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.8.16",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A lamp is put on a stand so that those who enter see the light.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-033-luke-11-33",
+      "display_rank": 5,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 11:33",
+          "normalized_key": "11.33",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "33"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 11:33",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 11:33",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A lamp is not put in a cellar or under a basket.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-033-luke-11-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.33",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.11.33",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A lamp is not put in a cellar or under a basket.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-033-hippolytus-5-7-28",
+      "display_rank": 6,
+      "work_id": "hippolytus-refutation",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Hippolytus, Refutation 5.7.28",
+          "normalized_key": "5.7.28",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "5.7.28"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Hippolytus, Refutation 5.7.28",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Hippolytus, Refutation 5.7.28",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A Naassene passage is said to set a hidden saying beside a lamp. The juxtaposition is uncertain and was not rechecked in a Greek edition.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-033-hippolytus-5-7-28",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.33",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A Naassene passage is said to set a hidden saying beside a lamp. The juxtaposition is uncertain and was not rechecked in a Greek edition.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

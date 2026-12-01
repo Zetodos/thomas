@@ -1,0 +1,692 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.44",
+  "saying": 44,
+  "kind": "logion",
+  "title": "Blasphemy against the Father, the Son, and the Spirit",
+  "summary": "Whoever blasphemes the Father will be forgiven, and whoever blasphemes the Son will be forgiven, but whoever blasphemes the Holy Spirit will not be forgiven.",
+  "dewey_miller_section": "448",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The Synoptic unforgivable-sin saying is shared. Didache 11.7 was read in the pinned text. The two Kephalaia passages are later reception of the two-stage forgiveness. Baptismal formulas, the Cathar report, and the Tuscan harmony are not early Greek evidence."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-044-mark-3-28",
+      "display_rank": 0,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Mark 3:28-29",
+          "normalized_key": "3.28-29",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse_from",
+              "value": "28"
+            },
+            {
+              "name": "verse_to",
+              "value": "29"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Mark 3:28-29",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Mark 3:28-29",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "All sins and blasphemies will be forgiven except blasphemy against the Holy Spirit.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-mark-3-28",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mark.3.28",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "All sins and blasphemies will be forgiven except blasphemy against the Holy Spirit.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-matt-12-31",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 12:31-32",
+          "normalized_key": "12.31-32",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse_from",
+              "value": "31"
+            },
+            {
+              "name": "verse_to",
+              "value": "32"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 12:31-32",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 12:31-32",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Blasphemy against the Spirit will not be forgiven. A word against the Son of Man will be forgiven.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-matt-12-31",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.12.31",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Blasphemy against the Spirit will not be forgiven. A word against the Son of Man will be forgiven.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-luke-12-10",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 12:10",
+          "normalized_key": "12.10",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "10"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 12:10",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 12:10",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A word against the Son of Man will be forgiven. Blasphemy against the Spirit will not.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-luke-12-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.12.10",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A word against the Son of Man will be forgiven. Blasphemy against the Spirit will not.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-didache-11-7",
+      "display_rank": 3,
+      "work_id": "didache",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Didache 11.7",
+          "normalized_key": "11.7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Didache 11.7",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Open Apostolic Fathers, commit a07f920",
+      "discovery_locator": "Didache 11.7",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Do not test or judge a prophet who speaks in the Spirit, for every sin will be forgiven except this one. Read in the pinned Open Apostolic Fathers text.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-didache-11-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "didache.11.7",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Do not test or judge a prophet who speaks in the Spirit, for every sin will be forgiven except this one. Read in the pinned Open Apostolic Fathers text.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-keph-416",
+      "display_rank": 4,
+      "work_id": "manichaean-kephalaia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "2 Kephalaia 416.12-16",
+          "normalized_key": "416.12-16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "416"
+            },
+            {
+              "name": "verse_from",
+              "value": "12"
+            },
+            {
+              "name": "verse_to",
+              "value": "16"
+            }
+          ]
+        }
+      ],
+      "display_citation": "2 Kephalaia 416.12-16",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014, citing 2 Kephalaia",
+      "discovery_locator": "2 Kephalaia 416.12-16",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Father and Son forgiven, Spirit not. The phrase neither on earth nor in heaven matches Thomas's two changes of place. Late third century. Not rechecked against the Coptic.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-keph-416",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "manichaean-kephalaia.416.12",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Father and Son forgiven, Spirit not. The phrase neither on earth nor in heaven matches Thomas's two changes of place. Late third century. Not rechecked against the Coptic.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-keph-417",
+      "display_rank": 5,
+      "work_id": "manichaean-kephalaia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "2 Kephalaia 417.25-29",
+          "normalized_key": "417.25-29",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "417"
+            },
+            {
+              "name": "verse_from",
+              "value": "25"
+            },
+            {
+              "name": "verse_to",
+              "value": "29"
+            }
+          ]
+        }
+      ],
+      "display_citation": "2 Kephalaia 417.25-29",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014, citing 2 Kephalaia",
+      "discovery_locator": "2 Kephalaia 417.25-29",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The same forgiveness pattern, and this passage also keeps Mark's eternal condemnation. Separate from 416.12-16.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-keph-417",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "manichaean-kephalaia.417.25",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The same forgiveness pattern, and this passage also keeps Mark's eternal condemnation. Separate from 416.12-16.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-matt-28-19",
+      "display_rank": 6,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 28:19",
+          "normalized_key": "28.19",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "28"
+            },
+            {
+              "name": "verse",
+              "value": "19"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 28:19",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 28:19",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "The baptismal name of Father, Son, and Holy Spirit. Formula only. Not the blasphemy saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-matt-28-19",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.28.19",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The baptismal name of Father, Son, and Holy Spirit. Formula only. Not the blasphemy saying.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-didache-7-1",
+      "display_rank": 7,
+      "work_id": "didache",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Didache 7.1",
+          "normalized_key": "7.1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Didache 7.1",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Open Apostolic Fathers, commit a07f920",
+      "discovery_locator": "Didache 7.1",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Baptism in the name of the Father, the Son, and the Holy Spirit. Formula only. Read in the pinned text.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-didache-7-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "didache.7.1",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Baptism in the name of the Father, the Son, and the Holy Spirit. Formula only. Read in the pinned text.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-didache-7-3",
+      "display_rank": 8,
+      "work_id": "didache",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Didache 7.3",
+          "normalized_key": "7.3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Didache 7.3",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Open Apostolic Fathers, commit a07f920",
+      "discovery_locator": "Didache 7.3",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "The same baptismal formula when water is scarce. Not the blasphemy saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-didache-7-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": "didache.7.3",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The same baptismal formula when water is scarce. Not the blasphemy saying.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-cathar",
+      "display_rank": 9,
+      "work_id": "cathar-confession",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Medieval Cathar confession (Baarda)",
+          "normalized_key": "baarda",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "baarda"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Medieval Cathar confession (Baarda)",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Baarda, as cited by Gathercole 2014",
+      "discovery_locator": "Medieval Cathar confession (Baarda)",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A medieval report of a two-stage blasphemy saying. Later reception, not early Greek.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-cathar",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A medieval report of a two-stage blasphemy saying. Later reception, not early Greek.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-044-tuscan",
+      "display_rank": 10,
+      "work_id": "tuscan-harmony",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Tuscan harmony, p. 244",
+          "normalized_key": "244",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "244"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Tuscan harmony, p. 244",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Todesco, Vaccari, and Vattasso 1938, p. 244",
+      "discovery_locator": "Tuscan harmony, p. 244",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Todesco, Vaccari, and Vattasso 1938, p. 244, print a medieval harmony form. Later reception, not early Greek. The page was not reopened.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-044-tuscan",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.44",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Todesco, Vaccari, and Vattasso 1938, p. 244, print a medieval harmony form. Later reception, not early Greek. The page was not reopened.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

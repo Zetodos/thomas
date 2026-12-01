@@ -1,0 +1,144 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.37",
+  "saying": 37,
+  "kind": "logion",
+  "title": "Trample the garment of shame",
+  "summary": "The disciples ask when Jesus will be revealed, and he answers with undressing and trampling the garments of shame.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The early citation is the Gospel of the Egyptians, carried by Clement. The Manichaean psalm is later reception. GCS 15 was not opened."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-037-egyptians-clement",
+      "display_rank": 0,
+      "work_id": "gospel-of-the-egyptians",
+      "carrier_work_id": "clement-stromateis",
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Gospel of the Egyptians in Clement, Stromateis 3.13.92.2",
+          "normalized_key": "3.13.92.2",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "3.13.92.2"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Gospel of the Egyptians in Clement, Stromateis 3.13.92.2",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "James, Apocryphal New Testament (1924), pp. 10-12",
+      "discovery_locator": "Clement, Stromateis 3.13.92.2; gospel named at 3.13.93.1",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Clement quotes Cassianus on trampling the garment of shame. Stromateis 3.13.93.1 names the Gospel of the Egyptians. The same quotation also has the two becoming one, which belongs to saying 22. GCS 15 (Stählin, Früchtel, and Treu 1960) was not opened. The excerpt was read in James, Apocryphal New Testament (1924), pp. 10-12.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "One witness: the Gospel of the Egyptians. Clement is the carrier, not a second source.",
+      "links": [
+        {
+          "link_id": "link.thomas-037-egyptians-clement",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.37",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Clement quotes Cassianus on trampling the garment of shame. Stromateis 3.13.93.1 names the Gospel of the Egyptians. The same quotation also has the two becoming one, which belongs to saying 22. GCS 15 (Stählin, Früchtel, and Treu 1960) was not opened. The excerpt was read in James, Apocryphal New Testament (1924), pp. 10-12.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-037-psalm-book-278",
+      "display_rank": 1,
+      "work_id": "manichaean-psalm-book",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Manichaean Psalm-Book II 278.26-30",
+          "normalized_key": "278.26-30",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "278"
+            },
+            {
+              "name": "verse_from",
+              "value": "26"
+            },
+            {
+              "name": "verse_to",
+              "value": "30"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Manichaean Psalm-Book II 278.26-30",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Allberry, A Manichaean Psalm-Book, Part II (1938)",
+      "discovery_locator": "Psalm-Book II 278.26-30",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Allberry 1938 prints an undress-and-trample passage. Probable later reception. The Coptic edition was not rechecked.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-037-psalm-book-278",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.37",
+          "coptic_span_ids": [],
+          "witness_unit_id": "manichaean-psalm-book.278.26",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Allberry 1938 prints an undress-and-trample passage. Probable later reception. The Coptic edition was not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

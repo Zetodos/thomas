@@ -1,11 +1,9 @@
 {
   "schema_version": "2",
   "work_id": "1thessalonians",
-  "title": "1 Thessalonians",
+  "title": "Paul, 1 Thessalonians",
   "author": null,
   "category": "new_testament",
-  "date_earliest": null,
-  "date_latest": null,
-  "date_label": "",
-  "notes": ""
+  "date_label": "first century",
+  "notes": "Registered for the saying 31-60 candidate catalog. No edition is attached, and no Greek evidence role is claimed."
 }

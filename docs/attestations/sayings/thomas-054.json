@@ -1,0 +1,264 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.54",
+  "saying": 54,
+  "kind": "logion",
+  "title": "Blessed are the poor",
+  "summary": "Blessed are the poor, for yours is the kingdom of heaven.",
+  "dewey_miller_section": "454",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Luke 6:20 is the close beatitude. Matthew adds in spirit and says kingdom of heaven, as Thomas does. Polycarp mixes the two and is not a quotation of Thomas."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-054-luke-6-20",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 6:20",
+          "normalized_key": "6.20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "20"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 6:20",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 6:20",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Blessed are the poor, for yours is the kingdom of God. The poor, without in spirit, agrees with Thomas against Matthew. Kingdom of God differs from Thomas and Matthew, who say kingdom of heaven. The pronoun yours agrees with Thomas against Matthew's theirs.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-054-luke-6-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.54",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.6.20",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Blessed are the poor, for yours is the kingdom of God. The poor, without in spirit, agrees with Thomas against Matthew. Kingdom of God differs from Thomas and Matthew, who say kingdom of heaven. The pronoun yours agrees with Thomas against Matthew's theirs.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-054-matt-5-3",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 5:3",
+          "normalized_key": "5.3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 5:3",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 5:3",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Blessed are the poor in spirit, for theirs is the kingdom of heaven. Kingdom of heaven agrees with Thomas. In spirit and theirs do not.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-054-matt-5-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.54",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.5.3",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Blessed are the poor in spirit, for theirs is the kingdom of heaven. Kingdom of heaven agrees with Thomas. In spirit and theirs do not.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-054-polycarp-2-3",
+      "display_rank": 2,
+      "work_id": "polycarp-philippians",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Polycarp, Philippians 2.3",
+          "normalized_key": "2.3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Polycarp, Philippians 2.3",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Open Apostolic Fathers, commit a07f920",
+      "discovery_locator": "Polycarp, Philippians 2.3",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Blessed are the poor and those persecuted for righteousness, for theirs is the kingdom of God. The poor, without in spirit, agrees with Luke and Thomas against Matthew 5:3. Kingdom of God agrees with Luke against Matthew and Thomas. Theirs agrees with Matthew and differs from both Luke 6:20 and Thomas, which say yours. The persecution clause is Matthew 5:10 added in. Not a quotation of Thomas. Read in the pinned Open Apostolic Fathers text.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "Mixed citation of Matthew and Luke. Not a quotation of Thomas.",
+      "links": [
+        {
+          "link_id": "link.thomas-054-polycarp-2-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.54",
+          "coptic_span_ids": [],
+          "witness_unit_id": "polycarp-philippians.2.3",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Blessed are the poor and those persecuted for righteousness, for theirs is the kingdom of God. The poor, without in spirit, agrees with Luke and Thomas against Matthew 5:3. Kingdom of God agrees with Luke against Matthew and Thomas. Theirs agrees with Matthew and differs from both Luke 6:20 and Thomas, which say yours. The persecution clause is Matthew 5:10 added in. Not a quotation of Thomas. Read in the pinned Open Apostolic Fathers text.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-054-james-2-5",
+      "display_rank": 3,
+      "work_id": "james",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "James 2:5",
+          "normalized_key": "2.5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ]
+        }
+      ],
+      "display_citation": "James 2:5",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "James 2:5",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "God chose the poor to be heirs of the kingdom. Related beatitude language, not the same sentence.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-054-james-2-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.54",
+          "coptic_span_ids": [],
+          "witness_unit_id": "james.2.5",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "God chose the poor to be heirs of the kingdom. Related beatitude language, not the same sentence.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

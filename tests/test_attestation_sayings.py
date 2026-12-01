@@ -23,7 +23,6 @@ from zetodos_thomas.ingest.paths import (
     resolve_thomas_path,
 )
 from zetodos_thomas.schemas.attestation import (
-    AttestationCatalog,
     CatalogState,
     ClauseScope,
     CrossReference,
@@ -73,55 +72,50 @@ def _dump(path: Path, payload: object) -> None:
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
-def _saying_numbers(root: Path) -> list[int]:
-    """Saying numbers present as ``thomas-NNN.json``. The files are the list."""
-    directory = root / "sayings"
-    if not directory.is_dir():
-        return []
-    numbers: list[int] = []
-    for path in directory.glob("thomas-*.json"):
-        stem = path.stem.removeprefix("thomas-")
-        if stem.isdigit():
-            numbers.append(int(stem))
-    return sorted(numbers)
-
-
-def _all_investigations_complete(
-    catalog: AttestationCatalog, numbers: list[int]
-) -> bool:
-    """Complete only when thomas.0 through thomas.114 are present and finished."""
-    if numbers != list(range(115)):
-        return False
-    return all(
-        catalog.sayings[number].investigation.status.value == "complete"
-        for number in numbers
-    )
-
-
 def test_repo_catalog_audits_and_hook_passes() -> None:
     catalog = audit_catalog(CATALOG)
     assert catalog.manifest.state.value == "partial"
-    assert sorted(catalog.sayings) == _saying_numbers(CATALOG)
+    assert 99 not in catalog.sayings
+    assert sorted(catalog.sayings) == [4, 17, 36, 37, 82, 91, 113]
     production = audit_catalog(PRODUCTION)
-    published = _saying_numbers(PRODUCTION)
-    assert sorted(production.sayings) == published
-    if _all_investigations_complete(production, published):
-        assert production.manifest.state.value == "complete"
-    else:
-        assert production.manifest.state.value == "partial"
+    assert production.manifest.state is CatalogState.PARTIAL
+    assert sorted(production.sayings) == list(range(31, 61))
+    assert production.evidence == {}
     tables = export_tables(production)
-    exported: list[int] = []
-    for row in tables["sayings"]:
-        number = row["saying"]
-        assert isinstance(number, int)
-        exported.append(number)
-    assert sorted(exported) == published
-    cited: set[int] = set()
-    for row in tables["cross_references"]:
-        number = row["saying"]
-        assert isinstance(number, int)
-        cited.add(number)
-    assert cited <= set(published)
+    assert [row["saying"] for row in tables["sayings"]] == list(range(31, 61))
+    assert tables["evidence"] == []
+    assert tables["cross_references"]
+    for saying in production.sayings.values():
+        for row in saying.cross_references:
+            assert row.greek_evidence_role is GreekEvidenceRole.NONE
+            assert row.verification is VerificationStatus.SECONDARY_ONLY
+            for link in row.links:
+                assert link.resolution.value != "span"
+                assert link.coptic_span_ids == []
+                assert link.witness_span_ids == []
+                assert link.editorial_validation.value == "unvalidated"
+    scopes = {
+        row.xref_id: row.links[0].clause_scope
+        for row in production.sayings[36].cross_references
+    }
+    assert scopes["xref.thomas-036-matt-6-25"] is ClauseScope.COPTIC_PRESENT
+    assert scopes["xref.thomas-036-matt-6-26"] is ClauseScope.GREEK_THOMAS_ONLY
+    poxy = production.sayings[36].cross_references[10]
+    assert poxy.xref_id == "xref.thomas-036-poxy-5575-recto"
+    assert {link.preservation.value for link in poxy.links} == {
+        "restoration",
+        "surviving_letters",
+    }
+    egyptians = production.sayings[37].cross_references[0]
+    assert egyptians.work_id == "gospel-of-the-egyptians"
+    assert egyptians.carrier_work_id == "clement-stromateis"
+    augustine = production.sayings[52].cross_references[0]
+    assert augustine.work_id == "unnamed-apocryphon"
+    assert augustine.carrier_work_id == "augustine-against-the-adversary"
+    assert augustine.attribution.value == "jesus_saying_unnamed_work"
+    contrast = production.sayings[52].cross_references[1]
+    assert contrast.xref_id == "xref.thomas-052-luke-24-25"
+    assert contrast.links[0].alignment.value == "mismatch"
     result = _run_hook(PRODUCTION)
     assert result.returncode == 0, result.stderr
 

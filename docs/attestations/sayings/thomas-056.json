@@ -1,0 +1,506 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.56",
+  "saying": 56,
+  "kind": "logion",
+  "title": "The world is a corpse",
+  "summary": "Whoever has come to know the world has found a corpse, and whoever has found a corpse, the world is not worthy of that person.",
+  "dewey_miller_section": null,
+  "internal_doublets": [
+    "thomas.80",
+    "thomas.111"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The corpse identification has no outside match. The world-is-not-worthy formula is shared with Hebrews and with two Philo passages that were read in First1K. Gathercole's Legum allegoriae 1.62 is section 44 in that file."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-056-corpse",
+      "summary": "The identification of the world as a corpse has no located outside match.",
+      "reason_excluded": "The parallels below are the world-is-not-worthy formula only."
+    },
+    {
+      "note_id": "note.thomas-056-kephalaia-120",
+      "summary": "Manichaean Kephalaia 120.31-121.2 was named in review beside saying 80.",
+      "reason_excluded": "It was not imported. No distinctive match with this saying was checked."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-056-heb-11-38",
+      "display_rank": 0,
+      "work_id": "hebrews",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Hebrews 11:38",
+          "normalized_key": "11.38",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "38"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Hebrews 11:38",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Hebrews 11:38",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The world was not worthy of them. The formula only. Hebrews does not call the world a corpse.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-056-heb-11-38",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.56",
+          "coptic_span_ids": [],
+          "witness_unit_id": "hebrews.11.38",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The world was not worthy of them. The formula only. Hebrews does not call the world a corpse.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-056-philo-det-62",
+      "display_rank": 1,
+      "work_id": "philo-quod-deterius",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Philo, Quod deterius 62",
+          "normalized_key": "62",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "62"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Philo, Quod deterius 62",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "First1KGreek, commit ed91552c",
+      "discovery_locator": "First1K tlg0018.tlg005, section 62",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Levites of whom the whole world is an unworthy lot. Read in First1K tlg0018.tlg005 section 62. Formula only.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-056-philo-det-62",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.56",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Levites of whom the whole world is an unworthy lot. Read in First1K tlg0018.tlg005 section 62. Formula only.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-056-philo-leg-1-44",
+      "display_rank": 2,
+      "work_id": "philo-legum-allegoriae",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Philo, Legum allegoriae 1.44",
+          "normalized_key": "1.44",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "44"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Philo, Legum allegoriae 1.44",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "First1KGreek, commit ed91552c",
+      "discovery_locator": "First1K tlg0018.tlg002, book 1, section 44",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Of God the whole world would not be a worthy place. Read in First1K tlg0018.tlg002 book 1 section 44. Gathercole cites the same sentence as Leg. all. 1.62 under another numbering. Formula only.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "Pinned section 44. Gathercole's 1.62 is a different numbering of this sentence.",
+      "links": [
+        {
+          "link_id": "link.thomas-056-philo-leg-1-44",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.56",
+          "coptic_span_ids": [],
+          "witness_unit_id": "philo-legum-allegoriae.1.44",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Of God the whole world would not be a worthy place. Read in First1K tlg0018.tlg002 book 1 section 44. Gathercole cites the same sentence as Leg. all. 1.62 under another numbering. Formula only.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-056-mekhilta-pisha-5",
+      "display_rank": 3,
+      "work_id": "mekhilta",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Mekhilta, Pisha 5, on Exodus 12:6",
+          "normalized_key": "pisha-5",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "pisha-5"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Mekhilta, Pisha 5, on Exodus 12:6",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Lauterbach, Mekhilta Pisha 5",
+      "discovery_locator": "Mekhilta, Pisha 5, on Exodus 12:6",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A Hebrew world-is-not-worthy formula in Lauterbach's edition. Not Greek, and not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-056-mekhilta-pisha-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.56",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A Hebrew world-is-not-worthy formula in Lauterbach's edition. Not Greek, and not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-056-mishnah-yad-3-5",
+      "display_rank": 4,
+      "work_id": "mishnah-yadayim",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Mishnah Yadayim 3.5",
+          "normalized_key": "3.5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Mishnah Yadayim 3.5",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Danby, Mishnah Yadayim 3.5",
+      "discovery_locator": "Mishnah Yadayim 3.5",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A Hebrew formula in Danby's translation. Not Greek, and not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-056-mishnah-yad-3-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.56",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mishnah-yadayim.3.5",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A Hebrew formula in Danby's translation. Not Greek, and not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-056-rec-7-7",
+      "display_rank": 5,
+      "work_id": "pseudo-clementine-recognitions",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Pseudo-Clementine Recognitions 7.7",
+          "normalized_key": "7.7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Pseudo-Clementine Recognitions 7.7",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Pseudo-Clementine Recognitions 7.7",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A Latin form of the world-is-not-worthy formula. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-056-rec-7-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.56",
+          "coptic_span_ids": [],
+          "witness_unit_id": "pseudo-clementine-recognitions.7.7",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A Latin form of the world-is-not-worthy formula. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-056-prov-8-11",
+      "display_rank": 6,
+      "work_id": "proverbs",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Proverbs 8:11 (LXX)",
+          "normalized_key": "8.11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Proverbs 8:11 (LXX)",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Proverbs 8:11 (LXX)",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Nothing is worthy of wisdom. A proverb pattern, cited by Attridge through Miroshnikov. Not the corpse sentence. The Greek was not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-056-prov-8-11",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.56",
+          "coptic_span_ids": [],
+          "witness_unit_id": "proverbs.8.11",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Nothing is worthy of wisdom. A proverb pattern, cited by Attridge through Miroshnikov. Not the corpse sentence. The Greek was not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-056-timaeus-30b",
+      "display_rank": 7,
+      "work_id": "plato-timaeus",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Plato, Timaeus 30b",
+          "normalized_key": "30b",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "30b"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Plato, Timaeus 30b",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Plato, Timaeus 30b",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "The world as a living body. Thematic only, and not an early Christian attestation.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-056-timaeus-30b",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.56",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The world as a living body. Thematic only, and not an early Christian attestation.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

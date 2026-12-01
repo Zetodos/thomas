@@ -1,5 +1,5 @@
 {
   "schema_version": "2",
   "state": "partial",
-  "notes": "Partial catalog. The saying files on disk are the list. No approved phrase evidence. A completed catalog of thomas.0 through thomas.114 remains valid when those files exist."
+  "notes": "Sayings 31-60 are published as unit-level candidates. No phrase spans are approved, and greek_evidence_role is none. docs/attestations/sayings-031-060.md is the research inventory those files were converted from. Contract examples live under tests/fixtures/attestations and are not part of this tree. A complete catalog still requires thomas.0 through thomas.114."
 }

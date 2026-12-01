@@ -1,0 +1,829 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.36",
+  "saying": 36,
+  "kind": "logion",
+  "title": "Do not worry about clothing",
+  "summary": "The Coptic saying says not to worry from morning to evening or about what you will wear.",
+  "dewey_miller_section": "443",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Matthew 6:25 and Luke 12:22 match the Coptic worry sentence. Lilies, birds, lifespan, Solomon, and the kingdom are in the Greek Thomas fragment, not in the Coptic primary text. P.Oxy. 5575 and the erased Sinaiticus reading of Matthew 6:28 are reported from editions that were not re-collated here."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-036-epictetus",
+      "summary": "Epictetus, Discourses 1.14.3, is sometimes compared with worry about the body.",
+      "reason_excluded": "The pinned Epictetus files are gnomologia, not the Discourses. The lead was not checked and is not a reference."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-036-matt-6-25",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 6:25",
+          "normalized_key": "6.25",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "25"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 6:25",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 6:25",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Do not worry about what you will eat or wear. This matches the Coptic saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-matt-6-25",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.36",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.6.25",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Do not worry about what you will eat or wear. This matches the Coptic saying.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-luke-12-22",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 12:22",
+          "normalized_key": "12.22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "22"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 12:22",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 12:22",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Do not worry about your life or your body. This matches the Coptic saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-luke-12-22",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.36",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.12.22",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Do not worry about your life or your body. This matches the Coptic saying.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-matt-6-26",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 6:26",
+          "normalized_key": "6.26",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 6:26",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 6:26",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Birds do not sow or reap. This matches the longer Greek Thomas text, not the Coptic saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-matt-6-26",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.6.26",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Birds do not sow or reap. This matches the longer Greek Thomas text, not the Coptic saying.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-matt-6-27",
+      "display_rank": 3,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 6:27",
+          "normalized_key": "6.27",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "27"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 6:27",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 6:27",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Worry cannot add to one's lifespan. This is in the Greek Thomas text, not the Coptic saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-matt-6-27",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.6.27",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Worry cannot add to one's lifespan. This is in the Greek Thomas text, not the Coptic saying.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-matt-6-28",
+      "display_rank": 4,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 6:28-30",
+          "normalized_key": "6.28-30",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse_from",
+              "value": "28"
+            },
+            {
+              "name": "verse_to",
+              "value": "30"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 6:28-30",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 6:28-30",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Lilies do not toil or spin, and Solomon's clothing is compared. This is in the Greek Thomas text, not the Coptic saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-matt-6-28",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.6.28",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Lilies do not toil or spin, and Solomon's clothing is compared. This is in the Greek Thomas text, not the Coptic saying.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-matt-6-31",
+      "display_rank": 5,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 6:31-33",
+          "normalized_key": "6.31-33",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse_from",
+              "value": "31"
+            },
+            {
+              "name": "verse_to",
+              "value": "33"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 6:31-33",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 6:31-33",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Do not worry, and seek the kingdom. The kingdom clause is Greek Thomas, not the Coptic saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-matt-6-31",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.6.31",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Do not worry, and seek the kingdom. The kingdom clause is Greek Thomas, not the Coptic saying.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-luke-12-24",
+      "display_rank": 6,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 12:24",
+          "normalized_key": "12.24",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "24"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 12:24",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 12:24",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Ravens do not sow or reap. Greek Thomas only.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-luke-12-24",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.12.24",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Ravens do not sow or reap. Greek Thomas only.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-luke-12-25",
+      "display_rank": 7,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 12:25",
+          "normalized_key": "12.25",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "25"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 12:25",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 12:25",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Worry cannot add a cubit. Greek Thomas only.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-luke-12-25",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.12.25",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Worry cannot add a cubit. Greek Thomas only.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-luke-12-27",
+      "display_rank": 8,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 12:27-28",
+          "normalized_key": "12.27-28",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse_from",
+              "value": "27"
+            },
+            {
+              "name": "verse_to",
+              "value": "28"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 12:27-28",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 12:27-28",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Lilies and Solomon. Greek Thomas only.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-luke-12-27",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.12.27",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Lilies and Solomon. Greek Thomas only.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-luke-12-29",
+      "display_rank": 9,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 12:29-31",
+          "normalized_key": "12.29-31",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse_from",
+              "value": "29"
+            },
+            {
+              "name": "verse_to",
+              "value": "31"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 12:29-31",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 12:29-31",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Do not seek what you will eat, and seek the kingdom. Greek Thomas only.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-luke-12-29",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.12.29",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Do not seek what you will eat, and seek the kingdom. Greek Thomas only.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-poxy-5575-recto",
+      "display_rank": 10,
+      "work_id": "poxy-5575",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "P.Oxy. LXXXVII 5575, recto",
+          "normalized_key": "recto",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "recto"
+            }
+          ]
+        }
+      ],
+      "display_citation": "P.Oxy. LXXXVII 5575, recto",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "The Oxyrhynchus Papyri 87 (2023), pp. 6-14",
+      "discovery_locator": "P.Oxy. LXXXVII 5575 recto",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "The edition's lilies and worry overlap is largely restored. Preserved letters and restorations are separate links. This is not a Thomas manuscript, and it is not Coptic.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-poxy-5575-recto-restored",
+          "resolution": "unresolved",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "restoration",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Overlap with lilies and worry is largely restored in the edition. Do not treat restorations as preserved wording.",
+          "excerpt": "",
+          "excerpt_license": ""
+        },
+        {
+          "link_id": "link.thomas-036-poxy-5575-recto-preserved",
+          "resolution": "unresolved",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "surviving_letters",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Only the letters the edition marks as preserved count as surviving text. Those letters were not re-collated here.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-poxy-5575-verso",
+      "display_rank": 11,
+      "work_id": "poxy-5575",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "P.Oxy. LXXXVII 5575, verso",
+          "normalized_key": "verso",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "verso"
+            }
+          ]
+        }
+      ],
+      "display_citation": "P.Oxy. LXXXVII 5575, verso",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "The Oxyrhynchus Papyri 87 (2023), pp. 6-14",
+      "discovery_locator": "P.Oxy. LXXXVII 5575 verso",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "The verso is edited separately. A restored fast-from-the-world clause matches saying 27, which is outside this Coptic saying, and a scrap may belong to saying 63.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-036-poxy-5575-verso",
+          "resolution": "unresolved",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "restoration",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The verso is edited separately. A restored fast-from-the-world clause matches saying 27, which is outside this Coptic saying, and a scrap may belong to saying 63.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-036-sinaiticus-matt-6-28",
+      "display_rank": 12,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Codex Sinaiticus, Matthew 6:28, first hand",
+          "normalized_key": "sinaiticus-6-28",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "sinaiticus-6-28"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Codex Sinaiticus, Matthew 6:28, first hand",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Skeat, ZNW 37 (1938); Jongkind, NovT 48 (2006)",
+      "discovery_locator": "London, BL Add. MS 43725, Matthew 6:28, scribe A, first hand",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Skeat's ultraviolet reading reported carding and spinning rather than growing. Jongkind discusses the erasure. 2009 images show erasure traces, not recoverable letters. This is a report of an erased reading, not ink that is preserved now, and not a restoration of Thomas.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "Reported erased reading. Not now-preserved ink. Not a Thomas lacuna restoration.",
+      "links": [
+        {
+          "link_id": "link.thomas-036-sinaiticus-matt-6-28",
+          "resolution": "unresolved",
+          "clause_scope": "greek_thomas_only",
+          "coptic_unit_id": null,
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Skeat's ultraviolet reading reported carding and spinning rather than growing. Jongkind discusses the erasure. 2009 images show erasure traces, not recoverable letters. This is a report of an erased reading, not ink that is preserved now, and not a restoration of Thomas.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

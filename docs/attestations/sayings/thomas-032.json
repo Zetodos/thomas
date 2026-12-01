@@ -1,0 +1,90 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.32",
+  "saying": 32,
+  "kind": "logion",
+  "title": "A city on a mountain",
+  "summary": "A city built on a high mountain cannot be hidden.",
+  "dewey_miller_section": "438",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Matthew 5:14 is the only shared saying. 1 Enoch 9:5 is a different sentence and is not a reference."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-032-1enoch-9-5",
+      "summary": "1 Enoch 9:5 says everything is manifest before God.",
+      "reason_excluded": "That is a different sentence from a city that cannot be hidden. It is not a reference for this saying."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-032-matt-5-14",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 5:14",
+          "normalized_key": "5.14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 5:14",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 5:14",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A city set on a hill cannot be hidden. Thomas says a high mountain and cannot fall.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-032-matt-5-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.32",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.5.14",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A city set on a hill cannot be hidden. Thomas says a high mountain and cannot fall.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

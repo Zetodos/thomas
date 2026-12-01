@@ -1,0 +1,214 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.40",
+  "saying": 40,
+  "kind": "logion",
+  "title": "A vine planted outside the Father",
+  "summary": "A grapevine planted outside the Father is pulled up and destroyed.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Matthew 15:13 and Ignatius, Trallians 11.1, share the planted-by-the-Father image. John 15 was not imported."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-040-john-15",
+      "summary": "John 15:1-6 is the vine-and-branches discourse.",
+      "reason_excluded": "It was not imported. The review named it, and no distinctive match with the uprooted vine was checked."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-040-matt-15-13",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 15:13",
+          "normalized_key": "15.13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
+              "value": "13"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 15:13",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 15:13",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Every plant that my heavenly Father did not plant will be uprooted.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-040-matt-15-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.40",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.15.13",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Every plant that my heavenly Father did not plant will be uprooted.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-040-ignatius-trall-11-1",
+      "display_rank": 1,
+      "work_id": "ignatius-to-the-trallians",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Ignatius, To the Trallians 11.1",
+          "normalized_key": "11.1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Ignatius, To the Trallians 11.1",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Open Apostolic Fathers, commit a07f920",
+      "discovery_locator": "Ignatius, To the Trallians 11.1",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "These are not the Father's planting. Read in the pinned Open Apostolic Fathers text.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-040-ignatius-trall-11-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.40",
+          "coptic_span_ids": [],
+          "witness_unit_id": "ignatius-to-the-trallians.11.1",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "These are not the Father's planting. Read in the pinned Open Apostolic Fathers text.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-040-philip-85",
+      "display_rank": 2,
+      "work_id": "gospel-of-philip",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Gospel of Philip 85.29-31",
+          "normalized_key": "85.29-31",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "85"
+            },
+            {
+              "name": "verse_from",
+              "value": "29"
+            },
+            {
+              "name": "verse_to",
+              "value": "31"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Gospel of Philip 85.29-31",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gospel of Philip 85.29-31",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A planting passage. Not rechecked against the Coptic, and not a quotation of Thomas.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-040-philip-85",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.40",
+          "coptic_span_ids": [],
+          "witness_unit_id": "gospel-of-philip.85.29",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A planting passage. Not rechecked against the Coptic, and not a quotation of Thomas.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

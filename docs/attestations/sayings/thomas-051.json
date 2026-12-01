@@ -1,0 +1,880 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.51",
+  "saying": 51,
+  "kind": "logion",
+  "title": "When will the repose of the dead come",
+  "summary": "The disciples ask when the repose of the dead will come, and Jesus says what they look for has already come and they do not know it.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The distinctive already-present answer is Luke 17:20-21 and, as a different claim, 2 Timothy 2:18. Generic end-time questions and generic new-world or rest lines stay off the displayed list."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-051-luke-17-20",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 17:20-21",
+          "normalized_key": "17.20-21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse_from",
+              "value": "20"
+            },
+            {
+              "name": "verse_to",
+              "value": "21"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 17:20-21",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 17:20-21",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The kingdom does not come with observation. It is among you or within you. The closest already-present answer.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-luke-17-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.17.20",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The kingdom does not come with observation. It is among you or within you. The closest already-present answer.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-2tim-2-18",
+      "display_rank": 1,
+      "work_id": "2timothy",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "2 Timothy 2:18",
+          "normalized_key": "2.18",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "18"
+            }
+          ]
+        }
+      ],
+      "display_citation": "2 Timothy 2:18",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "2 Timothy 2:18",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Some say the resurrection has already happened. A different claim from Thomas's repose, kept because both deny a future-only event.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-2tim-2-18",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "2timothy.2.18",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Some say the resurrection has already happened. A different claim from Thomas's repose, kept because both deny a future-only event.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-mark-13-4",
+      "display_rank": 2,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Mark 13:4",
+          "normalized_key": "13.4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Mark 13:4",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Mark 13:4",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "When will these things be? A generic timing question, not the repose answer.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-mark-13-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mark.13.4",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "When will these things be? A generic timing question, not the repose answer.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-matt-24-3",
+      "display_rank": 3,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 24:3",
+          "normalized_key": "24.3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 24:3",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 24:3",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "When will these things be? Generic timing question.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-matt-24-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.24.3",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "When will these things be? Generic timing question.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-luke-21-7",
+      "display_rank": 4,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 21:7",
+          "normalized_key": "21.7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "21"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 21:7",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 21:7",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "When will these things be? Generic timing question.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-luke-21-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.21.7",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "When will these things be? Generic timing question.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-acts-1-6",
+      "display_rank": 5,
+      "work_id": "acts",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Acts 1:6",
+          "normalized_key": "1.6",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "6"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Acts 1:6",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Acts 1:6",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Will you at this time restore the kingdom? Generic timing question.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-acts-1-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "acts.1.6",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Will you at this time restore the kingdom? Generic timing question.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-sir-38-23",
+      "display_rank": 6,
+      "work_id": "sirach",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Sirach 38:23",
+          "normalized_key": "38.23",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "38"
+            },
+            {
+              "name": "verse",
+              "value": "23"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Sirach 38:23",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Sirach 38:23",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A funeral formula. Not the repose question.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-sir-38-23",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "sirach.38.23",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A funeral formula. Not the repose question.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-2pet-3-13",
+      "display_rank": 7,
+      "work_id": "2peter",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "2 Peter 3:13",
+          "normalized_key": "3.13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "13"
+            }
+          ]
+        }
+      ],
+      "display_citation": "2 Peter 3:13",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "2 Peter 3:13",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "We wait for new heavens and a new earth. Generic future world.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-2pet-3-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "2peter.3.13",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "We wait for new heavens and a new earth. Generic future world.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-rev-21-1",
+      "display_rank": 8,
+      "work_id": "revelation",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Revelation 21:1",
+          "normalized_key": "21.1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "21"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Revelation 21:1",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Revelation 21:1",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A new heaven and a new earth. Generic future world.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-rev-21-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "revelation.21.1",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A new heaven and a new earth. Generic future world.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-matt-11-28",
+      "display_rank": 9,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 11:28-29",
+          "normalized_key": "11.28-29",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse_from",
+              "value": "28"
+            },
+            {
+              "name": "verse_to",
+              "value": "29"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 11:28-29",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 11:28-29",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "I will give you rest. The shared word is rest, not the question about the dead.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-matt-11-28",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.11.28",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "I will give you rest. The shared word is rest, not the question about the dead.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-treatise-49",
+      "display_rank": 10,
+      "work_id": "treatise-on-the-resurrection",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Treatise on the Resurrection 49.9-25",
+          "normalized_key": "49.9-25",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "49"
+            },
+            {
+              "name": "verse_from",
+              "value": "9"
+            },
+            {
+              "name": "verse_to",
+              "value": "25"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Treatise on the Resurrection 49.9-25",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Treatise on the Resurrection 49.9-25",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A resurrection discourse. Not rechecked, and not the repose question.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-treatise-49",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "treatise-on-the-resurrection.49.9",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A resurrection discourse. Not rechecked, and not the repose question.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-philip-56",
+      "display_rank": 11,
+      "work_id": "gospel-of-philip",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Gospel of Philip 56.15-19",
+          "normalized_key": "56.15-19",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "56"
+            },
+            {
+              "name": "verse_from",
+              "value": "15"
+            },
+            {
+              "name": "verse_to",
+              "value": "19"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Gospel of Philip 56.15-19",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gospel of Philip 56.15-19",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A resurrection line. Not the repose question.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-philip-56",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "gospel-of-philip.56.15",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A resurrection line. Not the repose question.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-philip-73",
+      "display_rank": 12,
+      "work_id": "gospel-of-philip",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Gospel of Philip 73.1-5",
+          "normalized_key": "73.1-5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "73"
+            },
+            {
+              "name": "verse_from",
+              "value": "1"
+            },
+            {
+              "name": "verse_to",
+              "value": "5"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Gospel of Philip 73.1-5",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gospel of Philip 73.1-5",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A second resurrection line, separate from 56.15-19.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-philip-73",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "gospel-of-philip.73.1",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A second resurrection line, separate from 56.15-19.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-dial-sav-opening",
+      "display_rank": 13,
+      "work_id": "dialogue-of-the-savior",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Dialogue of the Savior, opening at NHC III 120",
+          "normalized_key": "opening",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "opening"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Dialogue of the Savior, opening at NHC III 120",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Dialogue of the Savior, opening at NHC III 120",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "The dialogue opens with a rest or repose theme. Not rechecked, and not the same sentence as the elect lines in saying 49.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "excluded_note",
+      "reader_display": false,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-dial-sav-opening",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The dialogue opens with a rest or repose theme. Not rechecked, and not the same sentence as the elect lines in saying 49.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

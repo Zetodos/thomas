@@ -1,0 +1,274 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.35",
+  "saying": 35,
+  "kind": "logion",
+  "title": "Binding the strong man",
+  "summary": "No one enters a strong man's house and seizes it without first binding him.",
+  "dewey_miller_section": "442",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The Synoptic strong-man saying is the shared saying. Gospel of Philip 53 is a different robber story and is not a reference. Clement's excerpt is uncertain."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-035-philip-53",
+      "summary": "Gospel of Philip 53.10-13 tells a different robber story.",
+      "reason_excluded": "It is not the strong-man saying and is not a reference."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-035-mark-3-27",
+      "display_rank": 0,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Mark 3:27",
+          "normalized_key": "3.27",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "27"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Mark 3:27",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Mark 3:27",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "No one can enter a strong man's house and plunder it without first binding him.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-035-mark-3-27",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.35",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mark.3.27",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "No one can enter a strong man's house and plunder it without first binding him.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-035-matt-12-29",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Matthew 12:29",
+          "normalized_key": "12.29",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "29"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Matthew 12:29",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 12:29",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "How can one enter a strong man's house and seize his goods unless he first binds him?",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-035-matt-12-29",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.35",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.12.29",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "How can one enter a strong man's house and seize his goods unless he first binds him?",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-035-luke-11-21",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Luke 11:21-22",
+          "normalized_key": "11.21-22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse_from",
+              "value": "21"
+            },
+            {
+              "name": "verse_to",
+              "value": "22"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Luke 11:21-22",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 11:21-22",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A strong man guards his palace until a stronger one overcomes him and divides the spoil.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-035-luke-11-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.35",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.11.21",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A strong man guards his palace until a stronger one overcomes him and divides the spoil.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-035-excerpta-52",
+      "display_rank": 3,
+      "work_id": "clement-excerpta",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Clement, Excerpta ex Theodoto 52.1",
+          "normalized_key": "52.1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "52"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Clement, Excerpta ex Theodoto 52.1",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Clement, Excerpta ex Theodoto 52.1",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A strong man is bound. The excerpt is uncertain as a citation of this saying and was not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-035-excerpta-52",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.35",
+          "coptic_span_ids": [],
+          "witness_unit_id": "clement-excerpta.52.1",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A strong man is bound. The excerpt is uncertain as a citation of this saying and was not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}
