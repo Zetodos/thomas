@@ -18,9 +18,40 @@
       "first1k-koine-prose"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Clear: Matthew 11:28-30. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Clear: Matthew 11:28-30. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-90-didache-6-2",
+      "summary": "Didache 6:2 was set aside.",
+      "reason_excluded": "A different yoke sentence. Read in the pinned Greek text and set aside."
+    },
+    {
+      "note_id": "note.thomas-90-matt-23-4",
+      "summary": "Matthew 23:4 was set aside.",
+      "reason_excluded": "The scribes' heavy burdens. Thomas does not mention the scribes."
+    },
+    {
+      "note_id": "note.thomas-90-dialogue-141",
+      "summary": "Dialogue of the Savior, NHC III 141,3-6 was set aside.",
+      "reason_excluded": "Lay down these burdens. No yoke and no come to me."
+    },
+    {
+      "note_id": "note.thomas-90-pistis-sophia-95",
+      "summary": "Pistis Sophia 95 was set aside.",
+      "reason_excluded": "Matthew's address to the weary, not Thomas's kind yoke and mild lordship."
+    },
+    {
+      "note_id": "note.thomas-90-philo-deus-91",
+      "summary": "Philo, On the Unchangeableness of God 91-92 was set aside.",
+      "reason_excluded": "Easy finding, with no yoke and no come to me. Read in the pinned Greek text."
+    },
+    {
+      "note_id": "note.thomas-90-epictetus-48",
+      "summary": "Epictetus, gnomologion item 48 (58) was set aside.",
+      "reason_excluded": "A balance, not Jesus' yoke. Read in the pinned Greek text."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-90-matt-11-28",
@@ -287,138 +318,8 @@
       "notes": ""
     },
     {
-      "xref_id": "xref.thomas-90-didache-6-2",
-      "display_rank": 4,
-      "work_id": "didache",
-      "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
-      "locators": [
-        {
-          "normalized_key": "6.2",
-          "display": "Didache 6:2",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "6"
-            },
-            {
-              "name": "verse",
-              "value": "2"
-            }
-          ],
-          "source_id": "apostolic-fathers",
-          "unit_id": "didache.6.2",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Didache 6:2",
-      "verification": "primary_verified",
-      "provenance": "Open Apostolic Fathers commit a07f9207902d",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "A different yoke sentence: bear the whole yoke of the Lord if you can.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "P",
-      "links": [
-        {
-          "link_id": "link.thomas-90-didache-6-2",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "It does not say the yoke is kind or that coming to Jesus brings rest. Read in the pinned Greek text. Also noted under saying 67.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 90",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-90-matt-23-4",
-      "display_rank": 5,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "23.4",
-          "display": "Matthew 23:4",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "23"
-            },
-            {
-              "name": "verse",
-              "value": "4"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "matthew.23.4",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 23:4",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "The heavy burdens of the scribes.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-90-matt-23-4",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Matthew sets them against the easy yoke. Thomas does not mention the scribes.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 90",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
       "xref_id": "xref.thomas-90-dialogue-opening",
-      "display_rank": 6,
+      "display_rank": 4,
       "work_id": "dialogue-of-the-savior",
       "carrier_work_id": null,
       "edition_id": "nag-hammadi-bibliographic",
@@ -462,262 +363,6 @@
           "verbal_agreement": "limited",
           "agreement_basis": "semantic",
           "wording_difference": "No yoke and no come to me. Not re-collated.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 90",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-90-dialogue-141",
-      "display_rank": 7,
-      "work_id": "dialogue-of-the-savior",
-      "carrier_work_id": null,
-      "edition_id": "nag-hammadi-bibliographic",
-      "locators": [
-        {
-          "normalized_key": "141.3-6",
-          "display": "Dialogue of the Savior, NHC III 141,3-6",
-          "divisions": [
-            {
-              "name": "page",
-              "value": "141"
-            },
-            {
-              "name": "line_from",
-              "value": "3"
-            },
-            {
-              "name": "line_to",
-              "value": "6"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Dialogue of the Savior, NHC III 141,3-6",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "shared_saying",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "When you lay down these burdens.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-90-dialogue-141",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "semantic",
-          "wording_difference": "DeConick treats it as an allusion to the invitation of the weary. No yoke and no come to me. Not re-collated.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 90",
-      "passage_distinction": "A later exchange, not the opening.",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-90-pistis-sophia-95",
-      "display_rank": 8,
-      "work_id": "pistis-sophia",
-      "carrier_work_id": null,
-      "edition_id": "pistis-sophia-bibliographic",
-      "locators": [
-        {
-          "normalized_key": "95",
-          "display": "Pistis Sophia 95",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "95"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Pistis Sophia 95",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "shared_saying",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Everyone who is weary is told to come.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-90-pistis-sophia-95",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "semantic",
-          "wording_difference": "Matthew's wording of the address, not Thomas's yoke is kind and lordship is mild. Not re-read.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 90",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-90-philo-deus-91",
-      "display_rank": 9,
-      "work_id": "philo-quod-deus",
-      "carrier_work_id": null,
-      "edition_id": "first1k-koine-prose",
-      "locators": [
-        {
-          "normalized_key": "91-92",
-          "display": "Philo, On the Unchangeableness of God 91-92",
-          "divisions": [
-            {
-              "name": "section_from",
-              "value": "91"
-            },
-            {
-              "name": "section_to",
-              "value": "92"
-            }
-          ],
-          "source_id": "first1k-koine-prose",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Philo, On the Unchangeableness of God 91-92",
-      "verification": "primary_verified",
-      "provenance": "First1KGreek commit ed91552c5253",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Finding a treasure of happiness without the labor one expected.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "P",
-      "links": [
-        {
-          "link_id": "link.thomas-90-philo-deus-91",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "No yoke and no come to me. Read in the pinned Greek text.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 90",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-90-epictetus-48",
-      "display_rank": 10,
-      "work_id": "epictetus-gnomologion",
-      "carrier_work_id": null,
-      "edition_id": "first1k-koine-prose",
-      "locators": [
-        {
-          "normalized_key": "item-48",
-          "display": "Epictetus, gnomologion item 48 (58)",
-          "divisions": [
-            {
-              "name": "item",
-              "value": "48"
-            }
-          ],
-          "source_id": "first1k-koine-prose",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Epictetus, gnomologion item 48 (58)",
-      "verification": "primary_verified",
-      "provenance": "First1KGreek commit ed91552c5253",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "A true balance is not straightened by another balance.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "P",
-      "links": [
-        {
-          "link_id": "link.thomas-90-epictetus-48",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "A balance, not Jesus' yoke. Read in the pinned Greek text, Stobaeus books 3-4, tlg0557.tlg005.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.90",

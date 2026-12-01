@@ -220,8 +220,8 @@
     {
       "xref_id": "xref.thomas-82-origen-jeremiah",
       "display_rank": 3,
-      "work_id": "unnamed-savior-saying",
-      "carrier_work_id": "origen-jeremiah-homilies",
+      "work_id": "origen-jeremiah-homilies",
+      "carrier_work_id": null,
       "edition_id": "origen-jeremiah-sc238",
       "locators": [
         {
@@ -280,13 +280,13 @@
       "discovery_locator": "commentary on saying 82",
       "passage_distinction": "",
       "variants": [],
-      "notes": ""
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas."
     },
     {
       "xref_id": "xref.thomas-82-origen-joshua-4-3",
       "display_rank": 4,
-      "work_id": "unnamed-savior-saying",
-      "carrier_work_id": "origen-joshua-homilies",
+      "work_id": "origen-joshua-homilies",
+      "carrier_work_id": null,
       "edition_id": "origen-joshua-english",
       "locators": [
         {
@@ -345,13 +345,13 @@
       "discovery_locator": "4.3",
       "passage_distinction": "",
       "variants": [],
-      "notes": ""
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas. Checked in an English translation only. This is not Greek verification and not a second ancient witness."
     },
     {
       "xref_id": "xref.thomas-82-didymus-psalm-88",
       "display_rank": 5,
-      "work_id": "unnamed-savior-saying",
-      "carrier_work_id": "didymus-on-psalms",
+      "work_id": "didymus-on-psalms",
+      "carrier_work_id": null,
       "edition_id": "didymus-psalms-pg39",
       "locators": [
         {
@@ -410,7 +410,7 @@
       "discovery_locator": "commentary on saying 82",
       "passage_distinction": "",
       "variants": [],
-      "notes": ""
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas. Didymus may depend on Origen, so this is not an independent source."
     },
     {
       "xref_id": "xref.thomas-82-savior-71",
@@ -539,7 +539,7 @@
       "display_rank": 8,
       "work_id": "ignatius-smyrnaeans",
       "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "normalized_key": "4.2",

@@ -286,9 +286,9 @@
     {
       "xref_id": "xref.thomas-62-clement-5-10-64",
       "display_rank": 4,
-      "work_id": "unnamed-jesus-saying",
-      "carrier_work_id": "clement-stromateis",
-      "edition_id": "clement-stromateis-gcs",
+      "work_id": "clement-stromateis",
+      "carrier_work_id": null,
+      "edition_id": "clement-staehlin-gcs",
       "locators": [
         {
           "normalized_key": "5.10.64",
@@ -324,7 +324,7 @@
       "attribution": "jesus_saying_unnamed_work",
       "reception": "none",
       "dependence_basis": "",
-      "reader_tier": "secondary",
+      "reader_tier": "primary",
       "reader_display": true,
       "greek_evidence_role": "none",
       "links": [
@@ -350,13 +350,13 @@
       "discovery_locator": "commentary on saying 62",
       "passage_distinction": "",
       "variants": [],
-      "notes": ""
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas."
     },
     {
       "xref_id": "xref.thomas-62-homilies-19-20",
       "display_rank": 5,
-      "work_id": "unnamed-jesus-saying",
-      "carrier_work_id": "pseudo-clementine-homilies",
+      "work_id": "pseudo-clementine-homilies",
+      "carrier_work_id": null,
       "edition_id": "pseudo-clementine-homilies-gcs",
       "locators": [
         {
@@ -415,7 +415,7 @@
       "discovery_locator": "commentary on saying 62",
       "passage_distinction": "",
       "variants": [],
-      "notes": ""
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas."
     },
     {
       "xref_id": "xref.thomas-62-origen-matthew-14-14",

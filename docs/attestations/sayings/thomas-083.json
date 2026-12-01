@@ -15,13 +15,38 @@
       "swete-lxx"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Thematic only. Not close verbal evidence. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Thematic only. Not close verbal evidence. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
   },
   "research_notes": [
     {
       "note_id": "note.thomas-83-plato-unlocated",
       "summary": "A Platonic background has been proposed.",
       "reason_excluded": "No precise dialogue and section has been shown. Republic 7 is listed under saying 84, not here."
+    },
+    {
+      "note_id": "note.thomas-83-2cor-4-6",
+      "summary": "2 Corinthians 4:6 was set aside.",
+      "reason_excluded": "God has shone in our hearts. Not the two-step hiding of light in images."
+    },
+    {
+      "note_id": "note.thomas-83-1tim-6-16",
+      "summary": "1 Timothy 6:16 was set aside.",
+      "reason_excluded": "God dwells in unapproachable light. Not images visible to people."
+    },
+    {
+      "note_id": "note.thomas-83-gen-1-26",
+      "summary": "Genesis 1:26 was set aside.",
+      "reason_excluded": "Humanity made according to the image. Not this sentence."
+    },
+    {
+      "note_id": "note.thomas-83-gen-1-27",
+      "summary": "Genesis 1:27 was set aside.",
+      "reason_excluded": "The image and likeness. Not this sentence."
+    },
+    {
+      "note_id": "note.thomas-83-apocryphon-15",
+      "summary": "Apocryphon of John, NHC II 15,2-5 was set aside.",
+      "reason_excluded": "The demiurge tells his authorities to make a human. A different sentence."
     }
   ],
   "cross_references": [
@@ -156,268 +181,8 @@
       "notes": ""
     },
     {
-      "xref_id": "xref.thomas-83-2cor-4-6",
-      "display_rank": 2,
-      "work_id": "2corinthians",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "4.6",
-          "display": "2 Corinthians 4:6",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "4"
-            },
-            {
-              "name": "verse",
-              "value": "6"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "2corinthians.4.6",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "2 Corinthians 4:6",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "God has shone in our hearts.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-83-2cor-4-6",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not Thomas's two-step hiding.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.83",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 83",
-      "passage_distinction": "Not 4:4.",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-83-1tim-6-16",
-      "display_rank": 3,
-      "work_id": "1timothy",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "6.16",
-          "display": "1 Timothy 6:16",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "6"
-            },
-            {
-              "name": "verse",
-              "value": "16"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "1timothy.6.16",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "1 Timothy 6:16",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "God dwells in unapproachable light.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-83-1tim-6-16",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Light that hides God, not images visible to people.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.83",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 83",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-83-gen-1-26",
-      "display_rank": 4,
-      "work_id": "genesis",
-      "carrier_work_id": null,
-      "edition_id": "swete-lxx",
-      "locators": [
-        {
-          "normalized_key": "1.26",
-          "display": "Genesis 1:26",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "1"
-            },
-            {
-              "name": "verse",
-              "value": "26"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "genesis.1.26",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Genesis 1:26",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Humanity made according to the image.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-83-gen-1-26",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Thomas's hidden light is not in this verse.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.83",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 83",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-83-gen-1-27",
-      "display_rank": 5,
-      "work_id": "genesis",
-      "carrier_work_id": null,
-      "edition_id": "swete-lxx",
-      "locators": [
-        {
-          "normalized_key": "1.27",
-          "display": "Genesis 1:27",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "1"
-            },
-            {
-              "name": "verse",
-              "value": "27"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "genesis.1.27",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Genesis 1:27",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Humanity made according to the image and likeness.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-83-gen-1-27",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not this sentence.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.83",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 83",
-      "passage_distinction": "The next verse, not 1:26.",
-      "variants": [],
-      "notes": ""
-    },
-    {
       "xref_id": "xref.thomas-83-apocryphon-4",
-      "display_rank": 6,
+      "display_rank": 2,
       "work_id": "apocryphon-of-john",
       "carrier_work_id": null,
       "edition_id": "nag-hammadi-bibliographic",
@@ -481,75 +246,6 @@
       "discovery_source": "Gathercole 2014",
       "discovery_locator": "commentary on saying 83",
       "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-83-apocryphon-15",
-      "display_rank": 7,
-      "work_id": "apocryphon-of-john",
-      "carrier_work_id": null,
-      "edition_id": "nag-hammadi-bibliographic",
-      "locators": [
-        {
-          "normalized_key": "15.2-5",
-          "display": "Apocryphon of John, NHC II 15,2-5",
-          "divisions": [
-            {
-              "name": "page",
-              "value": "15"
-            },
-            {
-              "name": "line_from",
-              "value": "2"
-            },
-            {
-              "name": "line_to",
-              "value": "5"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Apocryphon of John, NHC II 15,2-5",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "The demiurge tells his authorities to make a human so that the image may become a light.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-83-apocryphon-15",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "A different speaker and a different sentence. Not re-collated.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.83",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 83",
-      "passage_distinction": "A later page, not 4,19-24.",
       "variants": [],
       "notes": ""
     }

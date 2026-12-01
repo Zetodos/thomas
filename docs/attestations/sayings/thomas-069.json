@@ -418,9 +418,9 @@
     {
       "xref_id": "xref.thomas-69-hermas-22-3-7",
       "display_rank": 6,
-      "work_id": "shepherd",
+      "work_id": "shepherd-of-hermas",
       "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "normalized_key": "22.3.7",
@@ -487,8 +487,8 @@
     {
       "xref_id": "xref.thomas-69-origen-leviticus-10-2",
       "display_rank": 7,
-      "work_id": "unnamed-jesus-saying",
-      "carrier_work_id": "origen-leviticus-homilies",
+      "work_id": "origen-leviticus-homilies",
+      "carrier_work_id": null,
       "edition_id": "origen-leviticus-latin",
       "locators": [
         {
@@ -547,7 +547,7 @@
       "discovery_locator": "commentary on saying 69",
       "passage_distinction": "",
       "variants": [],
-      "notes": ""
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas."
     }
   ]
 }

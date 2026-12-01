@@ -15,7 +15,7 @@
       "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Partial: John 8:12 for the light, and Matthew 18:20 for I am there. The wood and stone in P.Oxy. 1 are Thomas itself. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Partial: John 8:12 for the light, and Matthew 18:20 for I am there. The wood and stone in P.Oxy. 1 are Thomas itself. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
   },
   "research_notes": [
     {
@@ -37,6 +37,66 @@
       "note_id": "note.thomas-77-philo-on-dreams",
       "summary": "Philo, On Dreams 2.78, has been compared with above all.",
       "reason_excluded": "That treatise is not in the pinned First1K selection and was not re-read."
+    },
+    {
+      "note_id": "note.thomas-77-john-11-9",
+      "summary": "John 11:9 was set aside.",
+      "reason_excluded": "Walk in the light. Not I am the light of the world, and not the wood and the stone."
+    },
+    {
+      "note_id": "note.thomas-77-john-12-35",
+      "summary": "John 12:35-36 was set aside.",
+      "reason_excluded": "Walk in the light. Not the wood and the stone."
+    },
+    {
+      "note_id": "note.thomas-77-john-12-46",
+      "summary": "John 12:46 was set aside.",
+      "reason_excluded": "Jesus has come as light. Not the wood and the stone."
+    },
+    {
+      "note_id": "note.thomas-77-matt-5-14",
+      "summary": "Matthew 5:14 was set aside.",
+      "reason_excluded": "You are the light of the world, said to the disciples. A different speaker."
+    },
+    {
+      "note_id": "note.thomas-77-matt-18-20",
+      "summary": "Matthew 18:20 was set aside.",
+      "reason_excluded": "Generic presence where two or three gather. Not the wood and the stone."
+    },
+    {
+      "note_id": "note.thomas-77-matt-28-20",
+      "summary": "Matthew 28:20 was set aside.",
+      "reason_excluded": "Generic presence to the end of the age. Not this saying."
+    },
+    {
+      "note_id": "note.thomas-77-john-3-31",
+      "summary": "John 3:31 was set aside.",
+      "reason_excluded": "Above all. Not I am the All. Philo, On Dreams 2.78, was not re-read."
+    },
+    {
+      "note_id": "note.thomas-77-rom-11-36",
+      "summary": "Romans 11:36 was set aside.",
+      "reason_excluded": "The same all-things formula as John 1:3 and Colossians 1:16-17, not a second motif."
+    },
+    {
+      "note_id": "note.thomas-77-1cor-8-6",
+      "summary": "1 Corinthians 8:6 was set aside.",
+      "reason_excluded": "The same all-things formula, not a second motif."
+    },
+    {
+      "note_id": "note.thomas-77-acts-10-36",
+      "summary": "Acts 10:36 was set aside.",
+      "reason_excluded": "Lord of all. Not I am the All."
+    },
+    {
+      "note_id": "note.thomas-77-rom-10-12",
+      "summary": "Romans 10:12 was set aside.",
+      "reason_excluded": "Lord of all. Not I am the All."
+    },
+    {
+      "note_id": "note.thomas-77-peter-to-philip",
+      "summary": "Epistle of Peter to Philip, NHC VIII 133,26-134,1 was set aside.",
+      "reason_excluded": "Generic light language. Not the wood and the stone."
     }
   ],
   "cross_references": [
@@ -77,7 +137,7 @@
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
-      "reader_tier": "secondary",
+      "reader_tier": "primary",
       "reader_display": true,
       "greek_evidence_role": "none",
       "links": [
@@ -171,402 +231,8 @@
       "notes": ""
     },
     {
-      "xref_id": "xref.thomas-77-john-11-9",
-      "display_rank": 2,
-      "work_id": "john",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "11.9",
-          "display": "John 11:9",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "11"
-            },
-            {
-              "name": "verse",
-              "value": "9"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "john.11.9",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "John 11:9",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Walk in the light.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-john-11-9",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not I am the All, and not the wood and the stone.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-john-12-35",
-      "display_rank": 3,
-      "work_id": "john",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "12.35-36",
-          "display": "John 12:35-36",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "12"
-            },
-            {
-              "name": "verse_from",
-              "value": "35"
-            },
-            {
-              "name": "verse_to",
-              "value": "36"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "John 12:35-36",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Walk in the light.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-john-12-35",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not the wood and the stone.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-john-12-46",
-      "display_rank": 4,
-      "work_id": "john",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "12.46",
-          "display": "John 12:46",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "12"
-            },
-            {
-              "name": "verse",
-              "value": "46"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "john.12.46",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "John 12:46",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Jesus says he has come as light.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-john-12-46",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not the wood and the stone.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "A later verse, not 12:35-36.",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-matt-5-14",
-      "display_rank": 5,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "5.14",
-          "display": "Matthew 5:14",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "5"
-            },
-            {
-              "name": "verse",
-              "value": "14"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "matthew.5.14",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 5:14",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "shared_saying",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "You are the light of the world, said to the disciples.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-matt-5-14",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "semantic",
-          "wording_difference": "A different speaker.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-matt-18-20",
-      "display_rank": 6,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "18.20",
-          "display": "Matthew 18:20",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "18"
-            },
-            {
-              "name": "verse",
-              "value": "20"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "matthew.18.20",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 18:20",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "shared_saying",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Where two or three are gathered, Jesus is there.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-matt-18-20",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "semantic",
-          "wording_difference": "For I am there, not for the light. Not the wood and the stone.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-matt-28-20",
-      "display_rank": 7,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "28.20",
-          "display": "Matthew 28:20",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "28"
-            },
-            {
-              "name": "verse",
-              "value": "20"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "matthew.28.20",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 28:20",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "shared_saying",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Jesus is with the disciples always.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-matt-28-20",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "semantic",
-          "wording_difference": "For I am there. Not the wood and the stone.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
       "xref_id": "xref.thomas-77-john-1-3",
-      "display_rank": 8,
+      "display_rank": 2,
       "work_id": "john",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -630,203 +296,8 @@
       "notes": ""
     },
     {
-      "xref_id": "xref.thomas-77-john-3-31",
-      "display_rank": 9,
-      "work_id": "john",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "3.31",
-          "display": "John 3:31",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "3"
-            },
-            {
-              "name": "verse",
-              "value": "31"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "john.3.31",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "John 3:31",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "shared_saying",
-      "overlap": "partial",
-      "verbal_agreement": "limited",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "The one who comes from above is above all.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-john-3-31",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "match",
-          "preservation": "not_applicable",
-          "verbal_agreement": "limited",
-          "agreement_basis": "semantic",
-          "wording_difference": "A similar phrase in Philo, On Dreams 2.78, was not re-read. That treatise is not in the pinned First1K selection.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-rom-11-36",
-      "display_rank": 10,
-      "work_id": "romans",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "11.36",
-          "display": "Romans 11:36",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "11"
-            },
-            {
-              "name": "verse",
-              "value": "36"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "romans.11.36",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Romans 11:36",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "All things are from, through, and for God.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-rom-11-36",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "A formula, not this saying. Not a quotation.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-1cor-8-6",
-      "display_rank": 11,
-      "work_id": "1corinthians",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "8.6",
-          "display": "1 Corinthians 8:6",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "8"
-            },
-            {
-              "name": "verse",
-              "value": "6"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "1corinthians.8.6",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "1 Corinthians 8:6",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "All things are from and for God or Christ.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-1cor-8-6",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "A formula, not this saying.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
       "xref_id": "xref.thomas-77-col-1-16",
-      "display_rank": 12,
+      "display_rank": 3,
       "work_id": "colossians",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -894,211 +365,8 @@
       "notes": ""
     },
     {
-      "xref_id": "xref.thomas-77-acts-10-36",
-      "display_rank": 13,
-      "work_id": "acts",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "10.36",
-          "display": "Acts 10:36",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "10"
-            },
-            {
-              "name": "verse",
-              "value": "36"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "acts.10.36",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Acts 10:36",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Jesus is lord of all.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-acts-10-36",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not I am the All, and not the wood and the stone.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-rom-10-12",
-      "display_rank": 14,
-      "work_id": "romans",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "10.12",
-          "display": "Romans 10:12",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "10"
-            },
-            {
-              "name": "verse",
-              "value": "12"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "romans.10.12",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Romans 10:12",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "The same lord is lord of all.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-rom-10-12",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not I am the All.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "Lord of all, not the formula in 11:36.",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-77-peter-to-philip",
-      "display_rank": 15,
-      "work_id": "epistle-of-peter-to-philip",
-      "carrier_work_id": null,
-      "edition_id": "nag-hammadi-bibliographic",
-      "locators": [
-        {
-          "normalized_key": "133.26-134.1",
-          "display": "Epistle of Peter to Philip, NHC VIII 133,26-134,1",
-          "divisions": [
-            {
-              "name": "page_from",
-              "value": "133"
-            },
-            {
-              "name": "line_from",
-              "value": "26"
-            },
-            {
-              "name": "page_to",
-              "value": "134"
-            },
-            {
-              "name": "line_to",
-              "value": "1"
-            }
-          ],
-          "source_id": null,
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Epistle of Peter to Philip, NHC VIII 133,26-134,1",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Light language about the revealer.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-77-peter-to-philip",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not the wood and the stone. Not re-collated.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.77",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 77",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
       "xref_id": "xref.thomas-77-gospel-of-eve",
-      "display_rank": 16,
+      "display_rank": 4,
       "work_id": "gospel-of-eve",
       "carrier_work_id": "epiphanius-panarion",
       "edition_id": "epiphanius-panarion-bibliographic",

@@ -1,14 +1,14 @@
 {
   "schema_version": "2",
   "edition_id": "clement-staehlin-gcs",
-  "title": "Clement of Alexandria, GCS (Stählin)",
+  "title": "Clement of Alexandria, GCS (Stahlin)",
   "work_ids": [],
   "source_id": null,
   "version": "",
   "language": "greek",
   "text_form": "surviving",
   "license": "custom:not-redistributed",
-  "bibliographic_locator": "Clement of Alexandria, Die griechischen christlichen Schriftsteller (Stählin).",
+  "bibliographic_locator": "GCS, Stahlin. Not re-read.",
   "url": "",
-  "notes": "Greek text of Clement of Alexandria in the GCS edition."
+  "notes": "Bibliographic identity for Stromateis. Secondary only."
 }

@@ -15,258 +15,99 @@
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Thematic only. Not Matthew 10:40-42. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Thematic only. Not Matthew 10:40-42. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
   },
   "research_notes": [
-    {
-      "note_id": "note.thomas-88-matt-10-40",
-      "summary": "Matthew 10:40-42 is about receiving a messenger and giving a cup of cold water.",
-      "reason_excluded": "It does not say that angels and prophets will come and give you what is yours."
-    },
     {
       "note_id": "note.thomas-88-luke-12-20",
       "summary": "Luke 12:20 is sometimes listed here.",
       "reason_excluded": "It is the rich man's death in saying 63, inside Luke 12:16-21, and it is not a parallel here."
+    },
+    {
+      "note_id": "note.thomas-88-matt-23-34",
+      "summary": "Matthew 23:34 was set aside.",
+      "reason_excluded": "Jesus sends prophets to be killed. Not they will give you what is yours."
+    },
+    {
+      "note_id": "note.thomas-88-didache-11",
+      "summary": "Didache 11:1-12 was set aside.",
+      "reason_excluded": "Rules for testing apostles and prophets. Read in the pinned Greek text. Practice, not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-didache-13",
+      "summary": "Didache 13:1-7 was set aside.",
+      "reason_excluded": "First fruits for a prophet. Read in the pinned Greek text. Practice, not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-rom-15-27",
+      "summary": "Romans 15:27 was set aside.",
+      "reason_excluded": "A two-way gift between churches. Not angels and prophets."
+    },
+    {
+      "note_id": "note.thomas-88-1clement-65-1",
+      "summary": "1 Clement 65:1 was set aside.",
+      "reason_excluded": "Letter-carriers. Read in the pinned Greek text. An example of messengers, not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-ignatius-polycarp-7-2",
+      "summary": "Ignatius, To Polycarp 7:2 was set aside.",
+      "reason_excluded": "A messenger sent to Syria. Read in the pinned Greek text. Not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-ignatius-polycarp-8-1",
+      "summary": "Ignatius, To Polycarp 8:1 was set aside.",
+      "reason_excluded": "Letters carried by those who are sent. Not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-matt-13-17",
+      "summary": "Matthew 13:17 was set aside.",
+      "reason_excluded": "Prophets wanted to see what the disciples see. Not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-matt-13-41",
+      "summary": "Matthew 13:41 was set aside.",
+      "reason_excluded": "Angels gather. Explicitly unrelated to giving you what is yours."
     }
   ],
   "cross_references": [
     {
-      "xref_id": "xref.thomas-88-matt-23-34",
+      "xref_id": "xref.thomas-88-matt-10-40",
       "display_rank": 0,
       "work_id": "matthew",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
       "locators": [
         {
-          "normalized_key": "23.34",
-          "display": "Matthew 23:34",
+          "normalized_key": "10.40-42",
+          "display": "Matthew 10:40-42",
           "divisions": [
             {
               "name": "chapter",
-              "value": "23"
-            },
-            {
-              "name": "verse",
-              "value": "34"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "matthew.23.34",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 23:34",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Jesus sends prophets, whom the hearers will kill.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-88-matt-23-34",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "A mission of prophets, not they will give you what is yours. No text was found that quotes this saying.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 88",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-88-didache-11",
-      "display_rank": 1,
-      "work_id": "didache",
-      "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
-      "locators": [
-        {
-          "normalized_key": "11.1-12",
-          "display": "Didache 11:1-12",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "11"
+              "value": "10"
             },
             {
               "name": "verse_from",
-              "value": "1"
+              "value": "40"
             },
             {
               "name": "verse_to",
-              "value": "12"
+              "value": "42"
             }
           ],
-          "source_id": "apostolic-fathers",
+          "source_id": null,
           "unit_id": null,
           "span_ids": []
         }
       ],
-      "display_citation": "Didache 11:1-12",
-      "verification": "primary_verified",
-      "provenance": "Open Apostolic Fathers commit a07f9207902d",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Rules for receiving apostles and prophets.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "P",
-      "links": [
-        {
-          "link_id": "link.thomas-88-didache-11",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Practice, not this saying. Read in the pinned Greek text.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 88",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-88-didache-13",
-      "display_rank": 2,
-      "work_id": "didache",
-      "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
-      "locators": [
-        {
-          "normalized_key": "13.1-7",
-          "display": "Didache 13:1-7",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "13"
-            },
-            {
-              "name": "verse_from",
-              "value": "1"
-            },
-            {
-              "name": "verse_to",
-              "value": "7"
-            }
-          ],
-          "source_id": "apostolic-fathers",
-          "unit_id": null,
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Didache 13:1-7",
-      "verification": "primary_verified",
-      "provenance": "Open Apostolic Fathers commit a07f9207902d",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "Give first fruits to a true prophet, who is worthy of his food.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "P",
-      "links": [
-        {
-          "link_id": "link.thomas-88-didache-13",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Practice, not this saying. Read in the pinned Greek text.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 88",
-      "passage_distinction": "First fruits, not the testing rules in chapter 11.",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-88-rom-15-27",
-      "display_rank": 3,
-      "work_id": "romans",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "15.27",
-          "display": "Romans 15:27",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "15"
-            },
-            {
-              "name": "verse",
-              "value": "27"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "romans.15.27",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Romans 15:27",
+      "display_citation": "Matthew 10:40-42",
       "verification": "secondary_only",
       "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
       "agreement_basis": "semantic",
       "confidence": "possible",
-      "confidence_reason": "Gentile churches owe material help to those from whom they received spiritual goods.",
+      "confidence_reason": "The precise receive-a-prophet clause, not a generic messenger.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
@@ -275,14 +116,14 @@
       "greek_evidence_role": "none",
       "links": [
         {
-          "link_id": "link.thomas-88-rom-15-27",
+          "link_id": "link.thomas-88-matt-10-40",
           "resolution": "unit",
           "clause_scope": "coptic_present",
-          "alignment": "mismatch",
+          "alignment": "match",
           "preservation": "not_applicable",
-          "verbal_agreement": "none",
+          "verbal_agreement": "limited",
           "agreement_basis": "semantic",
-          "wording_difference": "One model of a two-way gift. Paul is not predicting angels and prophets.",
+          "wording_difference": "Whoever receives a prophet receives the sender, and a cup of cold water is not lost. That is not angels and prophets giving you what is yours.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.88",
@@ -296,332 +137,7 @@
       "discovery_locator": "commentary on saying 88",
       "passage_distinction": "",
       "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-88-1clement-65-1",
-      "display_rank": 4,
-      "work_id": "first-clement",
-      "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
-      "locators": [
-        {
-          "normalized_key": "65.1",
-          "display": "1 Clement 65:1",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "65"
-            },
-            {
-              "name": "verse",
-              "value": "1"
-            }
-          ],
-          "source_id": "apostolic-fathers",
-          "unit_id": "first-clement.65.1",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "1 Clement 65:1",
-      "verification": "primary_verified",
-      "provenance": "Open Apostolic Fathers commit a07f9207902d",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Letter-carriers.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "P",
-      "links": [
-        {
-          "link_id": "link.thomas-88-1clement-65-1",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "An example of messengers, not this saying. Read in the pinned Greek text.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 88",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-88-ignatius-polycarp-7-2",
-      "display_rank": 5,
-      "work_id": "ignatius-polycarp",
-      "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
-      "locators": [
-        {
-          "normalized_key": "7.2",
-          "display": "Ignatius, To Polycarp 7:2",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "7"
-            },
-            {
-              "name": "verse",
-              "value": "2"
-            }
-          ],
-          "source_id": "apostolic-fathers",
-          "unit_id": "ignatius-polycarp.7.2",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Ignatius, To Polycarp 7:2",
-      "verification": "primary_verified",
-      "provenance": "Open Apostolic Fathers commit a07f9207902d",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "A messenger sent to Syria.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "P",
-      "links": [
-        {
-          "link_id": "link.thomas-88-ignatius-polycarp-7-2",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "An example of messengers, not this saying. Read in the pinned Greek text.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 88",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-88-ignatius-polycarp-8-1",
-      "display_rank": 6,
-      "work_id": "ignatius-polycarp",
-      "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
-      "locators": [
-        {
-          "normalized_key": "8.1",
-          "display": "Ignatius, To Polycarp 8:1",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "8"
-            },
-            {
-              "name": "verse",
-              "value": "1"
-            }
-          ],
-          "source_id": "apostolic-fathers",
-          "unit_id": "ignatius-polycarp.8.1",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Ignatius, To Polycarp 8:1",
-      "verification": "primary_verified",
-      "provenance": "Open Apostolic Fathers commit a07f9207902d",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Letters carried by those who are sent.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "P",
-      "links": [
-        {
-          "link_id": "link.thomas-88-ignatius-polycarp-8-1",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "An example of messengers, not this saying. Read in the pinned Greek text.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 88",
-      "passage_distinction": "Letters, not the messenger in 7:2.",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-88-matt-13-17",
-      "display_rank": 7,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "13.17",
-          "display": "Matthew 13:17",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "13"
-            },
-            {
-              "name": "verse",
-              "value": "17"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "matthew.13.17",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 13:17",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "Prophets and righteous people wanted to see what the disciples see.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-88-matt-13-17",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not they will give you what is yours.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 88",
-      "passage_distinction": "",
-      "variants": [],
-      "notes": ""
-    },
-    {
-      "xref_id": "xref.thomas-88-matt-13-41",
-      "display_rank": 8,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "13.41",
-          "display": "Matthew 13:41",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "13"
-            },
-            {
-              "name": "verse",
-              "value": "41"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "matthew.13.41",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 13:41",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "The angels of the Son of Man gather.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-88-matt-13-41",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not the question about which day they come.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 88",
-      "passage_distinction": "Angels who gather, not the prophets in 13:17.",
-      "variants": [],
-      "notes": ""
+      "notes": "Not re-read in the pinned Greek New Testament, so this is not N."
     }
   ]
 }

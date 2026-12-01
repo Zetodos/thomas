@@ -686,7 +686,7 @@
       "display_rank": 10,
       "work_id": "barnabas",
       "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "normalized_key": "6.2",
@@ -751,7 +751,7 @@
       "display_rank": 11,
       "work_id": "barnabas",
       "carrier_work_id": null,
-      "edition_id": "apostolic-fathers-lake",
+      "edition_id": "open-apostolic-fathers",
       "locators": [
         {
           "normalized_key": "6.4",
