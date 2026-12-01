@@ -1,0 +1,394 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.92",
+  "saying": 92,
+  "kind": "logion",
+  "title": "Seek and you will find",
+  "summary": "Seek, and you will find. What they asked about before, and he did not tell them, he now wants to say, and they are not seeking it.",
+  "dewey_miller_section": "479",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Sayings 92, 93, and 94 sit near Matthew 7:6-8. Luke has the seek/knock saying and lacks the dogs and pigs."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-92-refusal-scenes",
+      "summary": "Mark 11:33, Matthew 21:27, Luke 20:8, Luke 23:9, Mark 14:61, and Mark 15:5 show Jesus refusing a question.",
+      "reason_excluded": "Unrelated episodes. They are not the seek command."
+    },
+    {
+      "note_id": "note.thomas-92-hebrews-seek-form",
+      "summary": "A Gospel of the Hebrews seek-until-you-find line is sometimes cross-referred here.",
+      "reason_excluded": "That form matches saying 2, not the imperative of saying 92."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-92-matthew-7-7",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "7.7",
+          "display": "Matthew 7:7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 7:7",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "Seek, and you will find, inside ask, seek, and knock. Thomas keeps the seek command and drops ask.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-92-matthew-7-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The seek imperative is shared. Matthew's setting is prayer, and Thomas has no ask clause.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.92",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 92",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-92-matthew-7-7-7-7-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "7.7",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-92-luke-11-9",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "11.9",
+          "display": "Luke 11:9",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "9"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 11:9",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "The same seek imperative after the Lord's Prayer. Thomas still has no ask clause.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-92-luke-11-9",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Same trio as Matthew 7:7, in Luke's prayer context.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.92",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 92",
+      "passage_distinction": "Luke's prayer context, not Matthew 7:7",
+      "variants": [
+        {
+          "variant_id": "var.thomas-92-luke-11-9-11-9-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "11.9",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-92-john-16-4",
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.4b-5",
+          "display": "John 16:4b-5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse_from",
+              "value": "4b"
+            },
+            {
+              "name": "verse_to",
+              "value": "5"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 16:4b-5",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Jesus says he did not tell them these things at first. Thomas says they asked then and are not seeking now.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-92-john-16-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "A past silence and a present speech. The complaint runs the other way.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.92",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 92",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-92-john-16-4-16-4b-5-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "16.4b-5",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-92-john-16-25",
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.25",
+          "display": "John 16:25",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "25"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 16:25",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "A time of figures, then a time of speaking openly. The fit with saying 92 is loose.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-92-john-16-25",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Only the change from earlier reserve to later speech.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.92",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 92",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-92-john-16-25-16-25-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "16.25",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-92-mary-page-8",
+      "work_id": "gospel-of-mary",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "page-8",
+          "display": "Gospel of Mary, BG 8502, p. 8",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "page-8"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Mary, BG 8502, p. 8",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "The Savior says that those who seek him will find him. There is no rebuke that the hearers are not seeking.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-92-mary-page-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "unknown",
+          "wording_difference": "A seek/find sentence in a Coptic dialogue. Not re-read as a pinned edition, and not Greek evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.92",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "BG 8502, p. 8, compared from public transcriptions; not a pinned edition",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "The same page is also compared, for other clauses, under sayings 94 and 113.",
+      "display_rank": 4
+    }
+  ]
+}

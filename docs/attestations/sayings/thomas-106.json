@@ -1,0 +1,922 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.106",
+  "saying": 106,
+  "kind": "logion",
+  "title": "Make the two one",
+  "summary": "When you make the two one, you will become sons of man. When you say, mountain, move away, it will move.",
+  "dewey_miller_section": "490",
+  "internal_doublets": [
+    "thomas.48"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Saying 48 is the nearer two-and-mountain form inside Thomas. 2 Clement 12.2 does not include the mountain and is not a whole-logion quotation."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-106-matthew-21-21",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "21.21",
+          "display": "Matthew 21:21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "21"
+            },
+            {
+              "name": "verse",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 21:21",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "If you have faith, say to this mountain, be taken up and thrown into the sea. Thomas's condition is making the two one, and the mountain is told to move away.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-106-matthew-21-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The mountain sentence. Faith, the sea, and the two-one condition differ.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-106-matthew-21-21-21-21-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "21.21",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-106-mark-11-23",
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "11.23",
+          "display": "Mark 11:23",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "23"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 11:23",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "Whoever says to this mountain, be taken up and thrown into the sea, and does not doubt, will have it.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-106-mark-11-23",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Same differences as Matthew 21:21.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-106-mark-11-23-11-23-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "11.23",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-106-matthew-17-20",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "17.20",
+          "display": "Matthew 17:20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "20"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 17:20",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "Faith like a mustard seed: say to this mountain, move from here to there, and it will move.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-106-matthew-17-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "From here to there is the nearest synoptic wording to move away. The condition is still faith.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "move from here to there, not the sea",
+      "variants": [
+        {
+          "variant_id": "var.thomas-106-matthew-17-20-17-20-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "17.20",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-106-luke-17-6",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "17.6",
+          "display": "Luke 17:6",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "6"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 17:6",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Faith like a mustard seed uproots a mulberry tree into the sea. No mountain.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-106-luke-17-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The faith-and-sea saying without a mountain.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-106-luke-17-6-17-6-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "17.6",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-106-1corinthians-13-2",
+      "work_id": "1corinthians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "13.2",
+          "display": "1 Corinthians 13:2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Corinthians 13:2",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Faith that moves mountains, without love, is nothing.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-106-1corinthians-13-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Mountain-moving faith. No two become one.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-106-1corinthians-13-2-13-2-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "13.2",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 4
+    },
+    {
+      "xref_id": "xref.thomas-106-matthew-18-19",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "18.19",
+          "display": "Matthew 18:19",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "19"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 18:19",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "If two of you agree about anything they ask, it will be done. Thomas's two become one, and the result is becoming sons of man, then the mountain.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-106-matthew-18-19",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Gathercole relates make the two one to this verse. Matthew's two agree in prayer.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-106-matthew-18-19-18-19-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "18.19",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 5
+    },
+    {
+      "xref_id": "xref.thomas-106-ignatius-ephesians-5-2",
+      "work_id": "ignatius-ephesians",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "5.2",
+          "display": "Ignatius, Ephesians 5.2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Ignatius, Ephesians 5.2",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "If the prayer of one and of a second has such power, how much more that of the bishop and the whole church.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.thomas-106-ignatius-ephesians-5-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The prayer of two, the same tradition as Matthew 18:19. It does not say make the two one, and it has no mountain.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 6
+    },
+    {
+      "xref_id": "xref.thomas-106-2clement-12-2",
+      "work_id": "2clement",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "12.2",
+          "display": "2 Clement 12.2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Clement 12.2",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "Asked when his kingdom would come, the Lord said: when the two are one, and the outside as the inside, and the male with the female neither male nor female.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.thomas-106-2clement-12-2-two",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Shared clause: when the two are one. Introduced as the Lord's answer. Thomas is not named.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        },
+        {
+          "link_id": "link.thomas-106-2clement-12-2-mountain",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "omission",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "lexical",
+          "wording_difference": "Saying 106's mountain clause is absent.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "12.3-6 are Clement's explanation, not part of the quoted saying. The male/female clause is compared under saying 114.",
+      "display_rank": 7
+    },
+    {
+      "xref_id": "xref.thomas-106-didascalia-15",
+      "work_id": "latin-didascalia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "15",
+          "display": "Latin Didascalia 15",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "15"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Latin Didascalia 15",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "If two agree as one and say to this mountain, get up and throw yourself into the sea, it will happen, introduced as written in the Gospel.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-106-didascalia-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Matthew 18:19 plus 21:21. Closer to saying 48 inside Thomas than to 106. Uncertain as a witness to 106. Not re-read, and no Greek is inferred from the Latin report.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 106, quoting Latin Didascalia 15; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 8
+    },
+    {
+      "xref_id": "xref.thomas-106-ignatius-romans-6-2",
+      "work_id": "ignatius-romans",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "6.2",
+          "display": "Ignatius, Romans 6.2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Ignatius, Romans 6.2",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "When I arrive there, I shall be a human being.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.thomas-106-ignatius-romans-6-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Gathercole compares this with you will become sons of man. No mountain and no two.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 106",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 9
+    },
+    {
+      "xref_id": "xref.thomas-106-genesis-1-26",
+      "work_id": "genesis",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "1.26",
+          "display": "Genesis 1:26",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "1.26"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Genesis 1:26",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Dominion of the human being. Background Gathercole offers for sons of man.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-106-genesis-1-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not a copy of the saying. Not re-read in a pinned edition.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 106, naming Genesis 1:26; not re-read",
+      "passage_distinction": "Genesis 1:26, not 1:28",
+      "variants": [],
+      "notes": "",
+      "display_rank": 10
+    },
+    {
+      "xref_id": "xref.thomas-106-genesis-1-28",
+      "work_id": "genesis",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "1.28",
+          "display": "Genesis 1:28",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "1.28"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Genesis 1:28",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "The dominion blessing. Separate from 1:26, and not re-read.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-106-genesis-1-28",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Background for sons of man, not the saying.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 106, naming Genesis 1:28; not re-read",
+      "passage_distinction": "Genesis 1:28, not 1:26",
+      "variants": [],
+      "notes": "",
+      "display_rank": 11
+    },
+    {
+      "xref_id": "xref.thomas-106-daniel-7-13",
+      "work_id": "daniel",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "7.13-14",
+          "display": "Daniel 7:13-14",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "7.13-14"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Daniel 7:13-14",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "One like a son of man.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-106-daniel-7-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Background for the title, not a copy of make the two one. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 106, naming Daniel 7:13-14; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 12
+    }
+  ]
+}

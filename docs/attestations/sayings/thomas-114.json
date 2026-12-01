@@ -1,0 +1,1041 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.114",
+  "saying": 114,
+  "kind": "logion",
+  "title": "Mary will be made male",
+  "summary": "Peter says Mary should leave. Jesus says he will make her male so that she may enter the kingdom of heaven.",
+  "dewey_miller_section": null,
+  "internal_doublets": [
+    "thomas.22"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Kingdom of heaven also occurs in sayings 20 and 54. Saying 22 makes male and female one and the same. P.Ryl. 463 and P.Oxy. 3525 are not copies of this saying."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-114-dropped-john-and-medieval",
+      "summary": "John 12:32, 6:44, and 4:27, 1 Corinthians 6:17, Ignatius Romans 6.2, and the medieval confessions of women changed into men were considered.",
+      "reason_excluded": "Generic drawing, becoming one spirit, or later reception. They are not early attestations of this dialogue."
+    },
+    {
+      "note_id": "note.thomas-114-clement-14-2",
+      "summary": "2 Clement 14.2 reads male and female in Genesis as Christ and the church.",
+      "reason_excluded": "A different allegory from 12.5. It was read and is not a parallel to making Mary male."
+    },
+    {
+      "note_id": "note.thomas-114-philo-sacrifices",
+      "summary": "Pinned Philo, On the Sacrifices, ranks female offspring of the soul as vices and male offspring as virtues.",
+      "reason_excluded": "The same habit of ranking male above female. It is not saying 114, and it is not Greek evidence for this dialogue."
+    },
+    {
+      "note_id": "note.thomas-114-kingdom-of-heaven",
+      "summary": "Kingdom of heaven also appears in sayings 20 and 54.",
+      "reason_excluded": "It is not unique to saying 114. Sayings 96-99 and 113 say kingdom of the Father."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-114-mary-peter",
+      "work_id": "gospel-of-mary",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "bg-17",
+          "display": "Gospel of Mary, BG 8502, pp. 17-18; Greek P.Ryl. III 463",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "bg-17"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Mary, BG 8502, pp. 17-18; Greek P.Ryl. III 463",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "unknown",
+      "confidence": "probable",
+      "confidence_reason": "Peter objects to Mary. P.Ryl. III 463 covers BG 17.5-19.5, the dispute.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-mary-peter",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "unknown",
+          "wording_difference": "Peter's hostility to Mary is the scene compared. The Gospel of Mary does not say women are unworthy of life, and it does not have Jesus promise to make Mary male. The Greek fragment is not a copy of saying 114 and was not re-read as a pinned edition, so not P evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "BG 8502, pp. 17-18; P.Ryl. III 463 is the Greek for BG 17.5-19.5; not a pinned edition",
+      "passage_distinction": "Peter's dispute, not the made-human sentence",
+      "variants": [],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-114-mary-made-human",
+      "work_id": "gospel-of-mary",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "bg-9",
+          "display": "Gospel of Mary, BG 8502, p. 9; Greek P.Oxy. L 3525",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "bg-9"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Mary, BG 8502, p. 9; Greek P.Oxy. L 3525",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Mary says the Savior has prepared them and made them human. Made human is not make her male.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-mary-made-human",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "unknown",
+          "wording_difference": "P.Oxy. L 3525 covers BG 9.5-10.13. This catalog did not check whether the made-human sentence falls inside those lines, so the fragment is not claimed for that sentence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "BG 8502, p. 9; P.Oxy. L 3525 covers BG 9.5-10.13 and is not claimed for the made-human sentence",
+      "passage_distinction": "made human, not Peter's dispute",
+      "variants": [],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-114-pistis-36",
+      "work_id": "pistis-sophia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "36",
+          "display": "Pistis Sophia 36",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "36"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pistis Sophia 36",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Peter again opposes Mary, on the reports of Gathercole and of Kloppenborg, Meyer, Patterson, and Steinhauser.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-pistis-36",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read. Separate from chapters 146 and book II, 72.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing Pistis Sophia 36; not re-read",
+      "passage_distinction": "chapter 36",
+      "variants": [],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-114-pistis-146",
+      "work_id": "pistis-sophia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "146",
+          "display": "Pistis Sophia 146",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "146"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pistis Sophia 146",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Another reported Peter-and-Mary passage.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-pistis-146",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read. Not chapter 36.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing Pistis Sophia 146; not re-read",
+      "passage_distinction": "chapter 146",
+      "variants": [],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-114-pistis-2-72",
+      "work_id": "pistis-sophia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "book-2-72",
+          "display": "Pistis Sophia II, 72",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "book-2-72"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pistis Sophia II, 72",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A third reported Peter-and-Mary passage, in book II.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-pistis-2-72",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read. Not the book 3 roll-up comparison under saying 111.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing Pistis Sophia II, 72; not re-read",
+      "passage_distinction": "book II, 72",
+      "variants": [],
+      "notes": "",
+      "display_rank": 4
+    },
+    {
+      "xref_id": "xref.thomas-114-philip-64",
+      "work_id": "gospel-of-philip",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "nhc-64.1-3",
+          "display": "Gospel of Philip 64,1-3",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "nhc-64.1-3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Philip 64,1-3",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Gathercole lists it with the Mary parallels.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-philip-64",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read. Not claimed as the dialogue.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, listing Philip 64,1-3; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 5
+    },
+    {
+      "xref_id": "xref.thomas-114-hippolytus-5-8-44",
+      "work_id": "hippolytus-refutation",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "5.8.44",
+          "display": "Hippolytus, Refutation 5.8.44",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "5.8.44"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Hippolytus, Refutation 5.8.44",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Meyer reports a Naassene line: at the gate of heaven they become bridegrooms, having been made male through the virgin spirit.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-hippolytus-5-8-44",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Made male is the shared clause. No Mary and no Peter. The Greek was not re-read, so this is not evidence for a Greek wording of saying 114 and not P evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Meyer, as reported in the saying 114 catalog, citing Refutation 5.8.44; Greek not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 6
+    },
+    {
+      "xref_id": "xref.thomas-114-zostrianos",
+      "work_id": "zostrianos",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "nhc-131.5-8",
+          "display": "Zostrianos 131,5-8",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "nhc-131.5-8"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Zostrianos 131,5-8",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Flee the bondage of being female and choose the salvation of being male.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-zostrianos",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Meyer, and Gathercole at 131,5-8. No dialogue with Peter. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing Zostrianos 131,5-8; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 7
+    },
+    {
+      "xref_id": "xref.thomas-114-2clement-12-5",
+      "work_id": "2clement",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "12.5",
+          "display": "2 Clement 12.5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Clement 12.5",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Clement explains the male with the female, neither male nor female, as a brother and sister who do not regard each other sexually.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.thomas-114-2clement-12-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The pair of terms is shared. Saying 114 makes the woman male so that she may enter. The claim is not the same. 14.2, male as Christ and female as the church, is a different allegory and is not this reference.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 114",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "2 Clement 14.2 was read and is not this parallel.",
+      "display_rank": 8
+    },
+    {
+      "xref_id": "xref.thomas-114-galatians-3-28",
+      "work_id": "galatians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "3.28",
+          "display": "Galatians 3:28",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "28"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Galatians 3:28",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "There is no male and female, for you are all one in Christ Jesus.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-114-galatians-3-28",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Abolishes the pair. Saying 114 keeps a male standard and moves Mary to it.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 114",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-114-galatians-3-28-3-28-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "3.28",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 9
+    },
+    {
+      "xref_id": "xref.thomas-114-theodotus-21",
+      "work_id": "clement-excerpts-from-theodotus",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "21",
+          "display": "Clement, Excerpts from Theodotus 21",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "21"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement, Excerpts from Theodotus 21",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole reports Theodotus on the female element changed into a male.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-theodotus-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "A becoming-male scheme. Not this dialogue. Not re-read. Separate from section 79.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing Excerpts from Theodotus 21; not re-read",
+      "passage_distinction": "section 21",
+      "variants": [],
+      "notes": "",
+      "display_rank": 10
+    },
+    {
+      "xref_id": "xref.thomas-114-theodotus-79",
+      "work_id": "clement-excerpts-from-theodotus",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "79",
+          "display": "Clement, Excerpts from Theodotus 79",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "79"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement, Excerpts from Theodotus 79",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole reports female matter plus male form becoming male.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-theodotus-79",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read. Not section 21.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing Excerpts from Theodotus 79; not re-read",
+      "passage_distinction": "section 79",
+      "variants": [],
+      "notes": "",
+      "display_rank": 11
+    },
+    {
+      "xref_id": "xref.thomas-114-stromateis-6-12",
+      "work_id": "clement-stromateis",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "6.12.100.3",
+          "display": "Clement, Stromateis 6.12.100.3",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "6.12.100.3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement, Stromateis 6.12.100.3",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole reports a formula in which neither male nor female amounts to male.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-stromateis-6-12",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing Stromateis 6.12.100.3; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 12
+    },
+    {
+      "xref_id": "xref.thomas-114-philo-flight",
+      "work_id": "philo-on-flight",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "51",
+          "display": "Philo, On Flight and Finding 51",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "51"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Philo, On Flight and Finding 51",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "The female falls short of the male, on Gathercole's citation.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-philo-flight",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "On Flight is not in the pinned First1K Philo, which stops at That God Is Unchangeable. Not re-read, and not P evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing De fuga 51; outside the pinned First1K set",
+      "passage_distinction": "On Flight 51, not Questions on Exodus",
+      "variants": [],
+      "notes": "",
+      "display_rank": 13
+    },
+    {
+      "xref_id": "xref.thomas-114-philo-exodus",
+      "work_id": "philo-questions-on-exodus",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "170",
+          "display": "Philo, Questions on Exodus 170",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "170"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Philo, Questions on Exodus 170",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "In the numbering Gathercole uses, the female is an incomplete male.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-philo-exodus",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not in the pinned First1K set. Not re-read, and not P evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing Questions on Exodus 170; not re-read",
+      "passage_distinction": "Questions on Exodus, not On Flight",
+      "variants": [],
+      "notes": "",
+      "display_rank": 14
+    },
+    {
+      "xref_id": "xref.thomas-114-james-41",
+      "work_id": "first-apocalypse-of-james",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "nhc-41.15-19",
+          "display": "First Apocalypse of James 41,15-19",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "nhc-41.15-19"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "First Apocalypse of James 41,15-19",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "The perishable has gone up to the imperishable, and the female element has attained the male element.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-114-james-41",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "No Mary and no Peter. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.114",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 114, citing 1 Apocalypse of James 41,15-19; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 15
+    }
+  ]
+}

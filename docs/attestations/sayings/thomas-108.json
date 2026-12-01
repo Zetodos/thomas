@@ -1,0 +1,698 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.108",
+  "saying": 108,
+  "kind": "logion",
+  "title": "Drink from my mouth",
+  "summary": "Whoever drinks from Jesus' mouth will become like him, and what is hidden will be revealed to that person.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. There is no synoptic sentence of this form. Revelation 22:17 is beyond extant B*."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-108-acts-of-thomas",
+      "summary": "The Acts of Thomas develop a twin motif.",
+      "reason_excluded": "Gathercole says a twin theology cannot be read out of saying 108 from the Acts. The Acts are not a witness that this sentence already meant twinship."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-108-john-4-14",
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.13-14",
+          "display": "John 4:13-14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse_from",
+              "value": "13"
+            },
+            {
+              "name": "verse_to",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 4:13-14",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The water Jesus gives becomes a spring in the drinker. Thomas's drink is from his mouth, and the result is mutual identity plus revelation.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-108-john-4-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Drinking from Jesus, not from his mouth, and not becoming him.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 108",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-108-john-4-14-4-13-14-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "4.13-14",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-108-john-7-37",
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "7.37-38",
+          "display": "John 7:37-38",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse_from",
+              "value": "37"
+            },
+            {
+              "name": "verse_to",
+              "value": "38"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 7:37-38",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Let the thirsty come and drink. Rivers of living water flow from the believer.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-108-john-7-37",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Gathercole ties this and John 4 to the spring image in saying 13, and then to 108. Not the identity formula.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 108",
+      "passage_distinction": "rivers of living water, not John 4:14",
+      "variants": [
+        {
+          "variant_id": "var.thomas-108-john-7-37-7-37-38-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "7.37-38",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-108-irenaeus-1-13-3",
+      "work_id": "irenaeus-against-heresies",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "1.13.3",
+          "display": "Irenaeus, Against Heresies 1.13.3",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "1.13.3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Irenaeus, Against Heresies 1.13.3",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole reports Marcus telling women adherents to become what he is and he what they are.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-108-irenaeus-1-13-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Mutual identity. No drinking from a mouth. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 108, citing Against Heresies 1.13.3; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-108-gospel-of-eve",
+      "work_id": "gospel-of-eve",
+      "carrier_work_id": "epiphanius-panarion",
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "panarion-26.3.1",
+          "display": "Gospel of Eve in Epiphanius, Panarion 26.3.1",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "panarion-26.3.1"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Eve in Epiphanius, Panarion 26.3.1",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "I am you and you are me, heard in a vision.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-108-gospel-of-eve",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Gathercole quotes the line. No drink, and no hidden things will be revealed in the words he cites. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 108, quoting Panarion 26.3.1; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-108-philip-chrism",
+      "work_id": "gospel-of-philip",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "nhc-67.26",
+          "display": "Gospel of Philip 67,26-27 and 61,20-35",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "nhc-67.26"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Philip 67,26-27 and 61,20-35",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole reports that the person who receives the name in chrism is no longer a Christian but a Christ.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-108-philip-chrism",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Becoming like what one sees. Not re-read. Two passages, one report.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 108, citing Philip 67,26-27 and 61,20-35; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 4
+    },
+    {
+      "xref_id": "xref.thomas-108-pistis-96",
+      "work_id": "pistis-sophia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "96",
+          "display": "Pistis Sophia 96",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "96"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pistis Sophia 96",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Gathercole says very similar identity language appears there.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-108-pistis-96",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 108, citing Pistis Sophia 96; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 5
+    },
+    {
+      "xref_id": "xref.thomas-108-odes-30",
+      "work_id": "odes-of-solomon",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "30.1-5",
+          "display": "Odes of Solomon 30:1 and 30:5",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "30.1-5"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Odes of Solomon 30:1 and 30:5",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Living water flows from the lips of the Lord, and those who drink find rest.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-108-odes-30",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Meyer's comparison, agreed by public translations of Ode 30. There is no I will become him. Not a pinned edition.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Meyer, as reported by Gathercole 2014, on Ode 30; public translations, not a pinned edition",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 6
+    },
+    {
+      "xref_id": "xref.thomas-108-revelation-22-17",
+      "work_id": "revelation",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "22.17",
+          "display": "Revelation 22:17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "22"
+            },
+            {
+              "name": "verse",
+              "value": "17"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Revelation 22:17",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Let the thirsty one come and take the water of life freely.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-108-revelation-22-17",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Grant and Freedman list this with John 4 and 7. No identity formula. Beyond extant B*.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 108",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-108-revelation-22-17-22-17-b-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "22.17",
+          "status": "absent",
+          "note": "No firsthand text in the Tischendorf/Cozza transcription. The parallel is from SBLGNT only and is beyond extant B*."
+        }
+      ],
+      "notes": "",
+      "display_rank": 7
+    },
+    {
+      "xref_id": "xref.thomas-108-1corinthians-10-4",
+      "work_id": "1corinthians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.4",
+          "display": "1 Corinthians 10:4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Corinthians 10:4",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "They drank the same spiritual drink, and the rock was Christ.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-108-1corinthians-10-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Drinking from Christ, not from his mouth, and not becoming him.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 108",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-108-1corinthians-10-4-10-4-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "10.4",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 8
+    },
+    {
+      "xref_id": "xref.thomas-108-sirach-24-21",
+      "work_id": "sirach",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "24.21",
+          "display": "Sirach 24:21",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "24.21"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Sirach 24:21",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Meyer compares drinking from Wisdom. In Sirach the drink leaves the drinker thirsty again.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-108-sirach-24-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read in a pinned text, so not N evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.108",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 108, reporting Meyer on Sirach 24:21; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 9
+    }
+  ]
+}

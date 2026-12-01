@@ -1,0 +1,438 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.99",
+  "saying": 99,
+  "kind": "logion",
+  "title": "His true family",
+  "summary": "Those here who do the will of his Father are his brothers and his mother, and they will enter the Father's kingdom. Thomas does not mention sisters.",
+  "dewey_miller_section": "484",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Matthew 12:47 is bracketed in SBLGNT and absent in B*. It is not part of the family verses that are present."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-99-mark-3-31",
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "3.31-35",
+          "display": "Mark 3:31-35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse_from",
+              "value": "31"
+            },
+            {
+              "name": "verse_to",
+              "value": "35"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 3:31-35",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "Mother and brothers are outside. Whoever does God's will is his brother and sister and mother. Thomas drops sister and adds the Father's kingdom.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-99-mark-3-31",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The family scene and the will criterion. Thomas names the disciples as speakers.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.99",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 99",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-99-mark-3-31-3-31-35-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "3.31-35",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-99-matthew-12-46",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.46",
+          "display": "Matthew 12:46 and 12:48-50 [12.46]",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "46"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.48-50",
+          "display": "Matthew 12:46 and 12:48-50 [12.48-50]",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse_from",
+              "value": "48"
+            },
+            {
+              "name": "verse_to",
+              "value": "50"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 12:46 and 12:48-50",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "Whoever does the will of my Father in heaven is brother, sister, and mother. Thomas's kingdom clause is not here.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-99-matthew-12-46",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The same family scene. Matthew 12:47, the message that the family is outside, is a different verse and is not in B*.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.99",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 99",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-99-matthew-12-46-12-46-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "12.46",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        },
+        {
+          "variant_id": "var.thomas-99-matthew-12-46-12-48-50-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "12.48-50",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        },
+        {
+          "variant_id": "var.thomas-99-matthew-12-46-12-47-bracketed",
+          "edition_id": "morphgnt-sblgnt",
+          "normalized_key": "12.47",
+          "status": "bracketed",
+          "note": "SBLGNT brackets Matthew 12:47. It is not part of the verses cited as present."
+        },
+        {
+          "variant_id": "var.thomas-99-matthew-12-46-12-47-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "12.47",
+          "status": "absent",
+          "note": "Matthew 12:47 is empty in the Tischendorf/Cozza transcription of B*."
+        }
+      ],
+      "notes": "12:46 and 12:48-50 were read in SBLGNT and are present in B*. 12:47 was not treated as present.",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-99-luke-8-19",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.19-21",
+          "display": "Luke 8:19-21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse_from",
+              "value": "19"
+            },
+            {
+              "name": "verse_to",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 8:19-21",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "His mother and brothers are those who hear God's word and do it. No sister, and no kingdom clause.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-99-luke-8-19",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Hearing and doing the word is close to doing the will. The scene is the same.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.99",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 99",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-99-luke-8-19-8-19-21-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "8.19-21",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-99-2clement-9-11",
+      "work_id": "2clement",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "9.11",
+          "display": "2 Clement 9.11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Clement 9.11",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "The Lord said: my brothers are those who do the will of my Father.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.thomas-99-2clement-9-11-brothers",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Shared clause: brothers are those who do the Father's will. Introduced as the Lord's saying. Thomas is not named.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.99",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        },
+        {
+          "link_id": "link.thomas-99-2clement-9-11-rest",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "omission",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "lexical",
+          "wording_difference": "Mother, sister, and the kingdom clause of saying 99 are absent.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.99",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 99",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-99-ebionites",
+      "work_id": "gospel-of-the-ebionites",
+      "carrier_work_id": "epiphanius-panarion",
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "panarion-30.14.5",
+          "display": "Gospel of the Ebionites in Epiphanius, Panarion 30.14.5",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "panarion-30.14.5"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of the Ebionites in Epiphanius, Panarion 30.14.5",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Gathercole lists this with the synoptic family scene.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-99-ebionites",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "The Panarion Greek was not re-read. Not an unqualified copy of saying 99.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.99",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 99, citing Epiphanius, Panarion 30.14.5; Greek not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 4
+    }
+  ]
+}

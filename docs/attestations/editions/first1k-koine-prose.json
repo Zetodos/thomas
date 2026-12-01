@@ -1,0 +1,14 @@
+{
+  "schema_version": "2",
+  "edition_id": "first1k-koine-prose",
+  "title": "First1KGreek selected Koine prose",
+  "work_ids": [],
+  "source_id": "first1k-koine-prose",
+  "version": "ed91552c5253",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "CC-BY-SA-4.0",
+  "bibliographic_locator": "",
+  "url": "https://github.com/OpenGreekAndLatin/First1KGreek",
+  "notes": "Pinned Philo through That God Is Unchangeable, and two Epictetus gnomologia."
+}

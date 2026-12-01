@@ -78,9 +78,47 @@ def test_repo_catalog_audits_and_hook_passes() -> None:
     assert 99 not in catalog.sayings
     assert sorted(catalog.sayings) == [4, 17, 36, 37, 82, 91, 113]
     production = audit_catalog(PRODUCTION)
-    assert production.sayings == {}
-    assert export_tables(production)["sayings"] == []
-    assert export_tables(production)["cross_references"] == []
+    assert production.manifest.state.value == "partial"
+    assert sorted(production.sayings) == list(range(91, 115))
+    assert production.sayings[98].cross_references == []
+    assert not (PRODUCTION / "evidence").exists()
+    for saying in production.sayings.values():
+        assert saying.investigation.status.value == "complete"
+        for row in saying.cross_references:
+            for link in row.links:
+                assert link.resolution.value == "unit"
+                assert link.editorial_validation.value == "unvalidated"
+                assert link.coptic_span_ids == []
+                assert link.witness_span_ids == []
+                assert link.excerpt == ""
+    weather = next(
+        row
+        for row in production.sayings[91].cross_references
+        if row.xref_id == "xref.thomas-91-matthew-16-2"
+    )
+    assert weather.greek_evidence_role.value == "N"
+    assert [(item.edition_id, item.status.value) for item in weather.variants] == [
+        ("morphgnt-sblgnt", "bracketed"),
+        ("vaticanus-b", "absent"),
+    ]
+    didache = next(
+        row
+        for row in production.sayings[93].cross_references
+        if row.xref_id == "xref.thomas-93-didache-9-5"
+    )
+    assert didache.relationship.value == "shared_saying"
+    assert didache.overlap.value == "partial"
+    macarius = next(
+        row
+        for row in production.sayings[113].cross_references
+        if row.xref_id == "xref.thomas-113-macarius-35"
+    )
+    assert macarius.verification is VerificationStatus.SECONDARY_ONLY
+    assert macarius.greek_evidence_role.value == "none"
+    assert macarius.links[0].alignment.value == "mismatch"
+    tables = export_tables(production)
+    assert tables["evidence"] == []
+    assert len(tables["sayings"]) == 24
     result = _run_hook(PRODUCTION)
     assert result.returncode == 0, result.stderr
 

@@ -1,7 +1,8 @@
 # Attestation catalog
 
-Cross-references for the Gospel of Thomas. This is the contract for later
-migration. The markdown catalogs are not transcribed here.
+Cross-references for the Gospel of Thomas. Sayings 91–114 are published as
+unit-level candidates. No span is minted there, and no phrase is approved as
+Greek evidence. Other markdown catalogs are not transcribed here.
 
 The files are research notes and, separately, approved Greek evidence. They
 are not training data and they are not read by the deterministic decoder.

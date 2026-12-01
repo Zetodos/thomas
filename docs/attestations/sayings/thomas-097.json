@@ -1,0 +1,154 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.97",
+  "saying": 97,
+  "kind": "logion",
+  "title": "The jar of meal",
+  "summary": "The kingdom is like a woman whose jar of meal empties on the road without her noticing.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Dewey and Miller leave this saying out. No pinned First1K text tells this story."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-97-journey-idioms",
+      "summary": "Numbers 9:10, Proverbs 7:19, and John 4:7-15 were considered.",
+      "reason_excluded": "A long journey, and a woman with a vessel, are not this parable."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-97-macarius-sand",
+      "work_id": "pseudo-macarius",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "homily-20.1.3",
+          "display": "Pseudo-Macarius, homily 20.1.3 (New Homilies 23.4, type III)",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "homily-20.1.3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pseudo-Macarius, homily 20.1.3 (New Homilies 23.4, type III)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A man walks a long road with a bag of sand that leaks. At the city he is at rest. The vessel, the contents, the traveler, and the empty jar differ.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-97-macarius-sand",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Gathercole calls the literary relationship elusive and does not claim Macarius is quoting Thomas. The edition was not re-opened, so this is not an unqualified attestation and not P evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.97",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 97; Berthold / Klostermann, homily 20.1.3 = New Homilies 23.4; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-97-1kings-17-8",
+      "work_id": "1kings",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "17.8-16",
+          "display": "1 Kings 17:8-16",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "17.8-16"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Kings 17:8-16",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "The widow of Zarephath has a jar of meal that does not run out. Thomas's jar empties on the road.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-97-1kings-17-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Same vessel and contents, opposite outcome. Gathercole does not accept this as the kingdom's meaning. The Hebrew was not re-read, so this is not N evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.97",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 97, reporting Scott and Kim on 1 Kings 17:12-16; Hebrew not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 1
+    }
+  ]
+}

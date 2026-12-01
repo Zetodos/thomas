@@ -1,0 +1,105 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.105",
+  "saying": 105,
+  "kind": "logion",
+  "title": "Child of a prostitute",
+  "summary": "Whoever knows the Father and the Mother will be called the child of a prostitute.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. No secure synoptic twin. The broad illegitimacy cluster was dropped."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-105-broad-illegitimacy",
+      "summary": "Celsus's Panthera story, Helena, the Exegesis of the Soul, the Book of Thomas, Tertullian's insult, the Liber Graduum, and Philo's offspring of a harlot were considered.",
+      "reason_excluded": "Broad illegitimacy or prostitution material. They do not say that knowing the Father and the Mother earns the name."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-105-john-8-41",
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.41",
+          "display": "John 8:41",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "41"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 8:41",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "We were not born of sexual immorality. We have one Father, God.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-105-john-8-41",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "An origins insult. It does not say that whoever knows the Father and the Mother will be called the child of a prostitute. Verses 8:39-40 and 8:42-47 were not the clause checked.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.105",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 105",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-105-john-8-41-8-41-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "8.41",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "Only 8:41 was the clause checked.",
+      "display_rank": 0
+    }
+  ]
+}
