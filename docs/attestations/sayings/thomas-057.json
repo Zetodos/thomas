@@ -1,0 +1,217 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.57",
+  "saying": 57,
+  "kind": "logion",
+  "title": "The weed among the wheat",
+  "summary": "The kingdom is like a person who sowed good seed. An enemy sowed weeds. The owner tells the workers to leave the weeds until the harvest.",
+  "dewey_miller_section": "456",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Matthew 13:24-30 is the only close parable. Later allegories in Clement and Epiphanius are not quotations of Thomas's shorter text. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-057-zizania",
+      "summary": "Meier, cited by Gathercole, says zizania is almost unused before this parable and occurs in the New Testament only in Matthew.",
+      "reason_excluded": "That is a vocabulary observation, not a second witness."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-057-matt-13-24",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 13:24-30",
+          "normalized_key": "13.24-30",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse_from",
+              "value": "24"
+            },
+            {
+              "name": "verse_to",
+              "value": "30"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.13.24"
+        }
+      ],
+      "display_citation": "Matthew 13:24-30",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 13:24-30",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The wheat and the weeds. Only Matthew has this parable. Thomas is shorter and does not include the explanation.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-057-matt-13-24",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.57",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.13.24",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The wheat and the weeds. Only Matthew has this parable. Thomas is shorter and does not include the explanation.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-057-excerpta-53",
+      "display_rank": 1,
+      "work_id": "excerpta-ex-theodoto",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Clement, Excerpta ex Theodoto 53.1",
+          "normalized_key": "53.1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "53"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Clement, Excerpta ex Theodoto 53.1",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Clement, Excerpta ex Theodoto 53.1",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A later allegory of the weeds. Not a quotation of Thomas's shorter parable. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-057-excerpta-53",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.57",
+          "coptic_span_ids": [],
+          "witness_unit_id": "excerpta-ex-theodoto.53.1",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A later allegory of the weeds. Not a quotation of Thomas's shorter parable. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-057-epiphanius-66-65",
+      "display_rank": 2,
+      "work_id": "epiphanius-panarion",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Epiphanius, Panarion 66.65",
+          "normalized_key": "66.65",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "66"
+            },
+            {
+              "name": "verse",
+              "value": "65"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Epiphanius, Panarion 66.65",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Epiphanius, Panarion 66.65",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A later allegory of the weeds. Not a quotation of Thomas. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-057-epiphanius-66-65",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.57",
+          "coptic_span_ids": [],
+          "witness_unit_id": "epiphanius-panarion.66.65",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A later allegory of the weeds. Not a quotation of Thomas. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.53",
+  "saying": 53,
+  "kind": "logion",
+  "title": "Circumcision",
+  "summary": "If circumcision were beneficial, fathers would beget children already circumcised. The true circumcision in the spirit is entirely beneficial.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The born-circumcised argument is distinctive. Romans 2 and 3 are split because 3:1-2 affirms an advantage Thomas denies. Tanhuma is later reception, not early Greek. Heart-circumcision lines are the broader biblical topic. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-053-rom-3-1",
+      "summary": "Romans 3:1-2. Contrast within the same letter. Paul asks what advantage circumcision has and answers, much in every way. Thomas denies the benefit.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast within the same letter. Paul asks what advantage circumcision has and answers, much in every way. Thomas denies the benefit."
+    },
+    {
+      "note_id": "note.thomas-053-justin-19-3",
+      "summary": "Justin, Dialogue 19.3. Justin says Adam was created uncircumcised. That is not Thomas's claim that children would be born circumcised if the rite helped. Partial only.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Justin says Adam was created uncircumcised. That is not Thomas's claim that children would be born circumcised if the rite helped. Partial only."
+    },
+    {
+      "note_id": "note.thomas-053-barnabas-9-4",
+      "summary": "Barnabas 9.4-6. Circumcision of the hearing and the heart. Read in the pinned Open Apostolic Fathers text. Not the birth argument.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcision of the hearing and the heart. Read in the pinned Open Apostolic Fathers text. Not the birth argument."
+    },
+    {
+      "note_id": "note.thomas-053-diognetus-4-4",
+      "summary": "Diognetus 4.4. Circumcision of the flesh is rejected. Read in the pinned text. Not the birth argument.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcision of the flesh is rejected. Read in the pinned text. Not the birth argument."
+    },
+    {
+      "note_id": "note.thomas-053-deut-10-16",
+      "summary": "Deuteronomy 10:16. Circumcise the foreskin of your heart. The biblical image behind spiritual circumcision, not the birth argument.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcise the foreskin of your heart. The biblical image behind spiritual circumcision, not the birth argument."
+    },
+    {
+      "note_id": "note.thomas-053-jer-4-4",
+      "summary": "Jeremiah 4:4. Circumcise yourselves to the Lord and remove the foreskin of the heart.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcise yourselves to the Lord and remove the foreskin of the heart."
+    },
+    {
+      "note_id": "note.thomas-053-justin-92-2",
+      "summary": "Justin, Dialogue 92.2. A second Justin passage on circumcision of the heart. Separate from 19.3. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A second Justin passage on circumcision of the heart. Separate from 19.3. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-cyprian-1-8",
+      "summary": "Cyprian, Testimonia 1.8. A Latin testimony on spiritual circumcision. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A Latin testimony on spiritual circumcision. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-tertullian-2",
+      "summary": "Tertullian, Against the Jews 2. Tertullian argues from the uncircumcised patriarchs. Not Thomas's birth argument. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Tertullian argues from the uncircumcised patriarchs. Not Thomas's birth argument. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-philo-spec-1-8",
+      "summary": "Philo, Special Laws 1.8-10. Philo's allegorical circumcision. Special Laws is not in the pinned tlg001-tlg008 files. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Philo's allegorical circumcision. Special Laws is not in the pinned tlg001-tlg008 files. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-odes-11",
+      "summary": "Odes of Solomon 11.1-3. Circumcision of the heart in the Odes. Not rechecked, and not the birth argument.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Circumcision of the heart in the Odes. Not rechecked, and not the birth argument."
+    },
+    {
+      "note_id": "note.thomas-053-philip-82",
+      "summary": "Gospel of Philip 82.26-29. A circumcision passage. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A circumcision passage. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-053-tanhuma-b-7",
+      "summary": "Tanhuma B 7 (18a). Later Jewish reception of a born-circumcised argument. Not early Greek, and not a Christian citation of Thomas.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Later Jewish reception of a born-circumcised argument. Not early Greek, and not a Christian citation of Thomas."
+    },
+    {
+      "note_id": "note.thomas-053-no-early-birth-clause",
+      "summary": "No early witness of the born-circumcised clause was verified.",
+      "reason_excluded": "Justin, Dialogue 19.3, says Adam was created uncircumcised, which is not Thomas's sentence. Tanhuma B 7 (18a) has the birth argument and is later, not early Greek. The displayed rows are Romans 2:25-29, Philippians 3:3, and Colossians 2:11."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-053-rom-2-25",
+      "display_rank": 0,
+      "work_id": "romans",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Romans 2:25-29",
+          "normalized_key": "2.25-29",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse_from",
+              "value": "25"
+            },
+            {
+              "name": "verse_to",
+              "value": "29"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "romans.2.25"
+        }
+      ],
+      "display_citation": "Romans 2:25-29",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Romans 2:25-29",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Circumcision of the heart, by the Spirit, not by the letter. Partial overlap with spiritual circumcision. Paul does not use the born-circumcised argument.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-053-rom-2-25",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.53",
+          "coptic_span_ids": [],
+          "witness_unit_id": "romans.2.25",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Circumcision of the heart, by the Spirit, not by the letter. Partial overlap with spiritual circumcision. Paul does not use the born-circumcised argument.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-053-phil-3-3",
+      "display_rank": 1,
+      "work_id": "philippians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Philippians 3:3",
+          "normalized_key": "3.3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "philippians.3.3"
+        }
+      ],
+      "display_citation": "Philippians 3:3",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Philippians 3:3",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "We are the circumcision, who worship by the Spirit.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-053-phil-3-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.53",
+          "coptic_span_ids": [],
+          "witness_unit_id": "philippians.3.3",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "We are the circumcision, who worship by the Spirit.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-053-col-2-11",
+      "display_rank": 2,
+      "work_id": "colossians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Colossians 2:11",
+          "normalized_key": "2.11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "colossians.2.11"
+        }
+      ],
+      "display_citation": "Colossians 2:11",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Colossians 2:11",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A circumcision not made by hands.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-053-col-2-11",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.53",
+          "coptic_span_ids": [],
+          "witness_unit_id": "colossians.2.11",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A circumcision not made by hands.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

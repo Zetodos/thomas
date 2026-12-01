@@ -1,0 +1,39 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.60",
+  "saying": 60,
+  "kind": "logion",
+  "title": "The Samaritan and the lamb",
+  "summary": "A Samaritan is carrying a lamb to Judea. Jesus says the Samaritan will kill it and eat it, and that the disciples must seek a place for themselves in repose.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "No displayed parallel. Luke 10:30-35 is a different Samaritan story. Gospel of Philip 73 and Heracleon fragment 12 stay as research notes."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-060-luke-10-30",
+      "summary": "Luke 10:30-35. A different Samaritan story. A traveler is beaten, and a Samaritan cares for him. Not the lamb being carried to Judea, and not a parallel of this scene.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A different Samaritan story. A traveler is beaten, and a Samaritan cares for him. Not the lamb being carried to Judea, and not a parallel of this scene."
+    },
+    {
+      "note_id": "note.thomas-060-philip-73",
+      "summary": "Gospel of Philip 73.19-22. A corpse-eater application. Thematic, not the lamb scene. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A corpse-eater application. Thematic, not the lamb scene. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-060-heracleon-12",
+      "summary": "Heracleon, fragment 12, on John 2:13. Gathercole says a comparison with the Passover lamb is probably coincidental. Uncertain. The fragment was not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Gathercole says a comparison with the Passover lamb is probably coincidental. Uncertain. The fragment was not rechecked."
+    }
+  ],
+  "cross_references": []
+}

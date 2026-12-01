@@ -1,0 +1,361 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.58",
+  "saying": 58,
+  "kind": "logion",
+  "title": "Blessed is the one who has suffered",
+  "summary": "Blessed is the person who has suffered and found life.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "No close shared saying was found. The persecution beatitudes and the rest saying are partial or thematic. Crates is not an early Christian citation. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-058-matt-11-28",
+      "summary": "Matthew 11:28-30. Come to me and I will give you rest. Grant and Freedman pair this with saying 90 more than with 58. Thematic only.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Come to me and I will give you rest. Grant and Freedman pair this with saying 90 more than with 58. Thematic only."
+    },
+    {
+      "note_id": "note.thomas-058-prov-8-34",
+      "summary": "Proverbs 8:34-36. Whoever finds wisdom finds life. Thematic, and the Greek was not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Whoever finds wisdom finds life. Thematic, and the Greek was not rechecked."
+    },
+    {
+      "note_id": "note.thomas-058-sir-51-26",
+      "summary": "Sirach 51:26-27. Put your neck under wisdom's yoke and find rest. Thematic.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Put your neck under wisdom's yoke and find rest. Thematic."
+    },
+    {
+      "note_id": "note.thomas-058-crates-15",
+      "summary": "Crates, Epistle 15. A Cynic letter on toil. Not an early Christian citation of this beatitude. Meyer compares the theme. Not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A Cynic letter on toil. Not an early Christian citation of this beatitude. Meyer compares the theme. Not rechecked."
+    },
+    {
+      "note_id": "note.thomas-058-crates-16",
+      "summary": "Crates, Epistle 16. A second Cynic letter, separate from Epistle 15. Not an early Christian citation.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A second Cynic letter, separate from Epistle 15. Not an early Christian citation."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-058-matt-5-10",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 5:10",
+          "normalized_key": "5.10",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "10"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.5.10"
+        }
+      ],
+      "display_citation": "Matthew 5:10",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 5:10",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Blessed are those persecuted for righteousness. A persecution beatitude, not suffered and found life.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-058-matt-5-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.58",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.5.10",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Blessed are those persecuted for righteousness. A persecution beatitude, not suffered and found life.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-058-matt-5-11",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 5:11",
+          "normalized_key": "5.11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.5.11"
+        }
+      ],
+      "display_citation": "Matthew 5:11",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 5:11",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Blessed are you when people revile you. Separate from 5:10.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-058-matt-5-11",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.58",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.5.11",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Blessed are you when people revile you. Separate from 5:10.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-058-luke-6-22",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 6:22",
+          "normalized_key": "6.22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "22"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.22"
+        }
+      ],
+      "display_citation": "Luke 6:22",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 6:22",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Blessed are you when people hate you.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-058-luke-6-22",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.58",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.6.22",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Blessed are you when people hate you.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-058-1pet-3-14",
+      "display_rank": 3,
+      "work_id": "1peter",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "1 Peter 3:14",
+          "normalized_key": "3.14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1peter.3.14"
+        }
+      ],
+      "display_citation": "1 Peter 3:14",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "1 Peter 3:14",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "If you suffer for righteousness, you are blessed.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-058-1pet-3-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.58",
+          "coptic_span_ids": [],
+          "witness_unit_id": "1peter.3.14",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "If you suffer for righteousness, you are blessed.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-058-james-1-12",
+      "display_rank": 4,
+      "work_id": "james",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "James 1:12",
+          "normalized_key": "1.12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "james.1.12"
+        }
+      ],
+      "display_citation": "James 1:12",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "James 1:12",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "disputed",
+      "confidence_reason": "Blessed is the one who endures trial. The verb can mean laboured or suffered. Uncertain.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-058-james-1-12",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.58",
+          "coptic_span_ids": [],
+          "witness_unit_id": "james.1.12",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Blessed is the one who endures trial. The verb can mean laboured or suffered. Uncertain.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}
