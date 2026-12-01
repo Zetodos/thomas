@@ -98,19 +98,22 @@ one manuscript and bracketed in another. `preservation` is `surviving_letters`,
 ## Greek evidence
 
 `greek_evidence_role` is `N`, `P`, or `none`. N and P are assigned only when
-the reference is primary-verified, the edition's language is Greek, and
-`text_form` is `surviving`.
+the reference is primary-verified and the edition's language is Greek, and
+that language matches the pinned manifest when the edition names one.
 
+- `surviving`: the edition is ancient Greek text, including the Septuagint.
+- `mixed`: only a link marked `surviving_letters` may carry N or P.
+  `not_applicable` does not count as preserved text.
+- `translation` and `restoration`: the edition cannot receive N or P.
 - N: the extant work is New Testament or Septuagint.
 - P: the extant work is other early Greek literature.
-- Latin, Syriac, Coptic, Middle Iranian, translations, and restorations stay
-  `none`. Category is not inferred from the role.
 
 Approved evidence is a separate file. It may cite only a span-resolved,
-editorially validated, Coptic-present link. An unresolved or unit-level
-candidate is not verified Greek evidence. A `greek_thomas_only` link, such as
-the clauses in saying 36 that survive in the Greek copy and not in the Coptic
-sentence, cannot authorize wording added to the Coptic.
+editorially validated, Coptic-present link whose Coptic and witness spans are
+in the trusted span index passed to the audit. The published catalog does not
+load `tests/fixtures/alignment`, so approval waits until real spans are
+ingested. Unit-level candidates remain valid without those spans. A
+`greek_thomas_only` link cannot authorize wording added to the Coptic.
 
 ## Investigation and inclusion
 

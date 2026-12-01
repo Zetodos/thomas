@@ -794,7 +794,11 @@ def _repo_root() -> Path:
 
 
 def known_span_ids(repo_root: Path | None = None) -> set[str]:
-    """Span ids actually minted in alignment fixtures. Invented ids are absent."""
+    """Span ids minted in alignment fixtures. Tests inject this set explicitly.
+
+    The published catalog does not call this. Fixture text must not authorize
+    production evidence.
+    """
     root = repo_root or _repo_root()
     found: set[str] = set()
     folder = root / "tests" / "fixtures" / "alignment"
@@ -810,9 +814,36 @@ def _verse_range(key: str) -> tuple[str, int, int] | None:
     match = re.fullmatch(r"(\d+)\.(\d+)[a-z]?(?:-(\d+)[a-z]?)?", key)
     if match is None:
         return None
-    start = int(match.group(2))
-    end = int(match.group(3) or match.group(2))
+    start = int(re.sub(r"[a-z]+$", "", match.group(2)))
+    end = int(re.sub(r"[a-z]+$", "", match.group(3) or match.group(2)))
     return (match.group(1), min(start, end), max(start, end))
+
+
+_BIBLICAL_KEY = re.compile(r"^(\d+)\.(\d+[a-z]?)(?:-(\d+[a-z]?))?$")
+_MANIFEST_LANGUAGE = {
+    "grc": ExtantLanguage.GREEK,
+    "cop": ExtantLanguage.COPTIC,
+    "lat": ExtantLanguage.LATIN,
+    "syr": ExtantLanguage.SYRIAC,
+    "en": ExtantLanguage.ENGLISH,
+}
+
+
+def _version_matches(
+    edition_version: str, manifest_version: str, manifest_blob: str
+) -> bool:
+    """Exact manifest version, or a full pinned commit, not a one-character slice."""
+    if edition_version == manifest_version:
+        return True
+    if not re.fullmatch(r"[0-9a-f]{12,40}", edition_version):
+        return False
+    blob = f"{manifest_version}\n{manifest_blob}"
+    tokens = re.findall(r"[0-9a-f]{12,40}", blob)
+    return any(
+        token == edition_version or token.startswith(edition_version)
+        for token in tokens
+        if len(token) >= len(edition_version)
+    )
 
 
 def _locator_key_problem(locator: PassageLocator) -> str | None:
@@ -820,12 +851,28 @@ def _locator_key_problem(locator: PassageLocator) -> str | None:
     if key != key.lower() or any(character.isspace() for character in key):
         return "normalized_key must be lowercase and must not contain spaces"
     divisions = {item.name: item.value.lower() for item in locator.divisions}
-    if "chapter" in divisions and divisions["chapter"] not in key:
-        return "normalized_key must contain the chapter division"
-    if "verse" in divisions:
-        verse = re.sub(r"[a-z]+$", "", divisions["verse"])
-        if verse and verse not in key:
-            return "normalized_key must contain the verse division"
+    biblical = _BIBLICAL_KEY.fullmatch(key)
+    has_chapter = "chapter" in divisions
+    has_verse = bool({"verse", "verse_from", "verse_to"}.intersection(divisions))
+    if biblical is None and not (has_chapter and has_verse):
+        return None
+    if biblical is None:
+        return "verse locator key must be chapter.verse or chapter.start-end"
+    chapter, start, end = biblical.group(1), biblical.group(2), biblical.group(3)
+    if "chapter" in divisions and divisions["chapter"] != chapter:
+        return "normalized_key chapter does not match the chapter division"
+    if "verse" in divisions and divisions["verse"] != start:
+        return "normalized_key verse does not match the verse division"
+    if "verse_from" in divisions and divisions["verse_from"] != start:
+        return "normalized_key does not match verse_from"
+    if "verse_to" in divisions and divisions["verse_to"] != (end or start):
+        return "normalized_key does not match verse_to"
+    if end is None and "verse_to" in divisions and divisions["verse_to"] != start:
+        return "normalized_key does not match verse_to"
+    if locator.unit_id:
+        unit = re.fullmatch(r".+\.(\d+)\.(\d+[a-z]?)", locator.unit_id)
+        if unit is not None and (unit.group(1) != chapter or unit.group(2) != start):
+            return "unit_id does not match normalized_key"
     return None
 
 
@@ -845,8 +892,14 @@ def _qualifies(
         return None
     if edition.language is not ExtantLanguage.GREEK:
         return f"role {role.value} requires Greek, not {edition.language.value}"
-    if links and all(link.preservation is Preservation.RESTORATION for link in links):
-        return f"role {role.value} cannot rest only on restored spans"
+    if edition.text_form is TextForm.TRANSLATION:
+        return f"role {role.value} cannot be assigned to a translation"
+    if edition.text_form is TextForm.RESTORATION:
+        return f"role {role.value} cannot be assigned to a restoration-only edition"
+    if edition.text_form is TextForm.MIXED and not any(
+        link.preservation is Preservation.SURVIVING_LETTERS for link in links
+    ):
+        return f"role {role.value} on a mixed edition requires a surviving_letters link"
     if role is GreekEvidenceRole.N and extant.category.value not in _N_CATEGORIES:
         return (
             "N requires a New Testament or Septuagint work, "
@@ -869,6 +922,13 @@ def _reject_unreal_spans(
 ) -> None:
     """Approved links must cite minted spans on both sides."""
     units = {locator.unit_id for locator in locators if locator.unit_id}
+    if link.witness_unit_id:
+        units.add(link.witness_unit_id)
+    if not units:
+        errors.append(
+            f"evidence {evidence_id}: link {link.link_id} "
+            "needs a locator unit_id or witness_unit_id"
+        )
     for span_id in link.coptic_span_ids:
         try:
             parsed = parse_span_id(span_id)
@@ -903,6 +963,11 @@ def _reject_unreal_spans(
             errors.append(
                 f"evidence {evidence_id}: witness span {span_id} is a Thomas manuscript"
             )
+        if link.witness_unit_id and parsed.unit_id != link.witness_unit_id:
+            errors.append(
+                f"evidence {evidence_id}: witness span {span_id} "
+                f"does not match witness_unit_id {link.witness_unit_id}"
+            )
         if units and parsed.unit_id not in units:
             errors.append(
                 f"evidence {evidence_id}: witness span {span_id} "
@@ -914,8 +979,17 @@ def _reject_unreal_spans(
             )
 
 
-def audit_catalog(root: Path) -> AttestationCatalog:
-    """Validate one catalog directory, including cross-file ids."""
+def audit_catalog(
+    root: Path,
+    *,
+    span_index: set[str] | None = None,
+) -> AttestationCatalog:
+    """Validate one catalog directory, including cross-file ids.
+
+    ``span_index`` is the trusted set of minted span ids. The default is empty:
+    test fixtures are not consulted, so approved evidence waits until a caller
+    injects real production spans. Unit-level candidates do not need the index.
+    """
     root = root.resolve()
     errors: list[str] = []
     manifest_path = root / "catalog.json"
@@ -945,6 +1019,14 @@ def audit_catalog(root: Path) -> AttestationCatalog:
             expected_name = f"{item.edition_id}--{item.work_id}.json"
             if path.name != expected_name:
                 errors.append(f"{path.name}: filename must be {expected_name}")
+            if item.edition_id not in editions:
+                errors.append(
+                    f"{path.name}: membership edition {item.edition_id} does not exist"
+                )
+            if item.work_id not in works:
+                errors.append(
+                    f"{path.name}: membership work {item.work_id} does not exist"
+                )
             memberships.setdefault(item.edition_id, set()).add(item.work_id)
 
     sayings: dict[int, SayingFile] = {}
@@ -1015,7 +1097,13 @@ def audit_catalog(root: Path) -> AttestationCatalog:
         return listed_ids | memberships.get(edition_id, set())
 
     repo = _repo_root()
-    spans = known_span_ids(repo)
+    spans = set() if span_index is None else set(span_index)
+    trusted_sources: set[str] = set()
+    for span_id in spans:
+        try:
+            trusted_sources.add(parse_span_id(span_id).source_id)
+        except ValueError:
+            continue
     from zetodos_thomas.ingest.manifests import load_all_manifests
 
     manifests = {
@@ -1036,32 +1124,27 @@ def audit_catalog(root: Path) -> AttestationCatalog:
             continue
         source = manifests.get(edition.source_id)
         if source is None:
-            owned = False
-            for span_id in spans:
-                try:
-                    parsed = parse_span_id(span_id)
-                except ValueError:
-                    continue
-                if parsed.source_id == edition.source_id:
-                    owned = True
-                    break
-            if not owned:
+            if edition.source_id not in trusted_sources:
                 errors.append(
                     f"edition {edition.edition_id}: source {edition.source_id} "
-                    "is not a pinned manifest or a minted alignment span"
+                    "is not a pinned manifest"
                 )
-        elif edition.version and (
-            edition.version not in source.version
-            and source.version not in edition.version
+        elif not _version_matches(
+            edition.version,
+            source.version,
+            f"{source.version}\n{source.notes}\n{source.text_source or ''}",
         ):
             errors.append(
-                f"edition {edition.edition_id}: version {edition.version} "
-                f"does not match manifest {source.version}"
+                f"edition {edition.edition_id}: version {edition.version!r} "
+                f"is not the manifest version {source.version!r}"
             )
-        elif not edition.version:
-            errors.append(
-                f"edition {edition.edition_id}: pinned source needs a version"
-            )
+        else:
+            expected = _MANIFEST_LANGUAGE.get((source.language or "").lower())
+            if expected is not None and edition.language is not expected:
+                errors.append(
+                    f"edition {edition.edition_id}: language {edition.language.value} "
+                    f"does not match manifest language {source.language}"
+                )
 
     for item in testimonia.values():
         assert isinstance(item, Testimonium)
@@ -1169,6 +1252,8 @@ def audit_catalog(root: Path) -> AttestationCatalog:
             for other, other_span in covered[index + 1 :]:
                 if other.passage_distinction:
                     continue
+                if row.xref_id == other.xref_id:
+                    continue
                 if (
                     row.work_id != other.work_id
                     or row.carrier_work_id != other.carrier_work_id
@@ -1226,6 +1311,15 @@ def audit_catalog(root: Path) -> AttestationCatalog:
             if link.preservation is Preservation.RESTORATION:
                 errors.append(
                     f"evidence {item.evidence_id} link {link_id} is a restoration"
+                )
+            if (
+                isinstance(edition, Edition)
+                and edition.text_form is TextForm.MIXED
+                and link.preservation is not Preservation.SURVIVING_LETTERS
+            ):
+                errors.append(
+                    f"evidence {item.evidence_id} link {link_id} "
+                    "is not preserved Greek in a mixed edition"
                 )
             if not link.coptic_span_ids or not link.witness_span_ids:
                 errors.append(

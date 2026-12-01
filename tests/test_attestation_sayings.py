@@ -33,6 +33,7 @@ from zetodos_thomas.schemas.attestation import (
     audit_catalog,
     export_tables,
     join_evidence,
+    known_span_ids,
     reader_record,
     witness_rows,
 )
@@ -297,7 +298,7 @@ def test_non_greek_and_restoration_cannot_take_n_or_p(tmp_path: Path) -> None:
     for link in row["links"]:
         link["preservation"] = "restoration"
     _dump(path, payload)
-    with pytest.raises(ValueError, match="restored spans"):
+    with pytest.raises(ValueError, match="surviving_letters"):
         audit_catalog(root)
 
 
@@ -487,7 +488,9 @@ def test_real_fixture_spans_can_be_approved(tmp_path: Path) -> None:
             "rationale": "Both span ids exist in alignment fixtures.",
         },
     )
-    catalog = audit_catalog(root)
+    with pytest.raises(ValueError, match="not a pinned manifest"):
+        audit_catalog(root)
+    catalog = audit_catalog(root, span_index=known_span_ids(REPO))
     joined = join_evidence(catalog)
     assert joined[0]["coptic_span_ids"] == "v1:dilley-thomas/thomas.7/s/makarios"
     assert "v1:ntvmr-vaticanus-b/john.1.1/s/whole" in str(joined[0]["witness_span_ids"])
@@ -561,6 +564,120 @@ def test_sequence_number_is_not_an_id() -> None:
     dumped["xref_id"] = "xref.0"
     with pytest.raises(ValidationError, match="sequence number"):
         CrossReference.model_validate(dumped)
+
+
+def test_text_form_and_manifest_language_guard_n_and_p(tmp_path: Path) -> None:
+    root = _copy_catalog(tmp_path)
+    edition = _load(root / "editions" / "origen-jeremiah-sc238.json")
+    edition["language"] = "greek"
+    _dump(root / "editions" / "origen-jeremiah-sc238.json", edition)
+    path = root / "sayings" / "thomas-082.json"
+    payload = _load(path)
+    row = payload["cross_references"][0]
+    row["verification"] = "primary_verified"
+    row["provenance"] = "Sources Chretiennes 238"
+    row["greek_evidence_role"] = "N"
+    row["links"][0]["preservation"] = "not_applicable"
+    _dump(path, payload)
+    with pytest.raises(ValueError, match="translation"):
+        audit_catalog(root)
+
+    root = _copy_catalog(tmp_path, "restored")
+    edition = _load(root / "editions" / "poxy-5575-op87.json")
+    edition["text_form"] = "restoration"
+    edition["language"] = "greek"
+    _dump(root / "editions" / "poxy-5575-op87.json", edition)
+    path = root / "sayings" / "thomas-036.json"
+    payload = _load(path)
+    row = payload["cross_references"][2]
+    row["verification"] = "primary_verified"
+    row["provenance"] = "Oxyrhynchus Papyri 87"
+    row["greek_evidence_role"] = "P"
+    for link in row["links"]:
+        link["preservation"] = "surviving_letters"
+    _dump(path, payload)
+    with pytest.raises(ValueError, match="restoration-only"):
+        audit_catalog(root)
+
+    root = _copy_catalog(tmp_path, "mixed")
+    path = root / "sayings" / "thomas-036.json"
+    payload = _load(path)
+    row = payload["cross_references"][2]
+    row["verification"] = "primary_verified"
+    row["provenance"] = "Oxyrhynchus Papyri 87"
+    row["greek_evidence_role"] = "P"
+    for link in row["links"]:
+        link["preservation"] = "not_applicable"
+    _dump(path, payload)
+    with pytest.raises(ValueError, match="surviving_letters"):
+        audit_catalog(root)
+
+    root = _copy_catalog(tmp_path, "language")
+    edition = _load(root / "editions" / "morphgnt-sblgnt.json")
+    edition["language"] = "latin"
+    _dump(root / "editions" / "morphgnt-sblgnt.json", edition)
+    with pytest.raises(ValueError, match="manifest language"):
+        audit_catalog(root)
+
+
+def test_locator_identity_membership_and_version_pin(tmp_path: Path) -> None:
+    root = _copy_catalog(tmp_path)
+    path = root / "sayings" / "thomas-017.json"
+    payload = _load(path)
+    locator = payload["cross_references"][0]["locators"][0]
+    locator["normalized_key"] = "11.22"
+    locator["divisions"] = [
+        {"name": "chapter", "value": "1"},
+        {"name": "verse", "value": "2"},
+    ]
+    _dump(path, payload)
+    with pytest.raises(ValueError, match="does not match"):
+        audit_catalog(root)
+
+    root = _copy_catalog(tmp_path, "range")
+    path = root / "sayings" / "thomas-036.json"
+    payload = _load(path)
+    locator = payload["cross_references"][1]["locators"][0]
+    for division in locator["divisions"]:
+        if division["name"] == "verse_from":
+            division["value"] = "20"
+    _dump(path, payload)
+    with pytest.raises(ValueError, match="verse_from"):
+        audit_catalog(root)
+
+    root = _copy_catalog(tmp_path, "same-xref")
+    path = root / "sayings" / "thomas-017.json"
+    payload = _load(path)
+    extra = json.loads(json.dumps(payload["cross_references"][0]["locators"][0]))
+    extra["normalized_key"] = "2.8-10"
+    extra["unit_id"] = None
+    extra["divisions"] = [
+        {"name": "chapter", "value": "2"},
+        {"name": "verse_from", "value": "8"},
+        {"name": "verse_to", "value": "10"},
+    ]
+    payload["cross_references"][0]["locators"].append(extra)
+    _dump(path, payload)
+    audit_catalog(root)
+
+    root = _copy_catalog(tmp_path, "orphan")
+    _dump(
+        root / "memberships" / "missing-edition--matthew.json",
+        {
+            "schema_version": "2",
+            "edition_id": "missing-edition",
+            "work_id": "matthew",
+        },
+    )
+    with pytest.raises(ValueError, match="does not exist"):
+        audit_catalog(root)
+
+    root = _copy_catalog(tmp_path, "version")
+    edition = _load(root / "editions" / "morphgnt-sblgnt.json")
+    edition["version"] = "a"
+    _dump(root / "editions" / "morphgnt-sblgnt.json", edition)
+    with pytest.raises(ValueError, match="is not the manifest version"):
+        audit_catalog(root)
 
 
 def test_readme_states_the_filename_and_the_gate() -> None:
