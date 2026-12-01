@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "clement-stromateis-bibliographic",
+  "title": "Clement, Stromateis, bibliographic locator",
+  "work_ids": [
+    "clement-stromateis"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Stromateis 3.13.92.2-93.1",
+  "url": "",
+  "notes": ""
+}

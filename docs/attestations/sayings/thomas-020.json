@@ -1,0 +1,247 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.20",
+  "saying": 20,
+  "kind": "logion",
+  "title": "The mustard seed",
+  "summary": "The kingdom is like a mustard seed, smaller than all seeds, and a shelter for the birds of the sky.",
+  "dewey_miller_section": "429",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t20-interpretations",
+      "summary": "Clement, Excerpta ex Theodoto 1, and Hippolytus, Refutatio, interpret the mustard seed.",
+      "reason_excluded": "They do not show that those writers knew Thomas’s version."
+    },
+    {
+      "note_id": "note.t20-dialogue-144",
+      "summary": "Dialogue of the Savior 144.5–8 is listed by Gathercole.",
+      "reason_excluded": "He calls the line too elliptical to interpret."
+    },
+    {
+      "note_id": "note.t20-hermas-willow",
+      "summary": "Hermas Similitude 8, pinned paragraph 25.1.1, is a great willow that shelters those called in the Lord’s name and is identified as God’s law.",
+      "reason_excluded": "A different plant and a different parable."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t20-mark-4-30",
+      "display_rank": 0,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.30-32",
+          "display": "4:30–32",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "30"
+            },
+            {
+              "name": "verse_to",
+              "value": "32"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.4.30",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 4:30–32",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The kingdom compared to a mustard seed that becomes a shelter for the birds. Yield and size differ. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t20-mark-4-30",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Mustard seed and birds are shared. Yield, size, and whether it is called a tree differ.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.20",
+          "witness_unit_id": "mark.4.30",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §429",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t20-matthew-13-31",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "13.31-32",
+          "display": "13:31–32",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse",
+              "value": "31"
+            },
+            {
+              "name": "verse_to",
+              "value": "32"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.13.31",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 13:31–32",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Matthew’s mustard seed. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t20-matthew-13-31",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Mustard seed and birds are shared. Size and the tree differ in the telling.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.20",
+          "witness_unit_id": "matthew.13.31",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §429",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t20-luke-13-18",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "13.18-19",
+          "display": "13:18–19",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse",
+              "value": "18"
+            },
+            {
+              "name": "verse_to",
+              "value": "19"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.13.18",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 13:18–19",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Luke’s mustard seed. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t20-luke-13-18",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Mustard seed and birds are shared. The telling of size differs.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.20",
+          "witness_unit_id": "luke.13.18",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §429",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

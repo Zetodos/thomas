@@ -1,0 +1,894 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.22",
+  "saying": 22,
+  "kind": "logion",
+  "title": "Make the two one",
+  "summary": "Nursing babies are those who enter the kingdom. Making the two one includes inside and outside, above and below, and replacing eye, hand, foot, and image.",
+  "dewey_miller_section": "432",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t22-talion",
+      "summary": "Exodus 21:24, Leviticus 24:20, and Matthew 5:38, the talion formula, were checked.",
+      "reason_excluded": "A shared “in place of” is not this saying. Also not retained: 2 Maccabees 7:11, Odes of Solomon 21.4, and Treatise on the Resurrection 48.1–3, general talk of restored limbs."
+    },
+    {
+      "note_id": "note.t22-galatians-3-28",
+      "summary": "Galatians 3:28 says there is no male and female in Christ.",
+      "reason_excluded": "The stock pair, without the “make the two one” chain."
+    },
+    {
+      "note_id": "note.t22-acts-of-philip",
+      "summary": "Acts of Philip 140 has an above/below line.",
+      "reason_excluded": "Gathercole says it depends on the Martyrdom of Peter. Later, and not an independent early witness."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t22-mark-10-13",
+      "display_rank": 0,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.13-16",
+          "display": "10:13–16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "13"
+            },
+            {
+              "name": "verse_to",
+              "value": "16"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.10.13",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 10:13–16",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Let the children come; the kingdom belongs to such as these. Thomas specifies nursing babies and does not narrate the disciples’ rebuke. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t22-mark-10-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "The kingdom belongs to children. Thomas specifies nursing babies and omits the rebuke.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": "mark.10.13",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §432",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-matthew-19-13",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "19.13-15",
+          "display": "19:13–15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "19"
+            },
+            {
+              "name": "verse",
+              "value": "13"
+            },
+            {
+              "name": "verse_to",
+              "value": "15"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.19.13",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 19:13–15",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Matthew’s children and the kingdom. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t22-matthew-19-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Children and the kingdom. Thomas specifies nursing babies.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": "matthew.19.13",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §432",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-luke-18-15",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "18.15-17",
+          "display": "18:15–17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "15"
+            },
+            {
+              "name": "verse_to",
+              "value": "17"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.18.15",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 18:15–17",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Luke, like Thomas, says babies. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t22-luke-18-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Babies and the kingdom. Thomas specifies that they are nursing.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": "luke.18.15",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §432",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-mark-9-33",
+      "display_rank": 3,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.33-37",
+          "display": "9:33–37",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "33"
+            },
+            {
+              "name": "verse_to",
+              "value": "37"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.9.33",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 9:33–37",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Become like a child, or receive a child. Read in MorphGNT aaed91e57c8e. Distinct from the cutting-off saying in Mark 9:43–48.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t22-mark-9-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "A child and the kingdom. Not the two-one chain.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": "mark.9.33",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §432",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-matthew-18-1",
+      "display_rank": 4,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "18.1-5",
+          "display": "18:1–5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            },
+            {
+              "name": "verse_to",
+              "value": "5"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.1",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 18:1–5",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Become like a child to enter the kingdom, including Matthew 18:3. Read in MorphGNT aaed91e57c8e. Matthew 18:8–9 is a different sentence and is entered separately.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t22-matthew-18-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Become like a child. Not the two-one chain.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": "matthew.18.1",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §432",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-luke-9-46",
+      "display_rank": 5,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.46-48",
+          "display": "9:46–48",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "46"
+            },
+            {
+              "name": "verse_to",
+              "value": "48"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.9.46",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 9:46–48",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Receive a child. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t22-luke-9-46",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "A child and greatness. Not the two-one chain.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": "luke.9.46",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §432",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-2clement-12",
+      "display_rank": 6,
+      "work_id": "2clement",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "12.2-6",
+          "display": "12:2–6",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            },
+            {
+              "name": "verse_to",
+              "value": "6"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "2clement.12.2",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Clement 12.2–6",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek has the Lord say: when the two are one, the outside as the inside, and the male with the female neither male nor female. 12.2 and 12.4 share the inside/outside pair. 2 Clement does not name Thomas and does not have above/below or the replacement of eye, hand, foot, and image.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t22-2clement-12",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Two-one, outside as inside, and male/female are shared. Above/below and the new eye, hand, foot, and image are not in 2 Clement.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": "2clement.12.2",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        },
+        {
+          "link_id": "link.t22-2clement-12-missing",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "addition",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas adds above as below and a new eye, hand, foot, and image. 2 Clement 12 does not.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "2 Clement 12.2–6",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-gospel-of-the-egyptians",
+      "display_rank": 7,
+      "work_id": "gospel-of-the-egyptians",
+      "carrier_work_id": "clement-stromateis",
+      "edition_id": "clement-staehlin-gcs",
+      "locators": [
+        {
+          "normalized_key": "3.13.92.2",
+          "display": "Stromateis 3.13.92.2",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "3"
+            },
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "section",
+              "value": "92.2"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of the Egyptians, in Clement of Alexandria, Stromateis 3.13.92.2",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Julius Cassian cites the Gospel of the Egyptians, and Clement quotes that citation. Overlap reported by Gathercole is “make the two one” and male/female. The Stromateis Greek was not re-read. Above/below and eye/hand/foot are not part of this citation. The carrier is the Gospel of the Egyptians, not Thomas.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t22-gospel-of-the-egyptians",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "“Make the two one” and male/female are the reported overlap. Above/below and eye, hand, and foot are not in this citation.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 22",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-philip-67",
+      "display_rank": 8,
+      "work_id": "gospel-of-philip",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "67.30-34",
+          "display": "67.30–34",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "67"
+            },
+            {
+              "name": "line",
+              "value": "30-34"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Philip 67.30–34",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "“I have come to make the things below like the things above, and the things outside like those inside.” Gathercole notes that those two pairs are adjacent in both Thomas and Philip. The Coptic was not collated.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t22-philip-67",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Below/above and outside/inside are both reported. Male/female and the replaced members are not part of this citation.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 22",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-acts-of-peter-38",
+      "display_rank": 9,
+      "work_id": "acts-of-peter",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "38",
+          "display": "Acts of Peter 38 (Martyrdom of Peter 9)",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "38"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Martyrdom of Peter 9 (Acts of Peter 38)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "A shared “unless you make…” condition and a shared “above like the below,” which 2 Clement and the Egyptians citation lack. The Acts were not re-read.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t22-acts-of-peter-38",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "The condition and above/below are reported. Inside/outside and the replaced members are not confirmed here.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 22",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-mark-9-43",
+      "display_rank": 10,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.43-48",
+          "display": "9:43–48",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "43"
+            },
+            {
+              "name": "verse_to",
+              "value": "48"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.9.43",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 9:43–48",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The same three members, eye, hand, and foot, tied to entering the kingdom. Mark says to cut the member off. Thomas says to put a new member in its place. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t22-mark-9-43",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Eye, hand, and foot, and entering the kingdom. Mark says cut the member off. Thomas says replace it.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": "mark.9.43",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "commentary on saying 22",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t22-matthew-cut-off",
+      "display_rank": 11,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "5.29-30",
+          "display": "5:29–30",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "29"
+            },
+            {
+              "name": "verse_to",
+              "value": "30"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.5.29",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "18.8-9",
+          "display": "18:8–9",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "8"
+            },
+            {
+              "name": "verse_to",
+              "value": "9"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.8",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 5:29–30 and 18:8–9",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The same cut-off sentence for eye, hand, and foot. Different from Thomas’s replacement. Read in MorphGNT aaed91e57c8e. Matthew 18:1–5 is the child scene, entered separately, and does not overlap these verses.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t22-matthew-cut-off",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Eye, hand, and foot, and the kingdom. Matthew says cut them off. Thomas says replace them.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.22",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "commentary on saying 22",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

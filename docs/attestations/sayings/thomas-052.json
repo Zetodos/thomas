@@ -1,0 +1,156 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.52",
+  "saying": 52,
+  "kind": "logion",
+  "title": "Twenty-four prophets in Israel",
+  "summary": "The disciples say twenty-four prophets spoke in Israel, and Jesus says they have dismissed the living one and spoken about the dead.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Augustine quotes an unnamed apocryphon in Latin. He does not name Thomas. The Synoptic and Pauline lines that the prophets spoke of the Christ are the claim this saying rejects. They are contrasts, not similar teaching."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-052-1peter-1",
+      "summary": "1 Peter 1:10-12 says the prophets searched the sufferings of Christ.",
+      "reason_excluded": "Named only in review. Not imported. It is another form of the claim Thomas rejects, and it was not checked."
+    },
+    {
+      "note_id": "note.thomas-052-luke-24-25",
+      "summary": "Luke 24:25-27. Contrast. The risen Jesus says Moses and the prophets spoke about him. This is the claim saying 52 rejects.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast. The risen Jesus says Moses and the prophets spoke about him. This is the claim saying 52 rejects."
+    },
+    {
+      "note_id": "note.thomas-052-luke-24-44",
+      "summary": "Luke 24:44. Contrast. The law, the prophets, and the psalms must be fulfilled. Separate from 24:25-27.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast. The law, the prophets, and the psalms must be fulfilled. Separate from 24:25-27."
+    },
+    {
+      "note_id": "note.thomas-052-luke-24-5",
+      "summary": "Luke 24:5. Why seek the living among the dead? A different scene. Living and dead are the words in common, not the prophet dialogue.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Why seek the living among the dead? A different scene. Living and dead are the words in common, not the prophet dialogue."
+    },
+    {
+      "note_id": "note.thomas-052-acts-3-18",
+      "summary": "Acts 3:18. Contrast. God foretold by all the prophets that the Christ would suffer.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast. God foretold by all the prophets that the Christ would suffer."
+    },
+    {
+      "note_id": "note.thomas-052-acts-3-24",
+      "summary": "Acts 3:24. Contrast. All the prophets from Samuel onward proclaimed these days.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast. All the prophets from Samuel onward proclaimed these days."
+    },
+    {
+      "note_id": "note.thomas-052-acts-10-43",
+      "summary": "Acts 10:43. Contrast. All the prophets bear witness to him.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast. All the prophets bear witness to him."
+    },
+    {
+      "note_id": "note.thomas-052-rom-1-1",
+      "summary": "Romans 1:1-2. Contrast. The gospel was promised beforehand through the prophets.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast. The gospel was promised beforehand through the prophets."
+    },
+    {
+      "note_id": "note.thomas-052-rom-3-21",
+      "summary": "Romans 3:21. Contrast. The law and the prophets bear witness to God's righteousness.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast. The law and the prophets bear witness to God's righteousness."
+    },
+    {
+      "note_id": "note.thomas-052-john-5-39",
+      "summary": "John 5:39-40. Contrast. The scriptures testify about Jesus, and the hearers refuse to come to him.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Contrast. The scriptures testify about Jesus, and the hearers refuse to come to him."
+    },
+    {
+      "note_id": "note.thomas-052-4ezra-14-44",
+      "summary": "4 Ezra 14:44-47. Twenty-four books are given publicly. Background for a count of books, not the living-one reply.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Twenty-four books are given publicly. Background for a count of books, not the living-one reply."
+    },
+    {
+      "note_id": "note.thomas-052-josephus-1-38",
+      "summary": "Josephus, Against Apion 1.38. Twenty-two books, not twenty-four. Background for a count of Jewish books.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Twenty-two books, not twenty-four. Background for a count of Jewish books."
+    },
+    {
+      "note_id": "note.thomas-052-victorinus-4-5",
+      "summary": "Victorinus of Pettau, On the Apocalypse 4.5. A twenty-four count reported by Gathercole. The Latin was not rechecked.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A twenty-four count reported by Gathercole. The Latin was not rechecked."
+    },
+    {
+      "note_id": "note.thomas-052-rec-1-59",
+      "summary": "Pseudo-Clementine Recognitions 1.59. DeConick and Gathercole disagree about whether this is the same point. Not rechecked. Not treated as a quotation.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. DeConick and Gathercole disagree about whether this is the same point. Not rechecked. Not treated as a quotation."
+    },
+    {
+      "note_id": "note.thomas-052-1peter-1-10",
+      "summary": "1 Peter 1:10-12 says the prophets searched the grace that was to come.",
+      "reason_excluded": "That is another form of the claim saying 52 rejects. It does not quote the living-one reply, so it is not a displayed parallel."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-052-augustine-2-4-14",
+      "display_rank": 0,
+      "work_id": "unnamed-apocryphon",
+      "carrier_work_id": "augustine-against-the-adversary",
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Augustine, Against the Adversary of the Law and the Prophets 2.4.14",
+          "normalized_key": "2.4.14",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "2.4.14"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Augustine, Against the Adversary of the Law and the Prophets 2.4.14",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "augustinus.it, book 2, section 4.14",
+      "discovery_locator": "Contra adversarium legis et prophetarum 2.4.14",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The apostles ask about Jewish prophets thought to have sung of his coming. The reply is that they have abandoned the living one and are telling tales about the dead. Augustine says the citation is from an apocryphal writing and rejects it. Latin, read at augustinus.it. CCSL 49 (Daur 1985) was not opened. Not early Greek.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "The witness is an unnamed apocryphon. Augustine is the carrier. Not a Greek text, and not named as Thomas.",
+      "links": [
+        {
+          "link_id": "link.thomas-052-augustine-2-4-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.52",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The apostles ask about Jewish prophets thought to have sung of his coming. The reply is that they have abandoned the living one and are telling tales about the dead. Augustine says the citation is from an apocryphal writing and rejects it. Latin, read at augustinus.it. CCSL 49 (Daur 1985) was not opened. Not early Greek.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

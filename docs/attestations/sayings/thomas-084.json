@@ -1,0 +1,161 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.84",
+  "saying": 84,
+  "kind": "logion",
+  "title": "Likenesses",
+  "summary": "When you see your likenesses you rejoice. When you see your images, which came into being before you, how much will you bear?",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "morphgnt-sblgnt",
+      "swete-lxx",
+      "first1k-koine-prose"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Partial: 1 Corinthians 15:49. Philo, On the Creation 134, is thematic. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-84-plato-republic-7",
+      "summary": "Plato, Republic 7 was set aside.",
+      "reason_excluded": "An analogy for hard sight, with no tighter locus than book 7."
+    },
+    {
+      "note_id": "note.thomas-84-gen-1-26",
+      "summary": "Genesis 1:26-28 was set aside.",
+      "reason_excluded": "The image in Genesis. The pre-existence is not there."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-84-1cor-15-49",
+      "display_rank": 0,
+      "work_id": "1corinthians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "15.49",
+          "display": "1 Corinthians 15:49",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
+              "value": "49"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1corinthians.15.49",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Corinthians 15:49",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "We shall bear the image of the heavenly one.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-84-1cor-15-49",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Paul is talking about resurrection bodies. Thomas contrasts a visible likeness with pre-existent images that do not die.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.84",
+          "witness_unit_id": "1corinthians.15.49",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 84",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-84-philo-opif-134",
+      "display_rank": 1,
+      "work_id": "philo-de-opificio",
+      "carrier_work_id": null,
+      "edition_id": "first1k-koine-prose",
+      "locators": [
+        {
+          "normalized_key": "134",
+          "display": "Philo, On the Creation 134",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "134"
+            }
+          ],
+          "source_id": "first1k-koine-prose",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Philo, On the Creation 134",
+      "verification": "primary_verified",
+      "provenance": "First1KGreek commit ed91552c5253",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The earthly human is mortal; the human according to the image is incorruptible.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-84-philo-opif-134",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Conceptual background for images before you, which do not die. Not a saying of Jesus. Read in the pinned Greek text. Not close verbal evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.84",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 84",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

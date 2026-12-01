@@ -1,0 +1,85 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.37",
+  "saying": 37,
+  "kind": "logion",
+  "title": "Undress without shame",
+  "summary": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-37-egyptians-clement",
+      "display_rank": 0,
+      "work_id": "gospel-of-the-egyptians",
+      "carrier_work_id": "clement-stromateis",
+      "edition_id": "clement-stromateis-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "3.13.92.2-93.1",
+          "display": "Stromateis 3.13.92.2-93.1",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "3"
+            },
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "section",
+              "value": "92.2-93.1"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of the Egyptians in Clement, Stromateis 3.13.92.2-93.1",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "confidence": "disputed",
+      "confidence_reason": "Clement quotes the lost gospel. The carrier passage is one witness, not a second independent work.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.egyptians-garment",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "wording_difference": "The trampling of the garment of shame is the shared clause. Direction of dependence is not claimed.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.37",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 37",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.42",
+  "saying": 42,
+  "kind": "logion",
+  "title": "Become passers-by",
+  "summary": "The saying is the short command to become passers-by.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "No early Christian quotation was located. Philo and the Dialogue of the Savior are weaker links. Epitaphs and the bridge saying are not early attestations."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-042-acts-of-john-76",
+      "summary": "Acts of John 76 was named in review as a possible passer-by line.",
+      "reason_excluded": "It was not imported. No distinctive match was checked."
+    },
+    {
+      "note_id": "note.thomas-042-epitaphs",
+      "summary": "Greek and Latin epitaph formulas (Sellew). Generic epitaphs say that the dead are passers-by. They are not a locatable early Christian attestation of this command.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Generic epitaphs say that the dead are passers-by. They are not a locatable early Christian attestation of this command."
+    },
+    {
+      "note_id": "note.thomas-042-bridge",
+      "summary": "Petrus Alphonsi, Disciplina clericalis 28. The world is a bridge; cross it and do not build on it. Twelfth-century Latin, with a 1601 Fatehpur Sikri inscription. Not an early Christian attestation.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. The world is a bridge; cross it and do not build on it. Twelfth-century Latin, with a 1601 Fatehpur Sikri inscription. Not an early Christian attestation."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-042-philo-deus-159",
+      "display_rank": 0,
+      "work_id": "philo-quod-deus",
+      "carrier_work_id": null,
+      "edition_id": "first1k-koine-prose",
+      "locators": [
+        {
+          "display": "Philo, Quod Deus sit immutabilis 159",
+          "normalized_key": "159",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "159"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Philo, Quod Deus sit immutabilis 159",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "First1KGreek commit ed91552c5253",
+      "discovery_source": "First1KGreek, commit ed91552c",
+      "discovery_locator": "First1K tlg0018.tlg008, section 159",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Those who judge it right to pass by earthly things. Read in First1K tlg0018.tlg008 section 159. A weaker link, not a quotation of the command.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-042-philo-deus-159",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.42",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Those who judge it right to pass by earthly things. Read in First1K tlg0018.tlg008 section 159. A weaker link, not a quotation of the command.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-042-dial-sav-120",
+      "display_rank": 1,
+      "work_id": "dialogue-of-the-savior",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Dialogue of the Savior 120.25-121.1",
+          "normalized_key": "120.25-121.1",
+          "divisions": [
+            {
+              "name": "locator",
+              "value": "120.25-121.1"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Dialogue of the Savior 120.25-121.1",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Dialogue of the Savior 120.25-121.1",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "A passing-by line. Weaker link. Not rechecked against the Coptic.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-042-dial-sav-120",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.42",
+          "coptic_span_ids": [],
+          "witness_unit_id": null,
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A passing-by line. Weaker link. Not rechecked against the Coptic.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-042-dial-sav-124",
+      "display_rank": 2,
+      "work_id": "dialogue-of-the-savior",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Dialogue of the Savior 124.3",
+          "normalized_key": "124.3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "124"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Dialogue of the Savior 124.3",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Dialogue of the Savior 124.3",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "A second passing-by line, separate from 120.25-121.1.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-042-dial-sav-124",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.42",
+          "coptic_span_ids": [],
+          "witness_unit_id": "dialogue-of-the-savior.124.3",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A second passing-by line, separate from 120.25-121.1.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

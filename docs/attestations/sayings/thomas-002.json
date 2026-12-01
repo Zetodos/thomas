@@ -1,0 +1,461 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.2",
+  "saying": 2,
+  "kind": "logion",
+  "title": "Seek and you will find",
+  "summary": "The one who seeks finds, and the chain continues through trouble, astonishment, and reign.",
+  "dewey_miller_section": "414",
+  "internal_doublets": [
+    "thomas.92",
+    "thomas.94"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t2-older-seek",
+      "summary": "Deuteronomy 4:29, Proverbs 8:17, and Jeremiah 29:13 already say seek and you will find.",
+      "reason_excluded": "The idiom is older than Thomas and the synoptics. It is not this saying’s ladder."
+    },
+    {
+      "note_id": "note.t2-2clement-rest",
+      "summary": "2 Clement 5.5, in the pinned text, says the promise of Christ is great and there is rest in the coming kingdom.",
+      "reason_excluded": "No seek/find sequence."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t2-matthew-7-7",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "7.7-8",
+          "display": "7:7–8",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            },
+            {
+              "name": "verse_to",
+              "value": "8"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.7.7",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 7:7–8",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Seek and you will find is shared. Matthew also has ask/receive and knock/open, which this saying does not. The verses were read in the pinned Greek.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t2-matthew-7-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Seek/find is shared. Ask/receive and knock/open are not in this saying.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.2",
+          "witness_unit_id": "matthew.7.7",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §414",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t2-luke-11-9",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "11.9-10",
+          "display": "11:9–10",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "9"
+            },
+            {
+              "name": "verse_to",
+              "value": "10"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.11.9",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 11:9–10",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The same seek/find saying as Matthew 7:7–8, again with ask and knock. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t2-luke-11-9",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Seek/find is shared. Ask/receive and knock/open are not in this saying.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.2",
+          "witness_unit_id": "luke.11.9",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §414",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t2-gospel-of-the-hebrews",
+      "display_rank": 2,
+      "work_id": "gospel-of-the-hebrews",
+      "carrier_work_id": "clement-stromateis",
+      "edition_id": "clement-staehlin-gcs",
+      "locators": [
+        {
+          "normalized_key": "2.9.45.5",
+          "display": "Stromateis 2.9.45.5",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "2"
+            },
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "section",
+              "value": "45.5"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        },
+        {
+          "normalized_key": "5.14.96.3",
+          "display": "Stromateis 5.14.96.3",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "5"
+            },
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "section",
+              "value": "96.3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of the Hebrews, in Clement of Alexandria, Stromateis 2.9.45.5 and 5.14.96.3",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "One citation is expressly from the Gospel according to the Hebrews. The chain runs through seeking, finding, astonishment, ruling, and rest. The Coptic has a troubled step these citations lack. Clement’s Greek was not re-read.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t2-gospel-of-the-hebrews",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The seek/find/astonishment/rule/rest chain is shared. The Coptic troubled step is not in these citations.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.2",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 2",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Clement cites Plato, Theaetetus 155d, just before the Hebrews quotation, as a contrast, not as a witness to this saying."
+    },
+    {
+      "xref_id": "xref.t2-eusebius-2-13-7",
+      "display_rank": 3,
+      "work_id": "eusebius-historia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "2.13.7",
+          "display": "Historia ecclesiastica 2.13.7",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "2"
+            },
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "section",
+              "value": "7"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Eusebius, Historia ecclesiastica 2.13.7",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "A written saying used, in his report, by Simon and Helen: onlookers will be astounded. No seek/find ladder. Gathercole calls it more distant.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t2-eusebius-2-13-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Astonishment is reported without the seek/find ladder.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.2",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 2",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t2-thomas-contender",
+      "display_rank": 4,
+      "work_id": "book-of-thomas-the-contender",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "140.41-141.2",
+          "display": "140.41–141.2",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "140"
+            },
+            {
+              "name": "line",
+              "value": "41"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Book of Thomas the Contender 140.41–141.2",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Seeking, finding, and resting. Gathercole allows another carrier of this widely circulated saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t2-thomas-contender",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Seeking, finding, and rest appear. The full ladder is not claimed.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.2",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 2",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t2-acts-of-thomas-136",
+      "display_rank": 5,
+      "work_id": "acts-of-thomas",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "136",
+          "display": "Acts of Thomas 136",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "136"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Acts of Thomas 136",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Those who rest and, having rested, reign. Gathercole compares this with a reconstructed Greek order of saying 2, reversed.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t2-acts-of-thomas-136",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Rest then reign. The seek/find steps are not in this report, and the order is reversed.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.2",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 2",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

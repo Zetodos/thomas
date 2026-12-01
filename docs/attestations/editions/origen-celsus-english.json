@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "origen-celsus-english",
+  "title": "Origen, Against Celsus, public English",
+  "work_ids": [
+    "origen-against-celsus"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "english",
+  "text_form": "translation",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Public English of Against Celsus 8.15-16 (New Advent). The Greek GCS text was not re-read.",
+  "url": "",
+  "notes": "The English was read. It is not a Greek edition, so the row is not P."
+}

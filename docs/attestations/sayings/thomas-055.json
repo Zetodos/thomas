@@ -1,0 +1,487 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.55",
+  "saying": 55,
+  "kind": "logion",
+  "title": "Hate family, and take up the cross",
+  "summary": "Whoever does not hate father and mother, brothers and sisters, and take up the cross, cannot be Jesus' disciple.",
+  "dewey_miller_section": "455",
+  "internal_doublets": [
+    "thomas.101"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Luke 14:26-27 and Matthew 10:37-38 are the discipleship saying. Matthew 16:24 and Luke 9:23 are the cross sentences. The next verses, about saving one's life, were not added. The passion notices are narration of Simon or Jesus carrying a cross, not the discipleship command. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-055-save-life",
+      "summary": "Matthew 16:25 and Luke 9:24 say whoever wants to save his life will lose it.",
+      "reason_excluded": "Those are the next verses. They were not added as parallels of the cross sentence."
+    },
+    {
+      "note_id": "note.thomas-055-mark-15-21",
+      "summary": "Mark 15:21. Simon of Cyrene carries Jesus' cross. Passion narration, not the discipleship saying.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Simon of Cyrene carries Jesus' cross. Passion narration, not the discipleship saying."
+    },
+    {
+      "note_id": "note.thomas-055-matt-27-32",
+      "summary": "Matthew 27:32. Simon of Cyrene carries the cross. Passion narration.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Simon of Cyrene carries the cross. Passion narration."
+    },
+    {
+      "note_id": "note.thomas-055-luke-23-26",
+      "summary": "Luke 23:26. Simon of Cyrene carries the cross. Passion narration.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Simon of Cyrene carries the cross. Passion narration."
+    },
+    {
+      "note_id": "note.thomas-055-john-19-17",
+      "summary": "John 19:17. Jesus carries his own cross. Passion narration, not the discipleship saying.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Jesus carries his own cross. Passion narration, not the discipleship saying."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-055-luke-14-26",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 14:26",
+          "normalized_key": "14.26",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.26"
+        }
+      ],
+      "display_citation": "Luke 14:26",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 14:26",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Whoever does not hate father, mother, wife, children, brothers, and sisters cannot be my disciple.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-055-luke-14-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.55",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.14.26",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Whoever does not hate father, mother, wife, children, brothers, and sisters cannot be my disciple.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-055-luke-14-27",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 14:27",
+          "normalized_key": "14.27",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse",
+              "value": "27"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.27"
+        }
+      ],
+      "display_citation": "Luke 14:27",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 14:27",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Whoever does not carry the cross and follow cannot be my disciple.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-055-luke-14-27",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.55",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.14.27",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Whoever does not carry the cross and follow cannot be my disciple.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-055-matt-10-37",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 10:37",
+          "normalized_key": "10.37",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "37"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.10.37"
+        }
+      ],
+      "display_citation": "Matthew 10:37",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 10:37",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Whoever loves father or mother, son or daughter, more than me is not worthy of me. Matthew says loves more, not hate.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-055-matt-10-37",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.55",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.10.37",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Whoever loves father or mother, son or daughter, more than me is not worthy of me. Matthew says loves more, not hate.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-055-matt-10-38",
+      "display_rank": 3,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 10:38",
+          "normalized_key": "10.38",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "38"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.10.38"
+        }
+      ],
+      "display_citation": "Matthew 10:38",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 10:38",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Whoever does not take the cross and follow is not worthy of me.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-055-matt-10-38",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.55",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.10.38",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Whoever does not take the cross and follow is not worthy of me.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-055-mark-8-34",
+      "display_rank": 4,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Mark 8:34",
+          "normalized_key": "8.34",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "34"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.8.34"
+        }
+      ],
+      "display_citation": "Mark 8:34",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Mark 8:34",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Let him deny himself, take up his cross, and follow me.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-055-mark-8-34",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.55",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mark.8.34",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Let him deny himself, take up his cross, and follow me.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-055-matt-16-24",
+      "display_rank": 5,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 16:24",
+          "normalized_key": "16.24",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "24"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.16.24"
+        }
+      ],
+      "display_citation": "Matthew 16:24",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 16:24",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Let him deny himself, take up his cross, and follow me. This is the cross sentence. Verse 25 was not added.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-055-matt-16-24",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.55",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.16.24",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Let him deny himself, take up his cross, and follow me. This is the cross sentence. Verse 25 was not added.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-055-luke-9-23",
+      "display_rank": 6,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 9:23",
+          "normalized_key": "9.23",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "23"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.9.23"
+        }
+      ],
+      "display_citation": "Luke 9:23",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 9:23",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Let him deny himself, take up his cross daily, and follow me. Verse 24 was not added.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-055-luke-9-23",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.55",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.9.23",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Let him deny himself, take up his cross daily, and follow me. Verse 24 was not added.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

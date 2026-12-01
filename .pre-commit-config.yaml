@@ -60,3 +60,10 @@ repos:
         language: system
         types_or: [python, pyi]
         files: ^(python|tests)/
+
+      - id: attestation-sayings
+        name: attestation catalog
+        entry: uv run python scripts/check_attestation_sayings.py
+        language: system
+        pass_filenames: false
+        files: ^docs/attestations/

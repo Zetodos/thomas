@@ -1,0 +1,300 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.65",
+  "saying": 65,
+  "kind": "logion",
+  "title": "The tenants",
+  "summary": "A vineyard is leased. The tenants beat the servants and kill the son. The owner's first word is damaged and is not restored here.",
+  "dewey_miller_section": "461",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt",
+      "swete-lxx"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Clear shared parable in Mark, Matthew, and Luke. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament and Septuagint passages were read in MorphGNT/SBLGNT commit aaed91e57c8e and Swete commit 26bad3eb42bb."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-65-mark-12-1",
+      "display_rank": 0,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.1-12",
+          "display": "Mark 12:1-12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse_from",
+              "value": "1"
+            },
+            {
+              "name": "verse_to",
+              "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 12:1-12",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "whole",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared tenants parable.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-65-mark-12-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas is shorter: no hedge, winepress, or tower, no beloved son, and no stone psalm inside the parable. The owner's first word in Thomas is damaged and is not restored here.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.65",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 65",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-65-matt-21-33",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "21.33-46",
+          "display": "Matthew 21:33-46",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "21"
+            },
+            {
+              "name": "verse_from",
+              "value": "33"
+            },
+            {
+              "name": "verse_to",
+              "value": "46"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 21:33-46",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "whole",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared tenants parable.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-65-matt-21-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Same core. The stone citation inside Matthew is saying 66, not a second row of this parable.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.65",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 65",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-65-luke-20-9",
+      "display_rank": 2,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "20.9-19",
+          "display": "Luke 20:9-19",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "20"
+            },
+            {
+              "name": "verse_from",
+              "value": "9"
+            },
+            {
+              "name": "verse_to",
+              "value": "19"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 20:9-19",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "whole",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared tenants parable. Luke 20:13's perhaps is the closest wording to Thomas's perhaps.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-65-luke-20-9",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Gathercole treats that perhaps as a Lukan contact. The stone line inside this range is saying 66.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.65",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 65",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-65-isaiah-5-1",
+      "display_rank": 3,
+      "work_id": "isaiah",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "5.1-7",
+          "display": "Isaiah 5:1-7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse_from",
+              "value": "1"
+            },
+            {
+              "name": "verse_to",
+              "value": "7"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Isaiah 5:1-7",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The planted vineyard that fails is background of the synoptic telling.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-65-isaiah-5-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not a second copy of Thomas's parable.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.65",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 65",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

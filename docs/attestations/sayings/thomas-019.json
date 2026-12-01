@@ -1,0 +1,359 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.19",
+  "saying": 19,
+  "kind": "logion",
+  "title": "Blessed is the one who was before he came to be",
+  "summary": "Blessed is the one who came to be before coming to be. Stones will serve those who listen. Five trees in paradise do not change.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Gospel of Truth 27.30–28.4 was not re-read."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t19-gospel-of-truth",
+      "summary": "Gospel of Truth 27.30–28.4 is called a looser parallel of the same beatitude.",
+      "reason_excluded": "Not re-read, and not close enough to enter as a reference."
+    },
+    {
+      "note_id": "note.t19-stones",
+      "summary": "Matthew 3:9 / Luke 3:8, Luke 19:40, and Matthew 4:3 / Luke 4:3 use stones as children, as criers, or as bread.",
+      "reason_excluded": "None says the stones will minister to disciples who listen."
+    },
+    {
+      "note_id": "note.t19-other-fives",
+      "summary": "Other five-tree passages in the Kephalaia and in Theodore bar Konai, and Philo, De plantatione 36, were noted by Gathercole.",
+      "reason_excluded": "The number is used for a different myth, or the trees are not numbered five. Philo is outside the First1K pin used for these sayings."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t19-irenaeus-demonstration-44",
+      "display_rank": 0,
+      "work_id": "irenaeus-demonstration",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "44",
+          "display": "Demonstration 44",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "44"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Irenaeus, Demonstration 44",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "A beatitude, “blessed is the one who was, before he became human,” attributed to Jeremiah. Gathercole does not treat influence from Thomas as proven. The passage was not re-read.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t19-irenaeus-demonstration-44",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "A before-becoming beatitude, ascribed to Jeremiah. Influence from Thomas is not treated as proven.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.19",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 19",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t19-lactantius-4-8-1",
+      "display_rank": 1,
+      "work_id": "lactantius-institutes",
+      "carrier_work_id": null,
+      "edition_id": "lactantius-brandt-csel1890",
+      "locators": [
+        {
+          "normalized_key": "4.8.1",
+          "display": "Divine Institutes 4.8.1",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "4"
+            },
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "section",
+              "value": "1"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Lactantius, Divine Institutes 4.8.1",
+      "verification": "primary_verified",
+      "provenance": "Latin of Brandt and Laubmann, CSEL (Vienna: Gerold, 1890), read from la.wikisource.org in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Lactantius attributes to Jeremiah both “before I formed you in the womb” and “blessed is the one who was, before he was born,” and says the second happened to no one except Christ. Not a Thomas citation. Thomas applies the beatitude to the disciple and does not name Jeremiah.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t19-lactantius-4-8-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "One beatitude, ascribed to Jeremiah and applied to Christ alone. Thomas uses it of the disciple and does not name Jeremiah.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.19",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Brandt and Laubmann, CSEL 1890",
+      "discovery_locator": "Divine Institutes 4.8.1",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t19-philip-64",
+      "display_rank": 2,
+      "work_id": "gospel-of-philip",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "64.9-12",
+          "display": "64.9–12",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "64"
+            },
+            {
+              "name": "line",
+              "value": "9-12"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Philip 64.9–12",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "“The Lord said, blessed is the one who is, before he came into being.” Gathercole calls a literary relationship probable if Philip is later than Thomas. The Coptic was not collated.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t19-philip-64",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The beatitude is reported as the Lord’s. The stones and the five trees are not part of this citation.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.19",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 19",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t19-psalm-book-161",
+      "display_rank": 3,
+      "work_id": "manichaean-psalm-book",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "161.17-29",
+          "display": "161.17–29",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "161"
+            },
+            {
+              "name": "line",
+              "value": "17-29"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Manichaean Psalm-Book 161.17–29",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "A damaged line, trees in paradise, in a context of fives. Gathercole treats it as a quotation. The numeral itself is not on the line. Not re-read.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t19-psalm-book-161",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Trees in paradise are reported. The numeral five is not on the line, and the text is damaged.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.19",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 19",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t19-2-jeu-50",
+      "display_rank": 4,
+      "work_id": "books-of-jeu",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "50",
+          "display": "2 Jeu 50",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "50"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Jeu 50",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "“Five trees of the Treasury of the Light, which are the unmoved trees.” Gathercole calls this one of the clearer Bruce Codex contacts. The passage was not re-read.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t19-2-jeu-50",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Five unmoved trees are reported. The beatitude and the stones are not part of this contact.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.19",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 19",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

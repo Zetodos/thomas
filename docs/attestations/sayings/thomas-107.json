@@ -1,0 +1,324 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.107",
+  "saying": 107,
+  "kind": "logion",
+  "title": "The largest sheep",
+  "summary": "The kingdom is like a shepherd who left ninety-nine sheep for the largest one and then said, I love you more than the ninety-nine.",
+  "dewey_miller_section": "491",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. The six Irenaeus passages are not separate attestations."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-107-irenaeus-cluster",
+      "summary": "Gathercole lists Against Heresies 1.8.4, 1.16.1, 1.23.2, 2.5.2, 2.24.6, and 3.23.1 for other lost-sheep readings.",
+      "reason_excluded": "They were not opened one by one, and he says saying 107 shows no trace of those myths. They are not six attestations."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-107-matthew-18-12",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "18.12",
+          "display": "18:12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.12",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "18.13",
+          "display": "18:13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "13"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.13",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "18.14",
+          "display": "18:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.14",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 18:12-14",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "A man leaves ninety-nine sheep to seek the one that wandered and rejoices over it more. Thomas makes the lost sheep the largest and has the shepherd speak love to it.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-107-matthew-18-12",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The hundred-sheep parable. Thomas has no little ones.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.107",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 107",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-107-matthew-18-12-18-12-14-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "18.12-14",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-107-luke-15-4",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "15.4",
+          "display": "15:4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.15.4",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "15.5",
+          "display": "15:5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.15.5",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "15.6",
+          "display": "15:6",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
+              "value": "6"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.15.6",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "15.7",
+          "display": "15:7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.15.7",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 15:4-7",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "A man leaves ninety-nine in the wilderness, finds the sheep, and heaven's joy over one repentant sinner is greater. Thomas has no repentance. Until he found it matches Luke's until he finds it.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-107-luke-15-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Luke's form of the parable. No neighbors and no sinner in Thomas.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.107",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 107",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-107-luke-15-4-15-4-7-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "15.4-7",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-107-gospel-of-truth",
+      "work_id": "gospel-of-truth",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "nhc-31.35-32.30",
+          "display": "Gospel of Truth 31,35-32,30",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "nhc-31.35-32.30"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Truth 31,35-32,30",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "unknown",
+      "confidence": "probable",
+      "confidence_reason": "The shepherd left the ninety-nine, searched for the one, and rejoiced. Ninety-nine is a left-hand number. The sheep is not called the largest, and there is no declaration of greater love.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-107-gospel-of-truth",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "unknown",
+          "wording_difference": "Checked against public transcriptions of NHC I,3, not a pinned edition. Coptic, so not P evidence. The Sabbath sheep in a pit in the same passage is Matthew 12:11, not saying 107.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.107",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "public transcriptions of Gospel of Truth, NHC I,3 31,35-32,30; not a pinned edition",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 2
+    }
+  ]
+}

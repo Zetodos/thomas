@@ -1,0 +1,486 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.62",
+  "saying": 62,
+  "kind": "logion",
+  "title": "Mysteries and the two hands",
+  "summary": "Mysteries told to those who are worthy, and the right hand not telling the left. Worthy stands in a damaged line.",
+  "dewey_miller_section": "458",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "The hand clause is Matthew 6:3-4. Clement and the Homilies carry an unnamed Jesus saying, not a quotation of Thomas. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-62-matt-6-3",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.3-4",
+          "display": "Matthew 6:3-4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse_from",
+              "value": "3"
+            },
+            {
+              "name": "verse_to",
+              "value": "4"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 6:3-4",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "The closest clause: one hand does not know what the other does.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-62-matt-6-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas has the hand clause without almsgiving or the Father.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.62",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 62",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-62-mark-4-11",
+      "display_rank": 1,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.11",
+          "display": "Mark 4:11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.4.11",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 4:11",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The mystery of the kingdom is given to the disciples.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-62-mark-4-11",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas says my mysteries. The word worthy is restored, so do not treat it as certain.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.62",
+          "witness_unit_id": "mark.4.11",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 62",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-62-matt-13-11",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "13.11",
+          "display": "Matthew 13:11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.13.11",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 13:11",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The mysteries of the kingdom are given to the disciples.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-62-matt-13-11",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not the hand clause. Worthy in Thomas is restored.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.62",
+          "witness_unit_id": "matthew.13.11",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 62",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-62-luke-8-10",
+      "display_rank": 3,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.10",
+          "display": "Luke 8:10",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "10"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.8.10",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 8:10",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The mysteries of the kingdom are given to the disciples.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-62-luke-8-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not the hand clause. Worthy in Thomas is restored.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.62",
+          "witness_unit_id": "luke.8.10",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 62",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-62-clement-5-10-64",
+      "display_rank": 4,
+      "work_id": "clement-stromateis",
+      "carrier_work_id": null,
+      "edition_id": "clement-staehlin-gcs",
+      "locators": [
+        {
+          "normalized_key": "5.10.64",
+          "display": "Clement, Stromateis 5.10.64",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "5"
+            },
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "section",
+              "value": "64"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement, Stromateis 5.10.64",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A Jesus saying in an unnamed gospel: the mystery is for him and the sons of his house. Not a quotation of Thomas.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-62-clement-5-10-64",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Greek Stromateis, reported from public agraphon lists. Not the hand clause. GCS Stahlin was not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.62",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 62",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas."
+    },
+    {
+      "xref_id": "xref.thomas-62-homilies-19-20",
+      "display_rank": 5,
+      "work_id": "pseudo-clementine-homilies",
+      "carrier_work_id": null,
+      "edition_id": "pseudo-clementine-homilies-gcs",
+      "locators": [
+        {
+          "normalized_key": "19.20",
+          "display": "Pseudo-Clementine Homilies 19.20",
+          "divisions": [
+            {
+              "name": "homily",
+              "value": "19"
+            },
+            {
+              "name": "section",
+              "value": "20"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pseudo-Clementine Homilies 19.20",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A second Greek carrier of the same unnamed saying. Not a quotation of Thomas.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-62-homilies-19-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "The Lord commanded that his mysteries be kept for him and the sons of his house. GCS Rehm was not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.62",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 62",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas."
+    },
+    {
+      "xref_id": "xref.thomas-62-origen-matthew-14-14",
+      "display_rank": 6,
+      "work_id": "origen-matthew-commentary",
+      "carrier_work_id": null,
+      "edition_id": "origen-matthew-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "14.14",
+          "display": "Origen, Commentary on Matthew 14.14",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "14"
+            },
+            {
+              "name": "section",
+              "value": "14"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Origen, Commentary on Matthew 14.14",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A loose contrast between handing mysteries to the unworthy and to the worthy. Not a quotation.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-62-origen-matthew-14-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Unsafe where Thomas's own line is restored.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.62",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 62",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

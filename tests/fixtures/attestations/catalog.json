@@ -1,0 +1,5 @@
+{
+  "schema_version": "2",
+  "state": "partial",
+  "notes": "Contract fixtures for tests only. Not the production catalog. The markdown catalogs are not migrated."
+}

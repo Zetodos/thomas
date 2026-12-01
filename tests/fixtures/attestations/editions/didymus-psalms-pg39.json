@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "didymus-psalms-pg39",
+  "title": "Didymus, On the Psalms, Patrologia Graeca 39",
+  "work_ids": [
+    "didymus-on-psalms"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "PG 39.1488 at Psalm 88:8",
+  "url": "",
+  "notes": ""
+}

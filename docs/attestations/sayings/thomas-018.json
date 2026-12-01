@@ -1,0 +1,34 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.18",
+  "saying": 18,
+  "kind": "logion",
+  "title": "The end is where the beginning is",
+  "summary": "The disciples ask about their end. Jesus says the end will be where the beginning is, and blessed is the one who stands at the beginning.",
+  "dewey_miller_section": null,
+  "internal_doublets": [
+    "thomas.49"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. No external reference was retained. The exclusions are in the research notes. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t18-philip",
+      "summary": "Gospel of Philip 68.22–24 says there was no death while Eve was still in Adam.",
+      "reason_excluded": "Gathercole sets this beside a deathless beginning. It does not say the end will be where the beginning is."
+    },
+    {
+      "note_id": "note.t18-taste-death",
+      "summary": "The “will not taste death” clause repeats the idiom of saying 1.",
+      "reason_excluded": "Recorded there. It is not a second external witness."
+    }
+  ],
+  "cross_references": []
+}

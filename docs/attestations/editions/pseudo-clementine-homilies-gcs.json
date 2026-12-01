@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "pseudo-clementine-homilies-gcs",
+  "title": "Pseudo-Clementine Homilies (GCS Rehm)",
+  "work_ids": [
+    "pseudo-clementine-homilies"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "GCS, Rehm, Homily 19.20. Not re-read.",
+  "url": "",
+  "notes": ""
+}

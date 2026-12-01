@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "origen-leviticus-latin",
+  "title": "Origen, Homilies on Leviticus, Latin",
+  "work_ids": [
+    "origen-leviticus-homilies"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "latin",
+  "text_form": "translation",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Hom. in Lev. 10.2 (GCS Baehrens / Sources Chretiennes). Not re-read.",
+  "url": "",
+  "notes": "Extant in Rufinus's Latin. Not a preserved Greek sentence."
+}

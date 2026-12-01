@@ -1,0 +1,313 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.63",
+  "saying": 63,
+  "kind": "logion",
+  "title": "The rich man",
+  "summary": "A rich man plans to fill his stores and dies that night.",
+  "dewey_miller_section": "459",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt",
+      "swete-lxx"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Clear shared parable: Luke 12:16-21. P.Oxy. 5575 recto line 1 is an uncertain death-verb candidate, not a Thomas manuscript. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament and Septuagint passages were read in MorphGNT/SBLGNT commit aaed91e57c8e and Swete commit 26bad3eb42bb."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-63-luke-12-16",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.16-21",
+          "display": "Luke 12:16-21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse_from",
+              "value": "16"
+            },
+            {
+              "name": "verse_to",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 12:16-21",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "whole",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared parable of a rich man who dies the night he plans his stores.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-63-luke-12-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Luke's man is a landowner whose land has already produced a surplus. Thomas's man is already rich. No fool, no speech to the soul, and no moral about being rich toward God. Verse 20 is inside this range.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.63",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 63",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-63-sirach-11-18",
+      "display_rank": 1,
+      "work_id": "sirach",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "11.18-19",
+          "display": "Sirach 11:18-19",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse_from",
+              "value": "18"
+            },
+            {
+              "name": "verse_to",
+              "value": "19"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Sirach 11:18-19",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "A person who plans to enjoy his goods does not know how much time is left.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-63-sirach-11-18",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Older than both. Gathercole judges Luke closer to Sirach than Thomas is.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.63",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 63",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-63-james-4-13",
+      "display_rank": 2,
+      "work_id": "james",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.13-14",
+          "display": "James 4:13-14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse_from",
+              "value": "13"
+            },
+            {
+              "name": "verse_to",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "James 4:13-14",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Planning for tomorrow is vain.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-63-james-4-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "No rich man and no night of death.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.63",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 63",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-63-poxy-5575-recto-1",
+      "display_rank": 3,
+      "work_id": "poxy-5575",
+      "carrier_work_id": null,
+      "edition_id": "poxy-5575-op87",
+      "locators": [
+        {
+          "normalized_key": "recto-1",
+          "display": "P.Oxy. LXXXVII 5575, recto line 1",
+          "divisions": [
+            {
+              "name": "side",
+              "value": "recto"
+            },
+            {
+              "name": "line",
+              "value": "1"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "P.Oxy. LXXXVII 5575, recto line 1",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "An uncertain death-verb candidate. Not a manuscript of Thomas, and not direct Greek Thomas.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.63",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": "",
+          "link_id": "link.thomas-63-poxy-5575-restoration",
+          "alignment": "mismatch",
+          "preservation": "restoration",
+          "wording_difference": "Letters before the verb are lost, and the start of the verb is in brackets. No subject is on the line. The rich man is Mattison's parenthesis, not the editors' text."
+        },
+        {
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.63",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": "",
+          "link_id": "link.thomas-63-poxy-5575-surviving",
+          "alignment": "match",
+          "preservation": "surviving_letters",
+          "wording_difference": "The readable ending is the letters of he died. The first letter of that ending is doubtful. This is not a manuscript of Thomas, and no phrase is approved."
+        }
+      ],
+      "discovery_source": "Gurry synopsis of The Oxyrhynchus Papyri 87",
+      "discovery_locator": "recto line 1; editors' transcription p. 9",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "The EES page was not re-read. Editors date the papyrus to the second century."
+    }
+  ]
+}

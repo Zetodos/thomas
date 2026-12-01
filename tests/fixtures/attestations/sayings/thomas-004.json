@@ -1,0 +1,85 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.4",
+  "saying": 4,
+  "kind": "logion",
+  "title": "The old man and the child",
+  "summary": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here.",
+  "dewey_miller_section": "416",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-4-hippolytus-5-7-20",
+      "display_rank": 0,
+      "work_id": "hippolytus-refutatio",
+      "carrier_work_id": null,
+      "edition_id": "hippolytus-refutatio-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "5.7.20-21",
+          "display": "Refutatio 5.7.20-21",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "5"
+            },
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "section",
+              "value": "20-21"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Hippolytus, Refutatio 5.7.20-21",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "confidence": "disputed",
+      "confidence_reason": "The passage names a gospel according to Thomas, but the wording diverges: seven years against seven days, and Hippolytus attributes the line to Hippocrates.",
+      "attribution": "explicit_thomas",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.hippolytus-5-7-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "wording_difference": "Named as Thomas, but the child counted in sevens and the scene do not match.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.4",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 4",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.12",
+  "saying": 12,
+  "kind": "logion",
+  "title": "James the just",
+  "summary": "Wherever you are, go to James the just, for whose sake heaven and earth came into being.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: 2 Baruch 14.18–19 and 15.7, Sifre Deuteronomy §47 on 11:21, b. Sanhedrin 98b, Aristides, Apology 1, and Proverbs 10:25 were not re-read."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t12-james-context",
+      "summary": "Matthew 16:18–19, Recognitions 1.43, Clement’s Hypotyposeis in Eusebius HE 2.1.2–4, Hegesippus in HE 2.23, the Gospel of the Hebrews in Jerome De viris illustribus 2, Galatians 1:19 and 2:9, Acts 15, and Josephus Antiquities 20.200.",
+      "reason_excluded": "Historical context for James or for a commission. None quotes this saying. Mark 9:31–34 is a different departure-and-rank scene."
+    },
+    {
+      "note_id": "note.t12-unread-creation",
+      "summary": "2 Baruch 14.18–19 and 15.7, Sifre Deuteronomy §47 on 11:21, b. Sanhedrin 98b, Aristides Apology 1, and Proverbs 10:25.",
+      "reason_excluded": "Gathercole cites them for creation for the righteous, an individual, or the world. None was re-read."
+    },
+    {
+      "note_id": "note.t12-quispel",
+      "summary": "Quispel’s proposal, reported by Gathercole, that an editor joined a Hebrews saying (12) to an Egyptians saying (13).",
+      "reason_excluded": "A source theory, not an extant reference."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t12-hermas-1-1-6",
+      "display_rank": 0,
+      "work_id": "shepherd-of-hermas",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "1.1.6",
+          "display": "Vision 1.1.6",
+          "divisions": [
+            {
+              "name": "vision",
+              "value": "1"
+            },
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "section",
+              "value": "6"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Shepherd of Hermas, Vision 1.1.6",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek says God created and increased what exists for the sake of the holy church. The clause shape is shared. The beneficiary is the church, not James, and James is not named.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t12-hermas-1-1-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "“For the sake of” plus creation is shared. The beneficiary is the church, not James.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.12",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Hermas Vision 1.1.6",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t12-diognetus-10-2",
+      "display_rank": 1,
+      "work_id": "diognetus",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "10.2",
+          "display": "10:2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "diognetus.10.2",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Epistle to Diognetus 10.2",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek says God made the world for the sake of human beings. The beneficiary is humanity, not James, and James is not named.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t12-diognetus-10-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "“For the sake of” plus creation is shared. The beneficiary is humanity, not James.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.12",
+          "witness_unit_id": "diognetus.10.2",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Diognetus 10.2",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

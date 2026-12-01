@@ -1,0 +1,562 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.95",
+  "saying": 95,
+  "kind": "logion",
+  "title": "Do not lend at interest",
+  "summary": "If you have money, do not lend it at interest. Give it to someone from whom you will not get it back. Restored words are not treated as extant.",
+  "dewey_miller_section": "482",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. The interest prohibition and the refusal of repayment are the extant point."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-95-interest-concordance",
+      "summary": "Interest bans and complaints in Exodus 22:25, Leviticus 25:35-37, Deuteronomy 23:19-20, Nehemiah 5:7 and 5:10, Psalm 15:5, and Ezekiel 18:8, 18:13, 18:17, and 22:12, plus Philo, On the Virtues 82-83.",
+      "reason_excluded": "Not the lending command, and not re-read. Greek Akhmim Apocalypse of Peter 31 and Ethiopic 10, which are not the Nag Hammadi Coptic text, punish usurers. They were not re-read and are not one locator."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-95-luke-6-34",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.34",
+          "display": "6:34",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "34"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.34",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "6.35",
+          "display": "6:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "35"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.35",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 6:34-35",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "If you lend only where you hope to receive, what credit is that. Lend, expecting nothing back. Thomas also bans interest.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-95-luke-6-34",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The closer lending sentence. Thomas adds an explicit interest ban. Parts of Thomas's second clause are restored and are not treated as extant.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.95",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 95",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-95-luke-6-34-6-34-35-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "6.34-35",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "Interest ban and refusal of repayment are the extant point. Restored words are not evidence.",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-95-luke-6-30",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.30",
+          "display": "6:30",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "30"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.30",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 6:30",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Give to everyone who asks, and do not demand back what someone takes. No interest.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-95-luke-6-30",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A give-and-do-not-reclaim line. Not the interest ban.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.95",
+          "witness_unit_id": "luke.6.30",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 95",
+      "passage_distinction": "do not demand it back, not the lend-expecting-nothing sentence",
+      "variants": [
+        {
+          "variant_id": "var.thomas-95-luke-6-30-6-30-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "6.30",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-95-matthew-5-42",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "5.42",
+          "display": "5:42",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "42"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.5.42",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 5:42",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Give to the one who asks, and do not turn away the one who wants to borrow. No interest, and no gift to someone who will not repay.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-95-matthew-5-42",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Dewey pairs this with saying 95. It is the ask/borrow line, not the interest ban.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.95",
+          "witness_unit_id": "matthew.5.42",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 95",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-95-matthew-5-42-5-42-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "5.42",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-95-didache-1-5",
+      "work_id": "didache",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "1.5",
+          "display": "Didache 1.5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Didache 1.5",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Give to everyone who asks, and do not demand it back. No interest clause.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.thomas-95-didache-1-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Giving without recovery. Not the interest prohibition.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.95",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 95",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-95-stromateis-2-18-84",
+      "work_id": "clement-stromateis",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "2.18.84.4",
+          "display": "Clement, Stromateis 2.18.84.4",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "2.18.84.4"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement, Stromateis 2.18.84.4",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole lists this with the Didache as giving without recovery.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-95-stromateis-2-18-84",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read. Not the interest ban.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.95",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 95, citing Stromateis 2.18.84.4; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 4
+    },
+    {
+      "xref_id": "xref.thomas-95-tertullian-marcion-4-17",
+      "work_id": "tertullian-against-marcion",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "4.17",
+          "display": "Tertullian, Against Marcion 4.17",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "4.17"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Tertullian, Against Marcion 4.17",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole lists this with the Didache as giving without recovery.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-95-tertullian-marcion-4-17",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Not re-read. A different book from Tertullian's baptism and prescription uses under saying 93.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.95",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 95, citing Adversus Marcionem 4.17; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 5
+    },
+    {
+      "xref_id": "xref.thomas-95-luke-14-12",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "14.12",
+          "display": "14:12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse",
+              "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.12",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "14.13",
+          "display": "14:13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse",
+              "value": "13"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.13",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "14.14",
+          "display": "14:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.14",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 14:12-14",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Do not invite guests who can invite you back. Invite people who cannot repay you. This is a banquet, not a loan, and it has no interest clause.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-95-luke-14-12",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The cannot-repay line is the specific overlap with giving to someone who will not give it back.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.95",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 95",
+      "passage_distinction": "banquet repayment, not the interest ban",
+      "variants": [
+        {
+          "variant_id": "var.thomas-95-luke-14-12-14-12-14-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "14.12-14",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 6
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.51",
+  "saying": 51,
+  "kind": "logion",
+  "title": "When will the repose of the dead come",
+  "summary": "The disciples ask when the repose of the dead will come, and Jesus says what they look for has already come and they do not know it.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The distinctive already-present answer is Luke 17:20-21 and, as a different claim, 2 Timothy 2:18. Generic end-time questions and generic new-world or rest lines stay off the displayed list. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-051-mark-13-4",
+      "summary": "Mark 13:4. When will these things be? A generic timing question, not the repose answer.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. When will these things be? A generic timing question, not the repose answer."
+    },
+    {
+      "note_id": "note.thomas-051-matt-24-3",
+      "summary": "Matthew 24:3. When will these things be? Generic timing question.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. When will these things be? Generic timing question."
+    },
+    {
+      "note_id": "note.thomas-051-luke-21-7",
+      "summary": "Luke 21:7. When will these things be? Generic timing question.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. When will these things be? Generic timing question."
+    },
+    {
+      "note_id": "note.thomas-051-acts-1-6",
+      "summary": "Acts 1:6. Will you at this time restore the kingdom? Generic timing question.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Will you at this time restore the kingdom? Generic timing question."
+    },
+    {
+      "note_id": "note.thomas-051-sir-38-23",
+      "summary": "Sirach 38:23. A funeral formula. Not the repose question.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A funeral formula. Not the repose question."
+    },
+    {
+      "note_id": "note.thomas-051-2pet-3-13",
+      "summary": "2 Peter 3:13. We wait for new heavens and a new earth. Generic future world.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. We wait for new heavens and a new earth. Generic future world."
+    },
+    {
+      "note_id": "note.thomas-051-rev-21-1",
+      "summary": "Revelation 21:1. A new heaven and a new earth. Generic future world.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A new heaven and a new earth. Generic future world."
+    },
+    {
+      "note_id": "note.thomas-051-matt-11-28",
+      "summary": "Matthew 11:28-29. I will give you rest. The shared word is rest, not the question about the dead.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. I will give you rest. The shared word is rest, not the question about the dead."
+    },
+    {
+      "note_id": "note.thomas-051-treatise-49",
+      "summary": "Treatise on the Resurrection 49.9-25. A resurrection discourse. Not rechecked, and not the repose question.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A resurrection discourse. Not rechecked, and not the repose question."
+    },
+    {
+      "note_id": "note.thomas-051-philip-56",
+      "summary": "Gospel of Philip 56.15-19. A resurrection line. Not the repose question.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A resurrection line. Not the repose question."
+    },
+    {
+      "note_id": "note.thomas-051-philip-73",
+      "summary": "Gospel of Philip 73.1-5. A second resurrection line, separate from 56.15-19.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A second resurrection line, separate from 56.15-19."
+    },
+    {
+      "note_id": "note.thomas-051-dial-sav-opening",
+      "summary": "Dialogue of the Savior, opening at NHC III 120. The dialogue opens with a rest or repose theme. Not rechecked, and not the same sentence as the elect lines in saying 49.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. The dialogue opens with a rest or repose theme. Not rechecked, and not the same sentence as the elect lines in saying 49."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-051-luke-17-20",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 17:20-21",
+          "normalized_key": "17.20-21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse_from",
+              "value": "20"
+            },
+            {
+              "name": "verse_to",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.17.20"
+        }
+      ],
+      "display_citation": "Luke 17:20-21",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 17:20-21",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The kingdom does not come with observation. It is among you or within you. The closest already-present answer.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-luke-17-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.17.20",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "The kingdom does not come with observation. It is among you or within you. The closest already-present answer.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-051-2tim-2-18",
+      "display_rank": 1,
+      "work_id": "2timothy",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "2 Timothy 2:18",
+          "normalized_key": "2.18",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "18"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "2timothy.2.18"
+        }
+      ],
+      "display_citation": "2 Timothy 2:18",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "2 Timothy 2:18",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "Some say the resurrection has already happened. A different claim from Thomas's repose, kept because both deny a future-only event.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-051-2tim-2-18",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.51",
+          "coptic_span_ids": [],
+          "witness_unit_id": "2timothy.2.18",
+          "witness_span_ids": [],
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Some say the resurrection has already happened. A different claim from Thomas's repose, kept because both deny a future-only event.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "macarius-berthold-gcs",
+  "title": "Berthold, Makarios/Symeon, GCS 1973",
+  "work_ids": [
+    "pseudo-macarius"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Berthold, GCS 1973, vol. 2, p. 43, homily 35.1.5",
+  "url": "",
+  "notes": ""
+}

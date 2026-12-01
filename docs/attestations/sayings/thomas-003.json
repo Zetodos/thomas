@@ -1,0 +1,448 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.3",
+  "saying": 3,
+  "kind": "logion",
+  "title": "The kingdom is inside and outside",
+  "summary": "The kingdom is not in the sky or the sea. It is inside you and outside you.",
+  "dewey_miller_section": "415",
+  "internal_doublets": [
+    "thomas.113"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "swete-lxx"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t3-look-here",
+      "summary": "Matthew 24:23 and Mark 13:21 warn against “look, here” and “look, there.”",
+      "reason_excluded": "They do not say where the kingdom is."
+    },
+    {
+      "note_id": "note.t3-self-knowledge",
+      "summary": "The Delphic “know yourself,” Testimony of Truth, Teaching of Silvanus, Clement’s Excerpta 78.2 and Stromateis 5.4.23.1, Sextus Sentences 398, Galatians 4:9, and 1 Corinthians 13:12 were checked.",
+      "reason_excluded": "Those are the common self-knowledge maxim or “known by God.” The surviving Greek of saying 3 has no “you will be known” limb."
+    },
+    {
+      "note_id": "note.t3-hippolytus-frame",
+      "summary": "Refutatio 5.7.20 frames a kingdom sought within a person and names a gospel according to Thomas.",
+      "reason_excluded": "The quotation itself is the child saying recorded under saying 4. It is not a second witness to saying 3."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t3-luke-17-20",
+      "display_rank": 0,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "17.20-21",
+          "display": "17:20–21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "20"
+            },
+            {
+              "name": "verse_to",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.17.20",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 17:20–21",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The kingdom is not located by “here” or “there.” Thomas adds the sky and sea parody and “inside you and outside you.” The verses were read in the pinned Greek.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t3-luke-17-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Rejected “here” and “there” are shared. Thomas adds the sky, the sea, and inside and outside.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.3",
+          "witness_unit_id": "luke.17.20",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §415",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t3-deuteronomy-30",
+      "display_rank": 1,
+      "work_id": "deuteronomy",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "30.11-14",
+          "display": "30:11–14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "30"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            },
+            {
+              "name": "verse_to",
+              "value": "14"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "deuteronomy.30.11",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Deuteronomy 30:11–14",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The word is not in heaven or beyond the sea. Gathercole takes Thomas to have combined this contrast with Luke 17:21. Read in Swete LXX.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t3-deuteronomy-30",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Rejected heaven and sea locations are shared. Thomas applies them to the kingdom and adds inside and outside. Read in Swete LXX.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.3",
+          "witness_unit_id": "deuteronomy.30.11",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "commentary on saying 3",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ". Read in Swete LXX."
+    },
+    {
+      "xref_id": "xref.t3-romans-10",
+      "display_rank": 2,
+      "work_id": "romans",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.6-8",
+          "display": "10:6–8",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "6"
+            },
+            {
+              "name": "verse_to",
+              "value": "8"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "romans.10.6",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Romans 10:6–8",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Paul uses the same rejected heaven and sea locations for the word. Read in MorphGNT aaed91e57c8e. Tertullian, Adversus Marcionem 4.35, later combines them with Luke 17:21.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t3-romans-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Rejected heaven and sea locations are shared. The subject is the word, not the kingdom inside and outside.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.3",
+          "witness_unit_id": "romans.10.6",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "commentary on saying 3",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t3-gospel-of-mary",
+      "display_rank": 3,
+      "work_id": "gospel-of-mary",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "8.15-19",
+          "display": "8.15–19",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "8"
+            },
+            {
+              "name": "line",
+              "value": "15-19"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Mary 8.15–19",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole notes another use of Luke 17:21, not a transcript of this saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t3-gospel-of-mary",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Another use of the kingdom-among-you saying. Not a transcript of Thomas 3.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.3",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 3",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t3-augustine-birds",
+      "display_rank": 4,
+      "work_id": "augustine-sermon-mount",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "2.5.17",
+          "display": "De sermone Domini in monte 2.5.17",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "2"
+            },
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "section",
+              "value": "17"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Augustine, De sermone Domini in monte 2.5.17",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "If God’s place is imagined in the upper heavens, birds would outrank people. Gathercole, following Quispel, treats this as likely unconscious Thomasine phrasing.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t3-augustine-birds",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Birds outranking people if God is in the sky. The kingdom saying is not quoted.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.3",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 3",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t3-psalm-book-160",
+      "display_rank": 5,
+      "work_id": "manichaean-psalm-book",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "160.20-21",
+          "display": "160.20–21",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "160"
+            },
+            {
+              "name": "line",
+              "value": "20-21"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Manichaean Psalm-Book 160.20–21",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Gathercole reports a close later form: the kingdom of heaven is inside us and outside us. The Coptic of the Psalm-Book was not collated.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t3-psalm-book-160",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Inside and outside are both reported. The sky and sea parody is not part of this report.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.3",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 3",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

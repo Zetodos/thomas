@@ -819,11 +819,13 @@ def test_agreement_critic_sahidic_dialect_fallback_and_phrase_repeat() -> None:
     # Genitive article after noun prefers inflecting the noun (`τοῦ στάμνου`) first
     gen_reps = critic.propose_repairs(["ἡ", "ἀκοή", "τοῦ", "στάμνος"])
     assert gen_reps and gen_reps[0] == ["ἡ", "ἀκοή", "τοῦ", "στάμνου"]
-    # `ὁ + -ων/-ῶν` must require an actual NSM participle parse (no blind GPM skip),
-    # and OOV-synthesized GPM guesses (`σιτεύων`) must not trigger `ὁ` -> `τῶν`.
+    # `ὁ + -ων/-ῶν` requires an actual NSM participle parse (no blind GPM skip):
+    # `σιτεύων` parses cleanly as `-εύων` NSM participle of `σιτεύω`, while
+    # non-verbal OOV-synthesized GPM guesses (`καβύλων`) must not rewrite `ὁ` -> `τῶν`.
     assert critic.detect_violations(["ὁ", "δεσμῶν"])
-    assert critic.detect_violations(["ὁ", "σιτεύων"])
-    assert ["τῶν", "σιτεύων"] not in critic.propose_repairs(["ὁ", "σιτεύων"])
+    assert not critic.detect_violations(["ὁ", "σιτεύων"])
+    assert critic.detect_violations(["ὁ", "καβύλων"])
+    assert ["τῶν", "καβύλων"] not in critic.propose_repairs(["ὁ", "καβύλων"])
     assert not critic.detect_violations(["ὁ", "σπείρων"])
     assert not critic.detect_violations(["ὁ", "πράσσων"])
     # Valid Greek has zero violations
@@ -890,6 +892,7 @@ def test_negation_events_cross_pos_gloss_hygiene_and_homograph_bans() -> None:
         count_greek_negations,
         extract_coptic_negation_events,
         find_unmatched_content_indices,
+        propose_polarity_repairs,
     )
     from zetodos_thomas.neural.corpus import serialize_coptic_morphemes
 
@@ -1039,3 +1042,106 @@ def test_negation_events_cross_pos_gloss_hygiene_and_homograph_bans() -> None:
     )
     assert [sq for sq, _ in csets_rep] == [0]
     assert find_unmatched_content_indices(csets_rep, ["εισερχομαι"]) == []
+
+    # Horner `ⲁⲛ` + `ⲙⲡⲉ` (ANEGPST) collapses to 1 negation event (`luke.6.46`).
+    ms_an_mpe = [
+        _m(0, "ⲉⲓⲣⲉ", "ⲉⲓⲣⲉ", "V"),
+        _m(1, "ⲁⲛ", "ⲁⲛ", "NEG"),
+        _m(2, "ⲙⲡⲉ", "ⲙⲡⲉ", "ANEGPST"),
+        _m(3, "ϫⲱ", "ϫⲱ", "V"),
+    ]
+    assert len(extract_coptic_negation_events(ms_an_mpe)) == 1
+
+    # Targeted polarity repair restores missing Greek negations cleanly without
+    # crossing existing negation boundaries or breaking postpositive/genitive syntax.
+    inf_pol = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={
+            "ὁ": [("ὁ", "RA:----NSM-", 0.0)],
+            "μισῶν": [("μισέω", "V-:-PAPNSM-", 0.0)],
+            "πατέρα": [("πατήρ", "N-:----ASM-", 0.0)],
+            "αὐτοῦ": [("αὐτός", "RP:----GSM-", 0.0)],
+            "οὐ": [("οὐ", "D-:--------", 0.0)],
+            "δύναται": [("δύναμαι", "V-:3SPI-M--", 0.0)],
+            "μαθητής": [("μαθητής", "N-:----NSM-", 0.0)],
+            "ἵνα": [("ἵνα", "C-:--------", 0.0)],
+            "ποιῶσιν": [("ποιέω", "V-:3PAS-A--", 0.0)],
+            "ἐκ": [("ἐκ", "P-:--------", 0.0)],
+            "ἀκανθῶν": [("ἄκανθα", "N-:----GPF-", 0.0)],
+            "οὔτε": [("οὔτε", "C-:--------", 0.0)],
+            "ἐκβάλλει": [("ἐκβάλλω", "V-:3PAI-A--", 0.0)],
+            "γάρ": [("γάρ", "C-:--------", 0.0)],
+            "ἐστίν": [("εἰμί", "V-:3PAI-A--", 0.0)],
+            "φέρει": [("φέρω", "V-:3PAI-A--", 0.0)],
+        },
+        known_lemmas={},
+    )
+    # 1. Articular participle (`ὁ μισῶν` -> `ὁ μή μισῶν`)
+    ms_55 = [
+        _m(0, "ⲡ", "ⲡ", "ART"),
+        _m(1, "ⲙⲉⲥⲧⲉ", "ⲙⲉⲥⲧⲉ", "V"),
+        _m(2, "ⲁⲛ", "ⲁⲛ", "NEG"),
+        _m(3, "ⲉⲓⲱⲧ", "ⲉⲓⲱⲧ", "N"),
+        _m(4, "ϣ", "ϣ", "V"),
+        _m(5, "ⲁⲛ", "ⲁⲛ", "NEG"),
+        _m(6, "ⲙⲁⲑⲏⲧⲏⲥ", "ⲙⲁⲑⲏⲧⲏⲥ", "N"),
+    ]
+    cands_55 = propose_polarity_repairs(
+        ["ὁ", "μισῶν", "πατέρα", "αὐτοῦ", "οὐ", "δύναται", "μαθητής"],
+        ms_55,
+        inf_pol,
+    )
+    assert [
+        "ὁ",
+        "μή",
+        "μισῶν",
+        "πατέρα",
+        "αὐτοῦ",
+        "οὐ",
+        "δύναται",
+        "μαθητής",
+    ] in cands_55
+    # 2. Final clause (`ἵνα ποιῶσιν` -> `ἵνα μή ποιῶσιν`)
+    ms_93 = [
+        _m(0, "ⲙⲡⲣ", "ⲙⲡⲣ", "NEG"),
+        _m(1, "ϯ", "ϯ", "V"),
+        _m(2, "ϩⲓⲛⲁ", "ϩⲓⲛⲁ", "CONJ"),
+        _m(3, "ⲛ", "ⲛ", "ANEGOPT"),
+        _m(4, "ⲁⲁ", "ⲉⲓⲣⲉ", "V"),
+    ]
+    cands_93 = propose_polarity_repairs(
+        ["μή", "δύναται", "ἵνα", "ποιῶσιν"], ms_93, inf_pol
+    )
+    assert ["μή", "δύναται", "ἵνα", "μή", "ποιῶσιν"] in cands_93
+    # 3. Monotonicity + postpositive guard: never negate `φέρει` across `οὔτε`/`οὐ γάρ`
+    ms_45 = [
+        _m(0, "ⲙⲉ", "ⲙⲉⲣⲉ", "ANEGAOR"),
+        _m(1, "ϣⲟⲛⲧⲉ", "ϣⲟⲛⲧⲉ", "N"),
+        _m(2, "ⲟⲩⲧⲉ", "ⲟⲩⲧⲉ", "CONJ"),
+        _m(3, "ⲙⲉ", "ⲙⲉⲣⲉ", "ANEGAOR"),
+        _m(4, "ⲕⲛⲧⲉ", "ⲕⲛⲧⲉ", "N"),
+        _m(5, "ⲥⲉⲣϭⲁⲙⲟⲩⲗ", "ⲥⲉⲣϭⲁⲙⲟⲩⲗ", "N"),
+        _m(6, "ⲙⲉ", "ⲙⲉⲣⲉ", "ANEGAOR"),
+        _m(7, "ⲕⲁⲣⲡⲟⲥ", "ⲕⲁⲣⲡⲟⲥ", "N"),
+        _m(8, "ⲉⲓⲛⲉ", "ⲉⲓⲛⲉ", "V"),
+    ]
+    cands_45 = propose_polarity_repairs(
+        ["ἐκ", "ἀκανθῶν", "οὔτε", "ἐκβάλλει", "οὐ", "γάρ", "ἐστίν", "φέρει"],
+        ms_45,
+        inf_pol,
+    )
+    assert cands_45
+    assert [
+        "οὐ",
+        "ἐκ",
+        "ἀκανθῶν",
+        "οὔτε",
+        "ἐκβάλλει",
+        "οὐ",
+        "γάρ",
+        "ἐστίν",
+        "φέρει",
+    ] in cands_45
+    assert all(c[-2:] == ["ἐστίν", "φέρει"] for c in cands_45)

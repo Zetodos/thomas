@@ -1,0 +1,379 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.101",
+  "saying": 101,
+  "kind": "logion",
+  "title": "Father, mother, and disciple",
+  "summary": "Whoever does not hate father and mother, as Jesus does, cannot be his disciple. The love clause and the true-mother clause are damaged and are not restored.",
+  "dewey_miller_section": "486",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. The true-mother clause, where it survives, is not in Matthew or Luke. The Gospel of the Hebrews does not restore the lacuna."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-101-luke-14-26",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "14.26",
+          "display": "14:26",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.26",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 14:26",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Whoever does not hate father, mother, and the rest of his household cannot be Jesus' disciple. Thomas's extant hate clause has father and mother and as I do.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-101-luke-14-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The hate/disciple frame. Wife, children, and siblings are not in Thomas's extant clause. The love clause and the mother clause are damaged and not restored here.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.101",
+          "witness_unit_id": "luke.14.26",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 101",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-101-luke-14-26-14-26-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "14.26",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "Damaged second and third clauses are not used as extant wording.",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-101-matthew-10-37",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.37",
+          "display": "10:37",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "37"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.10.37",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 10:37",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Whoever loves father or mother more than Jesus is not worthy of him. Matthew says love more, not hate.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-101-matthew-10-37",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The family-priority saying in its love form. Thomas's damaged second clause is about loving father and mother.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.101",
+          "witness_unit_id": "matthew.10.37",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 101",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-101-matthew-10-37-10-37-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "10.37",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-101-hebrews-mother",
+      "work_id": "gospel-of-the-hebrews",
+      "carrier_work_id": "origen-commentary-on-john",
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "origen-comm-john-2-12",
+          "display": "Gospel of the Hebrews in Origen, Commentary on John, book 2",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "origen-comm-john-2-12"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of the Hebrews in Origen, Commentary on John, book 2",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "If one accepts that gospel, the Savior says his mother, the Holy Spirit, took him by a hair to Mount Tabor.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-101-hebrews-mother",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "A maternal Spirit. It is not the damaged 'my true mother gave me life' clause and does not restore it. Origen's Greek was not re-read. Preuschen and the citation 2.12 place the paragraph in book 2; the Ante-Nicene Fathers translation puts it in book 2, chapter 6.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.101",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Origen, Commentary on John book 2 (Preuschen 2.12 / ANF book 2 chapter 6); Greek not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Numbering differs by edition. No Greek is printed.",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-101-john-6-63",
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.63",
+          "display": "6:63",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "63"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.6.63",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 6:63",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The Spirit gives life. This is not the family saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-101-john-6-63",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Gathercole notes the life-giving Spirit motif. It does not restore saying 101.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.101",
+          "witness_unit_id": "john.6.63",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 101",
+      "passage_distinction": "Spirit gives life, not the family saying",
+      "variants": [
+        {
+          "variant_id": "var.thomas-101-john-6-63-6-63-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "6.63",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-101-2corinthians-3-6",
+      "work_id": "2corinthians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "3.6",
+          "display": "3:6",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "6"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "2corinthians.3.6",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Corinthians 3:6",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The letter kills, and the Spirit gives life. Not the family saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-101-2corinthians-3-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "A second New Testament use of the life-giving Spirit. Checked separately from John 6:63.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.101",
+          "witness_unit_id": "2corinthians.3.6",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 101",
+      "passage_distinction": "Spirit gives life in 2 Corinthians, not John 6:63",
+      "variants": [
+        {
+          "variant_id": "var.thomas-101-2corinthians-3-6-3-6-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "3.6",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 4
+    }
+  ]
+}

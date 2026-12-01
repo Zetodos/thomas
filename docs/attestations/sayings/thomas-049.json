@@ -1,0 +1,154 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.49",
+  "saying": 49,
+  "kind": "logion",
+  "title": "The elect and the solitary",
+  "summary": "Blessed are the solitary and elect, for they will find the kingdom.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "The Dialogue of the Savior uses elect and solitary in the reverse order. Prepared-place and kingdom-from-the-foundation lines are not this beatitude."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-049-prepared-places",
+      "summary": "Mark 10:40, Matthew 20:23, and Matthew 25:34 speak of a prepared place or a kingdom from the foundation.",
+      "reason_excluded": "Those sentences are not the solitary-and-elect beatitude. They are not references."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-049-dial-sav-120-26",
+      "display_rank": 0,
+      "work_id": "dialogue-of-the-savior",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Dialogue of the Savior 120.26",
+          "normalized_key": "120.26",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "120"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Dialogue of the Savior 120.26",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Dialogue of the Savior 120.26",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Elect and solitary, in the reverse order from Thomas. Priority is unknown. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-049-dial-sav-120-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.49",
+          "coptic_span_ids": [],
+          "witness_unit_id": "dialogue-of-the-savior.120.26",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Elect and solitary, in the reverse order from Thomas. Priority is unknown. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-049-dial-sav-121",
+      "display_rank": 1,
+      "work_id": "dialogue-of-the-savior",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Dialogue of the Savior 121.18-20",
+          "normalized_key": "121.18-20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "121"
+            },
+            {
+              "name": "verse_from",
+              "value": "18"
+            },
+            {
+              "name": "verse_to",
+              "value": "20"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Dialogue of the Savior 121.18-20",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Dialogue of the Savior 121.18-20",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A second elect-and-solitary line, separate from 120.26.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-049-dial-sav-121",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.49",
+          "coptic_span_ids": [],
+          "witness_unit_id": "dialogue-of-the-savior.121.18",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A second elect-and-solitary line, separate from 120.26.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

@@ -306,12 +306,16 @@ def test_neuter_os_third_decl_contract_deponent_and_verb_paradigm_coverage() -> 
         == "φρέατι"
     )
     assert inf.analyze_surface("φρέατι")[0][0] == "φρέαρ"
-    # Exact known citation lemmas & regular -σω 1S verb parsing
+    # Exact known citation lemmas & regular -σω / -εύων / -άζων verb parsing
     assert inf.analyze_surface("σπείρω")[0][0] == "σπείρω"
     assert inf.analyze_surface("σπείρω")[0][1].pos == "V-"
     assert inf.analyze_surface("τρυγών")[0][0] == "τρυγών"
     assert inf.analyze_surface("τρυγών")[0][1].case == "N"
     assert inf.analyze_surface("θερίσω")[0][0] == "θερίζω"
+    sit_lem, sit_mf, _ = inf.analyze_surface("σιτεύων")[0]
+    assert sit_lem == "σιτεύω"
+    assert sit_mf.pos == "V-" and sit_mf.mood == "P" and sit_mf.case == "N"
+    assert sit_mf.number == "S" and sit_mf.gender == "M"
     # Contract -έομαι deponent verbs produce contracted Koine forms
     par_forms = inf.all_inflected_forms("παραιτέομαι", pos="V-", max_forms=64)
     assert "παραιτεῖται" in par_forms
