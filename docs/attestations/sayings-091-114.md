@@ -150,7 +150,7 @@ closer lending sentence, and the biblical ban on interest.
 | Matthew | 5:42 **checked** | partial | Give to the one who asks, and do not turn away the one who wants to borrow. No interest, and no gift to someone who will not repay. |
 | Didache | 1.5 **checked** | thematic | Give to everyone who asks, and do not demand it back. Gathercole cites this beside Clement, *Stromateis* 2.18.84.4, and Tertullian, *Against Marcion* 4.17, as early Christian forms of giving without recovery. The Didache has no interest clause. |
 | Exodus, Leviticus, Deuteronomy, and related passages | Exod 22:25; Lev 25:35–37; Deut 23:19–20; also Neh 5; Ps 15:5; Ezek 18 and 22, as listed by Gathercole | thematic | Bans or limits on taking interest. Gathercole notes Deuteronomy restricts the ban rather than applying it to every borrower. These books are not in the pinned New Testament, Apostolic Fathers, or First1K files, and were not re-read here. |
-| Apocalypse of Peter | Coptic 31 / Ethiopic 10, as cited by Gathercole | thematic | He reports an early vision of usurers in punishment. Not the lending command. |
+| Apocalypse of Peter | Greek (Akhmim) 31 / Ethiopic 10, as cited by Gathercole | thematic | He reports an early vision of usurers in punishment. The number 31 is the Greek Akhmim text, not the separate Coptic Apocalypse of Peter from Nag Hammadi. Not the lending command. |
 | Philo, *De virtutibus* | 82–83, following Aristotle, *Politics* 1258b, as cited by Gathercole | thematic | A philosophical claim that interest is unnatural because money breeds money. *De virtutibus* is not in the pinned First1K Philo set. |
 
 ## 96
@@ -510,10 +510,11 @@ saying out. There is no canonical scene of this dialogue.
 
 Gathercole takes Mary as the Magdalene, on the strength of the Peter/Mary
 scenes below, and he notes that the name is not spelled out. “Kingdom of
-heaven” here is unusual for Thomas, which otherwise says “kingdom of the
-Father.” He also notes the tension with saying 22, where male and female
-become one and the same, so that the male is not male nor the female female.
-That tension is inside Thomas.
+heaven” also appears in sayings 20 and 54. In the later stretch of the book
+(sayings 96–99 and 113) Thomas says “kingdom of the Father.” He also notes
+the tension with saying 22, where male and female become one and the same,
+so that the male is not male nor the female female. That tension is inside
+Thomas.
 
 | Witness | Reference | Closeness | How it relates |
 | --- | --- | --- | --- |
