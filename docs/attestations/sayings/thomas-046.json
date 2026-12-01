@@ -1,0 +1,416 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.46",
+  "saying": 46,
+  "kind": "logion",
+  "title": "From Adam to John the Baptist",
+  "summary": "From Adam to John the Baptist no one is greater than John. The one who becomes a child will know the kingdom.",
+  "dewey_miller_section": "450",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Matthew 11:11 and Luke 7:28 are the John saying. The child sentences are a second shared saying. From Adam and the eyes that break have no match. Two proposed repairs are not witnesses. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-046-from-adam",
+      "summary": "Thomas alone says from Adam until John.",
+      "reason_excluded": "No parallel begins the comparison with Adam."
+    },
+    {
+      "note_id": "note.thomas-046-eyes-break",
+      "summary": "Thomas says John's eyes will not break.",
+      "reason_excluded": "No parallel has that clause."
+    },
+    {
+      "note_id": "note.thomas-046-deut-28-65",
+      "summary": "Deuteronomy 28:65 has failing eyes in a curse.",
+      "reason_excluded": "A proposed repair of the eyes clause, not a witness to the saying."
+    },
+    {
+      "note_id": "note.thomas-046-lam-2-11",
+      "summary": "Lamentations 2:11 has eyes failing.",
+      "reason_excluded": "A proposed repair of the eyes clause, not a witness to the saying."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-046-matt-11-11",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 11:11",
+          "normalized_key": "11.11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.11.11"
+        }
+      ],
+      "display_citation": "Matthew 11:11",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 11:11",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Among those born of women none is greater than John. The least in the kingdom is greater than he.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-046-matt-11-11",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.46",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.11.11",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Among those born of women none is greater than John. The least in the kingdom is greater than he.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-046-luke-7-28",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 7:28",
+          "normalized_key": "7.28",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "28"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.7.28"
+        }
+      ],
+      "display_citation": "Luke 7:28",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 7:28",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Among those born of women none is greater than John. The least in the kingdom is greater than he.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-046-luke-7-28",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.46",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.7.28",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Among those born of women none is greater than John. The least in the kingdom is greater than he.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-046-matt-18-3",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 18:3",
+          "normalized_key": "18.3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.18.3"
+        }
+      ],
+      "display_citation": "Matthew 18:3",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 18:3",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Unless you turn and become like children, you will not enter the kingdom.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-046-matt-18-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.46",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.18.3",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Unless you turn and become like children, you will not enter the kingdom.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-046-mark-10-15",
+      "display_rank": 3,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Mark 10:15",
+          "normalized_key": "10.15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "15"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.10.15"
+        }
+      ],
+      "display_citation": "Mark 10:15",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Mark 10:15",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Whoever does not receive the kingdom like a child will not enter it.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-046-mark-10-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.46",
+          "coptic_span_ids": [],
+          "witness_unit_id": "mark.10.15",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Whoever does not receive the kingdom like a child will not enter it.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-046-luke-18-17",
+      "display_rank": 4,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 18:17",
+          "normalized_key": "18.17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "18"
+            },
+            {
+              "name": "verse",
+              "value": "17"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.18.17"
+        }
+      ],
+      "display_citation": "Luke 18:17",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 18:17",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Whoever does not receive the kingdom like a child will not enter it.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-046-luke-18-17",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.46",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.18.17",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Whoever does not receive the kingdom like a child will not enter it.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-046-macarius-28-6",
+      "display_rank": 5,
+      "work_id": "pseudo-macarius",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Pseudo-Macarius, Spiritual Homilies 28.6",
+          "normalized_key": "28.6",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "28"
+            },
+            {
+              "name": "verse",
+              "value": "6"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Pseudo-Macarius, Spiritual Homilies 28.6",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Pseudo-Macarius, Spiritual Homilies 28.6",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A later child-and-kingdom line. Uncertain, and the Greek was not rechecked.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-046-macarius-28-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.46",
+          "coptic_span_ids": [],
+          "witness_unit_id": "pseudo-macarius.28.6",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A later child-and-kingdom line. Uncertain, and the Greek was not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

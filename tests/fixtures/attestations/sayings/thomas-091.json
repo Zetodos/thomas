@@ -1,0 +1,101 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.91",
+  "saying": 91,
+  "kind": "logion",
+  "title": "Reading the sky",
+  "summary": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here.",
+  "dewey_miller_section": "478",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-91-matt-16-2",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.2b-3",
+          "display": "Matthew 16:2b-3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse_from",
+              "value": "2b"
+            },
+            {
+              "name": "verse_to",
+              "value": "3"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 16:2b-3",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "confidence": "disputed",
+      "confidence_reason": "SBLGNT brackets 16:2-3. Vaticanus B does not contain 16:2b-3. The parallel is not secure Greek evidence from Vaticanus.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.matt-16-2-weather",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "wording_difference": "Shared weather saying. Thomas has no request for a sign.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.91",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 91",
+      "variants": [
+        {
+          "variant_id": "var.matt-16-2-sblgnt-bracketed",
+          "edition_id": "morphgnt-sblgnt",
+          "normalized_key": "16.2b-3",
+          "status": "bracketed",
+          "note": "SBLGNT brackets Matthew 16:2-3 as textually uncertain."
+        },
+        {
+          "variant_id": "var.matt-16-2-vaticanus-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "16.2b-3",
+          "status": "absent",
+          "note": "Matthew 16:2b-3 is absent from Vaticanus B."
+        }
+      ],
+      "notes": ""
+    }
+  ]
+}

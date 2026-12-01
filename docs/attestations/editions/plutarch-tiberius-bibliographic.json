@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "plutarch-tiberius-bibliographic",
+  "title": "Plutarch, Tiberius Gracchus",
+  "work_ids": [
+    "plutarch-tiberius"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Plutarch, Tiberius Gracchus 9.4-5. Not re-read.",
+  "url": "",
+  "notes": ""
+}

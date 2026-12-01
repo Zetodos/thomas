@@ -282,6 +282,8 @@ _VERB_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
     ("ειν", ("ω",), "V-:--PAN--", False),
     ("σον", ("ω", "ζω", "δω", "τω"), "V-:2AAD-S--", False),
     ("σω", ("ω", "ζω", "δω", "τω"), "V-:1FAI-S--", False),
+    ("ευων", ("ευω",), "V-:-PAPNSM-", True),
+    ("αζων", ("αζω",), "V-:-PAPNSM-", True),
     ("ων", ("ω",), "V-:-PAPNSM-", False),
     ("ον", ("ω",), "V-:2PAD-S--", False),
     ("ει", ("εω",), "V-:3PAI-S--", False),

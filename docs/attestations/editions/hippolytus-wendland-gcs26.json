@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "hippolytus-wendland-gcs26",
+  "title": "Hippolytus, Refutatio, Wendland GCS 26",
+  "work_ids": [
+    "hippolytus-refutatio"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Paul Wendland, Hippolytus Werke III, GCS 26 (Leipzig: Hinrichs, 1916), cited from Gathercole 2014. Wendland was not opened separately.",
+  "url": "",
+  "notes": "Secondary report of Wendland. The title citation and the wording alignment are kept apart on the saying."
+}

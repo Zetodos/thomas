@@ -1,0 +1,494 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.69",
+  "saying": 69,
+  "kind": "logion",
+  "title": "Hearts and hunger",
+  "summary": "Two beatitudes: persecution in the heart, and hunger in order to fill someone else's belly.",
+  "dewey_miller_section": "464",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt",
+      "swete-lxx",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "The hunger clause is not the synoptic you shall be filled. Origen's Latin homily is an unnamed book, not a quotation of Thomas. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament and Septuagint passages were read in MorphGNT/SBLGNT commit aaed91e57c8e and Swete commit 26bad3eb42bb."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-69-matt-5-8",
+      "summary": "Matthew 5:8 was set aside after the verse was located.",
+      "reason_excluded": "The pure in heart. A topical neighbor, not this beatitude."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-69-matt-5-10",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "5.10-11",
+          "display": "Matthew 5:10-11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse_from",
+              "value": "10"
+            },
+            {
+              "name": "verse_to",
+              "value": "11"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 5:10-11",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Blessed are those persecuted for righteousness' sake.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-69-matt-5-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas says persecuted in their hearts and adds knowing the Father. This range is not split into a second row.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.69",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 69",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-69-clement-quis-dives-25",
+      "display_rank": 1,
+      "work_id": "clement-quis-dives",
+      "carrier_work_id": null,
+      "edition_id": "clement-quis-dives-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "25",
+          "display": "Clement, Who Is the Rich Man Who Is Saved? 25",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "25"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement, Who Is the Rich Man Who Is Saved? 25",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Clement distinguishes persecution by other people from a worse persecution by one's own soul.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-69-clement-quis-dives-25",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not a quotation. He does not bless that state or mention knowing the Father.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.69",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 69",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-69-matt-5-6",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "5.6",
+          "display": "Matthew 5:6",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "6"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.5.6",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 5:6",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The hungry are blessed because they will be filled.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-69-matt-5-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas's clause is a purpose: hunger so as to fill someone else's belly. Not the same sense.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.69",
+          "witness_unit_id": "matthew.5.6",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 69",
+      "passage_distinction": "The hunger beatitude, not 5:8 or 5:10-11.",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-69-luke-6-21",
+      "display_rank": 3,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.21",
+          "display": "Luke 6:21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.21",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 6:21",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Blessed are you who hunger now, for you will be filled.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-69-luke-6-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas does not say for you shall be filled.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.69",
+          "witness_unit_id": "luke.6.21",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 69",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-69-isaiah-58-6",
+      "display_rank": 4,
+      "work_id": "isaiah",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "58.6-7",
+          "display": "Isaiah 58:6-7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "58"
+            },
+            {
+              "name": "verse_from",
+              "value": "6"
+            },
+            {
+              "name": "verse_to",
+              "value": "7"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Isaiah 58:6-7",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Fasting that shares food with the hungry.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-69-isaiah-58-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Background. Not this beatitude.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.69",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 69",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-69-hermas-22-3-7",
+      "display_rank": 5,
+      "work_id": "shepherd-of-hermas",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "22.3.7",
+          "display": "Shepherd of Hermas, parable 22.3.7 (Similitude 5.3.7)",
+          "divisions": [
+            {
+              "name": "parable",
+              "value": "22"
+            },
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "section",
+              "value": "7"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Shepherd of Hermas, parable 22.3.7 (Similitude 5.3.7)",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "On a fast day, give the cost of the food not eaten to a person in need.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-69-hermas-22-3-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Practice, not a beatitude, and not attributed to Jesus. Read in the pinned Greek text.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.69",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 69",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-69-origen-leviticus-10-2",
+      "display_rank": 6,
+      "work_id": "origen-leviticus-homilies",
+      "carrier_work_id": null,
+      "edition_id": "origen-leviticus-latin",
+      "locators": [
+        {
+          "normalized_key": "10.2",
+          "display": "Origen, Homilies on Leviticus 10.2",
+          "divisions": [
+            {
+              "name": "homily",
+              "value": "10"
+            },
+            {
+              "name": "section",
+              "value": "2"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Origen, Homilies on Leviticus 10.2",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A Jesus saying in an unnamed book, extant only in Rufinus's Latin. Not a quotation of Thomas.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-69-origen-leviticus-10-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Blessed is the one who fasts in order to feed a poor person. Thomas says hunger in order to fill a belly. Not the same words. GCS was not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.69",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 69",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "The saying is carried in this extant book. It is not filed under a shared unnamed work, and it is not a quotation of Thomas."
+    }
+  ]
+}

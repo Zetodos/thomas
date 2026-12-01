@@ -1,0 +1,81 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.113",
+  "saying": 113,
+  "kind": "logion",
+  "title": "The kingdom is spread out",
+  "summary": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-113-macarius-35",
+      "display_rank": 0,
+      "work_id": "pseudo-macarius",
+      "carrier_work_id": null,
+      "edition_id": "macarius-berthold-gcs",
+      "locators": [
+        {
+          "normalized_key": "35.1.5",
+          "display": "homily 35.1.5",
+          "divisions": [
+            {
+              "name": "homily",
+              "value": "35"
+            },
+            {
+              "name": "section",
+              "value": "1.5"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pseudo-Macarius, homily 35.1.5 (Berthold, GCS 1973, 2:43)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "confidence": "probable",
+      "confidence_reason": "Gathercole reports a saying introduced as what the Lord said. The homily does not name Thomas. The GCS volume was not reopened.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.macarius-35-kingdom",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "wording_difference": "The homily says God where the Coptic saying says the Father, and look where the Coptic says see.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.113",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 113; Berthold, GCS 1973, 2:43",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

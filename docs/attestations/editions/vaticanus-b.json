@@ -1,0 +1,14 @@
+{
+  "schema_version": "2",
+  "edition_id": "vaticanus-b",
+  "title": "Codex Vaticanus B, GA 03, Tischendorf/Cozza transcription",
+  "work_ids": [],
+  "source_id": null,
+  "version": "GA 03",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Vaticanus B, Tischendorf 1867 corrected against Cozza and Vercelloni 1868. The firsthand text ends at Hebrews 9:14. The NTVMR TEI was not the file used.",
+  "url": "",
+  "notes": "Presence and absence only. Not a pinned manifest."
+}

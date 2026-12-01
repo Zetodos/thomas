@@ -1,0 +1,283 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.86",
+  "saying": 86,
+  "kind": "logion",
+  "title": "Nowhere to rest",
+  "summary": "Foxes have holes and birds have nests, but the son of man has nowhere to lay his head and rest. The opening is a restoration.",
+  "dewey_miller_section": "475",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Clear: Matthew 8:20 and Luke 9:58. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-86-matt-8-20",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.20",
+          "display": "Matthew 8:20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "20"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.8.20",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 8:20",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "whole",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Shared saying: foxes have holes, birds have nests, and the son of man has nowhere to lay his head.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-86-matt-8-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas has no volunteer. Thomas also has a rest clause. The opening of Thomas is damaged; foxes have holes is a restoration and is not printed here as preserved.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.86",
+          "witness_unit_id": "matthew.8.20",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 86",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-86-luke-9-58",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.58",
+          "display": "Luke 9:58",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "58"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.9.58",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 9:58",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "whole",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "The same saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-86-luke-9-58",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas has a rest clause after laying the head. The catalog does not decide whether son of man is a title.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.86",
+          "witness_unit_id": "luke.9.58",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 86",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-86-plutarch-9-4",
+      "display_rank": 2,
+      "work_id": "plutarch-tiberius",
+      "carrier_work_id": null,
+      "edition_id": "plutarch-tiberius-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "9.4-5",
+          "display": "Plutarch, Life of Tiberius Gracchus 9.4-5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "section",
+              "value": "4-5"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Plutarch, Life of Tiberius Gracchus 9.4-5",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Wild animals have a lair; the men who fight for Italy have no house.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-86-plutarch-9-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not a saying of Jesus. The people are soldiers, and there is no rest clause. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.86",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 86",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-86-macarius-6-4",
+      "display_rank": 3,
+      "work_id": "pseudo-macarius",
+      "carrier_work_id": null,
+      "edition_id": "macarius-berthold",
+      "locators": [
+        {
+          "normalized_key": "6.4",
+          "display": "Pseudo-Macarius, New Homilies 6.4",
+          "divisions": [
+            {
+              "name": "homily",
+              "value": "6"
+            },
+            {
+              "name": "section",
+              "value": "4"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pseudo-Macarius, New Homilies 6.4",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A late echo of the rest clause only, as Baker reports it.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-86-macarius-6-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Late fourth century. Not an independent early copy. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.86",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 86",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

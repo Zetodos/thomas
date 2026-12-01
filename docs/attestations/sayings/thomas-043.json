@@ -1,0 +1,491 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.43",
+  "saying": 43,
+  "kind": "logion",
+  "title": "Who are you, and grapes from thorns",
+  "summary": "The disciples ask who Jesus is. He asks who they say he is, and compares fruit with the tree.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "John 8:25 is the who-are-you question. The fruit sayings are the Synoptic tree-and-fruit lines. Diognetus 4.2 was read in the pinned text. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-043-matt-23-23",
+      "summary": "Matthew 23:23. You tithe herbs and neglect justice. A different charge about outward practice.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. You tithe herbs and neglect justice. A different charge about outward practice."
+    },
+    {
+      "note_id": "note.thomas-043-luke-11-42",
+      "summary": "Luke 11:42. You tithe herbs and neglect justice.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. You tithe herbs and neglect justice."
+    },
+    {
+      "note_id": "note.thomas-043-matt-11-17",
+      "summary": "Matthew 11:17. We piped and you did not dance. A different complaint, only thematically near the disciples' reply.",
+      "reason_excluded": "Not a displayed parallel of this saying. We piped and you did not dance. A different complaint, only thematically near the disciples' reply."
+    },
+    {
+      "note_id": "note.thomas-043-luke-7-32",
+      "summary": "Luke 7:32. The same piping complaint as Matthew 11:17.",
+      "reason_excluded": "Not a displayed parallel of this saying. The same piping complaint as Matthew 11:17."
+    },
+    {
+      "note_id": "note.thomas-043-diognetus-4-2",
+      "summary": "Diognetus 4.2. Outward religious practice is not the thing itself. Read in the pinned Open Apostolic Fathers text. A thematic link, not the fruit saying.",
+      "reason_excluded": "Not a displayed parallel of this saying. Outward religious practice is not the thing itself. Read in the pinned Open Apostolic Fathers text. A thematic link, not the fruit saying."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-043-john-8-25",
+      "display_rank": 0,
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "John 8:25",
+          "normalized_key": "8.25",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "25"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.8.25"
+        }
+      ],
+      "display_citation": "John 8:25",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "John 8:25",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "They ask Jesus who he is.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-043-john-8-25",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.43",
+          "coptic_span_ids": [],
+          "witness_unit_id": "john.8.25",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "They ask Jesus who he is.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-043-matt-7-16",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 7:16",
+          "normalized_key": "7.16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.7.16"
+        }
+      ],
+      "display_citation": "Matthew 7:16",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 7:16",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Grapes are not gathered from thorns, or figs from thistles.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-043-matt-7-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.43",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.7.16",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Grapes are not gathered from thorns, or figs from thistles.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-043-matt-7-17",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 7:17-20",
+          "normalized_key": "7.17-20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "7"
+            },
+            {
+              "name": "verse_from",
+              "value": "17"
+            },
+            {
+              "name": "verse_to",
+              "value": "20"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.7.17"
+        }
+      ],
+      "display_citation": "Matthew 7:17-20",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 7:17-20",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A good tree bears good fruit. The tree is known by its fruit.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-043-matt-7-17",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.43",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.7.17",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A good tree bears good fruit. The tree is known by its fruit.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-043-matt-12-33",
+      "display_rank": 3,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 12:33",
+          "normalized_key": "12.33",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "33"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.12.33"
+        }
+      ],
+      "display_citation": "Matthew 12:33",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 12:33",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Make the tree good and its fruit good. The tree is known by its fruit.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-043-matt-12-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.43",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.12.33",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Make the tree good and its fruit good. The tree is known by its fruit.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-043-luke-6-43",
+      "display_rank": 4,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 6:43",
+          "normalized_key": "6.43",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "43"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.43"
+        }
+      ],
+      "display_citation": "Luke 6:43",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 6:43",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "No good tree bears bad fruit, and no bad tree bears good fruit.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-043-luke-6-43",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.43",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.6.43",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "No good tree bears bad fruit, and no bad tree bears good fruit.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-043-luke-6-44",
+      "display_rank": 5,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 6:44",
+          "normalized_key": "6.44",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "44"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.44"
+        }
+      ],
+      "display_citation": "Luke 6:44",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 6:44",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Each tree is known by its fruit. Figs do not come from thorns.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-043-luke-6-44",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.43",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.6.44",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Each tree is known by its fruit. Figs do not come from thorns.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-043-philip-55",
+      "display_rank": 6,
+      "work_id": "gospel-of-philip",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Gospel of Philip 55.29-30",
+          "normalized_key": "55.29-30",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "55"
+            },
+            {
+              "name": "verse_from",
+              "value": "29"
+            },
+            {
+              "name": "verse_to",
+              "value": "30"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Gospel of Philip 55.29-30",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gospel of Philip 55.29-30",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A fruit or identity line. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-043-philip-55",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.43",
+          "coptic_span_ids": [],
+          "witness_unit_id": "gospel-of-philip.55.29",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A fruit or identity line. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

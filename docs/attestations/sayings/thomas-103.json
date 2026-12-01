@@ -1,0 +1,709 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.103",
+  "saying": 103,
+  "kind": "logion",
+  "title": "Where the brigands will enter",
+  "summary": "Blessed is the one who knows where the brigands will break in, so he can gather his kingdom and be ready.",
+  "dewey_miller_section": "488",
+  "internal_doublets": [
+    "thomas.21"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Saying 21 is the householder form inside Thomas and is not an external witness. Revelation is beyond extant B*."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-103-matthew-24-43",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "24.43",
+          "display": "24:43",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "verse",
+              "value": "43"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.24.43",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 24:43",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "If the householder had known in which watch the thief was coming, he would have stayed awake. Thomas blesses the one who knows where brigands will enter and adds his kingdom.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-matthew-24-43",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The same householder image. Thomas is a blessing, and the intruders are brigands.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": "matthew.24.43",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-matthew-24-43-24-43-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "24.43",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "Saying 21 inside Thomas is the nearer householder form and is not an external witness.",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-103-luke-12-39",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.39",
+          "display": "12:39",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "39"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.39",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 12:39",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "If the householder had known the hour, he would not have let his house be dug into. SBLGNT does not add he would have watched.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-luke-12-39",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Luke's householder sentence. The extra watching clause found in many manuscripts is not in this SBLGNT verse.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": "luke.12.39",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-luke-12-39-12-39-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "12.39",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "No variant edition was invented for the manuscripts that add watching.",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-103-luke-12-35",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.35",
+          "display": "12:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "35"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.35",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 12:35",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Let your loins be girded and your lamps burning, shortly before 12:39.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-luke-12-35",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Gathercole treats Thomas's gird or gather wording as possibly in contact with this context. The sentences are not the same.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": "luke.12.35",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "girded loins, not the thief verse",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-luke-12-35-12-35-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "12.35",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-103-matthew-24-44",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "24.44",
+          "display": "24:44",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "verse",
+              "value": "44"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.24.44",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 24:44",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Be ready: the Son of Man is coming at an hour you do not expect.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-matthew-24-44",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The next sentence after the householder. Thomas has no Son of Man and no hour.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": "matthew.24.44",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "readiness saying, not Matthew 24:43",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-matthew-24-44-24-44-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "24.44",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-103-luke-12-40",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.40",
+          "display": "12:40",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "40"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.40",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 12:40",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Be ready, because the Son of Man comes at an hour you do not expect.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-luke-12-40",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Luke's readiness sentence, checked separately from 12:39.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": "luke.12.40",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "readiness saying, not Luke 12:39",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-luke-12-40-12-40-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "12.40",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 4
+    },
+    {
+      "xref_id": "xref.thomas-103-1thessalonians-5-2",
+      "work_id": "1thessalonians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "5.2",
+          "display": "5:2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1thessalonians.5.2",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "5.4",
+          "display": "5:4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1thessalonians.5.4",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Thessalonians 5:2 and 5:4",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The day of the Lord comes like a thief. The readers are not in darkness, so that day will not catch them like a thief.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-1thessalonians-5-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The thief is the day, not brigands breaking into a house. Both verses were read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-1thessalonians-5-2-5-2-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "5.2",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        },
+        {
+          "variant_id": "var.thomas-103-1thessalonians-5-2-5-4-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "5.4",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 5
+    },
+    {
+      "xref_id": "xref.thomas-103-2peter-3-10",
+      "work_id": "2peter",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "3.10",
+          "display": "3:10",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "10"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "2peter.3.10",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Peter 3:10",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The day of the Lord will come like a thief, and the heavens will pass away with a roar.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-2peter-3-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The thief simile. The heavens clause is a separate reference under saying 111.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": "2peter.3.10",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "thief simile for saying 103; the heavens clause is not this link",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-2peter-3-10-3-10-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "3.10",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 6
+    },
+    {
+      "xref_id": "xref.thomas-103-revelation-3-3",
+      "work_id": "revelation",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "3.3",
+          "display": "3:3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "revelation.3.3",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Revelation 3:3",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "I will come like a thief, and you will not know at what hour.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-revelation-3-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "SBLGNT only. Revelation has no firsthand text in B*.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": "revelation.3.3",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-revelation-3-3-3-3-b-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "3.3",
+          "status": "absent",
+          "note": "No firsthand text in the Tischendorf/Cozza transcription. The parallel is from SBLGNT only and is beyond extant B*."
+        }
+      ],
+      "notes": "",
+      "display_rank": 7
+    },
+    {
+      "xref_id": "xref.thomas-103-revelation-16-15",
+      "work_id": "revelation",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.15",
+          "display": "16:15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "15"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "revelation.16.15",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Revelation 16:15",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "I am coming like a thief. Blessed is the one who stays awake and keeps his clothes.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-103-revelation-16-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A beatitude, like Thomas, but on staying awake and clothed, not on knowing where brigands will enter. Beyond extant B*.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.103",
+          "witness_unit_id": "revelation.16.15",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 103",
+      "passage_distinction": "Revelation 16:15, not 3:3",
+      "variants": [
+        {
+          "variant_id": "var.thomas-103-revelation-16-15-16-15-b-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "16.15",
+          "status": "absent",
+          "note": "No firsthand text in the Tischendorf/Cozza transcription. The parallel is from SBLGNT only and is beyond extant B*."
+        }
+      ],
+      "notes": "",
+      "display_rank": 8
+    }
+  ]
+}

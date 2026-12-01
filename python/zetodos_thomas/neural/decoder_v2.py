@@ -42,6 +42,7 @@ from zetodos_thomas.neural.constrained_beam import (
     filter_hard_loan_hyps,
     has_local_loop_repeat,
     is_bare_coptic_copy_word,
+    propose_polarity_repairs,
     satisfies_hard_loans,
     wu_attention_coverage_penalty,
 )
@@ -617,6 +618,7 @@ class NeuralKoineDecoder:
         beam_hyps: list[tuple[list[int], float]],
         v1_candidate_text: str | None = None,
         tok_to_seq: Sequence[int | None] | None = None,
+        strict_polarity: bool = False,
     ) -> list[tuple[list[int], str, float]]:
         """Score & sort candidate hypotheses with noisy-channel + coverage reranking."""
         w = self.weights
@@ -775,9 +777,10 @@ class NeuralKoineDecoder:
                     if n_cop_negs > 0:
                         g_negs = count_greek_negations(cand_words)
                         if g_negs == 0:
-                            bare_copy_pen += 1.25 * min(n_cop_negs, 2)
+                            bare_copy_pen += 1.35 * min(n_cop_negs, 2)
                         elif g_negs < n_cop_negs:
-                            bare_copy_pen += 0.15 * (n_cop_negs - g_negs)
+                            pol_w = 1.15 if strict_polarity else 0.15
+                            bare_copy_pen += pol_w * (n_cop_negs - g_negs)
                 prev_c_lem = ""
                 gw_prev = ""
                 for gw in cand_words:
@@ -1237,8 +1240,67 @@ class NeuralKoineDecoder:
                             v1_candidate_text=v1_chunk_greek,
                             tok_to_seq=tok_to_seq,
                         )
+        # Safe targeted polarity repair: when a chunk still has fewer Greek
+        # negation units than Coptic negation events, propose syntactically
+        # valid 1-token Koine negation insertions (e.g. `ὁ μή μισῶν`,
+        # `ἵνα μή ποιῶσιν`, `οὐ βάλλουσιν`, `οὐδείς`) and re-score jointly
+        # with the full noisy-channel ensemble + Koine LM + agreement critic.
+        if self.weights.use_constrained_beam and ranked and ranked[0][1]:
+            n_cop_ev = len(extract_coptic_negation_events(morphemes))
+            if n_cop_ev > 0:
+                ws_flags_pol = self.tokenizer.word_start_flags()
+                has_hl_pol = any(ct.is_hard_loan for ct in constraints)
+                for _pol_round in range(min(n_cop_ev, 3)):
+                    top_words = self._restore_surface_sentence(ranked[0][1]).split()
+                    if count_greek_negations(top_words) >= n_cop_ev:
+                        break
+                    pol_pool: list[tuple[list[int], float]] = [
+                        (seq, sc) for seq, _txt, sc in ranked[:3]
+                    ]
+                    seen_pol = {tuple(s) for s, _ in pol_pool}
+                    added_pol = False
+                    for _seq, r_txt, r_sc in ranked[:3]:
+                        if not r_txt:
+                            continue
+                        r_words = self._restore_surface_sentence(r_txt).split()
+                        for pol_words in propose_polarity_repairs(
+                            r_words,
+                            morphemes,
+                            self.inflector,
+                            max_candidates=10,
+                        ):
+                            pol_txt = self._norm_model_greek(" ".join(pol_words))
+                            if not pol_txt:
+                                continue
+                            pol_ids = self.tokenizer.encode(pol_txt)
+                            if tuple(pol_ids) in seen_pol:
+                                continue
+                            if has_hl_pol and not satisfies_hard_loans(
+                                pol_ids,
+                                constraints,
+                                ws_flags_pol,
+                                eos_id=self.tokenizer.eos_id,
+                            ):
+                                continue
+                            seen_pol.add(tuple(pol_ids))
+                            pol_pool.append((pol_ids, r_sc))
+                            added_pol = True
+                    if not added_pol:
+                        break
+                    new_ranked = self._rerank_candidates(
+                        src_ids=src_ids,
+                        coptic_only_text=coptic_only_text,
+                        morphemes=morphemes,
+                        beam_hyps=pol_pool,
+                        v1_candidate_text=v1_chunk_greek,
+                        tok_to_seq=tok_to_seq,
+                        strict_polarity=True,
+                    )
+                    if not new_ranked or new_ranked[0][1] == ranked[0][1]:
+                        break
+                    ranked = new_ranked
         # Safe targeted morphological agreement repair: propose verified 1-edit
-        # inflected candidates from the top-6 hypotheses and re-score jointly
+        # inflected candidates from the top-4 hypotheses and re-score jointly
         # with the full noisy-channel ensemble + Koine LM + agreement critic.
         if self.weights.w_agree > 0.0 and ranked and ranked[0][1]:
             ws_flags = self.tokenizer.word_start_flags()
@@ -1279,6 +1341,7 @@ class NeuralKoineDecoder:
                     beam_hyps=rep_pool,
                     v1_candidate_text=v1_chunk_greek,
                     tok_to_seq=tok_to_seq,
+                    strict_polarity=True,
                 )
         if not ranked or not ranked[0][1]:
             # Zero-null guarantee fallback

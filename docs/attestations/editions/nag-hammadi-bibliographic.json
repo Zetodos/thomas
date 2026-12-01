@@ -1,0 +1,14 @@
+{
+  "schema_version": "2",
+  "edition_id": "nag-hammadi-bibliographic",
+  "title": "Nag Hammadi Codices, bibliographic",
+  "work_ids": [],
+  "source_id": null,
+  "version": "",
+  "language": "coptic",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Nag Hammadi Codices, by codex, page, and line. Not re-collated for this catalog.",
+  "url": "",
+  "notes": "Coptic page-and-line locators from Gathercole. The codices were not re-read."
+}

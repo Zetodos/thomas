@@ -1,0 +1,143 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.88",
+  "saying": 88,
+  "kind": "logion",
+  "title": "Angels and prophets",
+  "summary": "Angels and prophets will come and give you what is yours. No text was found that quotes it.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "morphgnt-sblgnt",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Thematic only. Not Matthew 10:40-42. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-88-luke-12-20",
+      "summary": "Luke 12:20 is sometimes listed here.",
+      "reason_excluded": "It is the rich man's death in saying 63, inside Luke 12:16-21, and it is not a parallel here."
+    },
+    {
+      "note_id": "note.thomas-88-matt-23-34",
+      "summary": "Matthew 23:34 was set aside.",
+      "reason_excluded": "Jesus sends prophets to be killed. Not they will give you what is yours."
+    },
+    {
+      "note_id": "note.thomas-88-didache-11",
+      "summary": "Didache 11:1-12 was set aside.",
+      "reason_excluded": "Rules for testing apostles and prophets. Read in the pinned Greek text. Practice, not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-didache-13",
+      "summary": "Didache 13:1-7 was set aside.",
+      "reason_excluded": "First fruits for a prophet. Read in the pinned Greek text. Practice, not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-rom-15-27",
+      "summary": "Romans 15:27 was set aside.",
+      "reason_excluded": "A two-way gift between churches. Not angels and prophets."
+    },
+    {
+      "note_id": "note.thomas-88-1clement-65-1",
+      "summary": "1 Clement 65:1 was set aside.",
+      "reason_excluded": "Letter-carriers. Read in the pinned Greek text. An example of messengers, not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-ignatius-polycarp-7-2",
+      "summary": "Ignatius, To Polycarp 7:2 was set aside.",
+      "reason_excluded": "A messenger sent to Syria. Read in the pinned Greek text. Not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-ignatius-polycarp-8-1",
+      "summary": "Ignatius, To Polycarp 8:1 was set aside.",
+      "reason_excluded": "Letters carried by those who are sent. Not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-matt-13-17",
+      "summary": "Matthew 13:17 was set aside.",
+      "reason_excluded": "Prophets wanted to see what the disciples see. Not this saying."
+    },
+    {
+      "note_id": "note.thomas-88-matt-13-41",
+      "summary": "Matthew 13:41 was set aside.",
+      "reason_excluded": "Angels gather. Explicitly unrelated to giving you what is yours."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-88-matt-10-40",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.40-42",
+          "display": "Matthew 10:40-42",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse_from",
+              "value": "40"
+            },
+            {
+              "name": "verse_to",
+              "value": "42"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 10:40-42",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "The precise receive-a-prophet clause, not a generic messenger.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-88-matt-10-40",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Whoever receives a prophet receives the sender, and a cup of cold water is not lost. That is not angels and prophets giving you what is yours.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.88",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 88",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Read in MorphGNT/SBLGNT. The range is the receive-a-prophet clause. Not a minted span."
+    }
+  ]
+}

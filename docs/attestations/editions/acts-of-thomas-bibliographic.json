@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "acts-of-thomas-bibliographic",
+  "title": "Acts of Thomas",
+  "work_ids": [
+    "acts-of-thomas"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Acts of Thomas 108-113, the Hymn of the Pearl. Not re-read.",
+  "url": "",
+  "notes": ""
+}

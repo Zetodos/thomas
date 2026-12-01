@@ -1,0 +1,466 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.113",
+  "saying": 113,
+  "kind": "logion",
+  "title": "The kingdom is spread out",
+  "summary": "The kingdom will not come by watching for it. The Father's kingdom is spread out upon the earth, and people do not see it.",
+  "dewey_miller_section": "494",
+  "internal_doublets": [
+    "thomas.3"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Saying 3 is the other Thomas form of Luke 17:21 and is not an external witness. Pseudo-Macarius 35.1.5 remains Gathercole's report."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-113-hippolytus-names-thomas",
+      "summary": "Hippolytus, Refutation 5.7.20 names a Gospel according to Thomas.",
+      "reason_excluded": "That citation is a form of saying 4, not saying 113."
+    },
+    {
+      "note_id": "note.thomas-113-generic-kingdom",
+      "summary": "Didache 8.2, Matthew 6:10, Luke 11:2, Matthew 12:28, Luke 11:20, Ignatius Ephesians 16.1 and Philadelphians 3.3, Polycarp Philippians 5.3, 1 Clement 42.3 and 50.3, and 2 Clement 5.5.",
+      "reason_excluded": "Generic kingdom petitions, exorcism, or inheritance lists. They are not saying 113. Hippolytus, Refutation 5.8.8 was a reported Naassene use of Luke 17:21 and was not re-read."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-113-luke-17-20",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "17.20",
+          "display": "17:20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "20"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.17.20",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "17.21",
+          "display": "17:21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.17.21",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 17:20-21",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "The kingdom does not come with observation. People will not say look here or there. The kingdom of God is within you or among you. Thomas says the Father's kingdom is spread out on the earth and people do not see it.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-113-luke-17-20",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The question and the negative clauses match. The positive clause differs.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.113",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 113",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-113-luke-17-20-17-20-21-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "17.20-21",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-113-matthew-24-23",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "24.23",
+          "display": "24:23",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "verse",
+              "value": "23"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.24.23",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 24:23",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Look, here is the Christ, or there. Do not believe it.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-113-matthew-24-23",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The warning formula. The subject is a false Christ, not the kingdom's arrival.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.113",
+          "witness_unit_id": "matthew.24.23",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 113",
+      "passage_distinction": "false Christ, Matthew",
+      "variants": [
+        {
+          "variant_id": "var.thomas-113-matthew-24-23-24-23-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "24.23",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-113-mark-13-21",
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "13.21",
+          "display": "13:21",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse",
+              "value": "21"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.13.21",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 13:21",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Look, here is the Christ, or there. Do not believe it.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-113-mark-13-21",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Mark's form of the same warning, checked separately.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.113",
+          "witness_unit_id": "mark.13.21",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 113",
+      "passage_distinction": "false Christ, Mark",
+      "variants": [
+        {
+          "variant_id": "var.thomas-113-mark-13-21-13-21-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "13.21",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-113-mary-page-8",
+      "work_id": "gospel-of-mary",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "page-8-look",
+          "display": "Gospel of Mary, BG 8502, p. 8",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "page-8-look"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Mary, BG 8502, p. 8",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Beware of people who say look here or look there, for the Son of Man is within you. Those who seek him will find him.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-113-mary-page-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "unknown",
+          "wording_difference": "The within-you clause matches Luke and saying 3. It does not say the kingdom is spread out on the earth. Not a pinned edition.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.113",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "BG 8502, p. 8; public transcriptions; not a pinned edition",
+      "passage_distinction": "look here / look there, not the seek/find sentence used under sayings 92 and 94",
+      "variants": [],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-113-macarius-35",
+      "work_id": "pseudo-macarius",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "homily-35.1.5",
+          "display": "Pseudo-Macarius, homily 35.1.5 (Berthold, GCS 1973, vol. 2, p. 43)",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "homily-35.1.5"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pseudo-Macarius, homily 35.1.5 (Berthold, GCS 1973, vol. 2, p. 43)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Gathercole reports a Lord-saying whose overlap is the kingdom spread out and unseen. That reported clause is distinctive. The GCS volume was not opened, so this is not an unqualified attestation and not Greek evidence. His report has God where Thomas has the Father, and look where Thomas has see.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-113-macarius-35",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Reported via Gathercole, not re-read in Berthold. A partial overlap with the spread-out clause only, not the question or the look-here clauses. The homily would not name Thomas. Not an unqualified attestation, and no Greek is printed, so not P evidence. The numbering is the longer Macarian corpus, not homily 35 of the set of fifty.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.113",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 113; Berthold, GCS 1973, vol. 2, p. 43, homily 35.1.5; GCS not opened",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Father/God and see/look differences are kept. This is not an unqualified attestation.",
+      "display_rank": 4
+    },
+    {
+      "xref_id": "xref.thomas-113-2clement-12-1",
+      "work_id": "2clement",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "12.1-2",
+          "display": "2 Clement 12:1-2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse_from",
+              "value": "1"
+            },
+            {
+              "name": "verse_to",
+              "value": "2"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Clement 12:1-2",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Wait for the kingdom of God. Asked when it would come, the Lord answered with the two are one saying, not with spread out on the earth.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.thomas-113-2clement-12-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A when-will-the-kingdom-come question. The answer is the saying compared under 106, not saying 113's answer.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.113",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 113",
+      "passage_distinction": "the question, not the two-are-one clause cited under saying 106",
+      "variants": [],
+      "notes": "",
+      "display_rank": 5
+    }
+  ]
+}

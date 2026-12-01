@@ -1,0 +1,11 @@
+{
+  "schema_version": "2",
+  "work_id": "matthew",
+  "title": "Gospel of Matthew",
+  "author": null,
+  "category": "new_testament",
+  "date_earliest": 70,
+  "date_latest": 100,
+  "date_label": "first century",
+  "notes": ""
+}

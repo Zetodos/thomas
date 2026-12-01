@@ -1,0 +1,437 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.77",
+  "saying": 77,
+  "kind": "logion",
+  "title": "The light and the All",
+  "summary": "Jesus says he is the light over all and the All. Split the wood and lift the stone, and he is there.",
+  "dewey_miller_section": "470",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Partial: John 8:12 for the light, and Matthew 18:20 for I am there. The wood and stone in P.Oxy. 1 are Thomas itself. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-77-psalm-book-54",
+      "summary": "Funk lists Manichaean Psalm-Book II, p. 54, lines 19-30, beside this saying.",
+      "reason_excluded": "Those lines were not in a text that could be read, so the wording was not confirmed."
+    },
+    {
+      "note_id": "note.thomas-77-poxy-1-internal",
+      "summary": "P.Oxy. 1 places the wood-and-stone lines with saying 30.",
+      "reason_excluded": "That papyrus is a Greek copy of Thomas, not an external attribution."
+    },
+    {
+      "note_id": "note.thomas-77-ecclesiastes-10-9",
+      "summary": "Ecclesiastes 10:9 uses wood and stone.",
+      "reason_excluded": "Incidental vocabulary, not this saying."
+    },
+    {
+      "note_id": "note.thomas-77-philo-on-dreams",
+      "summary": "Philo, On Dreams 2.78, has been compared with above all.",
+      "reason_excluded": "That treatise is not in the pinned First1K selection and was not re-read."
+    },
+    {
+      "note_id": "note.thomas-77-john-11-9",
+      "summary": "John 11:9 was set aside.",
+      "reason_excluded": "Walk in the light. Not I am the light of the world, and not the wood and the stone."
+    },
+    {
+      "note_id": "note.thomas-77-john-12-35",
+      "summary": "John 12:35-36 was set aside.",
+      "reason_excluded": "Walk in the light. Not the wood and the stone."
+    },
+    {
+      "note_id": "note.thomas-77-john-12-46",
+      "summary": "John 12:46 was set aside.",
+      "reason_excluded": "Jesus has come as light. Not the wood and the stone."
+    },
+    {
+      "note_id": "note.thomas-77-matt-5-14",
+      "summary": "Matthew 5:14 was set aside.",
+      "reason_excluded": "You are the light of the world, said to the disciples. A different speaker."
+    },
+    {
+      "note_id": "note.thomas-77-matt-18-20",
+      "summary": "Matthew 18:20 was set aside.",
+      "reason_excluded": "Generic presence where two or three gather. Not the wood and the stone."
+    },
+    {
+      "note_id": "note.thomas-77-matt-28-20",
+      "summary": "Matthew 28:20 was set aside.",
+      "reason_excluded": "Generic presence to the end of the age. Not this saying."
+    },
+    {
+      "note_id": "note.thomas-77-john-3-31",
+      "summary": "John 3:31 was set aside.",
+      "reason_excluded": "Above all. Not I am the All. Philo, On Dreams 2.78, was not re-read."
+    },
+    {
+      "note_id": "note.thomas-77-rom-11-36",
+      "summary": "Romans 11:36 was set aside.",
+      "reason_excluded": "The same all-things formula as John 1:3 and Colossians 1:16-17, not a second motif."
+    },
+    {
+      "note_id": "note.thomas-77-1cor-8-6",
+      "summary": "1 Corinthians 8:6 was set aside.",
+      "reason_excluded": "The same all-things formula, not a second motif."
+    },
+    {
+      "note_id": "note.thomas-77-acts-10-36",
+      "summary": "Acts 10:36 was set aside.",
+      "reason_excluded": "Lord of all. Not I am the All."
+    },
+    {
+      "note_id": "note.thomas-77-rom-10-12",
+      "summary": "Romans 10:12 was set aside.",
+      "reason_excluded": "Lord of all. Not I am the All."
+    },
+    {
+      "note_id": "note.thomas-77-peter-to-philip",
+      "summary": "Epistle of Peter to Philip, NHC VIII 133,26-134,1 was set aside.",
+      "reason_excluded": "Generic light language. Not the wood and the stone."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-77-john-8-12",
+      "display_rank": 0,
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.12",
+          "display": "John 8:12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.8.12",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 8:12",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "I am the light of the world.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-77-john-8-12",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas adds over all, I am the All, and the wood and the stone. No outside quotation of the wood and stone was entered.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.77",
+          "witness_unit_id": "john.8.12",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 77",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-77-john-9-5",
+      "display_rank": 1,
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.5",
+          "display": "John 9:5",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "5"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.9.5",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 9:5",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "I am the light of the world.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-77-john-9-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not the wood and the stone.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.77",
+          "witness_unit_id": "john.9.5",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 77",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-77-john-1-3",
+      "display_rank": 2,
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "1.3",
+          "display": "John 1:3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.1.3",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 1:3",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "All things came into being through the Word.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-77-john-1-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Not I am the All, and not the wood and the stone.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.77",
+          "witness_unit_id": "john.1.3",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 77",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-77-col-1-16",
+      "display_rank": 3,
+      "work_id": "colossians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "1.16-17",
+          "display": "Colossians 1:16-17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse_from",
+              "value": "16"
+            },
+            {
+              "name": "verse_to",
+              "value": "17"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Colossians 1:16-17",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "All things are through him and for him.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-77-col-1-16",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "A formula, not this saying.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.77",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 77",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-77-gospel-of-eve",
+      "display_rank": 4,
+      "work_id": "gospel-of-eve",
+      "carrier_work_id": "epiphanius-panarion",
+      "edition_id": "epiphanius-panarion-bibliographic",
+      "locators": [
+        {
+          "normalized_key": "26.3.1",
+          "display": "Gospel of Eve, in Epiphanius, Panarion 26.3.1",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "26"
+            },
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "section",
+              "value": "1"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Eve, in Epiphanius, Panarion 26.3.1",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "A revealer says I am you and you are I, and I am sown in all.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-77-gospel-of-eve",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Epiphanius assigns it to another group. It does not mention wood or stone. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.77",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 77",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

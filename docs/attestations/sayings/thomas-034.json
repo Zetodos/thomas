@@ -1,0 +1,220 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.34",
+  "saying": 34,
+  "kind": "logion",
+  "title": "Blind leading the blind",
+  "summary": "If a blind person leads a blind person, both fall into a pit.",
+  "dewey_miller_section": "441",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Matthew 15:14 and Luke 6:39 are the shared saying. Philo Virtues 7 and Testament of Reuben 2.9 were not located in a pinned edition. Cited NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-034-philo-virtues-7",
+      "summary": "Philo, On the Virtues 7, is cited as a blind-guide image.",
+      "reason_excluded": "Virtues is outside the pinned Philo files (tlg001 through tlg008). The lead is unresolved."
+    },
+    {
+      "note_id": "note.thomas-034-reuben-2-9",
+      "summary": "Testament of Reuben 2.9 is cited as a blind-guide image.",
+      "reason_excluded": "The text was not opened. The lead is unresolved."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-034-matt-15-14",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Matthew 15:14",
+          "normalized_key": "15.14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.15.14"
+        }
+      ],
+      "display_citation": "Matthew 15:14",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Matthew 15:14",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "If the blind lead the blind, both fall into a pit.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-034-matt-15-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.34",
+          "coptic_span_ids": [],
+          "witness_unit_id": "matthew.15.14",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "If the blind lead the blind, both fall into a pit.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-034-luke-6-39",
+      "display_rank": 1,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "display": "Luke 6:39",
+          "normalized_key": "6.39",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "39"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.6.39"
+        }
+      ],
+      "display_citation": "Luke 6:39",
+      "passage_distinction": "",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Luke 6:39",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Can a blind person guide a blind person? Will they not both fall into a pit?",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-034-luke-6-39",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.34",
+          "coptic_span_ids": [],
+          "witness_unit_id": "luke.6.39",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "Can a blind person guide a blind person? Will they not both fall into a pit?",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-034-epistula-47",
+      "display_rank": 2,
+      "work_id": "epistula-apostolorum",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Epistula Apostolorum 47.4",
+          "normalized_key": "47.4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "47"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Epistula Apostolorum 47.4",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Epistula Apostolorum 47.4",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "disputed",
+      "confidence_reason": "A blind person does not lead a blind person. Numbering follows Watson; James 1924 uses chapter 47. Not rechecked in a critical edition.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-034-epistula-47",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.34",
+          "coptic_span_ids": [],
+          "witness_unit_id": "epistula-apostolorum.47.4",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A blind person does not lead a blind person. Numbering follows Watson; James 1924 uses chapter 47. Not rechecked in a critical edition.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

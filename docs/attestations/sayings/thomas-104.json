@@ -1,0 +1,336 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.104",
+  "saying": 104,
+  "kind": "logion",
+  "title": "When the bridegroom leaves",
+  "summary": "They invite Jesus to pray and fast. He asks what sin he has committed. When the bridegroom leaves the bridal chamber, then let people fast and pray.",
+  "dewey_miller_section": "489",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Hebrews 4:15 is still inside the extant firsthand text of B*."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-104-sinlessness-and-fast-days",
+      "summary": "John 8:46, Hebrews 4:15, 1 Peter 2:22, the Nazoraean baptism question, Didache 8.1, and Philip's bridal-chamber passages.",
+      "reason_excluded": "General sinlessness, a fast-day rule, or an unread bridal chamber. They are not the bridegroom fasting scene."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-104-mark-2-18",
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.18",
+          "display": "2:18",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "18"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.2.18",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "2.19",
+          "display": "2:19",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "19"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.2.19",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "2.20",
+          "display": "2:20",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "20"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.2.20",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 2:18-20",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "Wedding guests cannot fast while the bridegroom is with them. When he is taken away, then they will fast. Thomas has the disciples invite Jesus himself, a protest of innocence, and the bridal chamber.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-104-mark-2-18",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The bridegroom fasting scene. Thomas joins prayer to the future fast.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.104",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 104",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-104-mark-2-18-2-18-20-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "2.18-20",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-104-matthew-9-14",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.14",
+          "display": "9:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.9.14",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "9.15",
+          "display": "9:15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "15"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.9.15",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 9:14-15",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "John's disciples ask. When the bridegroom is taken away, then they will fast. No prayer in the future clause.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-104-matthew-9-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Matthew's form of the same scene.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.104",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 104",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-104-matthew-9-14-9-14-15-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "9.14-15",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-104-luke-5-33",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "5.33",
+          "display": "5:33",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "33"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.5.33",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "5.34",
+          "display": "5:34",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "34"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.5.34",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "5.35",
+          "display": "5:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "5"
+            },
+            {
+              "name": "verse",
+              "value": "35"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.5.35",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 5:33-35",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "John's disciples fast and offer prayers. Jesus' disciples eat and drink. Then they will fast.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-104-luke-5-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Gathercole argues that Thomas's pairing of prayer with fasting reflects Luke's wording.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.104",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 104",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-104-luke-5-33-5-33-35-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "5.33-35",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    }
+  ]
+}

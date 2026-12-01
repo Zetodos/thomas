@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "origen-matthew-bibliographic",
+  "title": "Origen, Commentary on Matthew",
+  "work_ids": [
+    "origen-matthew-commentary"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Origen, Commentary on Matthew 14.14. Not re-read.",
+  "url": "",
+  "notes": ""
+}

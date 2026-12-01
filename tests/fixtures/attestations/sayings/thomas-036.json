@@ -1,0 +1,227 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.36",
+  "saying": 36,
+  "kind": "logion",
+  "title": "Do not worry",
+  "summary": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.epictetus-discourses-1-14",
+      "summary": "Epictetus, Discourses 1.14.3, was set aside.",
+      "reason_excluded": "It is an analogy against a conjectural emendation, not this saying."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-36-matt-6-25",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.25",
+          "display": "Matthew 6:25",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "25"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.6.25",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 6:25",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "confidence": "probable",
+      "confidence_reason": "The Coptic sentence keeps clothing and the morning and evening pair. It does not mention food.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.matt-6-25-clothing",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "wording_difference": "Coptic-present clothing clause. Food in Matthew is not in the Coptic sentence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.36",
+          "witness_unit_id": "matthew.6.25",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 36",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-36-matt-6-26",
+      "display_rank": 1,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.26-33",
+          "display": "Matthew 6:26-33",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse_from",
+              "value": "26"
+            },
+            {
+              "name": "verse_to",
+              "value": "33"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 6:26-33",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "confidence": "probable",
+      "confidence_reason": "Lilies, garment, and lifespan overlap the Greek Thomas form, not the Coptic sentence alone.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.matt-6-26-lilies",
+          "resolution": "unit",
+          "clause_scope": "greek_thomas_only",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "wording_difference": "These clauses are in the Greek Thomas copy and are absent from the Coptic sentence. They cannot add Coptic wording.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": null,
+          "witness_unit_id": "matthew.6.26",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 36",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-36-poxy-5575",
+      "display_rank": 2,
+      "work_id": "poxy-5575",
+      "carrier_work_id": null,
+      "edition_id": "poxy-5575-op87",
+      "locators": [
+        {
+          "normalized_key": "recto-verso",
+          "display": "P.Oxy. 5575 recto-verso",
+          "divisions": [
+            {
+              "name": "side",
+              "value": "recto-verso"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "P.Oxy. LXXXVII 5575 recto-verso",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "confidence": "disputed",
+      "confidence_reason": "The editors' restoration joins a do-not-worry cluster. It is not reported as a manuscript of Thomas.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.poxy-5575-restoration",
+          "resolution": "unresolved",
+          "clause_scope": "greek_thomas_only",
+          "alignment": "mismatch",
+          "preservation": "restoration",
+          "wording_difference": "The published text is an editorial restoration, not surviving letters of this Coptic sentence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": null,
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        },
+        {
+          "link_id": "link.poxy-5575-surviving",
+          "resolution": "unresolved",
+          "clause_scope": "greek_thomas_only",
+          "alignment": "match",
+          "preservation": "surviving_letters",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "The edition also preserves letters. This candidate has no minted span yet, so it is not approved evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": null,
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "The Oxyrhynchus Papyri 87 (2023)",
+      "discovery_locator": "5575",
+      "variants": [],
+      "notes": "",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown"
+    }
+  ]
+}

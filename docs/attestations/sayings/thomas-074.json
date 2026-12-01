@@ -1,0 +1,96 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.74",
+  "saying": 74,
+  "kind": "logion",
+  "title": "Around the well",
+  "summary": "Many are around the well, but no one is in the well. Both water-words are difficult, and the usual reading is an emendation.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Uncertain, and only if the Coptic is emended. Celsus does not say the speaker is Jesus. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-74-john-4-14",
+      "summary": "John 4:14 is living water.",
+      "reason_excluded": "Generic water imagery. Not the well question."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-74-celsus-8-15",
+      "display_rank": 0,
+      "work_id": "heavenly-dialogue",
+      "carrier_work_id": "origen-against-celsus",
+      "edition_id": "origen-celsus-english",
+      "locators": [
+        {
+          "normalized_key": "8.15-16",
+          "display": "Celsus, in Origen, Against Celsus 8.15-16",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "8"
+            },
+            {
+              "name": "section_from",
+              "value": "15"
+            },
+            {
+              "name": "section_to",
+              "value": "16"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Celsus, in Origen, Against Celsus 8.15-16",
+      "verification": "primary_verified",
+      "provenance": "Public English of Against Celsus 8.15-16. The Greek GCS text was not re-read.",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "An uncertain near parallel only if both Coptic water-words are emended. Not a quotation of Jesus unless that is assumed, and not a quotation of Thomas.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-74-celsus-8-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Celsus quotes a Heavenly Dialogue: why are many around the well, and no one goes down? The Greek is a question. Thomas is a statement and adds Lord. Origen 8.16 repeats the same report and is not a second witness. The public English was read. The Greek GCS text was not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.74",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Origen, Against Celsus, public English",
+      "discovery_locator": "8.15-16",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Checked in an English translation only. This is not Greek verification and not a second ancient witness."
+    }
+  ]
+}

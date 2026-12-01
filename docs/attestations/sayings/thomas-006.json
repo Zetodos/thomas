@@ -1,0 +1,390 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.6",
+  "saying": 6,
+  "kind": "logion",
+  "title": "Do not do what you hate",
+  "summary": "The disciples ask about fasting, prayer, and alms. The reply is not to lie and not to do what you hate, and nothing hidden will stay hidden.",
+  "dewey_miller_section": "418",
+  "internal_doublets": [
+    "thomas.14"
+  ],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "swete-lxx",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Aristides, Apology 15, and Theophilus, To Autolycus 2.34, were not opened. The Syriac Acts of Thomas negative rule in Connolly, JTS 36 (1935) 353–356, has no chapter checked."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t6-fasting-cluster",
+      "summary": "Tobit 12:8, Matthew 6:1–18, 2 Clement 16.4, Didache 8, and Hermas Similitude 5.1 discuss fasting, prayer, and alms.",
+      "reason_excluded": "They are the practices the disciples ask about. Thomas’s answer sets them aside. They are not the reply."
+    },
+    {
+      "note_id": "note.t6-false-witness",
+      "summary": "Exodus 20:16 forbids false witness.",
+      "reason_excluded": "That commandment sits beside “do not lie” and is not this saying."
+    },
+    {
+      "note_id": "note.t6-unread-rule",
+      "summary": "Aristides, Apology 15, and Theophilus, To Autolycus 2.34, are listed by Gathercole as carriers of the negative rule.",
+      "reason_excluded": "Those two texts were not opened. Tobit 4:15 was read in Swete and is a reference. Acts 15:20 and 15:29 in MorphGNT SBLGNT forbid idol food, blood, what is strangled, and sexual immorality. They do not contain the negative rule. A Western addition is not in this pin, so it is not entered."
+    },
+    {
+      "note_id": "note.t6-syriac-acts",
+      "summary": "R. H. Connolly, JTS 36 (1935) 353–356, cited by Gathercole, discusses a negative golden rule in the Syriac Acts of Thomas.",
+      "reason_excluded": "The Syriac was not re-read, and no chapter is checked here."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t6-didache-1-2",
+      "display_rank": 0,
+      "work_id": "didache",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "1.2",
+          "display": "1:2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "didache.1.2",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Didache 1.2",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek says: whatever you would not want done to you, do not do to another. Thomas’s reply is “what you hate, do not do.” The love-neighbor sentence in the same verse is a different measure and is recorded under saying 25.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t6-didache-1-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The negative rule is shared. Didache also has love of God and love of neighbor as yourself, which this reply does not.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.6",
+          "witness_unit_id": "didache.1.2",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Didache 1.2",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t6-mark-4-22",
+      "display_rank": 1,
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "4.22",
+          "display": "4:22",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "22"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.4.22",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 4:22",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The closing “nothing hidden” lines match the synoptic saying, as in saying 5. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t6-mark-4-22",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The hidden/revealed close is shared. The fasting question and the negative rule are not in Mark 4:22.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.6",
+          "witness_unit_id": "mark.4.22",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §418",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t6-matthew-10-26",
+      "display_rank": 2,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "10.26",
+          "display": "10:26",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "10"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.10.26",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 10:26",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The same hidden/revealed close. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t6-matthew-10-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The hidden/revealed close is shared. The rest of saying 6 is not this verse.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.6",
+          "witness_unit_id": "matthew.10.26",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §418",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t6-luke-hidden",
+      "display_rank": 3,
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.17",
+          "display": "8:17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "17"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.8.17",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.2",
+          "display": "12:2",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "2"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.2",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 8:17 and 12:2",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The same hidden/revealed close, twice. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t6-luke-hidden",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The hidden/revealed close is shared. The rest of saying 6 is not these verses.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.6",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §418",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t6-tobit-4-15",
+      "display_rank": 4,
+      "work_id": "tobit",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "4.15",
+          "display": "4:15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "15"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "tobit.4.15",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Tobit 4:15",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Swete says what you hate, do to no one. That is the negative rule, close to “what you hate, do not do.” The same verse also warns against drunkenness, which is not this reply.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t6-tobit-4-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The negative rule is shared. Tobit’s drunkenness warning is not in the reply.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.6",
+          "witness_unit_id": "tobit.4.15",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "Tobit 4:15",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

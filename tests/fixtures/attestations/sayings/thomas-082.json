@@ -1,0 +1,143 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.82",
+  "saying": 82,
+  "kind": "logion",
+  "title": "Near the fire",
+  "summary": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here.",
+  "dewey_miller_section": "474",
+  "internal_doublets": [
+    "thomas.10"
+  ],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-82-origen-jeremiah",
+      "display_rank": 0,
+      "work_id": "unnamed-savior-saying",
+      "carrier_work_id": "origen-jeremiah-homilies",
+      "edition_id": "origen-jeremiah-sc238",
+      "locators": [
+        {
+          "normalized_key": "homily-1-3",
+          "display": "Latin homilies on Jeremiah, homily I (III), 3",
+          "divisions": [
+            {
+              "name": "homily",
+              "value": "1"
+            },
+            {
+              "name": "section",
+              "value": "3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Origen, Latin homilies on Jeremiah, homily I (III), 3",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "whole",
+      "confidence": "probable",
+      "confidence_reason": "Origen quotes both halves and does not name the book. The extant text consulted for this fixture is the Latin homily.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.origen-jeremiah-both-halves",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "wording_difference": "Both halves are quoted in the Latin homily. The surviving language is Latin, so this is not N or P.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.82",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 82",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.thomas-82-didymus-psalm-88",
+      "display_rank": 1,
+      "work_id": "unnamed-savior-saying",
+      "carrier_work_id": "didymus-on-psalms",
+      "edition_id": "didymus-psalms-pg39",
+      "locators": [
+        {
+          "normalized_key": "psalm-88-8",
+          "display": "On the Psalms, at Psalm 88:8",
+          "divisions": [
+            {
+              "name": "psalm",
+              "value": "88"
+            },
+            {
+              "name": "verse",
+              "value": "8"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Didymus, On the Psalms, at Psalm 88:8",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "whole",
+      "confidence": "disputed",
+      "confidence_reason": "Didymus quotes both halves in Greek as a word of the savior. He may have taken the sentence from Origen. The edition was not reopened here.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.didymus-psalm-88",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "wording_difference": "Greek carrier, secondary report only. Not primary-verified, so not assigned P.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.82",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 82",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

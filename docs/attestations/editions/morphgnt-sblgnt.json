@@ -1,0 +1,14 @@
+{
+  "schema_version": "2",
+  "edition_id": "morphgnt-sblgnt",
+  "title": "SBL Greek New Testament (MorphGNT)",
+  "work_ids": [],
+  "source_id": "morphgnt-sblgnt",
+  "version": "aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "CC-BY-SA-3.0",
+  "bibliographic_locator": "",
+  "url": "https://github.com/morphgnt/sblgnt",
+  "notes": "SBL Greek New Testament with MorphGNT parsing, commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d."
+}

@@ -1,0 +1,369 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.91",
+  "saying": 91,
+  "kind": "logion",
+  "title": "Reading the time",
+  "summary": "Questioners ask who Jesus is so that they may believe. He says they read sky and earth and do not know how to read the present time.",
+  "dewey_miller_section": "478",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. The one in front of you can be read as a person or a thing. Saying 5 has the same ambiguity. That is not an external witness."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-91-generic-who-are-you",
+      "summary": "John 6:30, 9:36, and 10:24 ask who someone is or for a sign.",
+      "reason_excluded": "Generic requests. They do not share the earth-and-sky charge, so they are not references."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-91-luke-12-54",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "12.54",
+          "display": "12:54",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "54"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.54",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.55",
+          "display": "12:55",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "55"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.55",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "12.56",
+          "display": "12:56",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "12"
+            },
+            {
+              "name": "verse",
+              "value": "56"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.12.56",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 12:54-56",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "secure",
+      "confidence_reason": "The crowds can read earth and sky and still cannot read the present time. Thomas uses that pair and that charge, and also asks who Jesus is.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-91-luke-12-54",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Same earth-and-sky charge about the time. Luke has no question about Jesus' identity.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.91",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 91; read in SBLGNT and present in B*",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-91-luke-12-54-12-54-56-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "12.54-56",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-91-matthew-16-1",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.1",
+          "display": "16:1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.16.1",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 16:1",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Pharisees and Sadducees ask for a sign from heaven. Thomas has no sign request.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-91-matthew-16-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The questioners ask for a sign. That is not the weather saying.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.91",
+          "witness_unit_id": "matthew.16.1",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 91",
+      "passage_distinction": "sign request, not the weather clauses",
+      "variants": [
+        {
+          "variant_id": "var.thomas-91-matthew-16-1-16-1-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "16.1",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-91-matthew-16-4",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.4",
+          "display": "16:4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.16.4",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 16:4",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Jesus calls them an evil and adulterous generation and speaks of the sign of Jonah. Thomas has neither.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-91-matthew-16-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Jonah and the adulterous generation are not in saying 91.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.91",
+          "witness_unit_id": "matthew.16.4",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 91",
+      "passage_distinction": "sign of Jonah, not the weather clauses",
+      "variants": [
+        {
+          "variant_id": "var.thomas-91-matthew-16-4-16-4-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "16.4",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-91-matthew-16-2",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.2b-3",
+          "display": "Matthew 16:2b-3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse_from",
+              "value": "2b"
+            },
+            {
+              "name": "verse_to",
+              "value": "3"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 16:2b-3",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "disputed",
+      "confidence_reason": "SBLGNT brackets a red sky, foul weather, the face of the sky, and the signs of the times. Those clauses are not in B*.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-91-matthew-16-2",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "A close weather saying in the SBLGNT bracketed reading only. Luke 12:56 is the weather charge that B* actually has.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.91",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 91",
+      "passage_distinction": "bracketed weather saying, absent from B*",
+      "variants": [
+        {
+          "variant_id": "var.thomas-91-matthew-16-2-sblgnt-bracketed",
+          "edition_id": "morphgnt-sblgnt",
+          "normalized_key": "16.2b-3",
+          "status": "bracketed",
+          "note": "SBLGNT brackets this reading. It is not thereby present in Vaticanus."
+        },
+        {
+          "variant_id": "var.thomas-91-matthew-16-2-b-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "16.2b-3",
+          "status": "absent",
+          "note": "Absent from the Tischendorf/Cozza transcription of Vaticanus B*. Sinaiticus is usually named with B for Matthew 16:2b-3. A Sinaiticus transcription was not opened."
+        }
+      ],
+      "notes": "A check of SBLGNT is not a check of Vaticanus. No Greek is printed from the bracketed lines.",
+      "display_rank": 3
+    }
+  ]
+}

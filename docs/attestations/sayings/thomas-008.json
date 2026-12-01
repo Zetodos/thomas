@@ -1,0 +1,103 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.8",
+  "saying": 8,
+  "kind": "logion",
+  "title": "The fisherman",
+  "summary": "A wise fisherman draws in a full net and keeps one large fish.",
+  "dewey_miller_section": "419",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Clement, Stromateis 1.1.16.3 and 6.11.95.3, and the Abercius epitaph, lines 13–14, were not re-read."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t8-ears",
+      "summary": "The “ears to hear” tag in Matthew 11:15, 13:9, 13:43, Mark 4:9, 4:23, Luke 8:8, 14:35, and elsewhere in Thomas.",
+      "reason_excluded": "It is a refrain, not a parallel of this parable."
+    },
+    {
+      "note_id": "note.t8-clement-fish",
+      "summary": "Clement, Stromateis 1.1.16.3 and 6.11.95.3, and the Abercius epitaph, lines 13–14, use fish images.",
+      "reason_excluded": "Gathercole says the differences from Clement are numerous, and Abercius is a distant fish image. Neither was re-read as this parable."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t8-matthew-13-47",
+      "display_rank": 0,
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "13.47-50",
+          "display": "13:47–50",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "13"
+            },
+            {
+              "name": "verse",
+              "value": "47"
+            },
+            {
+              "name": "verse_to",
+              "value": "50"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.13.47",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 13:47–50",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Both are fishing parables. Matthew’s dragnet gathers every kind and the catch is sorted. Thomas’s fisherman keeps one large fish and throws the small ones back. Gathercole calls the form quite different. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t8-matthew-13-47",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "A fishing parable is shared. Matthew sorts every kind. Thomas keeps one large fish.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.8",
+          "witness_unit_id": "matthew.13.47",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §419",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

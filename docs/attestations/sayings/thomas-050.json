@@ -1,0 +1,199 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.50",
+  "saying": 50,
+  "kind": "logion",
+  "title": "If they ask you where you come from",
+  "summary": "If they ask where you come from, say from the light. If they ask who you are, say we are the children and the elect of the living Father.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller-2012",
+      "open-apostolic-fathers",
+      "first1k-philo"
+    ],
+    "discovery_source": "Gathercole 2014; Dewey and Miller 2012",
+    "notes": "Located rows are split by work. Pages that were not fixed stay in the research notes and are not given dash locators."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-050-gospel-of-mary",
+      "summary": "The Gospel of Mary is cited for an ascent-question dialogue.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-epiphanius-philip",
+      "summary": "Epiphanius reports a Gospel of Philip ascent formula.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-irenaeus-apolytrosis",
+      "summary": "Irenaeus, Against Heresies, describes an apolytrosis rite.",
+      "reason_excluded": "The subsection was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-epiphanius-rite",
+      "summary": "Epiphanius, Panarion, describes a similar rite.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-pistis-sophia",
+      "summary": "Pistis Sophia is cited for ascent questions.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-2-jeu",
+      "summary": "The Books of Jeu are cited for ascent questions.",
+      "reason_excluded": "The page was not fixed. Unresolved lead, not a reference."
+    },
+    {
+      "note_id": "note.thomas-050-luke-16-8",
+      "summary": "Luke 16:8. The sons of light. A title only, not the question-and-answer dialogue.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. The sons of light. A title only, not the question-and-answer dialogue."
+    },
+    {
+      "note_id": "note.thomas-050-john-12-36",
+      "summary": "John 12:36. Become sons of light. A title only.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. Become sons of light. A title only."
+    },
+    {
+      "note_id": "note.thomas-050-1thess-5-5",
+      "summary": "1 Thessalonians 5:5. You are all sons of light. A title only.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. You are all sons of light. A title only."
+    },
+    {
+      "note_id": "note.thomas-050-parmenides-145e",
+      "summary": "Plato, Parmenides 145e. A conceptual remark about motion and rest. Not an early Christian attestation of the dialogue.",
+      "reason_excluded": "Kept as a research lead, not a displayed parallel. A conceptual remark about motion and rest. Not an early Christian attestation of the dialogue."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-050-origen-6-31",
+      "display_rank": 0,
+      "work_id": "origen-against-celsus",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "Origen, Against Celsus 6.31",
+          "normalized_key": "6.31",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "31"
+            }
+          ]
+        }
+      ],
+      "display_citation": "Origen, Against Celsus 6.31",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Origen, Against Celsus 6.31",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "A partial from-the-light answer in an ascent formula Origen reports. The Greek was not rechecked. This is not the other ascent works.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-050-origen-6-31",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.50",
+          "coptic_span_ids": [],
+          "witness_unit_id": "origen-against-celsus.6.31",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "A partial from-the-light answer in an ascent formula Origen reports. The Greek was not rechecked. This is not the other ascent works.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    },
+    {
+      "xref_id": "xref.thomas-050-1apoc-james-33",
+      "display_rank": 1,
+      "work_id": "first-apocalypse-of-james",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "display": "First Apocalypse of James 33.16-18",
+          "normalized_key": "33.16-18",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "33"
+            },
+            {
+              "name": "verse_from",
+              "value": "16"
+            },
+            {
+              "name": "verse_to",
+              "value": "18"
+            }
+          ]
+        }
+      ],
+      "display_citation": "First Apocalypse of James 33.16-18",
+      "passage_distinction": "",
+      "verification": "secondary_only",
+      "provenance": "",
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "First Apocalypse of James 33.16-18",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "I am a son from the Father. A separate work from Origen's report. Not rechecked.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "variants": [],
+      "notes": "",
+      "links": [
+        {
+          "link_id": "link.thomas-050-1apoc-james-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "coptic_unit_id": "thomas.50",
+          "coptic_span_ids": [],
+          "witness_unit_id": "first-apocalypse-of-james.33.16",
+          "witness_span_ids": [],
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "editorial_validation": "unvalidated",
+          "wording_difference": "I am a son from the Father. A separate work from Origen's report. Not rechecked.",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ]
+    }
+  ]
+}

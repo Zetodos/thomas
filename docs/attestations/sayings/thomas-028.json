@@ -1,0 +1,236 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.28",
+  "saying": 28,
+  "kind": "logion",
+  "title": "I stood in the midst of the world",
+  "summary": "Jesus stood in the world in flesh, found everyone drunk, and none thirsty. They came empty and will leave empty.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t28-flesh",
+      "summary": "1 Timothy 3:16 and Barnabas 5.6, 6.7, 6.9, and 6.14 say manifested in flesh.",
+      "reason_excluded": "The rest of this saying is not in those passages."
+    },
+    {
+      "note_id": "note.t28-stood",
+      "summary": "Luke 24:36 has the risen Jesus stand among the disciples.",
+      "reason_excluded": "Gathercole distinguishes that from standing in the midst of the world. Matthew 18:20 is the presence saying under saying 30."
+    },
+    {
+      "note_id": "note.t28-thirst",
+      "summary": "Isaiah 55:1, Matthew 5:6, Book of Thomas the Contender 139.37, Apocryphon of James 3.9, and Revelation 17:2 and 18:3 use thirst or drunkenness.",
+      "reason_excluded": "The metaphor of need or delusion. Not this saying."
+    },
+    {
+      "note_id": "note.t28-job-ecclesiastes",
+      "summary": "Job 1:21 and Ecclesiastes 5:15 are the older empty-in, empty-out proverb.",
+      "reason_excluded": "Not re-read here. The checked forms are 1 Timothy 6:7 and Polycarp, Philippians 4.1."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t28-polycarp-4-1",
+      "display_rank": 0,
+      "work_id": "polycarp-philippians",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "4.1",
+          "display": "4:1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "4"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "polycarp-philippians.4.1",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Polycarp, Philippians 4.1",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek says we brought nothing into the world and can carry nothing out. Gathercole says Thomas turns that proverb toward lack of knowledge. The rest of the saying is not in this verse.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t28-polycarp-4-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Empty in and empty out are shared. Thomas turns the proverb to lack of knowledge. Flesh, drunkenness, and thirst are not in this verse.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.28",
+          "witness_unit_id": "polycarp-philippians.4.1",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Polycarp, Philippians 4.1",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t28-1timothy-6-7",
+      "display_rank": 1,
+      "work_id": "1timothy",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.7",
+          "display": "6:7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1timothy.6.7",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Timothy 6:7",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "We brought nothing into the world and can take nothing out. The same proverb, not collated to a pinned Greek edition. Thomas turns it toward lack of knowledge.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t28-1timothy-6-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Empty in and empty out are shared. The rest of saying 28 is not this verse.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.28",
+          "witness_unit_id": "1timothy.6.7",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "commentary on saying 28",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t28-acts-of-john-39",
+      "display_rank": 2,
+      "work_id": "acts-of-john",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "39",
+          "display": "Acts of John 39",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "39"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Acts of John 39",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "“You are blinded in your hearts and cannot recover sight.” Gathercole says the pairing of heart and sight is common, so influence is possible and not secure. Not re-read.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t28-acts-of-john-39",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Heart and sight. The proverb and the drunkenness are not part of this report.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.28",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 28",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}
