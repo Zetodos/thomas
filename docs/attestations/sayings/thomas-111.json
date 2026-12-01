@@ -1,0 +1,498 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.111",
+  "saying": 111,
+  "kind": "logion",
+  "title": "The heavens will roll up",
+  "summary": "The heavens and the earth will roll up in your presence. The one who lives from the living one will not see death. The third clause is disputed.",
+  "dewey_miller_section": null,
+  "internal_doublets": [
+    "thomas.11",
+    "thomas.56",
+    "thomas.80"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Revelation and Hebrews 11 are beyond extant B*. Hebrews 1:10-12 is before the break at 9:14. Dialogue of the Savior 56 was not added."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-111-dialogue-of-the-savior",
+      "summary": "Dialogue of the Savior 56-57 asks how the dead die and how the living live.",
+      "reason_excluded": "Koester and Pagels tie that exchange to Thomas 11 and 17, not to the roll-up in saying 111. It was checked and not added."
+    },
+    {
+      "note_id": "note.thomas-111-pass-away-also",
+      "summary": "Matthew 5:18 and Luke 16:17 also speak of heaven and earth passing.",
+      "reason_excluded": "Named beside the three synoptic pass-away verses. They were not opened as separate checks."
+    },
+    {
+      "note_id": "note.thomas-111-pass-away-and-other-death",
+      "summary": "Mark 13:31, Matthew 24:35, Luke 21:33, 2 Peter 3:10, and 1 John 2:17 say heaven or the world will pass away. Luke 2:26 and Hebrews 11:5 also say someone will not see death.",
+      "reason_excluded": "Passing away is not roll up. Simeon and Enoch are not John 8:51. Psalm 102:25-27, Sibylline Oracles 3.82, and Pistis Sophia book 3 were not opened."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-111-revelation-6-14",
+      "work_id": "revelation",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "6.14",
+          "display": "6:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "revelation.6.14",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Revelation 6:14",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "SBLGNT says the sky split like a scroll being rolled up, and the mountains and islands moved. Thomas says the heavens and the earth will roll up in your presence. The roll-up of the sky is the shared clause. It is not the same sentence, and it is not in B*.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-111-revelation-6-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "SBLGNT says the sky split like a scroll being rolled up, and the mountains and islands moved. Thomas says the heavens and the earth will roll up in your presence. The roll-up of the sky is the shared clause. It is not the same sentence, and it is not in B*.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.111",
+          "witness_unit_id": "revelation.6.14",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 111",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-111-revelation-6-14-6-14-b-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "6.14",
+          "status": "absent",
+          "note": "No firsthand text in the Tischendorf/Cozza transcription. The parallel is from SBLGNT only and is beyond extant B*."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-111-hebrews-1-10",
+      "work_id": "hebrews",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "1.10",
+          "display": "1:10",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "10"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "hebrews.1.10",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "1.11",
+          "display": "1:11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "11"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "hebrews.1.11",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "1.12",
+          "display": "1:12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "hebrews.1.12",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Hebrews 1:10-12",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "SBLGNT Hebrews 1:10-11 names the earth and the heavens, and 1:12 says they will be rolled up like a cloak. Thomas rolls up heavens and earth. The contrast differs: the Lord remains, rather than not seeing death. These verses are present in B*.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-111-hebrews-1-10",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "SBLGNT Hebrews 1:10-11 names the earth and the heavens, and 1:12 says they will be rolled up like a cloak. Thomas rolls up heavens and earth. The contrast differs: the Lord remains, rather than not seeing death. These verses are present in B*.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.111",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 111",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-111-hebrews-1-10-1-10-12-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "1.10-12",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "Hebrews 1 is before the break at 9:14. Hebrews 11 is not.",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-111-isaiah-34-4",
+      "work_id": "isaiah",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "34.4",
+          "display": "Isaiah 34:4 (Swete)",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "34"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "isaiah.34.4",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Isaiah 34:4 (Swete)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "In the Swete pin, Isaiah 34:4 says the heaven will be rolled up like a book and the stars will fall like leaves. The verse number is 34:4 in that file. Thomas also rolls up the earth, in your presence, and then speaks of not seeing death. This is not an SBLGNT or Vaticanus reading.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-111-isaiah-34-4",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Swete 34:4 rolls up the heaven like a book. Thomas rolls up heavens and earth in your presence, and adds not seeing death.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.111",
+          "witness_unit_id": "isaiah.34.4",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "48.Isaias.txt 34:4",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Read in data/48.Isaias.txt at the pinned commit. Not the SBLGNT Revelation row and not Vaticanus.",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-111-john-8-51",
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.51",
+          "display": "8:51",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "51"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.8.51",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 8:51",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "SBLGNT says the one who keeps Jesus' word will not see death. Thomas says the one who lives from the living one will not see death. The shared words are not seeing death. The condition differs, so this stays a partial clause rather than the whole saying.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-111-john-8-51",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Shared not-seeing-death clause. John requires keeping his word. Thomas requires living from the living one.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.111",
+          "witness_unit_id": "john.8.51",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 111",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-111-john-8-51-8-51-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "8.51",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-111-hebrews-11-38",
+      "work_id": "hebrews",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "11.38",
+          "display": "11:38",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "38"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "hebrews.11.38",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Hebrews 11:38",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "disputed",
+      "confidence_reason": "Of whom the world was not worthy.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-111-hebrews-11-38",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "This matches the disputed third clause of saying 111 and the wording of sayings 56 and 80. Not a settled parallel, and not evidence from B*.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.111",
+          "witness_unit_id": "hebrews.11.38",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 111",
+      "passage_distinction": "world not worthy, not Enoch in 11:5",
+      "variants": [
+        {
+          "variant_id": "var.thomas-111-hebrews-11-38-11-38-b-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "11.38",
+          "status": "absent",
+          "note": "No firsthand text in the Tischendorf/Cozza transcription. The parallel is from SBLGNT only and is beyond extant B*."
+        }
+      ],
+      "notes": "",
+      "display_rank": 4
+    },
+    {
+      "xref_id": "xref.thomas-111-manichaean-psalm",
+      "work_id": "manichaean-psalm-book",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "allberry-2-190",
+          "display": "Manichaean Psalm-Book II, p. 190",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "allberry-2-190"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Manichaean Psalm-Book II, p. 190",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A line to the effect that the universe will roll up and the addressee will not.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-111-manichaean-psalm",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Gathercole cites it as comparable. It does not name Thomas. Not re-read. No Coptic is printed.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.111",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 111, citing Allberry, Psalm-Book II, p. 190; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 5
+    }
+  ]
+}

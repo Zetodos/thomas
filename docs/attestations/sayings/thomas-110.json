@@ -1,0 +1,609 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.110",
+  "saying": 110,
+  "kind": "logion",
+  "title": "Renounce the world",
+  "summary": "Whoever has found the world and become rich should renounce the world.",
+  "dewey_miller_section": "493",
+  "internal_doublets": [
+    "thomas.56",
+    "thomas.80",
+    "thomas.81"
+  ],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Sayings 56, 80, and 81 are inside Thomas and are not external witnesses. Titus is beyond extant B*."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-110-mark-8-34",
+      "work_id": "mark",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.34",
+          "display": "8:34",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "34"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.8.34",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "8.35",
+          "display": "8:35",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "35"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.8.35",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "8.36",
+          "display": "8:36",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "36"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.8.36",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "8.37",
+          "display": "8:37",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "37"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.8.37",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 8:34-37",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Deny yourself. What does it profit a person to gain the whole world and forfeit his life?",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-110-mark-8-34",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas pairs finding the world and becoming rich with renouncing it. Mark pairs gaining the world with losing one's life.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.110",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 110",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-110-mark-8-34-8-34-37-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "8.34-37",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-110-matthew-16-26",
+      "work_id": "matthew",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.26",
+          "display": "16:26",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.16.26",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 16:26",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "What will a person gain by gaining the whole world and forfeiting his life?",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-110-matthew-16-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The same sentence as Mark 8:36.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.110",
+          "witness_unit_id": "matthew.16.26",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 110",
+      "passage_distinction": "Matthew's gain-the-world sentence, not Mark 8:36",
+      "variants": [
+        {
+          "variant_id": "var.thomas-110-matthew-16-26-16-26-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "16.26",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 1
+    },
+    {
+      "xref_id": "xref.thomas-110-luke-9-25",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.25",
+          "display": "9:25",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "25"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.9.25",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 9:25",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "What does a person gain by gaining the whole world and losing or forfeiting himself?",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-110-luke-9-25",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Luke's form of the same sentence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.110",
+          "witness_unit_id": "luke.9.25",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 110",
+      "passage_distinction": "Luke's gain-the-world sentence",
+      "variants": [
+        {
+          "variant_id": "var.thomas-110-luke-9-25-9-25-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "9.25",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 2
+    },
+    {
+      "xref_id": "xref.thomas-110-luke-14-33",
+      "work_id": "luke",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "14.33",
+          "display": "14:33",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "14"
+            },
+            {
+              "name": "verse",
+              "value": "33"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.14.33",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 14:33",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Whoever does not renounce all that he has cannot be my disciple.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-110-luke-14-33",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A renunciation command. It does not say found the world and become rich.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.110",
+          "witness_unit_id": "luke.14.33",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 110",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-110-luke-14-33-14-33-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "14.33",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 3
+    },
+    {
+      "xref_id": "xref.thomas-110-1john-2-15",
+      "work_id": "1john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.15",
+          "display": "2:15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "15"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1john.2.15",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "2.16",
+          "display": "2:16",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1john.2.16",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 John 2:15-16",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Do not love the world or the things in the world.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-110-1john-2-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A world that is not to be loved. Not the found-and-renounce sentence. Verse 2:17 is separate.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.110",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 110",
+      "passage_distinction": "do not love the world, not 2:17",
+      "variants": [
+        {
+          "variant_id": "var.thomas-110-1john-2-15-2-15-16-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "2.15-16",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 4
+    },
+    {
+      "xref_id": "xref.thomas-110-titus-2-12",
+      "work_id": "titus",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.12",
+          "display": "2:12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "12"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "titus.2.12",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Titus 2:12",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "allusion",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Grace trains us to renounce impiety and worldly desires.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-110-titus-2-12",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Shared renounce and world. Titus does not say found the world and become rich. Beyond extant B*.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.110",
+          "witness_unit_id": "titus.2.12",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 110",
+      "passage_distinction": "",
+      "variants": [
+        {
+          "variant_id": "var.thomas-110-titus-2-12-2-12-b-absent",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "2.12",
+          "status": "absent",
+          "note": "No firsthand text in the Tischendorf/Cozza transcription. The parallel is from SBLGNT only and is beyond extant B*."
+        }
+      ],
+      "notes": "",
+      "display_rank": 5
+    },
+    {
+      "xref_id": "xref.thomas-110-1john-2-17",
+      "work_id": "1john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.17",
+          "display": "2:17",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "17"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1john.2.17",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 John 2:17",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The world and its desire are passing away. The one who does God's will remains.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-110-1john-2-17",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A world that does not last. No renunciation command in this verse.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.110",
+          "witness_unit_id": "1john.2.17",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 110",
+      "passage_distinction": "the world passing away, not 2:15-16",
+      "variants": [
+        {
+          "variant_id": "var.thomas-110-1john-2-17-2-17-b-present",
+          "edition_id": "vaticanus-b",
+          "normalized_key": "2.17",
+          "status": "present",
+          "note": "Present in the Tischendorf/Cozza transcription of Vaticanus B*. That presence check is separate from the SBLGNT reading."
+        }
+      ],
+      "notes": "",
+      "display_rank": 6
+    }
+  ]
+}

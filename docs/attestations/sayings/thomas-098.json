@@ -1,0 +1,31 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.98",
+  "saying": 98,
+  "kind": "logion",
+  "title": "The man and the sword",
+  "summary": "The kingdom is like a man who tests his sword at home and then kills a powerful man.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. No reference was accepted. Generic planning and violence scenes do not share this plot."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-98-planning-scenes",
+      "summary": "Luke 14:28-32, the dishonest steward, Matthew 11:12, Luke 16:16, and Ephesians 2:14-16 were considered.",
+      "reason_excluded": "Generic planning, violence, or a wall image. They do not share the assassin plot. Saying 98 has no accepted reference."
+    }
+  ],
+  "cross_references": []
+}

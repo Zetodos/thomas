@@ -1,0 +1,192 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.97",
+  "saying": 97,
+  "kind": "logion",
+  "title": "The jar of meal",
+  "summary": "The kingdom is like a woman whose jar of meal empties on the road without her noticing.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "morphgnt-sblgnt",
+      "vaticanus-b-tischendorf-cozza",
+      "apostolic-fathers",
+      "first1k-koine-prose",
+      "gathercole-2014",
+      "dewey-miller-2012"
+    ],
+    "discovery_source": "Gathercole 2014",
+    "notes": "Unit-level candidates from the saying 91-114 catalog. No span is minted and no phrase is approved. Greek is not inferred from English or from Coptic. Dewey and Miller leave this saying out. No pinned First1K text tells this story."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.thomas-97-journey-idioms",
+      "summary": "Numbers 9:10, Proverbs 7:19, and John 4:7-15 were considered.",
+      "reason_excluded": "A long journey, and a woman with a vessel, are not this parable."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-97-macarius-sand",
+      "work_id": "pseudo-macarius",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "homily-20.1.3",
+          "display": "Pseudo-Macarius, homily 20.1.3 (New Homilies 23.4, type III)",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "homily-20.1.3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pseudo-Macarius, homily 20.1.3 (New Homilies 23.4, type III)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "A man walks a long road with a bag of sand that leaks. At the city he is at rest. The vessel, the contents, the traveler, and the empty jar differ.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.thomas-97-macarius-sand",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Gathercole calls the literary relationship elusive and does not claim Macarius is quoting Thomas. The edition was not re-opened, so this is not an unqualified attestation and not P evidence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.97",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole 2014 on saying 97; Berthold / Klostermann, homily 20.1.3 = New Homilies 23.4; not re-read",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "display_rank": 0
+    },
+    {
+      "xref_id": "xref.thomas-97-1kings-17-8",
+      "work_id": "1kings",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "17.12",
+          "display": "3 Kingdoms 17:12 (Swete)",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "12"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "1kings.17.12",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "17.14",
+          "display": "3 Kingdoms 17:14 (Swete)",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "1kings.17.14",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "17.16",
+          "display": "3 Kingdoms 17:16 (Swete)",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "1kings.17.16",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "3 Kingdoms 17:12, 17:14, and 17:16 (Swete; English 1 Kings)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "narrative_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "In Swete the book is 3 Kingdoms, and the verse numbers are 17:12, 17:14, and 17:16. The widow has a jar of meal and a jug of oil, and the jar of meal does not fail. Thomas's jar empties on the road. The same numbers are 1 Kings 17 in English Bibles.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-97-1kings-17-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A jar of meal that does not fail. Thomas's jar of meal empties. Swete calls the book 3 Kingdoms; the verse numbers match English 1 Kings.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.97",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "13.Regnorum_III.txt 17:12, 17:14, 17:16",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Read in data/13.Regnorum_III.txt. Verses 17:8-11 and 17:15 were read as the setting and are not separate locators.",
+      "display_rank": 1
+    }
+  ]
+}

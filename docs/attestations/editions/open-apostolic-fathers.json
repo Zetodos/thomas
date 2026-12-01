@@ -1,0 +1,14 @@
+{
+  "schema_version": "2",
+  "edition_id": "open-apostolic-fathers",
+  "title": "Open Apostolic Fathers",
+  "work_ids": [],
+  "source_id": "apostolic-fathers",
+  "version": "a07f9207902d",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "CC-BY-SA-4.0",
+  "bibliographic_locator": "",
+  "url": "https://github.com/jtauber/apostolic-fathers",
+  "notes": "Greek text of the Apostolic Fathers from the pinned apostolic-fathers source at commit a07f9207902d."
+}
