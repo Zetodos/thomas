@@ -1,0 +1,103 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.17",
+  "saying": 17,
+  "kind": "logion",
+  "title": "What no eye has seen",
+  "summary": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here.",
+  "dewey_miller_section": "428",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "plan-3.2",
+      "morphgnt-sblgnt"
+    ],
+    "discovery_source": "PLAN.md section 3.2",
+    "notes": "Contract fixture, not a migration of the markdown catalogs. Other published references for this saying are not copied here."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.thomas-17-1cor-2-9",
+      "display_rank": 0,
+      "work_id": "1corinthians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.9",
+          "display": "1 Corinthians 2:9",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "9"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1corinthians.2.9",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Corinthians 2:9",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e; PLAN.md section 3.2",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "confidence": "secure",
+      "confidence_reason": "The eye, ear, and heart triad is shared wording. Paul introduces it as scripture. That is not proof he quoted Thomas.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.1cor-2-9-triad",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "wording_difference": "Shared eye, ear, and heart wording. The pointer is the verse unit, not a copied sentence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": "1corinthians.2.9",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": "",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical"
+        },
+        {
+          "link_id": "link.1cor-2-9-hand",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "addition",
+          "preservation": "not_applicable",
+          "wording_difference": "Thomas adds what no hand has touched. That clause is not in this verse.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": "1corinthians.2.9",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": "",
+          "verbal_agreement": "none",
+          "agreement_basis": "lexical"
+        }
+      ],
+      "discovery_source": "PLAN.md section 3.2",
+      "discovery_locator": "evidence categories",
+      "variants": [],
+      "notes": "",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical"
+    }
+  ]
+}

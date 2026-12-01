@@ -11,6 +11,15 @@ from zetodos_thomas.schemas.alignment import (
     ThomasCorpus,
     Token,
 )
+from zetodos_thomas.schemas.attestation import (
+    ATTESTATION_SCHEMA_VERSION,
+    AttestationCatalog,
+    SayingFile,
+    SayingKind,
+    audit_catalog,
+    export_tables,
+    saying_filename,
+)
 from zetodos_thomas.schemas.evidence import (
     EvidenceRecord,
     EvidenceStatus,
@@ -83,10 +92,12 @@ from zetodos_thomas.schemas.source import (
 )
 
 __all__ = [
+    "ATTESTATION_SCHEMA_VERSION",
     "GATED_DEFAULT_SOURCE_IDS",
     "ID_SCHEME_VERSION",
     "AgreementDegree",
     "AlignmentDocument",
+    "AttestationCatalog",
     "AvailabilityMode",
     "CopticCorpus",
     "CopticMorpheme",
@@ -130,6 +141,8 @@ __all__ = [
     "PilotCorpus",
     "PilotEvidenceSet",
     "PilotSaying",
+    "SayingFile",
+    "SayingKind",
     "SourceManifest",
     "Span",
     "SpanKind",
@@ -140,10 +153,13 @@ __all__ = [
     "UnitKind",
     "WitnessAlignment",
     "WitnessAlignmentKind",
+    "audit_catalog",
+    "export_tables",
     "parallel_id",
     "parse_parallel_id",
     "parse_span_id",
     "parse_token_id",
+    "saying_filename",
     "scheme_version_of",
     "span_id",
     "token_id",

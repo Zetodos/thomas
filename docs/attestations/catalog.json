@@ -1,0 +1,5 @@
+{
+  "schema_version": "2",
+  "state": "partial",
+  "notes": "No saying files are published here yet. Contract examples live under tests/fixtures/attestations and are not part of this tree. A complete catalog still requires thomas.0 through thomas.114, each with a completed investigation. The markdown catalogs are not migrated."
+}
