@@ -1,0 +1,885 @@
+# External attestations for Gospel of Thomas sayings 61–90
+
+Catalog of ancient witnesses outside the *Gospel of Thomas* for sayings 61–90
+(Nag Hammadi Codex II order). Each row names the witness, the passage, and
+how that passage relates to the saying.
+
+This file is a research note. It is not a translation, a gloss list, or a
+training set. It does not print Coptic or Greek, and it does not reconstruct
+wording that the manuscript does not preserve.
+
+## What counts
+
+An **external attestation** is a text other than the *Gospel of Thomas* that
+either quotes the saying, tells the same episode, or shares a clause with it.
+The Coptic codex and the Greek Oxyrhynchus copies of Thomas are the work
+itself. They are not listed as outside witnesses. Where a Greek copy of
+Thomas preserves lines that the Coptic places in this range, that fact is
+noted only so it is not mistaken for an outside citation.
+
+Labels used below:
+
+| Label | Meaning |
+| --- | --- |
+| Shared saying | Same episode or sentence, with ordinary retelling differences |
+| Partial | A shared clause or scene, with a stated difference |
+| Early citation | A later writer quotes this saying or a very near form. The book is named only when the writer names it |
+| Thematic | Shared image or topic, not the same saying |
+| Uncertain | The link depends on a damaged text, an emendation, an unnamed source, or a disputed identification |
+
+**Q is not a witness.** Where Matthew and Luke both have a saying, both are
+listed. Scholars often assign that pair to the sayings source Q. Q is a
+modern reconstruction, not an ancient book, so it is not given a row.
+
+Other sayings inside Thomas are not external. Doublets are named only to
+stop them being counted twice (56 with 80, 41 with 70, 10 with 82, 110 with
+81, 112 with 87).
+
+## Sources used
+
+Checked for this range, and not quoted at length:
+
+- Simon Gathercole, *The Gospel of Thomas: Introduction and Commentary*
+  (Leiden: Brill, 2014), commentary on logia 61–90 and the early-citation
+  survey in his chapters 3–4. Judgments below that depend on his argument
+  are marked as his.
+- Arthur J. Dewey and Robert J. Miller, *The Complete Gospel Parallels*
+  (Salem, OR: Polebridge Press, 2012). Their Thomas synopsis (sections
+  457–477) supplies the canonical columns. Their English is not reproduced.
+  Sayings 67, 70, 74, 80, 83, 84, 85, 87, and 88 have no section there.
+- The New Testament passages named below, in the usual chapter-and-verse
+  system. The repo’s Greek New Testament pin is Vaticanus B\* and its
+  Sahidic pin is Horner; those modules are not vendored in this note.
+- Pinned Open Apostolic Fathers, James Tauber and Seumas Macdonald, commit
+  `a07f9207902d` (1–2 Clement, Ignatius, Polycarp, *Didache*, *Barnabas*,
+  *Shepherd of Hermas*, *Martyrdom of Polycarp*, *Diognetus*). Passages
+  cited from this set were read in that text.
+- Pinned First1KGreek, commit `ed91552c5253`: Philo, *De opificio mundi*,
+  *De posteritate Caini*, and *Quod Deus sit immutabilis*, and the two
+  Epictetus gnomologia from Stobaeus. Philo sections cited below were read
+  there. The Epictetus gnomologia contain no form of sayings 61–90 (a
+  banquet maxim about feeding body and soul, and a maxim about a true
+  balance, are different sentences and are not entered).
+- Early citations checked against public texts of Origen, *Against Celsus*
+  8.15–16; Origen’s Joshua homilies 4.3; the Latin Jeremiah homily as
+  printed by Gathercole from Sources Chrétiennes 238; Didymus on Psalm 88;
+  the *Dialogue of the Savior*; the *Book of Thomas the Contender* 138;
+  *Thunder, Perfect Mind* 20; and Plotinus, *Ennead* 1.4.14.
+
+Septuagint psalms are cited with the Hebrew number and the Greek number.
+Sirach is not in the pinned First1K selection; the Sirach verses below are
+the ones Gathercole names, not a fresh collation of Swete.
+
+## Saying 61
+
+Two on one couch, one dying and one living; Salome’s question; Jesus’
+answer about where he is from and what he was given; then light or
+darkness. The word in the last clause is read either as “undivided” or as
+“equal”; this note does not decide it. Dewey and Miller, section 457, set
+the pieces beside different canonical sentences. The couch question itself
+has no outside parallel.
+
+- **Luke 17:34.** Partial. Two people on one bed at night; one is taken and
+  one is left. Thomas has one die and one live, and no night, flood, or
+  coming of the son of man.
+- **Luke 17:35 and Matthew 24:40–41.** Partial, and more distant. Two
+  grinding, or two in a field: one taken, one left. Same separation pattern,
+  different place and no couch.
+- **Matthew 11:27 and Luke 10:22.** Partial. Everything has been handed over
+  by the Father, and only the Son and the Father know each other. Thomas
+  has a shorter claim of receiving what belongs to the Father, without that
+  reciprocity. Dewey and Miller also point at **John 3:35** and **John 13:3**
+  (the Father has given all things into the Son’s hands). Those are the same
+  handover, still without Salome or the couch.
+- **Matthew 6:22–23 and Luke 11:34–36.** Partial. If the inner light is
+  darkness, the darkness is great; Luke adds a warning to keep that light
+  from being darkness. Thomas ties light and darkness to being divided or
+  not, not to the eye.
+- **Mark 15:40 and 16:1.** Identity only. The only Salome named in the New
+  Testament is among the women at the cross and the tomb. She has no
+  dialogue of this kind.
+- **Clement of Alexandria, *Stromateis* 3.9.63–66, especially 3.9.64.1.**
+  Uncertain. In this stretch Clement is using a Salome dialogue from the
+  *Gospel according to the Egyptians*: she asks how long death will last,
+  and the reply distinguishes a part that is saved from a visible part that
+  is not. That is a different conversation. Gathercole treats 3.9.64.1 as a
+  possible anthropological reading of “one dies, one lives,” not as the
+  couch scene.
+- **Manichaean Psalm-Book II, Psalms of Thomas 16** (Allberry, p. 223).
+  Thematic, and not the *Gospel of Thomas*. Salome says she is not
+  double-minded and that her heart is not split. The undivided heart is the
+  only contact.
+
+**Revelation 2:28** and **Luke 2:49** are sometimes set beside “what belongs
+to my Father.” They do not tell this story. The disputed Coptic phrase in
+Salome’s question has been explained in several incompatible ways; those
+proposals are not outside attestations.
+
+## Saying 62
+
+Mysteries told to those who are worthy of them, and the right hand not
+letting the left know what it does. The “worthy” wording stands in a
+damaged line. Dewey and Miller, section 458, parallel only the hands.
+
+- **Matthew 6:3–4.** Partial, and the closest clause. Almsgiving is to stay
+  hidden from the other hand, and the Father sees what is secret. Thomas
+  has the hand clause without almsgiving or the Father.
+- **Mark 4:11, Matthew 13:11, and Luke 8:10.** Partial. The mystery, or
+  mysteries, of the kingdom are given to the disciples and hidden from
+  outsiders. Thomas says “my mysteries,” spoken to those who are worthy.
+  Because “worthy” is restored, do not treat that word as certain.
+- **Origen, *Commentary on Matthew* 14.14.** Uncertain, and not a quotation.
+  Origen contrasts someone who hands mysteries to underlings, unworthily,
+  with someone who hands God’s mysteries to people who are worthy. Gathercole
+  calls the link loose, and notes that it is unsafe where Thomas’s own line
+  is restored.
+
+## Saying 63
+
+A rich man plans to put his money to work, fill his stores, and lack
+nothing, and dies that night. Ends with a call to hear. Dewey and Miller,
+section 459.
+
+- **Luke 12:16–21.** Shared parable, with real differences. Luke’s man is a
+  landowner whose land has already produced a surplus; he plans larger
+  barns, tells his soul it has goods for many years, and is told that his
+  soul is required that night. Thomas’s man is already rich and is still
+  planning the estate. Thomas has no “fool,” no soul’s speech, and no moral
+  about being rich toward God. The hearing formula at the end is Thomas’s.
+- **Sirach 11:18–19.** Partial, and older than both. A person who says he
+  has found rest and will now enjoy his goods does not know how much time
+  is left. Gathercole judges Luke closer to Sirach than Thomas is.
+- **James 4:13–14.** Thematic. Planning for tomorrow is vain because you do
+  not know what a day will bring. No rich fool and no night of death.
+
+## Saying 64
+
+A host sends a servant to summon guests. They excuse themselves (business,
+a house, a friend’s wedding, an estate). The host then sends the servant
+to bring in whoever is found. A final sentence says buyers and merchants
+will not enter the Father’s places. Dewey and Miller, section 460.
+
+- **Luke 14:16–24.** Shared parable, and the nearer retelling. A man gives
+  a dinner, the invited guests excuse themselves (a field, oxen, a
+  marriage), the servant is sent out, and none of the first invited will
+  taste the banquet. Luke’s later sending names the poor and the disabled;
+  Thomas says to bring whoever is found. Thomas has four excuses rather
+  than three, no “taste my banquet,” and a separate ban on buyers and
+  merchants.
+- **Matthew 22:1–14.** Partial, mostly at the opening. A king gives a
+  wedding for his son, slaves summon the invited, they refuse, and the
+  story ends in violence and a wedding garment. Dewey and Miller align only
+  the summons (Matthew 22:2–3) with Thomas. The merchant sentence is not in
+  Matthew.
+- **Luke 14:24** is the synoptic exclusion of the original guests. It is not
+  the merchant sentence. No early writer was found quoting “buyers and
+  merchants will not enter the places of my Father” as a saying of Jesus
+  outside Thomas.
+
+## Saying 65
+
+A man has a vineyard, leases it, and sends servants and then his son for
+the produce. The tenants beat the servants and kill the son because they
+know he is the heir. Dewey and Miller, section 461.
+
+The first word describing the owner is damaged. Editors disagree whether
+the damaged word means a good or kind man or a creditor. This catalog does
+not choose a restoration. Dewey and Miller’s “greedy” is one interpretation
+of that gap, not a preserved word.
+
+- **Mark 12:1–12, Matthew 21:33–46, and Luke 20:9–19.** Shared parable.
+  Common core: vineyard, tenants, servants abused, son killed, the owner’s
+  response still to come in the synoptics. Thomas is shorter. It does not
+  narrate the hedge, winepress, and tower, does not call the son beloved,
+  does not ask what the owner will do, and does not quote the stone psalm
+  inside the parable (that quotation is the next saying). Luke 20:13’s
+  “perhaps they will respect him” is the closest wording to Thomas’s
+  “perhaps they did not recognize him” and to the hope expressed when the
+  son is sent. Gathercole treats that “perhaps” as a Lukan contact. The
+  hearing formula at the end is Thomas’s, as on other parables.
+- **Isaiah 5:1–7.** Thematic background of the synoptic telling (the
+  planted vineyard that fails), not a second copy of Thomas’s parable.
+
+## Saying 66
+
+Show the stone the builders rejected: that one is the corner stone. Dewey
+and Miller, section 462. The saying is the scripture quotation which the
+synoptics place at the end of the tenants parable, here standing alone and
+in the imperative (“show me”).
+
+- **Psalm 118:22–23 (Septuagint 117:22–23).** The source sentence: the stone
+  the builders rejected has become the head of the corner, and it is the
+  Lord’s doing. Thomas does not include the second line (“the Lord’s
+  doing”).
+- **Mark 12:10–11, Matthew 21:42, and Luke 20:17.** Shared citation of that
+  psalm, asked as “have you not read,” inside the tenants parable. Luke
+  stops at the first line, as Thomas does; Mark and Matthew continue
+  through “the Lord’s doing.”
+- **Acts 4:11.** Partial. Peter applies the same stone sentence to Jesus.
+- **1 Peter 2:4–8 and Ephesians 2:20.** Partial. 1 Peter 2:7 cites the
+  rejected stone; 2:6 and Ephesians 2:20 use “cornerstone” language from
+  Isaiah 28:16. Gathercole judges Thomas’s word for the stone’s role closer
+  to that cornerstone wording than to the synoptic “head of the corner,”
+  while noting that 1 Peter 2:7 identifies the two stones. This catalog
+  does not treat that judgment as a reconstructed Greek original.
+- **Barnabas 6:2–4** (pinned Apostolic Fathers). Shared scripture, not a
+  citation of Thomas. *Barnabas* 6:2 quotes the chosen cornerstone laid in
+  Zion; 6:4 quotes the rejected stone that became the head of the corner,
+  and the great day the Lord has made.
+- **Irenaeus, *Against Heresies* 4.33.1.** Thematic use of the same stone
+  prophecy, as cited by Gathercole. Not Thomas’s “show me” form.
+- **Hippolytus, *Refutation* 5.7.35.** Uncertain and a different
+  application. In the report of the Naassenes, Adam is the corner stone.
+  Gathercole notes that this has not been taken as the same saying.
+
+A proposed link with the Diatessaron’s wording is, on Baarda’s own later
+view as reported by Gathercole, too thin to count.
+
+## Saying 67
+
+Whoever knows the All but falls short in one respect falls short entirely.
+Dewey and Miller have no section. The Coptic “one” has been emended by some
+editors; this catalog follows the unemended sense Gathercole defends, and
+the parallel list does not depend on the emendation.
+
+No early writer was found quoting this sentence.
+
+- **Mark 10:17–22, Matthew 19:16–22, and Luke 18:18–23.** Partial pattern.
+  The questioner has kept all the commandments and is still told that one
+  thing is lacking. The subject is the commandments and selling one’s
+  goods, not knowledge of the All.
+- **Mark 8:36 (Matthew 16:26, Luke 9:25).** Partial pattern. Gaining the
+  whole world and losing one’s life. Gathercole lists it among “all except
+  one” comparisons. The verb is not “know.”
+- **James 2:10.** Partial pattern. Whoever keeps the whole law and fails in
+  one point is guilty of all of it. The subject is the law.
+- **Didache 6:2** (pinned text). Thematic only. Whoever can bear the whole
+  yoke of the Lord will be perfect; whoever cannot should do what they can.
+  That is partial capacity, not “knowing the All.”
+- **Book of Thomas the Contender, NHC II 138,15–18.** Partial, and a
+  different book. The savior tells Thomas that whoever has not known
+  himself has known nothing, and whoever has known himself has already
+  reached knowledge of the depth of the All. The pairing of self-knowledge
+  and the All is the contact. The direction is reversed: Thomas 67 warns
+  that knowing the All while missing one thing fails entirely.
+
+## Saying 68
+
+Blessed are you when they hate you and persecute you; and they will not
+find a place where they persecuted you. Dewey and Miller, section 463,
+parallel only the first clause.
+
+- **Matthew 5:11 and Luke 6:22.** Shared beatitude in the first clause.
+  Matthew: blessed when people revile and persecute you and speak evil
+  against you for Jesus’ sake. Luke: blessed when people hate you, exclude
+  you, revile you, and cast out your name. Thomas has hate and persecute,
+  and no “for my sake” or “son of man” in this saying. The second clause,
+  about the persecutors finding no place, is not in the synoptics.
+- **Clement of Alexandria, *Stromateis* 4.6.41.2–4.** Uncertain early form
+  of a persecution beatitude, not a secure quotation of Thomas. Clement
+  says some people who transpose the Gospels bless those persecuted for
+  righteousness, because they will be perfect; bless those persecuted for
+  his sake, because they will have a place where they are not persecuted;
+  and bless you when people hate you and cut you off, in wording close to
+  Luke 6:22. The “place” clause blesses the persecuted, who gain a place
+  free of persecution. Coptic Thomas, if not emended, says the persecutors
+  will not find a place where they did the persecuting. Haenchen’s
+  emendation of Thomas toward Clement is rejected by Plisch, and Gathercole
+  follows Plisch. Do not collapse the two forms. It remains possible,
+  Gathercole notes, that Thomas is among Clement’s sources; it is not
+  shown.
+
+## Saying 69
+
+Two beatitudes: people persecuted in their hearts, who have truly known
+the Father; and people who hunger in order to fill the belly of someone
+who wants food. Dewey and Miller, section 464, set these beside the
+synoptic persecution and hunger beatitudes. The Coptic purpose clause does
+not say “for you shall be filled.”
+
+- **Matthew 5:10 and 5:11.** Partial for the first beatitude. Blessed are
+  those persecuted for righteousness’ sake. Thomas says “persecuted in
+  their hearts” and adds knowing the Father. Matthew 5:8, the pure in
+  heart, is only a topical neighbor.
+- **Clement of Alexandria, *Who Is the Rich Man Who Is Saved?* 25.**
+  Thematic for the first beatitude, not a quotation. Clement distinguishes
+  persecution that comes from other people and a worse persecution that
+  comes from one’s own soul (lusts, pleasures, hopes). Gathercole uses this
+  to read “in their hearts” as inner persecution. Clement does not bless
+  that state or mention knowing the Father.
+- **Matthew 5:6 and Luke 6:21.** Partial for the second beatitude, and
+  different in sense. The synoptic hungry are blessed because they will be
+  filled. Thomas’s clause states a purpose: hunger so as to fill someone
+  else’s belly. Forcing Thomas into the synoptic sense requires changing
+  that clause.
+- **Isaiah 58:6–7.** Thematic background of fasting that shares food with
+  the hungry. Not this beatitude.
+- **Shepherd of Hermas, Similitude 5.3.7** (pinned edition, parable 22.3.7).
+  Thematic practice. On a fast day taste only bread and water, reckon the
+  cost of the food not eaten, and give it to a widow, orphan, or person in
+  need. Not a beatitude, and not attributed to Jesus.
+- **Origen, *Homilies on Leviticus* 10.2.** Early citation of a near form,
+  source unnamed. Origen says he found it said by the apostles in some book:
+  blessed is the one who fasts in order to feed a poor person. That matches
+  the purpose reading of Thomas’s second beatitude. Origen does not name
+  Thomas. Whether “some book” is Thomas is uncertain.
+
+## Saying 70
+
+When you bring forth what is in you, what you have will save you; if you
+do not have it in you, what you lack will kill you. Dewey and Miller have
+no section. No early quotation of this antithesis was found.
+
+- **Mark 4:25, Matthew 13:12, Matthew 25:29, Luke 8:18, and Luke 19:26.**
+  Partial and, on Gathercole’s judgment, a loose reworking. Whoever has
+  will be given more; whoever has not will lose even what they have.
+  Thomas names the stake as salvation or death and locates the thing
+  inside the person. Thomas saying 41 is the same synoptic sentence inside
+  Thomas, not an outside witness.
+- **Gospel of Mary (BG 8502) 8,18–19 and 18,15–17.** Thematic. The son of
+  man is within, and Levi tells the others to put on the perfect human and
+  bring him forth. Not the save-or-kill antithesis.
+- **Gospel of Judas, Codex Tchacos p. 35.** Thematic. Jesus tells whoever
+  is strong to bring forth the perfect human and stand before his face.
+  Same “bring forth” image, different sentence.
+
+## Saying 71
+
+Jesus says he will destroy “this house,” and that no one will be able to
+rebuild it. The end of the line is damaged; “rebuild” is the usual
+restoration, not a fully preserved word. Dewey and Miller, section 465.
+
+- **Mark 14:58 and Matthew 26:61.** Partial. Witnesses at the trial claim
+  Jesus said he would destroy the temple and build another in three days.
+  Thomas has no three days and no rebuilding; the synoptic lines are a
+  charge, not Jesus speaking.
+- **Mark 15:29 and Matthew 27:40.** The same charge, shouted at the cross.
+- **John 2:19.** Partial, and the closest first-person form. Jesus says,
+  “Destroy this temple, and in three days I will raise it.” In John the
+  hearers do the destroying and Jesus rebuilds. Thomas has Jesus destroy
+  and no one rebuild.
+- **Acts 6:14.** Partial. The charge against Stephen: Jesus of Nazareth
+  will destroy this place and change Moses’ customs.
+- **Gospel of the Ebionites, fragment 6, in Epiphanius, *Panarion* 30.16.5.**
+  Uncertain and a different saying, cited by Gathercole only as a
+  comparison. “I have come to abolish sacrifices.” No house and no
+  rebuilding.
+- **Barnabas 16:2–3** (pinned text). A different temple cluster, useful
+  because it is easy to confuse with this saying. *Barnabas* 16:2 quotes
+  the Lord’s refusal of any house people might build him. *Barnabas* 16:3
+  says those who pulled this temple down will themselves rebuild it, which
+  is the opposite outcome from Thomas if the damaged end is read as “no
+  one will rebuild.”
+
+## Saying 72
+
+Someone asks Jesus to tell his brothers to divide his father’s property
+with him. Jesus rejects the role of divider, and says the same to the
+disciples. The opening is damaged. Dewey and Miller, section 466.
+
+- **Luke 12:13–14.** Shared scene, with a difference Gathercole marks. In
+  Luke one brother will not divide the inheritance with the speaker, and
+  Jesus asks who appointed him judge or divider. In Thomas the brothers are
+  plural, and Gathercole reads the complaint as a group excluding one of
+  their number. Thomas then repeats the refusal to the disciples. Luke
+  12:15, the warning against greed, is not in Thomas. No Matthew or Mark
+  parallel.
+- **Exodus 2:14 and Acts 7:35.** Background of Luke’s question (“who made
+  you a ruler and judge over us?”), which Gathercole thinks shaped Luke.
+  Not a second copy of Thomas.
+
+Later discussion of Luke 12:13–14 in Marcion and Augustine is discussion of
+Luke, not an independent copy of Thomas.
+
+## Saying 73
+
+The harvest is large, the workers are few; ask the lord to send workers.
+Dewey and Miller, section 467.
+
+- **Matthew 9:37–38 and Luke 10:2.** Shared saying. Wording is very close
+  in both Gospels. Matthew and Luke set it before the mission of the
+  disciples; Thomas has no mission setting.
+- **John 4:35–36.** Thematic. The fields are already white for harvest, and
+  sower and reaper rejoice together. Dewey and Miller mark it as a related
+  harvest passage, not the “workers are few” sentence.
+- **Gospel of Philip, NHC II 55,19–22.** Thematic. Truth is described as
+  being reaped. Not the workers saying.
+
+## Saying 74
+
+“Lord, many are around the well, but no one is in the well.” Dewey and
+Miller have no section. Both water-words in the Coptic are difficult, and
+the usual reading “well / cistern” (and, for the first noun, sometimes
+“drinking trough”) is an emendation. The match to the Greek parallel
+depends on that emendation. The speaker is “he said”; Gathercole notes
+that Jesus is the likely speaker but that the line may be a fragment of a
+dialogue in which someone else speaks.
+
+- **Celsus, quoted by Origen, *Against Celsus* 8.15–16.** Early citation of
+  a near form, not under Thomas’s name. Celsus says he is quoting a
+  *Heavenly Dialogue*: why are many around the well, and no one goes down
+  into it? Origen repeats the question in 8.16, says he cannot tell which
+  sect it comes from, allows that Celsus may have composed it, and denies
+  that it is the church’s teaching. The Greek is a question; Thomas is a
+  statement and adds “Lord.” Neither Celsus nor Origen says the speaker is
+  Jesus.
+- **John 4:14.** Thematic only. Living water. No crowd around a well and
+  no one in it.
+
+## Saying 75
+
+Many stand at the door, but the solitary will enter the bridal chamber.
+Dewey and Miller, section 468.
+
+- **Matthew 7:13–14 and Luke 13:24.** Partial. Many take the wide way; the
+  gate or door into life is narrow, and few find or are able to enter it.
+  Thomas has a crowd at a door, the solitary entering, and a bridal chamber
+  rather than life.
+- **Matthew 25:1–13.** Uncertain. The wise enter the wedding and the door
+  is shut. Gathercole records this as one proposed picture (the solitary
+  as bridal attendants) and prefers a reading in which the solitary is
+  united to Jesus. The ten virgins are not quoted by Thomas.
+- **Gospel of Philip and the Dialogue of the Savior.** Thematic background
+  only. Both use bridal-chamber language in a wider theology. Gathercole,
+  following Helderman, discusses that setting. Neither is a citation of
+  “many are standing at the door.”
+
+## Saying 76
+
+The Father’s kingdom is like a merchant who found a pearl, sold his
+merchandise, and bought the one pearl. Then: seek the treasure that does
+not fail. Dewey and Miller, section 469.
+
+- **Matthew 13:45–46.** Shared parable. A merchant finds one precious
+  pearl and sells everything he has to buy it. Thomas has him sell the
+  load of merchandise rather than “all that he has,” and calls the kingdom
+  the Father’s.
+- **Matthew 6:19–20 and Luke 12:33.** Partial, for the treasure sentence.
+  Do not store treasure on earth; store treasure that does not fail, in
+  heaven. Thomas says “seek his treasure” and does not mention heaven,
+  moth, or thief. The tradition of this sentence is complicated; Gathercole
+  treats Thomas’s form as part of that history, not as a separate saying.
+- **Matthew 19:21, Mark 10:21, and Luke 18:22.** Related, as Dewey and
+  Miller mark them. Sell what you have, give to the poor, and you will have
+  treasure in heaven. A different scene (the rich questioner).
+- **Acts of Thomas 108–113, the Hymn of the Pearl.** Not an attestation.
+  Gathercole’s judgment is that even a shared milieu would not make that
+  narrative an explanation of this parable.
+
+## Saying 77
+
+Jesus says he is the light over all and that he is the All; the All came
+forth from him and reaches him. Split wood, and he is there; lift the
+stone, and he is there. Dewey and Miller, section 470, parallel only the
+light sentence.
+
+The wood-and-stone lines also stand in P.Oxy. 1, a Greek copy of Thomas,
+there joined to the material of Coptic saying 30. That papyrus is Thomas,
+not an outside witness. P.Oxy. 654 and 655 do not contain sayings 61–90.
+
+- **John 8:12 and John 9:5.** Partial. “I am the light of the world.”
+  Gathercole also compares John 11:9 and 12:35–36, 46, where Jesus is light
+  and the hearer is told to walk in the light. Thomas adds “over all,”
+  “I am the All,” and the movement of the All from him and back to him.
+- **Matthew 5:14.** Partial and a different speaker. “You are the light of
+  the world,” said to the disciples, followed by the lamp and the bushel.
+- **John 3:31.** Partial phrase. The one who comes from above is above all.
+  Gathercole compares a similar “above all” phrase in Philo, *On Dreams*
+  2.78. *On Dreams* is not in the pinned First1K selection (only Philo’s
+  first eight treatises are pinned), so that phrase was not re-read here.
+- **Romans 11:36, 1 Corinthians 8:6, and Colossians 1:16–17.** Partial
+  formula, not this saying. All things are from, through, and for God or
+  Christ. **Acts 10:36** and **Romans 10:12** call Jesus lord of all.
+  Thomas’s “I am the All” is stronger than those formulas, and Gathercole
+  treats them as language, not as a quotation.
+- **Epistle of Peter to Philip, NHC VIII 133,26–134,1.** Thematic. Light
+  language about the revealer. Not the wood and the stone.
+- **Ecclesiastes 10:9.** Uncertain and different in sense. Whoever moves
+  stones is hurt by them, and whoever splits logs is endangered by them.
+  The two materials match; the point (danger, not presence) does not.
+- **The Gospel of Eve, quoted by Epiphanius, *Panarion* 26.3.1.**
+  Uncertain. A revealer says “I am you and you are I,” “where you are, I
+  am,” and “I am sown in all.” Gathercole cites it for presence throughout
+  the world. Epiphanius assigns it to another group. It does not mention
+  wood or stone.
+
+## Saying 78
+
+Why did you come out into the country? To see a reed shaken by the wind,
+or a person in soft clothing? Soft clothing is on rulers and the powerful.
+Dewey and Miller, section 471.
+
+- **Matthew 11:7–9 and Luke 7:24–26.** Shared saying, with a different
+  subject. In both Gospels Jesus asks the crowds what they went out to the
+  desert to see: a reed shaken by the wind, a man in soft clothing (those
+  are in palaces), or a prophet — and then identifies John the Baptist.
+  Thomas has no John, no prophet, and no desert. It ends on the rulers.
+  A reader of Thomas alone would not know the synoptic reference to John.
+- **Mark 1:6 and Matthew 3:4.** Not this saying. They describe John’s camel
+  hair, which is the synoptic contrast with soft clothing. Thomas does not
+  report that contrast.
+
+## Saying 79
+
+A woman in the crowd blesses the womb that carried Jesus and the breasts
+that nursed him. He answers that blessed are those who hear the word of
+the Father and keep it. Days are coming when people will bless the womb
+that did not conceive and the breasts that did not give milk. Dewey and
+Miller, section 472.
+
+- **Luke 11:27–28.** Shared saying for the first exchange. A woman blesses
+  the womb and the breasts; Jesus says rather, blessed are those who hear
+  the word of God and keep it. Thomas says “the Father” where Luke says
+  “God.”
+- **Luke 23:29.** Shared saying for the third part, on the way to the
+  cross in Luke and without that setting in Thomas. Days are coming when
+  people will say blessed are the barren, and the wombs that never bore,
+  and the breasts that never nursed. Thomas does not have Luke’s “they
+  will begin to say to the mountains, fall on us.”
+- **Clement, *Stromateis* 3.9.63–66, and the Gospel according to the
+  Egyptians behind that report.** Uncertain and a different dialogue.
+  Salome and Jesus speak about birth and how long death will remain.
+  Gathercole uses it when discussing whether Thomas prefers childlessness.
+  It is not the woman in the crowd, and it is not Luke 23:29.
+
+## Saying 80
+
+Whoever has come to know the world has found the body; whoever has found
+the body, of that person the world is not worthy. Dewey and Miller have no
+section. Thomas saying 56 is the internal doublet, with “corpse” where 80
+has “body.” Saying 56 is not an outside witness.
+
+- **Hebrews 11:38.** Partial phrase. Of the faithful who wandered in deserts
+  it is said that the world was not worthy of them. That matches the shape
+  of Thomas’s second clause. Hebrews does not say that knowing the world
+  means finding a body. Gathercole discusses the phrase in his notes on
+  saying 56 and carries it to 80.
+- **Matthew 24:28 and Luke 17:37.** Uncertain, and a different sentence.
+  Where the corpse is (Matthew) or the body is (Luke), the vultures gather.
+  Parallel lists sometimes place this beside saying 80 because of “body”
+  and beside saying 56 because of “corpse.” It does not say that the world
+  is a body or that the world is unworthy.
+
+## Saying 81
+
+Whoever has become rich should reign, and whoever has power should
+renounce it. Dewey and Miller, section 473, give this saying no canonical
+column. Their cross-reference is Thomas saying 110, which is internal
+(whoever has found the world and become rich should renounce the world).
+An asterisk on that page to Luke 8:21 has no clear bearing on this
+sentence and is not counted.
+
+- **1 Corinthians 4:8.** Partial. Paul rebukes the Corinthians: already you
+  are rich, already you reign. The contact is “rich” with “reign.” Paul is
+  sarcastic about the church; Thomas is an imperative. Gathercole cites
+  the verse for spiritual wealth and rule, which is one reading of Thomas,
+  not the only one.
+- **Dialogue of the Savior, NHC III,5.** Partial. The Lord says that the
+  one who has power should renounce it and repent. Gathercole cites this
+  at 19,13–14; the line was not re-collated against the codex for this
+  note. The public translation of that sentence has the renunciation and
+  does not have “become rich and reign.”
+- **Plotinus, *Ennead* 1.4.14.** Thematic, third century, not a Jesus
+  saying. In *On Happiness*, if the sage happened to be rich enough to rule
+  everyone, he would lay the rulership aside. Gathercole notes the shared
+  language of wealth, rule, and renunciation.
+
+## Saying 82
+
+Whoever is near me is near the fire; whoever is far from me is far from
+the kingdom. This is the clearest early citation in the range, and none of
+the early citers names Thomas.
+
+Dewey and Miller, section 474, set the saying beside **Luke 12:49** (“I
+came to cast fire on the earth”) and beside Thomas saying 10 (the same
+fire-on-the-world sentence). Those are different fire sayings. They do not
+have “near” and “far,” and they are not witnesses to this wording.
+
+- **Origen, Latin homilies on Jeremiah, homily I (III), 3** (Sources
+  Chrétiennes 238). Early citation of both halves. Origen says he has read
+  somewhere, as if the Savior were speaking, and that he is unsure whether
+  someone imagined it of the Savior or truly remembered it: whoever is near
+  me is near the fire, and whoever is far from me is far from the kingdom.
+  He does not name the book. Gathercole thinks the written source is
+  probably Thomas, and also notes that Origen is unlikely to have thought
+  of it as Thomas, given Origen’s hostile remarks about that Gospel
+  elsewhere. Both cautions stand. Numbering of the Latin Jeremiah homilies
+  varies; the Sources Chrétiennes text is the one used here.
+- **Origen, *Homilies on Joshua* 4.3.** Early citation of the first half
+  only, introduced as something written: those who draw near to me draw
+  near to fire. The kingdom clause is not in this homily. Origen applies
+  it to standing near the ark: nearness burns or brightens depending on
+  what one is made of.
+- **Didymus the Blind, *On the Psalms*, at Psalm 88:8** (PG 39.1488).
+  Early citation of both halves, in Greek, as a word of the Savior: near
+  me, near the fire; far from me, far from the kingdom. Didymus knew a
+  *Gospel of Thomas* by name (he discusses other material from it). He may
+  still have taken this sentence from Origen rather than from a copy of
+  Thomas. Gathercole leaves both possibilities open.
+- **Gospel of the Savior (Berlin “Unknown Gospel”), saying 71 in Emmel’s
+  page order.** Uncertain. Near the fire, but far from me is far from
+  life, not from the kingdom. The date is disputed; proposals run from the
+  second century into the sixth. Gathercole thinks it is probably not
+  quoting Thomas directly, because the “life” form is already a variant
+  shared with the Armenian text below.
+- **Exposition of the Gospel 83, preserved in Armenian and attributed to
+  Ephrem.** Uncertain. The savior says that whoever joins him joins fire,
+  and whoever is far from him is far from life. The verbs differ, the
+  second noun is “life,” the Syriac original is lost, and Gathercole notes
+  that Ephrem’s authorship is itself disputed.
+- **Ignatius, *Smyrnaeans* 4.2** (pinned Apostolic Fathers). Proverb
+  pattern, not this saying. Ignatius lists death, fire, sword, and beasts,
+  then quotes “near the sword, near God; among the beasts, among God,”
+  provided it is in the name of Jesus Christ. Same “near X, near Y” shape.
+  The content is martyrdom, not the kingdom.
+- **Aesopic proverb collections** (“near Zeus, near the thunderbolt,” and
+  the matching “far” form). A proverbial shape only. The written
+  collections Gathercole cites are late. They are not an early citation of
+  a saying of Jesus.
+
+## Saying 83
+
+Images are visible, but the light inside them is hidden in the image of
+the light of the Father; that light will be revealed, and his image is
+hidden by his light. Dewey and Miller have no section. No quotation of
+this sentence was found.
+
+- **Genesis 1:26–27.** Thematic background. Humanity made according to the
+  image and likeness. Thomas is talking about images that hide light, and
+  about the Father’s image hidden by his own light, which Genesis does not
+  say.
+- **Plato.** Thematic only. Gathercole says a Platonic background is
+  possible and that no precise source has been shown. Do not treat the
+  cave story or the *Timaeus* as a witness to this sentence.
+- **Apocryphon of John, NHC II 4,19–24 and the parallel copies.**
+  Uncertain. Gathercole cites the opening vision, in which image and light
+  are linked. It is not this saying.
+
+Saying 84 continues the same theme. It is not an outside witness.
+
+## Saying 84
+
+When you see your likenesses you rejoice. When you see your images, which
+came into being before you and which neither die nor appear, how much will
+you bear? Dewey and Miller have no section. No quotation was found.
+
+- **1 Corinthians 15:49.** Partial language. As we have borne the image of
+  the earthly person, we shall bear the image of the heavenly one. Paul is
+  talking about resurrection bodies. Thomas contrasts a visible likeness,
+  which causes joy, with pre-existent images that do not die and are not
+  manifest.
+- **Philo, *De opificio mundi* 134** (pinned First1K, `tlg0018.tlg001`,
+  section 134). Thematic, and the closest pinned text. Commenting on
+  Genesis 1–2, Philo distinguishes the human formed from the earth, who is
+  sense-perceptible, body and soul, male or female, and mortal, from the
+  human according to the image, who is an idea or seal, intelligible,
+  bodiless, neither male nor female, and incorruptible. That is conceptual
+  background for “images before you, which do not die.” It is not a saying
+  of Jesus, and Philo does not mention joy at a likeness or the pain of
+  seeing the earlier image.
+- **Plato, *Republic* 7, the released prisoner and the light.** An analogy
+  Gathercole quotes for how hard it is to look at what one was not used to
+  seeing. Not a source of the saying.
+- **Genesis 1:26–28.** Thematic, as in saying 83. Parallel lists often stop
+  here. The pre-existence and the hiddenness are not in Genesis.
+
+## Saying 85
+
+Adam came into being from a great power and a great wealth, and he did not
+become worthy of you. The second clause is damaged; it is usually restored
+to say that if he had been worthy he would not have tasted death. This
+catalog does not print a restoration as if it were preserved. Dewey and
+Miller have no section. No one was found quoting the sentence.
+
+- **Genesis 1–3.** Thematic. Adam’s origin and his death. Thomas’s “great
+  power and great wealth,” and the claim that the hearers are beyond Adam,
+  are not in Genesis.
+- **Romans 5:12–19 and 1 Corinthians 15:22, 45–49.** Thematic. Death came
+  through Adam; Christ is the other Adam. Paul does not say Adam came from
+  a great power and great wealth, or that Adam was unworthy of the hearers.
+  Gathercole notes that Adam is named rarely in the New Testament and is
+  not a subject of speculation in the Apostolic Fathers. The pinned
+  Apostolic Fathers were not found to contain this saying. *Barnabas* 6:9–12
+  does retell Adam’s formation from the earth and the image of God; that
+  is Genesis, not this saying.
+- **Hebrews 2:9 and John 8:52.** Phrase only, if the damaged clause is
+  restored with “taste death.” Hebrews says Jesus tasted death; John 8:52
+  has “will not taste death,” as Thomas saying 1 does. The subject here
+  would be Adam.
+- **Irenaeus, *Against Heresies* 1.24.1.** Thematic report, not a
+  quotation. In the account of Saturninus, the first human receives a spark
+  of life from “the Power.” Gathercole also notes the Valentinian account
+  in 1.5.2, Tatian’s view of Adam condemned in 1.28.1, and Irenaeus’s own
+  defense of Adam in 3.23.8. These show that Adam’s worth was debated in
+  the second century. They do not reproduce Thomas’s sentence.
+- **Hippolytus, *Refutation* 5.7.6.** Uncertain. In the Naassene report,
+  Adam is enlivened by many powers. “Powers” is the contact Gathercole
+  notes.
+- **Revelation 5:12 and the Teachings of Silvanus (NHC VII,4).** Lexical
+  only. Revelation 5:12 piles up “power and wealth” among the Lamb’s
+  attributes. Silvanus says a great power and a great glory has made the
+  world known. Neither is about Adam.
+
+## Saying 86
+
+Foxes have holes and birds have nests, but the son of man has nowhere to
+lay his head and rest. Dewey and Miller, section 475. The opening is
+damaged; the restoration “foxes have holes” follows the synoptic sentence
+and the surviving letters, and should be read as a restoration.
+
+- **Matthew 8:20 and Luke 9:58.** Shared saying. A would-be follower is
+  told that foxes have holes and birds of the air have nests, but the son
+  of man has nowhere to lay his head. Thomas has no volunteer and no “I
+  will follow you.” Thomas also has a rest clause after laying the head.
+  Gathercole notes that “son of man” may be read as a title, with the
+  synoptics, or more generally; the catalog does not decide that.
+- **Pseudo-Macarius, New Homilies 6.4.** Uncertain later echo of the rest
+  clause only. Baker, as reported by Gathercole, finds Thomas’s extra
+  “and rest” taken up there. The Macarian homilies are late fourth century.
+  This is not an independent early copy of the saying.
+
+## Saying 87
+
+Wretched is the body that depends on a body, and wretched is the soul that
+depends on those two. Dewey and Miller have no section. Thomas saying 112
+(woe to the flesh that depends on the soul, and to the soul that depends
+on the flesh) is the internal doublet, not an outside witness. No early
+quotation of saying 87 was found.
+
+- **Pseudo-Macarius.** Uncertain, late fourth century, and on Gathercole’s
+  reading not the same thought. In the Berthold edition, homily 9.3.7, and
+  in the fifty homilies edited by Dörries, Klostermann, and Kroeger (p. 12):
+  woe to the body when it remains on its own nature, because it decays and
+  dies, and woe to the soul when it remains on its own nature alone and
+  trusts only its own works, without a share in the divine Spirit.
+  Structure and “woe” language are similar. Thomas’s “depends on a body /
+  depends on these two” is not what Macarius says. Quispel argued that
+  Macarius knew Thomas; the strongest case he and Gathercole present is
+  saying 113, not this one.
+- **Plato, *Phaedo* 83d.** Thematic. The soul is fastened to the body by
+  desire, like a nail. Not this saying.
+- **Philo, *De posteritate Caini* 61** (pinned First1K, `tlg0018.tlg006`,
+  section 61). Thematic. Souls that love the body treat the body as a
+  brother and are nailed to perishable matter until death, like people
+  fixed to a stake. Gathercole cites this for the language of the soul
+  hanging on the body. It is not a woe on a body that depends on a body.
+- **Hippolytus, *Refutation* 6.36.7.** Uncertain. Gathercole cites a wider
+  use of “hanging” language here and warns that the image is too common to
+  pin on one sect.
+
+## Saying 88
+
+Angels and prophets will come and give to you what is yours; you are to
+give them what you have in your hands, and to ask on what day they come
+and take what is theirs. Dewey and Miller have no section. The sense is
+disputed (itinerant prophets, heavenly messengers, a future judgment). No
+text was found that quotes it.
+
+The following are the comparisons Gathercole uses while interpreting the
+exchange. They are not attestations of the wording:
+
+- **Matthew 23:34.** Jesus sends prophets, sages, and scribes, whom the
+  hearers will kill and persecute. A mission of prophets, not “they will
+  give you what is yours.”
+- **Didache 11 and 13** (pinned text). Rules for receiving apostles and
+  prophets, testing them, and giving them first fruits because a true
+  prophet is worthy of his food, as the worker is. Practice, not this
+  saying.
+- **Romans 15:27.** Thematic analogy only. Gentile churches owe material
+  help to those from whom they received spiritual goods. Gathercole uses
+  it as one model of a two-way gift. Paul is not predicting angels and
+  prophets.
+
+**1 Clement 65:1** and **Ignatius, *To Polycarp* 7:2 and 8:1** mention
+letter-carriers. Gathercole cites them only as examples of messengers.
+They are not entered as witnesses.
+
+## Saying 89
+
+Why do you wash the outside of the cup? Do you not know that the one who
+made the inside also made the outside? Dewey and Miller, section 476.
+
+- **Luke 11:39–41.** Shared saying, and the nearer form. Pharisees clean
+  the outside of cup and plate while the inside is full of greed; God, or
+  the one who made the outside, made the inside also; give alms and all is
+  clean. Thomas keeps the question, drops Pharisees, greed, and alms, and
+  does not mention the plate. Some Lukan copies reverse “inside” and
+  “outside”; Thomas’s order (the maker of the inside also made the outside)
+  agrees with that reversed form, which is not a reason to invent a Greek
+  text of Thomas.
+- **Matthew 23:25–26.** Shared saying. Scribes and Pharisees clean the
+  outside of cup and dish and leave the inside full of greed; clean the
+  inside first. Matthew does not use the “maker” sentence. Thomas has no
+  abuse of the Pharisees.
+- **Mark 7:18 and Matthew 15:17.** Thematic. What goes into a person does
+  not defile; it goes into the stomach. A different argument about purity.
+- **Thunder, Perfect Mind, NHC VI 20,18–22.** Partial, as Gathercole notes
+  by citing 20,18–22. What is inside you is what is outside you, and the
+  one who formed you on the outside shaped the inside. No cup and no
+  washing. The speaker is not Jesus in a Gospel scene.
+
+## Saying 90
+
+Come to me, for my yoke is kind and my lordship is mild, and you will find
+rest. Dewey and Miller, section 477.
+
+- **Matthew 11:28–30.** Shared saying. Come to me, you who labor, and I
+  will give you rest; take my yoke and learn from me, for I am meek and
+  humble, and you will find rest for your souls; my yoke is easy and my
+  burden is light. Thomas does not have the laboring hearers, the “learn
+  from me,” meekness and humility, or the light burden. Thomas has
+  “lordship” where Matthew has the speaker’s meekness, and “kind” where
+  Matthew has “easy.” There is no Luke or Mark parallel. This is Matthew’s
+  special material, not a Matthew–Luke pair.
+- **Sirach 24:19, 51:26, and 6:28.** The wisdom pattern behind Matthew, as
+  Gathercole lays it out. Wisdom says “come to me”; the pupil is told to
+  put the neck under her yoke; and “you will find rest” from her. Thomas
+  does not present a Lady Wisdom speech. Gathercole also thinks Thomas may
+  stand at a distance from Sirach and that the yoke may simply be the
+  opposite of a heavy rule (compare Matthew 23:4, the heavy burdens of the
+  scribes, which Thomas does not mention).
+- **Didache 6:2** (pinned text). A different yoke sentence. If you can bear
+  the whole yoke of the Lord you will be perfect; if you cannot, do what
+  you can. It does not say the yoke is kind or that coming to Jesus brings
+  rest.
+- **Philo, *Quod Deus sit immutabilis* 91–92** (pinned First1K,
+  `tlg0018.tlg008`, sections 91–92). Thematic and distant. Philo describes
+  finding a treasure of happiness without the labor one expected, and
+  finding easily what the anxious searcher misses. Gathercole mentions
+  these sections as a possible comparison for an easy finding of rest.
+  There is no yoke and no “come to me.”
+
+## Coverage
+
+| Saying | Strongest outside witness | Label |
+| --- | --- | --- |
+| 61 | Luke 17:34; Matthew 11:27 / Luke 10:22 | Partial |
+| 62 | Matthew 6:3; Mark 4:11 par. | Partial |
+| 63 | Luke 12:16–21 | Shared parable |
+| 64 | Luke 14:16–24 | Shared parable |
+| 65 | Mark 12:1–12 par. | Shared parable |
+| 66 | Psalm 118:22 and the synoptic citations | Shared scripture saying |
+| 67 | None quotes it | Partial patterns only |
+| 68 | Matthew 5:11 / Luke 6:22; Clement, *Stromateis* 4.6.41 | Shared beatitude; citation uncertain |
+| 69 | Matthew 5:6 / Luke 6:21; Origen, *Hom. Lev.* 10.2 | Partial; citation unnamed |
+| 70 | Mark 4:25 par. | Partial, loose |
+| 71 | Mark 14:58; John 2:19 | Partial |
+| 72 | Luke 12:13–14 | Shared scene |
+| 73 | Matthew 9:37–38 / Luke 10:2 | Shared saying |
+| 74 | Celsus in Origen, *Against Celsus* 8.15–16 | Early near-citation, unnamed |
+| 75 | Matthew 7:13–14 / Luke 13:24 | Partial |
+| 76 | Matthew 13:45–46 | Shared parable |
+| 77 | John 8:12 | Partial; wood and stone have no outside quotation |
+| 78 | Matthew 11:7–9 / Luke 7:24–26 | Shared saying, subject differs |
+| 79 | Luke 11:27–28 and 23:29 | Shared saying |
+| 80 | Hebrews 11:38 | Partial phrase |
+| 81 | 1 Corinthians 4:8; *Dialogue of the Savior* | Partial |
+| 82 | Origen, Latin *Hom. Jer.* I (III), 3; Didymus on Psalm 88:8 | Early citation, book unnamed |
+| 83 | None | Thematic only |
+| 84 | Philo, *Opif.* 134; 1 Corinthians 15:49 | Thematic |
+| 85 | Romans 5 and 1 Corinthians 15 | Thematic; no quotation |
+| 86 | Matthew 8:20 / Luke 9:58 | Shared saying |
+| 87 | Pseudo-Macarius, uncertain | Not the same sentence |
+| 88 | None | Comparisons are interpretive only |
+| 89 | Luke 11:39–41 / Matthew 23:25–26 | Shared saying |
+| 90 | Matthew 11:28–30 | Shared saying |
