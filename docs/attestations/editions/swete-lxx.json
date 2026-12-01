@@ -1,0 +1,14 @@
+{
+  "schema_version": "2",
+  "edition_id": "swete-lxx",
+  "title": "Swete, The Old Testament in Greek (lxx-swete)",
+  "work_ids": [],
+  "source_id": "swete-lxx",
+  "version": "26bad3eb42bba98471d154c954e36a6f30a0279d",
+  "language": "greek",
+  "text_form": "surviving",
+  "license": "CC-BY-SA-4.0",
+  "bibliographic_locator": "",
+  "url": "https://github.com/nathans/lxx-swete",
+  "notes": "Pinned Septuagint. Wording was read from that commit and is not copied here."
+}

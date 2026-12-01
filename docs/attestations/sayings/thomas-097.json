@@ -93,37 +93,75 @@
       "xref_id": "xref.thomas-97-1kings-17-8",
       "work_id": "1kings",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "swete-lxx",
       "locators": [
         {
-          "normalized_key": "17.8-16",
-          "display": "1 Kings 17:8-16",
+          "normalized_key": "17.12",
+          "display": "3 Kingdoms 17:12 (Swete)",
           "divisions": [
             {
-              "name": "section",
-              "value": "17.8-16"
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "12"
             }
           ],
-          "source_id": null,
-          "unit_id": null,
+          "source_id": "swete-lxx",
+          "unit_id": "1kings.17.12",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "17.14",
+          "display": "3 Kingdoms 17:14 (Swete)",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "1kings.17.14",
+          "span_ids": []
+        },
+        {
+          "normalized_key": "17.16",
+          "display": "3 Kingdoms 17:16 (Swete)",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "17"
+            },
+            {
+              "name": "verse",
+              "value": "16"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "1kings.17.16",
           "span_ids": []
         }
       ],
-      "display_citation": "1 Kings 17:8-16",
-      "verification": "secondary_only",
-      "provenance": "",
+      "display_citation": "3 Kingdoms 17:12, 17:14, and 17:16 (Swete; English 1 Kings)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
       "relationship": "narrative_parallel",
       "overlap": "partial",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "The widow of Zarephath has a jar of meal that does not run out. Thomas's jar empties on the road.",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "In Swete the book is 3 Kingdoms, and the verse numbers are 17:12, 17:14, and 17:16. The widow has a jar of meal and a jug of oil, and the jar of meal does not fail. Thomas's jar empties on the road. The same numbers are 1 Kings 17 in English Bibles.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-97-1kings-17-8",
@@ -131,9 +169,9 @@
           "clause_scope": "coptic_present",
           "alignment": "match",
           "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "Same vessel and contents, opposite outcome. Gathercole does not accept this as the kingdom's meaning. The Hebrew was not re-read, so this is not N evidence.",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A jar of meal that does not fail. Thomas's jar of meal empties. Swete calls the book 3 Kingdoms; the verse numbers match English 1 Kings.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.97",
@@ -143,11 +181,11 @@
           "excerpt_license": ""
         }
       ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 97, reporting Scott and Kim on 1 Kings 17:12-16; Hebrew not re-read",
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "13.Regnorum_III.txt 17:12, 17:14, 17:16",
       "passage_distinction": "",
       "variants": [],
-      "notes": "",
+      "notes": "Read in data/13.Regnorum_III.txt. Verses 17:8-11 and 17:15 were read as the setting and are not separate locators.",
       "display_rank": 1
     }
   ]

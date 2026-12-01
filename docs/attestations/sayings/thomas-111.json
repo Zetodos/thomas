@@ -226,37 +226,41 @@
       "xref_id": "xref.thomas-111-isaiah-34-4",
       "work_id": "isaiah",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "swete-lxx",
       "locators": [
         {
           "normalized_key": "34.4",
-          "display": "Isaiah 34:4",
+          "display": "Isaiah 34:4 (Swete)",
           "divisions": [
             {
-              "name": "section",
-              "value": "34.4"
+              "name": "chapter",
+              "value": "34"
+            },
+            {
+              "name": "verse",
+              "value": "4"
             }
           ],
-          "source_id": null,
-          "unit_id": null,
+          "source_id": "swete-lxx",
+          "unit_id": "isaiah.34.4",
           "span_ids": []
         }
       ],
-      "display_citation": "Isaiah 34:4",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "allusion",
+      "display_citation": "Isaiah 34:4 (Swete)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "shared_saying",
       "overlap": "partial",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Gathercole names Isaiah's rolled-up heavens with Revelation 6:14.",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "In the Swete pin, Isaiah 34:4 says the heaven will be rolled up like a book and the stars will fall like leaves. The verse number is 34:4 in that file. Thomas also rolls up the earth, in your presence, and then speaks of not seeing death. This is not an SBLGNT or Vaticanus reading.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-111-isaiah-34-4",
@@ -264,23 +268,23 @@
           "clause_scope": "coptic_present",
           "alignment": "match",
           "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "Not opened in a pinned Septuagint file, so not N evidence. Revelation's scroll image was checked separately.",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Swete 34:4 rolls up the heaven like a book. Thomas rolls up heavens and earth in your presence, and adds not seeing death.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.111",
-          "witness_unit_id": null,
+          "witness_unit_id": "isaiah.34.4",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
         }
       ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 111, naming Isaiah 34:4; Septuagint not opened",
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "48.Isaias.txt 34:4",
       "passage_distinction": "",
       "variants": [],
-      "notes": "",
+      "notes": "Read in data/48.Isaias.txt at the pinned commit. Not the SBLGNT Revelation row and not Vaticanus.",
       "display_rank": 2
     },
     {

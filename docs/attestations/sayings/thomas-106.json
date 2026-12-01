@@ -739,37 +739,41 @@
       "xref_id": "xref.thomas-106-genesis-1-26",
       "work_id": "genesis",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "swete-lxx",
       "locators": [
         {
           "normalized_key": "1.26",
-          "display": "Genesis 1:26",
+          "display": "Genesis 1:26 (Swete)",
           "divisions": [
             {
-              "name": "section",
-              "value": "1.26"
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "26"
             }
           ],
-          "source_id": null,
-          "unit_id": null,
+          "source_id": "swete-lxx",
+          "unit_id": "genesis.1.26",
           "span_ids": []
         }
       ],
-      "display_citation": "Genesis 1:26",
-      "verification": "secondary_only",
-      "provenance": "",
+      "display_citation": "Genesis 1:26 (Swete)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
       "relationship": "conceptual_parallel",
       "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Dominion of the human being. Background Gathercole offers for sons of man.",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Swete Genesis 1:26 has God propose to make a human according to our image and likeness, and to have them rule the fish, birds, cattle, and creeping things. The verse number is 1:26. It is not make the two one, and it is not a mountain saying.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-106-genesis-1-26",
@@ -777,60 +781,64 @@
           "clause_scope": "coptic_present",
           "alignment": "match",
           "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "Not a copy of the saying. Not re-read in a pinned edition.",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "A creation-and-dominion sentence. No two becoming one, and no mountain.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
-          "witness_unit_id": null,
+          "witness_unit_id": "genesis.1.26",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
         }
       ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 106, naming Genesis 1:26; not re-read",
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "01.Genesis.txt 1:26",
       "passage_distinction": "Genesis 1:26, not 1:28",
       "variants": [],
-      "notes": "",
+      "notes": "Read in data/01.Genesis.txt. Verse number matches the usual English citation.",
       "display_rank": 10
     },
     {
       "xref_id": "xref.thomas-106-genesis-1-28",
       "work_id": "genesis",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "swete-lxx",
       "locators": [
         {
           "normalized_key": "1.28",
-          "display": "Genesis 1:28",
+          "display": "Genesis 1:28 (Swete)",
           "divisions": [
             {
-              "name": "section",
-              "value": "1.28"
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "28"
             }
           ],
-          "source_id": null,
-          "unit_id": null,
+          "source_id": "swete-lxx",
+          "unit_id": "genesis.1.28",
           "span_ids": []
         }
       ],
-      "display_citation": "Genesis 1:28",
-      "verification": "secondary_only",
-      "provenance": "",
+      "display_citation": "Genesis 1:28 (Swete)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
       "relationship": "conceptual_parallel",
       "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "The dominion blessing. Separate from 1:26, and not re-read.",
+      "verbal_agreement": "none",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Swete Genesis 1:28 is the blessing to increase, fill the earth, and rule it. The verse number is 1:28, separate from 1:26. It is not make the two one.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-106-genesis-1-28",
@@ -838,70 +846,91 @@
           "clause_scope": "coptic_present",
           "alignment": "match",
           "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "Background for sons of man, not the saying.",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "A dominion blessing. Not the two-one clause and not the mountain.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
-          "witness_unit_id": null,
+          "witness_unit_id": "genesis.1.28",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
         }
       ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 106, naming Genesis 1:28; not re-read",
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "01.Genesis.txt 1:28",
       "passage_distinction": "Genesis 1:28, not 1:26",
       "variants": [],
-      "notes": "",
+      "notes": "Read in data/01.Genesis.txt. Separate from 1:26.",
       "display_rank": 11
     },
     {
-      "xref_id": "xref.thomas-106-daniel-7-13",
+      "xref_id": "xref.thomas-106-daniel-old-greek",
       "work_id": "daniel",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "swete-lxx",
       "locators": [
         {
-          "normalized_key": "7.13-14",
-          "display": "Daniel 7:13-14",
+          "normalized_key": "old-greek-7-13",
+          "display": "Daniel 7:13 (Swete, Old Greek)",
           "divisions": [
             {
+              "name": "text",
+              "value": "old-greek"
+            },
+            {
               "name": "section",
-              "value": "7.13-14"
+              "value": "7.13"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
+          "unit_id": null,
+          "span_ids": []
+        },
+        {
+          "normalized_key": "old-greek-7-14",
+          "display": "Daniel 7:14 (Swete, Old Greek)",
+          "divisions": [
+            {
+              "name": "text",
+              "value": "old-greek"
+            },
+            {
+              "name": "section",
+              "value": "7.14"
+            }
+          ],
+          "source_id": "swete-lxx",
           "unit_id": null,
           "span_ids": []
         }
       ],
-      "display_citation": "Daniel 7:13-14",
-      "verification": "secondary_only",
-      "provenance": "",
+      "display_citation": "Daniel 7:13-14 (Swete, Old Greek)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
       "relationship": "conceptual_parallel",
       "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "One like a son of man.",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Swete's Old Greek Daniel 7:13-14 is a night vision of one like a son of man coming on the clouds of heaven, given authority and a kingdom. The numbers are 7:13 and 7:14 in that file. This is not Theodotion, and it is not make the two one.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
-          "link_id": "link.thomas-106-daniel-7-13",
+          "link_id": "link.thomas-106-daniel-old-greek",
           "resolution": "unit",
           "clause_scope": "coptic_present",
           "alignment": "match",
           "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "Background for the title, not a copy of make the two one. Not re-read.",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "One like a son of man is given a kingdom. Not make the two one, and not a mountain.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.106",
@@ -911,12 +940,94 @@
           "excerpt_license": ""
         }
       ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 106, naming Daniel 7:13-14; not re-read",
-      "passage_distinction": "",
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "56.Daniel_translatio_Graeca.txt 7:13-14",
+      "passage_distinction": "Old Greek",
       "variants": [],
-      "notes": "",
+      "notes": "The pin has two Daniel texts. This row is only one of them. Both number the scene 7:13-14.",
       "display_rank": 12
+    },
+    {
+      "xref_id": "xref.thomas-106-daniel-theodotion",
+      "work_id": "daniel",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "theodotion-7-13",
+          "display": "Daniel 7:13 (Swete, Theodotion)",
+          "divisions": [
+            {
+              "name": "text",
+              "value": "theodotion"
+            },
+            {
+              "name": "section",
+              "value": "7.13"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": null,
+          "span_ids": []
+        },
+        {
+          "normalized_key": "theodotion-7-14",
+          "display": "Daniel 7:14 (Swete, Theodotion)",
+          "divisions": [
+            {
+              "name": "text",
+              "value": "theodotion"
+            },
+            {
+              "name": "section",
+              "value": "7.14"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Daniel 7:13-14 (Swete, Theodotion)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "conceptual_parallel",
+      "overlap": "none",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Swete's Theodotion Daniel 7:13-14 is a night vision of one like a son of man coming with the clouds, brought to the ancient of days, and given rule. The numbers are 7:13 and 7:14. The wording is not the Old Greek row.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.thomas-106-daniel-theodotion",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "One like a son of man is given a kingdom. Not make the two one, and not a mountain.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.106",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "57.Daniel_Theodotionis_versio.txt 7:13-14",
+      "passage_distinction": "Theodotion",
+      "variants": [],
+      "notes": "The pin has two Daniel texts. This row is only one of them. Both number the scene 7:13-14.",
+      "display_rank": 13
     }
   ]
 }

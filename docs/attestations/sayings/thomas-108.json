@@ -666,37 +666,41 @@
       "xref_id": "xref.thomas-108-sirach-24-21",
       "work_id": "sirach",
       "carrier_work_id": null,
-      "edition_id": null,
+      "edition_id": "swete-lxx",
       "locators": [
         {
           "normalized_key": "24.21",
-          "display": "Sirach 24:21",
+          "display": "Ecclesiasticus 24:21 (Swete)",
           "divisions": [
             {
-              "name": "section",
-              "value": "24.21"
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "verse",
+              "value": "21"
             }
           ],
-          "source_id": null,
-          "unit_id": null,
+          "source_id": "swete-lxx",
+          "unit_id": "sirach.24.21",
           "span_ids": []
         }
       ],
-      "display_citation": "Sirach 24:21",
-      "verification": "secondary_only",
-      "provenance": "",
+      "display_citation": "Sirach 24:21 (Swete, Ecclesiasticus)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
       "relationship": "conceptual_parallel",
       "overlap": "none",
-      "verbal_agreement": "unknown",
-      "agreement_basis": "unknown",
-      "confidence": "possible",
-      "confidence_reason": "Meyer compares drinking from Wisdom. In Sirach the drink leaves the drinker thirsty again.",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Swete's Ecclesiasticus 24:21 says those who eat me will still hunger and those who drink me will still thirst. The verse number is 24:21. Verses 24:18 and 24:24 have no words in this pin. Thomas 108's drink leads to becoming the other person, not to remaining thirsty.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-108-sirach-24-21",
@@ -704,23 +708,23 @@
           "clause_scope": "coptic_present",
           "alignment": "match",
           "preservation": "not_applicable",
-          "verbal_agreement": "unknown",
-          "agreement_basis": "unknown",
-          "wording_difference": "Not re-read in a pinned text, so not N evidence.",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "A drink that leaves the drinker thirsty. Saying 108's drink is from the mouth and ends in identity, not in remaining thirst.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.108",
-          "witness_unit_id": null,
+          "witness_unit_id": "sirach.24.21",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
         }
       ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "Gathercole 2014 on saying 108, reporting Meyer on Sirach 24:21; not re-read",
+      "discovery_source": "Swete LXX commit 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "34.Ecclesiasticus.txt 24:21",
       "passage_distinction": "",
       "variants": [],
-      "notes": "",
+      "notes": "Read in data/34.Ecclesiasticus.txt. 24:18 and 24:24 are empty in this pin; 24:21 is present.",
       "display_rank": 9
     },
     {
