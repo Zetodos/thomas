@@ -49,7 +49,7 @@ Dewey and Miller print the prophet clause beside all four Gospels and leave the 
 | Luke | 4:24 | Close shared saying (N) | The prophet is not acceptable in his hometown. Among the Gospels, this “acceptable” wording is the closest to the Greek Thomas form of the first clause. |
 | John | 4:44 | Close shared saying (N) | The narrator says a prophet has no honor in his own country. Not put on Jesus’ lips as a paired proverb. |
 
-**Physician clause.** No ancient wording of “a physician does not treat those who know him” was found. Luke 4:23, “Physician, heal yourself,” is a different proverb, spoken by the Nazareth crowd just before 4:24. Mark 6:5 is narration about few healings, not this aphorism. Gathercole records Geoffrey Lloyd’s judgment that the physician sentence has no known parallel. Dewey and Miller display it in the same section as the prophet sayings; that layout does not supply a match for the second clause.
+**Physician clause.** No ancient wording of “a physician does not treat those who know him” was found. In Luke 4:23 Jesus says the Nazareth hearers will quote a different proverb to him, “Physician, heal yourself,” and then in 4:24 he speaks the prophet saying. The crowd does not utter the physician proverb in the narrative. Mark 6:5 is narration about few healings, not this aphorism. Gathercole records Geoffrey Lloyd’s judgment that the physician sentence has no known parallel. Dewey and Miller display it in the same section as the prophet sayings; that layout does not supply a match for the second clause.
 
 ## 32 — City on a high hill (`thomas.32`)
 
@@ -357,7 +357,7 @@ The disciples’ question assumes a view the saying rejects: that the prophets s
 | --- | --- | --- | --- |
 | Luke | 6:20 | Close shared saying (N) | Blessed are you poor, for yours is the kingdom of God. Thomas shares “the poor” with no “in spirit,” and shares the second person “yours.” |
 | Matthew | 5:3 | Close shared saying (N) | Blessed are the poor in spirit, for theirs is the kingdom of heaven. Thomas has no “in spirit,” uses Matthew’s “of heaven,” and uses Luke’s “yours.” |
-| Polycarp | *To the Philippians* 2.3 | Close shared saying (P) | Checked in the pinned text: “Blessed are the poor, and those persecuted for righteousness’ sake, for theirs is the kingdom of God.” Third person, kingdom of God, and the persecution beatitude added. Early second century. This agrees with Luke against Thomas’s “yours” and “of heaven.” Not a quotation of Thomas. |
+| Polycarp | *To the Philippians* 2.3 | Close shared saying (P) | Checked in the pinned text: “Blessed are the poor, and those persecuted for righteousness’ sake, for theirs is the kingdom of God.” Early second century. “The poor,” with no “in spirit,” agrees with Luke and with Thomas against Matthew 5:3. “Kingdom of God” agrees with Luke against both Matthew and Thomas (“of heaven”). The pronoun does not: Polycarp’s third-person “theirs” differs from Luke 6:20 and from Thomas, both of which use “yours,” and it agrees with Matthew. The persecution clause is Matthew 5:10 added in. Not a quotation of Thomas. |
 | James | 2:5 | Partial verbal (N) | God chose the poor to be heirs of the kingdom. Poor plus kingdom, not a beatitude, and not “yours is.” |
 
 ## 55 — Hate father and mother, and take up the cross (`thomas.55`)
