@@ -113,10 +113,15 @@ has no outside parallel.
   double-minded and that her heart is not split. The undivided heart is the
   only contact.
 
+- **Luke 17:26–30 and Matthew 24:37–39.** Distant. The days of Noah, and
+  in Luke also the days of Lot, are the lead-in to the separation sayings.
+  They are not the couch sentence.
 - **Revelation 2:28 and Luke 2:49.** Distant. Sometimes set beside “what
-  belongs to my Father.” They do not tell this story. The disputed Coptic
-  phrase in Salome’s question has been explained in several incompatible
-  ways; those proposals are not further witnesses.
+  belongs to my Father.” They do not tell this story.
+- **Excerpta ex Theodoto 36.1.** Distant. Gathercole cites Theodotus’s
+  Valentinians, who say their angels were put forth as from one, only as
+  one proposal for a disputed phrase in Salome’s question. It is not this
+  dialogue.
 
 ## Saying 62
 
@@ -131,6 +136,16 @@ damaged line. Dewey and Miller, section 458, parallel only the hands.
   mysteries, of the kingdom are given to the disciples and hidden from
   outsiders. Thomas says “my mysteries,” spoken to those who are worthy.
   Because “worthy” is restored, do not treat that word as certain.
+- **Clement of Alexandria, *Stromateis* 5.10.63–64.** Quotation, source
+  unnamed. Clement says the Lord declared in a certain gospel that his
+  mystery is for him and for the sons of his house, and that few can
+  receive such things. That is a near form of the mysteries clause, not
+  the hand clause. Clement does not name Thomas.
+- **Pseudo-Clementine *Homilies* 19.20.** Quotation of the same unnamed
+  saying, and partial for the worthy. The homily has the Lord command that
+  his mysteries be kept for him and the sons of his house. The same chapter
+  says that what someone does not know is due to the person worthy to know
+  it, and is taken from the person who is not worthy.
 - **Origen, *Commentary on Matthew* 14.14.** Uncertain, and not a quotation.
   Origen contrasts someone who hands mysteries to underlings, unworthily,
   with someone who hands God’s mysteries to people who are worthy. Gathercole
@@ -175,9 +190,18 @@ will not enter the Father’s places. Dewey and Miller, section 460.
   the summons (Matthew 22:2–3) with Thomas. The merchant sentence is not in
   Matthew.
 - **Luke 14:24.** Partial, and already inside the dinner parable above. It
-  excludes the original guests. It is not the merchant sentence. No early
-  writer was found quoting “buyers and merchants will not enter the places
-  of my Father” as a saying of Jesus outside Thomas.
+  excludes the original guests. It is not the merchant sentence.
+- **Deuteronomy 20:5–7 and 24:5.** Distant. Gathercole discusses 20:6–7.
+  A man who has built a house and not dedicated it, planted a vineyard and
+  not enjoyed it, or betrothed a wife and not married her, may leave the
+  army; 24:5 exempts a newly married man. Luke is closer to those excuses
+  than Thomas is. Thomas’s house is bought, not built, and the estate is
+  bought, not planted.
+- **Sirach 26:29.** Thematic, for the closing sentence only. A merchant
+  can hardly keep from wrongdoing, and a trader will not be cleared of sin.
+  Not the dinner, and not a quotation of “will not enter the places of my
+  Father.” No early writer was found quoting that closing sentence as a
+  saying of Jesus outside Thomas.
 
 ## Saying 65
 
@@ -278,6 +302,9 @@ parallel only the first clause.
   you, revile you, and cast out your name. Thomas has hate and persecute,
   and no “for my sake” or “son of man” in this saying. The second clause,
   about the persecutors finding no place, is not in the synoptics.
+- **1 Peter 4:12–14.** Partial. Do not be surprised at the fiery ordeal.
+  If you are insulted for the name of Christ, you are blessed. That is a
+  persecution beatitude. It has no “they will find no place.”
 - **Clement of Alexandria, *Stromateis* 4.6.41.2–4.** Uncertain quotation.
   An early form of a persecution beatitude, not a secure quotation of Thomas. Clement
   says some people who transpose the Gospels bless those persecuted for
@@ -364,6 +391,10 @@ restoration, not a fully preserved word. Dewey and Miller, section 465.
   and no one rebuild.
 - **Acts 6:14.** Partial. The charge against Stephen: Jesus of Nazareth
   will destroy this place and change Moses’ customs.
+- **Mark 13:1–2 (Matthew 24:1–2, Luke 21:5–6).** Thematic. Not one stone
+  of the temple buildings will be left on another. Destruction of the
+  temple, spoken by Jesus, with no “I will destroy” and no claim that no
+  one can rebuild.
 - **Gospel of the Ebionites, fragment 6, in Epiphanius, *Panarion* 30.16.5.**
   Uncertain and a different saying, cited by Gathercole only as a
   comparison. “I have come to abolish sacrifices.” No house and no
@@ -408,6 +439,11 @@ Dewey and Miller, section 467.
   harvest passage, not the “workers are few” sentence.
 - **Gospel of Philip, NHC II 55,19–22.** Thematic. Truth is described as
   being reaped. Not the workers saying.
+- **Mishnah Avot, Rabbi Tarfon** (commonly 2:15; some translations number
+  it 2:19 or 2:20). Thematic. The day is short, the work is great, the
+  laborers are slow, the wage is high, and the master of the house is
+  urgent. Meyer cites this beside the harvest saying. It is not “ask the
+  lord to send workers,” and it is not a saying of Jesus.
 
 ## Saying 74
 
@@ -496,6 +532,13 @@ not an outside witness. P.Oxy. 654 and 655 do not contain sayings 61–90.
   “I am the All,” and the movement of the All from him and back to him.
 - **Matthew 5:14.** Partial and a different speaker. “You are the light of
   the world,” said to the disciples, followed by the lamp and the bushel.
+- **Matthew 18:20 and Matthew 28:20.** Partial, for “I am there,” not for
+  the light. Where two or three are gathered, Jesus is there; and he is
+  with the disciples always. Bruce and Lüdemann set these beside the wood
+  and the stone. The wood-and-stone lines also stand in P.Oxy. 1, which is
+  Thomas itself and is not an outside witness.
+- **John 1:3.** Thematic. All things came into being through the Word.
+  Not “I am the All,” and not the wood and the stone.
 - **John 3:31.** Partial. The one who comes from above is above all.
   Gathercole compares a similar “above all” phrase in Philo, *On Dreams*
   2.78. *On Dreams* is not in the pinned First1K selection (only Philo’s
@@ -587,6 +630,10 @@ column. Their cross-reference is Thomas saying 110, which is internal
 An asterisk on that page to Luke 8:21 has no clear bearing on this
 sentence and is not counted.
 
+- **Mark 10:23, Matthew 19:23, and Luke 18:24.** Thematic. How hard it
+  is for a rich person to enter the kingdom. The subject is wealth and the
+  kingdom. The mood is the opposite of “let the one who has become rich
+  reign.”
 - **1 Corinthians 4:8.** Partial. Paul rebukes the Corinthians: already you
   are rich, already you reign. The contact is “rich” with “reign.” Paul is
   sarcastic about the church; Thomas is an imperative. Gathercole cites
@@ -608,6 +655,12 @@ Whoever is near me is near the fire; whoever is far from me is far from
 the kingdom. This is the clearest early citation in the range, and none of
 the early citers names Thomas.
 
+- **Mark 9:49.** Thematic. Gathercole notes it. Everyone will be salted
+  with fire. No near and far, and no kingdom.
+- **Mark 12:34.** Partial, for the second half only. Gathercole singles it
+  out. A scribe is told he is not far from the kingdom of God. That
+  inverts “far from me is far from the kingdom,” and it is not said of
+  being far from Jesus.
 - **Luke 12:49.** Thematic. Dewey and Miller, section 474, set this saying
   beside “I came to cast fire on the earth.” That is a different fire
   saying: no near and far, and no kingdom. Thomas saying 10 is the same
@@ -661,6 +714,17 @@ the light of the Father; that light will be revealed, and his image is
 hidden by his light. Dewey and Miller have no section. No quotation of
 this sentence was found.
 
+- **2 Corinthians 3:18.** Partial. Meyer cites it. Those who behold the
+  Lord’s glory are transformed into the same image. Thomas’s images hide
+  light, and the Father’s image is hidden by his light. Paul does not say
+  that.
+- **2 Corinthians 4:4–6.** Partial. Meyer cites it. The god of this age
+  blinds minds so they do not see the light of the gospel of the glory of
+  Christ, who is the image of God; God has shone in our hearts. Image and
+  light are the contact. Not Thomas’s two-step hiding.
+- **1 Timothy 6:15–16.** Thematic. Meyer cites 6:14–16. God dwells in
+  unapproachable light, and no one has seen or can see him. That is light
+  that hides God, not images visible to people.
 - **Genesis 1:26–27.** Thematic. Humanity made according to the
   image and likeness. Thomas is talking about images that hide light, and
   about the Father’s image hidden by his own light, which Genesis does not
@@ -671,6 +735,10 @@ this sentence was found.
 - **Apocryphon of John, NHC II 4,19–24 and the parallel copies.**
   Uncertain. Gathercole cites the opening vision, in which image and light
   are linked. It is not this saying.
+- **Apocryphon of John, NHC II 15,2–5.** Thematic. Meyer cites it. The
+  demiurge tells his authorities to make a human in the image of God and
+  in their likeness, so that the human image may become a light for them.
+  A different speaker, and a different sentence.
 
 Saying 84 continues the same theme. It is not an outside witness.
 
@@ -750,6 +818,12 @@ and the surviving letters, and should be read as a restoration.
   will follow you.” Thomas also has a rest clause after laying the head.
   Gathercole notes that “son of man” may be read as a title, with the
   synoptics, or more generally; the catalog does not decide that.
+- **Plutarch, *Life of Tiberius Gracchus* 9.4–5.** Partial in shape,
+  not a saying of Jesus. Meyer quotes it. The wild animals of Italy have a
+  cave and a lair; the men who fight and die for Italy have no house and
+  wander with their wives and children. Animals have homes and people do
+  not. The people are soldiers, not the son of man, and there is no rest
+  clause.
 - **Pseudo-Macarius, New Homilies 6.4.** Uncertain later echo of the rest
   clause only. Baker, as reported by Gathercole, finds Thomas’s extra
   “and rest” taken up there. The Macarian homilies are late fourth century.
@@ -773,6 +847,10 @@ quotation of saying 87 was found.
   depends on these two” is not what Macarius says. Quispel argued that
   Macarius knew Thomas; the strongest case he and Gathercole present is
   saying 113, not this one.
+- **Book of Thomas the Contender, NHC II 138,21–139,12.** Thematic, and
+  a different book. Visible bodies survive by eating creatures like
+  themselves, and what changes decays and has no hope of life. A body
+  depending on another body is the contact. Not the woe on the soul.
 - **Plato, *Phaedo* 83d.** Thematic. The soul is fastened to the body by
   desire, like a nail. Not this saying.
 - **Philo, *De posteritate Caini* 61** (pinned First1K, `tlg0018.tlg006`,
@@ -811,6 +889,12 @@ in the list and are marked for closeness.
 - **1 Clement 65:1 and Ignatius, *To Polycarp* 7:2 and 8:1** (pinned
   Apostolic Fathers). Distant. They mention letter-carriers. Gathercole
   cites them only as examples of messengers.
+- **Matthew 13:17 and 13:41.** Distant. Grant and Freedman compare the
+  angels of the Son of Man, who gather, and the prophets and righteous
+  people who wanted to see what the disciples see and did not. That is not
+  “they will give you what is yours,” and it is not the question about
+  which day they come. Luke 12:20, sometimes listed beside this saying, is
+  the rich man’s death in saying 63 and is not a parallel here.
 
 ## Saying 89
 
@@ -862,6 +946,17 @@ rest. Dewey and Miller, section 477.
   can” clause.
 - **Matthew 23:4.** Distant. The heavy burdens of the scribes, which
   Matthew sets against the easy yoke. Thomas does not mention the scribes.
+- **Dialogue of the Savior, NHC III.** Partial. At the opening the savior
+  says the time has come to leave labor and stand at rest, and that whoever
+  rests will rest forever. Later (III 141,3–6; some lists call this
+  sections 65–68) Matthew asks why they do not rest, and the Lord says,
+  when you lay down these burdens. DeConick treats that answer as an
+  allusion to the invitation of the weary. There is no yoke and no
+  “come to me.”
+- **Pistis Sophia 95.** Partial. DeConick cites a form of the invitation:
+  everyone who is weary and heavy-laden is told to come. That is Matthew’s
+  wording of the address, not Thomas’s “yoke is kind” and “lordship is
+  mild.”
 - **Philo, *Quod Deus sit immutabilis* 91–92** (pinned First1K,
   `tlg0018.tlg008`, sections 91–92). Distant. Philo describes finding a
   treasure of happiness without the labor one expected, and finding easily
@@ -880,13 +975,13 @@ No saying in this range is empty.
 | Saying | Closest |
 | --- | --- |
 | 61 | Partial: Luke 17:34 |
-| 62 | Partial: Matthew 6:3–4; Mark 4:11 par. |
+| 62 | Quotation, source unnamed: Clement, *Stromateis* 5.10.63–64. The hand clause is partial: Matthew 6:3–4 |
 | 63 | Clear: Luke 12:16–21 |
 | 64 | Clear: Luke 14:16–24 |
 | 65 | Clear: Mark 12:1–12 par. |
 | 66 | Clear: Psalm 118:22 and the synoptic citations |
 | 67 | Partial: Mark 10:21 par.; James 2:10. No quotation |
-| 68 | Clear: Matthew 5:11 / Luke 6:22. Clement is an uncertain quotation |
+| 68 | Clear: Matthew 5:11 / Luke 6:22. 1 Peter 4:14 is partial. Clement is an uncertain quotation |
 | 69 | Partial: Matthew 5:6 / Luke 6:21. Origen, *Hom. Lev.* 10.2 is an unnamed quotation |
 | 70 | Partial: Mark 4:25 par. No quotation |
 | 71 | Partial: Mark 14:58; John 2:19 |
@@ -895,17 +990,17 @@ No saying in this range is empty.
 | 74 | Quotation, uncertain: Celsus in Origen, *Against Celsus* 8.15–16 |
 | 75 | Partial: Matthew 7:13–14 / Luke 13:24 |
 | 76 | Clear: Matthew 13:45–46 |
-| 77 | Partial: John 8:12. The wood and stone lines have no outside quotation |
+| 77 | Partial: John 8:12 for the light; Matthew 18:20 for “I am there.” No outside quotation of the wood and stone lines |
 | 78 | Clear: Matthew 11:7–9 / Luke 7:24–26 |
 | 79 | Clear: Luke 11:27–28 and 23:29 |
 | 80 | Partial: Hebrews 11:38 |
 | 81 | Partial: 1 Corinthians 4:8; *Dialogue of the Savior* |
-| 82 | Quotation: Origen, Latin *Hom. Jer.* I (III), 3; Didymus on Psalm 88:8, book unnamed |
-| 83 | Thematic: Genesis 1:26–27. No quotation |
+| 82 | Quotation: Origen, Latin *Hom. Jer.* I (III), 3; Didymus on Psalm 88:8, book unnamed. Mark 12:34 is a partial phrase |
+| 83 | Partial: 2 Corinthians 3:18 and 4:4–6. No quotation of the saying |
 | 84 | Partial: 1 Corinthians 15:49. Philo, *Opif.* 134 is thematic |
 | 85 | Thematic: Romans 5 and 1 Corinthians 15. No quotation |
-| 86 | Clear: Matthew 8:20 / Luke 9:58 |
+| 86 | Clear: Matthew 8:20 / Luke 9:58. Plutarch, *Tiberius Gracchus* 9.4–5 is the same shape, not a saying of Jesus |
 | 87 | Uncertain: Pseudo-Macarius. No clear parallel |
 | 88 | Thematic: Matthew 23:34; Didache 11 and 13. No quotation |
 | 89 | Clear: Luke 11:39–41 / Matthew 23:25–26 |
-| 90 | Clear: Matthew 11:28–30 |
+| 90 | Clear: Matthew 11:28–30. *Dialogue of the Savior* and *Pistis Sophia* 95 are partial |
