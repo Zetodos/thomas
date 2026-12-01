@@ -820,6 +820,7 @@ def _verse_range(key: str) -> tuple[str, int, int] | None:
 
 
 _BIBLICAL_KEY = re.compile(r"^(\d+)\.(\d+[a-z]?)(?:-(\d+[a-z]?))?$")
+_UNIT_VERSE = re.compile(r"^(.+)\.(\d+)\.(\d+)[a-z]?$")
 _MANIFEST_LANGUAGE = {
     "grc": ExtantLanguage.GREEK,
     "cop": ExtantLanguage.COPTIC,
@@ -910,6 +911,27 @@ def _qualifies(
     return None
 
 
+def _unit_in_cited_passage(
+    unit_id: str, locators: list[PassageLocator], work_id: str
+) -> bool:
+    """True when ``unit_id`` is a verse of ``work_id`` inside a unit-less locator."""
+    parsed_unit = _UNIT_VERSE.fullmatch(unit_id)
+    if parsed_unit is None or parsed_unit.group(1) != work_id:
+        return False
+    chapter = parsed_unit.group(2)
+    verse = int(parsed_unit.group(3))
+    for locator in locators:
+        if locator.unit_id:
+            continue
+        parsed = _verse_range(locator.normalized_key)
+        if parsed is None:
+            continue
+        loc_chapter, start, end = parsed
+        if loc_chapter == chapter and start <= verse <= end:
+            return True
+    return False
+
+
 def _reject_unreal_spans(
     errors: list[str],
     *,
@@ -919,16 +941,33 @@ def _reject_unreal_spans(
     edition: Edition | None,
     locators: list[PassageLocator],
     spans: set[str],
+    work_id: str,
 ) -> None:
-    """Approved links must cite minted spans on both sides."""
-    units = {locator.unit_id for locator in locators if locator.unit_id}
+    """Approved links must cite minted spans on the locator's passage.
+
+    Locator units stay separate from ``witness_unit_id``. A declared unit or
+    span unit may not stand in for a different locator unit. A range locator
+    with no unit accepts a unit only when that unit is inside the cited work
+    and passage. Otherwise approval stays deferred.
+    """
+    locator_units = {locator.unit_id for locator in locators if locator.unit_id}
+
+    def placement(unit_id: str) -> str | None:
+        if locator_units:
+            if unit_id in locator_units:
+                return None
+            return "does not match the locator unit"
+        if _unit_in_cited_passage(unit_id, locators, work_id):
+            return None
+        return "is not within the cited passage; approval deferred"
+
     if link.witness_unit_id:
-        units.add(link.witness_unit_id)
-    if not units:
-        errors.append(
-            f"evidence {evidence_id}: link {link.link_id} "
-            "needs a locator unit_id or witness_unit_id"
-        )
+        problem = placement(link.witness_unit_id)
+        if problem is not None:
+            errors.append(
+                f"evidence {evidence_id}: link {link.link_id} "
+                f"witness_unit_id {link.witness_unit_id} {problem}"
+            )
     for span_id in link.coptic_span_ids:
         try:
             parsed = parse_span_id(span_id)
@@ -968,11 +1007,9 @@ def _reject_unreal_spans(
                 f"evidence {evidence_id}: witness span {span_id} "
                 f"does not match witness_unit_id {link.witness_unit_id}"
             )
-        if units and parsed.unit_id not in units:
-            errors.append(
-                f"evidence {evidence_id}: witness span {span_id} "
-                "does not match the locator unit"
-            )
+        problem = placement(parsed.unit_id)
+        if problem is not None:
+            errors.append(f"evidence {evidence_id}: witness span {span_id} {problem}")
         if span_id not in spans:
             errors.append(
                 f"evidence {evidence_id}: witness span {span_id} is not minted"
@@ -1334,6 +1371,7 @@ def audit_catalog(
                 edition=edition if isinstance(edition, Edition) else None,
                 locators=located.locators,
                 spans=spans,
+                work_id=located.carrier_work_id or located.work_id,
             )
 
     if errors:

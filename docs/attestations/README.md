@@ -110,10 +110,14 @@ that language matches the pinned manifest when the edition names one.
 
 Approved evidence is a separate file. It may cite only a span-resolved,
 editorially validated, Coptic-present link whose Coptic and witness spans are
-in the trusted span index passed to the audit. The published catalog does not
-load `tests/fixtures/alignment`, so approval waits until real spans are
-ingested. Unit-level candidates remain valid without those spans. A
-`greek_thomas_only` link cannot authorize wording added to the Coptic.
+in the trusted span index passed to the audit. The link's witness unit and the
+witness span's unit must be a locator unit when one is present. A range
+locator with no unit accepts a declared unit only when that unit is a verse of
+the cited work inside the passage; otherwise approval stays deferred. The
+published catalog does not load `tests/fixtures/alignment`, so approval waits
+until real spans are ingested. Unit-level candidates remain valid without
+those spans. A `greek_thomas_only` link cannot authorize wording added to the
+Coptic.
 
 ## Investigation and inclusion
 

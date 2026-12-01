@@ -508,6 +508,224 @@ def test_real_fixture_spans_can_be_approved(tmp_path: Path) -> None:
     assert ninety_one["links"][0]["wording_difference"]
 
 
+_COPTIC_SPAN = "v1:dilley-thomas/thomas.7/s/makarios"
+_JOHN_1_SPAN = "v1:ntvmr-vaticanus-b/john.1.1/s/whole"
+_JOHN_2_SPAN = "v1:ntvmr-vaticanus-b/john.1.2/s/whole"
+_TRUSTED_JOHN_SPANS = {_COPTIC_SPAN, _JOHN_1_SPAN, _JOHN_2_SPAN}
+
+
+def _write_john_span_catalog(
+    root: Path,
+    *,
+    normalized_key: str,
+    verse_from: str,
+    verse_to: str | None,
+    locator_unit: str | None,
+    witness_unit: str,
+    witness_span: str,
+) -> None:
+    divisions = [
+        {"name": "chapter", "value": "1"},
+        {"name": "verse_from", "value": verse_from},
+    ]
+    if verse_to is not None:
+        divisions.append({"name": "verse_to", "value": verse_to})
+    (root / "works").mkdir(parents=True)
+    (root / "editions").mkdir()
+    (root / "memberships").mkdir()
+    (root / "sayings").mkdir()
+    (root / "evidence").mkdir()
+    _dump(
+        root / "catalog.json",
+        {"schema_version": "2", "state": "partial", "notes": "span mechanism only"},
+    )
+    _dump(
+        root / "works" / "john.json",
+        {
+            "schema_version": "2",
+            "work_id": "john",
+            "title": "Gospel of John",
+            "author": None,
+            "category": "new_testament",
+            "date_earliest": 90,
+            "date_latest": 110,
+            "date_label": "first century",
+            "notes": "",
+        },
+    )
+    _dump(
+        root / "editions" / "vaticanus-fixture.json",
+        {
+            "schema_version": "2",
+            "edition_id": "vaticanus-fixture",
+            "title": "Alignment fixture for Vaticanus B",
+            "work_ids": [],
+            "source_id": "ntvmr-vaticanus-b",
+            "version": "v1",
+            "language": "greek",
+            "text_form": "surviving",
+            "license": "custom:not-redistributed",
+            "bibliographic_locator": "",
+            "url": "",
+            "notes": "tests/fixtures/alignment/horner-vaticanus-gold-sample-v1.json",
+        },
+    )
+    _dump(
+        root / "memberships" / "vaticanus-fixture--john.json",
+        {
+            "schema_version": "2",
+            "edition_id": "vaticanus-fixture",
+            "work_id": "john",
+        },
+    )
+    _dump(
+        root / "sayings" / "thomas-007.json",
+        {
+            "schema_version": "2",
+            "unit_id": "thomas.7",
+            "saying": 7,
+            "kind": "logion",
+            "title": "Span mechanism",
+            "summary": "Not a claim that John parallels this saying.",
+            "dewey_miller_section": None,
+            "internal_doublets": [],
+            "investigation": {
+                "status": "in_progress",
+                "corpora": ["alignment-fixture"],
+                "discovery_source": "tests/fixtures/alignment",
+                "notes": "Checks minted span ids only.",
+            },
+            "research_notes": [],
+            "cross_references": [
+                {
+                    "xref_id": "xref.thomas-7-span-mechanism",
+                    "display_rank": 0,
+                    "work_id": "john",
+                    "carrier_work_id": None,
+                    "edition_id": "vaticanus-fixture",
+                    "locators": [
+                        {
+                            "normalized_key": normalized_key,
+                            "display": "John",
+                            "divisions": divisions,
+                            "source_id": "ntvmr-vaticanus-b",
+                            "unit_id": locator_unit,
+                            "span_ids": [],
+                        }
+                    ],
+                    "display_citation": "John",
+                    "verification": "primary_verified",
+                    "provenance": "tests/fixtures/alignment/"
+                    "horner-vaticanus-gold-sample-v1.json",
+                    "relationship": "shared_saying",
+                    "overlap": "partial",
+                    "verbal_agreement": "unknown",
+                    "agreement_basis": "unknown",
+                    "confidence": "disputed",
+                    "confidence_reason": (
+                        "Mechanism fixture. Not a historical parallel."
+                    ),
+                    "attribution": "unattributed",
+                    "reception": "none",
+                    "dependence_basis": "",
+                    "reader_tier": "secondary",
+                    "reader_display": False,
+                    "greek_evidence_role": "N",
+                    "links": [
+                        {
+                            "link_id": "link.thomas-7-real-spans",
+                            "resolution": "span",
+                            "clause_scope": "coptic_present",
+                            "alignment": "match",
+                            "preservation": "surviving_letters",
+                            "verbal_agreement": "unknown",
+                            "agreement_basis": "unknown",
+                            "wording_difference": "Both span ids are already minted.",
+                            "coptic_span_ids": [_COPTIC_SPAN],
+                            "witness_span_ids": [witness_span],
+                            "coptic_unit_id": "thomas.7",
+                            "witness_unit_id": witness_unit,
+                            "editorial_validation": "validated",
+                            "excerpt": "",
+                            "excerpt_license": "",
+                        }
+                    ],
+                    "discovery_source": "tests/fixtures/alignment",
+                    "discovery_locator": "thomas-7-unit-stub.json",
+                    "passage_distinction": "",
+                    "variants": [],
+                    "notes": "Not a historical claim.",
+                }
+            ],
+        },
+    )
+    _dump(
+        root / "evidence" / "thomas-7-span-mechanism.json",
+        {
+            "schema_version": "2",
+            "evidence_id": "thomas-7-span-mechanism",
+            "xref_id": "xref.thomas-7-span-mechanism",
+            "link_ids": ["link.thomas-7-real-spans"],
+            "role": "N",
+            "wording_support": "coptic_present",
+            "rationale": "Both span ids are injected as trusted.",
+        },
+    )
+
+
+def test_witness_unit_must_agree_with_the_locator(tmp_path: Path) -> None:
+    """A trusted span in John 1:2 cannot approve a John 1:1 locator."""
+    root = tmp_path / "mismatch"
+    _write_john_span_catalog(
+        root,
+        normalized_key="1.1",
+        verse_from="1",
+        verse_to=None,
+        locator_unit="john.1.1",
+        witness_unit="john.1.2",
+        witness_span=_JOHN_2_SPAN,
+    )
+    with pytest.raises(ValueError, match="does not match the locator unit"):
+        audit_catalog(root, span_index=_TRUSTED_JOHN_SPANS)
+
+    root = tmp_path / "match"
+    _write_john_span_catalog(
+        root,
+        normalized_key="1.1",
+        verse_from="1",
+        verse_to=None,
+        locator_unit="john.1.1",
+        witness_unit="john.1.1",
+        witness_span=_JOHN_1_SPAN,
+    )
+    audit_catalog(root, span_index=_TRUSTED_JOHN_SPANS)
+
+    root = tmp_path / "range"
+    _write_john_span_catalog(
+        root,
+        normalized_key="1.1-2",
+        verse_from="1",
+        verse_to="2",
+        locator_unit=None,
+        witness_unit="john.1.2",
+        witness_span=_JOHN_2_SPAN,
+    )
+    audit_catalog(root, span_index=_TRUSTED_JOHN_SPANS)
+
+    root = tmp_path / "outside"
+    _write_john_span_catalog(
+        root,
+        normalized_key="1.1",
+        verse_from="1",
+        verse_to=None,
+        locator_unit=None,
+        witness_unit="john.1.2",
+        witness_span=_JOHN_2_SPAN,
+    )
+    with pytest.raises(ValueError, match="approval deferred"):
+        audit_catalog(root, span_index=_TRUSTED_JOHN_SPANS)
+
+
 def test_short_licensed_excerpt_is_allowed_and_not_training_input(
     tmp_path: Path,
 ) -> None:
