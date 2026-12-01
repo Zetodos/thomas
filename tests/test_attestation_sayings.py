@@ -94,8 +94,12 @@ def test_repo_catalog_audits_and_hook_passes() -> None:
     assert production.manifest.state is CatalogState.PARTIAL
     present = _published_saying_numbers(PRODUCTION)
     assert sorted(production.sayings) == present
-    exported = export_tables(production)["sayings"]
-    assert sorted(row["saying"] for row in exported) == present
+    exported_numbers: list[int] = []
+    for row in export_tables(production)["sayings"]:
+        number = row["saying"]
+        assert isinstance(number, int)
+        exported_numbers.append(number)
+    assert sorted(exported_numbers) == present
     result = _run_hook(PRODUCTION)
     assert result.returncode == 0, result.stderr
 
