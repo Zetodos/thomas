@@ -1,0 +1,367 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.23",
+  "saying": 23,
+  "kind": "logion",
+  "title": "One from a thousand",
+  "summary": "I shall choose you, one from a thousand and two from ten thousand, and they shall stand as a single one.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Mandaean Prayers 90 and Right Ginza 305 and 307 were not re-read."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t23-stock-numbers",
+      "summary": "Deuteronomy 32:30, Jeremiah 3:14, Ecclesiastes 7:28, and Matthew 22:14 use one-against-many or few-chosen patterns.",
+      "reason_excluded": "The numerical pattern, not this election saying."
+    },
+    {
+      "note_id": "note.t23-few-initiates",
+      "summary": "Plato, Phaedo 69C, Sextus, Sentences 243, and Asclepius 22 (NHC VI 65.38–66.5) are cited for a small saved remnant.",
+      "reason_excluded": "Scarcity, not the 1-in-1,000 wording."
+    },
+    {
+      "note_id": "note.t23-mandaean-ginza",
+      "summary": "Mandaean Prayers 90 and Right Ginza 305 and 307 use the numbers.",
+      "reason_excluded": "A possible echo, or the numbers without the election frame. Not re-read."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t23-irenaeus-1-24-6",
+      "display_rank": 0,
+      "work_id": "irenaeus-against-heresies",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "1.24.6",
+          "display": "Adversus haereses 1.24.6",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "1"
+            },
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "section",
+              "value": "6"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Irenaeus, Adversus haereses 1.24.6",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A report about Basilides: one out of a thousand and two out of ten thousand understood the truth. Not attributed to Jesus or to Thomas. The Latin or Greek was not re-read.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t23-irenaeus-1-24-6",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The numbers are shared. The speaker is a report about Basilides, not Jesus, and “stand as a single one” is not in this report.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.23",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 23",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t23-epiphanius-24-5",
+      "display_rank": 1,
+      "work_id": "epiphanius-panarion",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "24.5.4",
+          "display": "Panarion 24.5.4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "24"
+            },
+            {
+              "name": "section",
+              "value": "5.4"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Epiphanius, Panarion 24.5.4",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "The same Basilides report in a later heresiology. Not re-read. Not a saying of Jesus.",
+      "attribution": "other",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t23-epiphanius-24-5",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The numbers in a report about Basilides. Not attributed to Jesus or Thomas.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.23",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 23",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t23-origen-peri-pascha",
+      "display_rank": 2,
+      "work_id": "origen-peri-pascha",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "2.6.3",
+          "display": "Peri Pascha 2.6.3",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "2"
+            },
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "section",
+              "value": "3"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Origen, Peri Pascha 2.6.3",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "“As it says, I suppose, one out of a thousand and two out of ten thousand,” identified with the apostles. A Thomasine source is possible and not sure. Not re-read.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t23-origen-peri-pascha",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "The numbers are quoted as a saying. A Thomasine source is not established.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.23",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 23",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t23-manichaean-kephalaia-285",
+      "display_rank": 3,
+      "work_id": "manichaean-kephalaia",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "285.24-25",
+          "display": "285.24–25",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "285"
+            },
+            {
+              "name": "line",
+              "value": "24-25"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Kephalaia of the Teacher 285.24–25",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Gathercole treats “I have chosen you, one from a thousand, two from ten thousand” as an apparent quotation. The Coptic was not collated.",
+      "attribution": "jesus_saying_unnamed_work",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t23-manichaean-kephalaia-285",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The election numbers are reported as a saying. “Stand as a single one” is not part of this report.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.23",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 23",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t23-parthian-m763",
+      "display_rank": 4,
+      "work_id": "parthian-m763",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "m763",
+          "display": "M 763",
+          "divisions": [
+            {
+              "name": "fragment",
+              "value": "m763"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Parthian fragment M 763",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "probable",
+      "confidence_reason": "Mani says the elect are one from a thousand and two from ten thousand. Later reception. The fragment was not re-read.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t23-parthian-m763",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "The numbers are reported of the elect. The fragment was not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.23",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 23",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}

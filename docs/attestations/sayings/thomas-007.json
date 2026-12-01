@@ -1,0 +1,87 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.7",
+  "saying": 7,
+  "kind": "logion",
+  "title": "The lion and the human",
+  "summary": "Blessed is the lion a human eats, and the lion becomes human. Woe to the human a lion eats, and the lion becomes human.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "complete",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+  },
+  "research_notes": [],
+  "cross_references": [
+    {
+      "xref_id": "xref.t7-didymus-psalm-43",
+      "display_rank": 0,
+      "work_id": "didymus-on-psalms",
+      "carrier_work_id": null,
+      "edition_id": "didymus-gronewald-pta12",
+      "locators": [
+        {
+          "normalized_key": "43.12",
+          "display": "43:12",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "43"
+            },
+            {
+              "name": "verse",
+              "value": "12"
+            }
+          ],
+          "source_id": null,
+          "unit_id": "didymus-on-psalms.43.12",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Didymus the Blind, Commentary on the Psalms, on Psalm 43:12",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "quotation",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "probable",
+      "confidence_reason": "Gathercole reports Gronewald, PTA 12, pp. 138–140: woe to the person whom a lion eats, and a rational person fed by a savage power becomes a lion. This Psalms passage does not name Thomas. Gronewald was not opened. The blessing half is absent. This Greek does not replace the Coptic.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t7-didymus-psalm-43",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Only the curse half is reported. The blessing on the lion that becomes human is absent, and Thomas is not named.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.7",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 7; Gronewald, PTA 12, pp. 138–140",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Didymus names a gospel according to Thomas in a different work, the Ecclesiastes commentary (Gathercole §3.6). That naming is not this passage."
+    }
+  ]
+}

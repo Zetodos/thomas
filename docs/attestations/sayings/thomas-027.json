@@ -1,0 +1,229 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.27",
+  "saying": 27,
+  "kind": "logion",
+  "title": "Fast from the world",
+  "summary": "If you do not fast from the world, you will not find the kingdom. If you do not sabbatize the sabbath, you will not see the Father.",
+  "dewey_miller_section": null,
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: the Liber Graduum passages on fasting to the world were not re-read. P.Oxy. LXXXVII 5575 stays a secondary report; that volume was not opened."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t27-sabbath-theme",
+      "summary": "Barnabas 3 and 15, Ignatius Magnesians 9.1, Leviticus 23:32 and 26:34–35, 2 Chronicles 36:21, Hebrews 3–4, Gospel of Truth 32.27–30, and Hermas Similitude 5.1 (pinned 22.1.3–5) were read or noted.",
+      "reason_excluded": "True fast, no longer sabbatizing, land sabbath, or eschatological rest. None is “fast from the world” plus “sabbatize the sabbath.”"
+    },
+    {
+      "note_id": "note.t27-liber-graduum",
+      "summary": "Gathercole reports Baker’s observation that “fasting to the world” occurs in the Liber Graduum.",
+      "reason_excluded": "Later, and the influence is judged slender and perhaps indirect. The text was not re-read."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t27-clement-stromateis-3-15",
+      "display_rank": 0,
+      "work_id": "clement-stromateis",
+      "carrier_work_id": null,
+      "edition_id": "clement-staehlin-gcs",
+      "locators": [
+        {
+          "normalized_key": "3.15.99.4",
+          "display": "Stromateis 3.15.99.4",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "3"
+            },
+            {
+              "name": "chapter",
+              "value": "15"
+            },
+            {
+              "name": "section",
+              "value": "99.4"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement of Alexandria, Stromateis 3.15.99.4",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "disputed",
+      "confidence_reason": "Those who fast from the world, set beside making oneself a eunuch for the kingdom. Clement does not name Thomas and does not mention the Sabbath clause. Gathercole leaves even indirect influence open. The Greek was not re-read.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t27-clement-stromateis-3-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "“Fast from the world” is shared. The Sabbath clause is absent, and Thomas is not named.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.27",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole chapter 4 and the commentary on saying 27",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t27-clement-eclogae-14",
+      "display_rank": 1,
+      "work_id": "clement-eclogae",
+      "carrier_work_id": null,
+      "edition_id": "clement-staehlin-gcs",
+      "locators": [
+        {
+          "normalized_key": "14.1",
+          "display": "Eclogae propheticae 14.1",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "14"
+            },
+            {
+              "name": "paragraph",
+              "value": "1"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Clement of Alexandria, Eclogae propheticae 14.1",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "disputed",
+      "confidence_reason": "Fasting from worldly things. Clement does not name Thomas and does not mention the Sabbath. The Greek was not re-read. Influence is left open.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t27-clement-eclogae-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "Fasting from worldly things is shared. The Sabbath clause is absent, and Thomas is not named.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.27",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 27",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t27-poxy-5575",
+      "display_rank": 2,
+      "work_id": "poxy-5575",
+      "carrier_work_id": null,
+      "edition_id": "poxy-5575-op87",
+      "locators": [
+        {
+          "normalized_key": "recto",
+          "display": "recto",
+          "divisions": [
+            {
+              "name": "side",
+              "value": "recto"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "P.Oxy. LXXXVII 5575, recto",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "disputed",
+      "confidence_reason": "Not a manuscript of Thomas. The volume (EES 2023) was not opened. Burke (NASSCAL, September 2023) and Holmes (textandcanon.org, 13 September 2023) describe a fast-from-the-world condition whose fasting words, “from the world,” and kingdom apodosis are editorial supplements. The second condition’s verb is unrestored. Do not cite the supplements as surviving text.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t27-poxy-5575",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "restoration",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "The fast-from-the-world condition is a conjectural restoration. It is not surviving text and does not correct the Coptic.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.27",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "NASSCAL e-clavis; Holmes, textandcanon.org, 13 September 2023",
+      "discovery_locator": "P.Oxy. LXXXVII 5575, recto",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "The verso is the lilies material and belongs with saying 36. A damaged death clause and a “do not worry” clause on the recto are not this saying."
+    }
+  ]
+}

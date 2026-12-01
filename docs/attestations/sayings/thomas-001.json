@@ -1,0 +1,176 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.1",
+  "saying": 1,
+  "kind": "logion",
+  "title": "Whoever finds the interpretation",
+  "summary": "Whoever finds the interpretation of these sayings will not taste death.",
+  "dewey_miller_section": "413",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: 4 Ezra 6:26, cited by Gathercole for a pre-Christian taste-death idiom. The verse was not opened, so it is not a reference."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t1-see-death",
+      "summary": "John 8:51 says “will never see death,” in the same paragraph as 8:52.",
+      "reason_excluded": "The verb is see, not taste. It is the same Johannine paragraph, not this saying."
+    },
+    {
+      "note_id": "note.t1-deadline",
+      "summary": "Mark 9:1, Matthew 16:28, and Luke 9:27 say some standing here will not taste death until they see the kingdom.",
+      "reason_excluded": "That is a deadline, not freedom from death through interpretation."
+    },
+    {
+      "note_id": "note.t1-hebrews-2-9",
+      "summary": "Hebrews 2:9 says Jesus tasted death for everyone.",
+      "reason_excluded": "The idiom is a death that happened, not a death avoided."
+    },
+    {
+      "note_id": "note.t1-4-ezra",
+      "summary": "Gathercole cites 4 Ezra 6:26 for a pre-Christian “taste death” idiom.",
+      "reason_excluded": "The verse was not re-read, so the claim stays his and is not a checked quotation."
+    },
+    {
+      "note_id": "note.t1-ignatius-eucharist",
+      "summary": "Ignatius, Ephesians 20.2, in the pinned Apostolic Fathers, calls the eucharist an antidote so that one does not die.",
+      "reason_excluded": "Rescue from death is not this saying."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t1-john-8-52",
+      "display_rank": 0,
+      "work_id": "john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.52",
+          "display": "8:52",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "52"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.8.52",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 8:52",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The shared words are “will never taste death.” John ties them to keeping Jesus’ word. Thomas ties them to finding the interpretation. Dependence either way is not demonstrable. The verse was not collated to a pinned Greek edition.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t1-john-8-52",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Same “taste death” verb. The condition is keeping Jesus’ word, not finding the interpretation of these sayings.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.1",
+          "witness_unit_id": "john.8.52",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "commentary on saying 1",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t1-mani-fundamenti",
+      "display_rank": 1,
+      "work_id": "mani-epistula-fundamenti",
+      "carrier_work_id": "augustine-contra-epistulam",
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "11",
+          "display": "Contra epistulam fundamenti 11",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mani, Epistula fundamenti fragment 2, in Augustine, Contra epistulam fundamenti 11",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Saving words from a living source, and a hearer who keeps them and is not liable to death. Gathercole reads an allusion to the prologue with saying 1. Mani does not name Thomas.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t1-mani-fundamenti",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "A hearer of saving words is not liable to death. Thomas is not named, and the interpretation clause is not reported.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.1",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on the prologue and saying 1",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Also cited from Contra Felicem 1.1. The letter was not re-read."
+    }
+  ]
+}

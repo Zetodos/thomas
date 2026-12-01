@@ -1,0 +1,900 @@
+{
+  "schema_version": "2",
+  "unit_id": "thomas.17",
+  "saying": 17,
+  "kind": "logion",
+  "title": "What no eye has seen",
+  "summary": "Jesus will give what no eye has seen, no ear has heard, no hand has touched, and what has not arisen in the human heart.",
+  "dewey_miller_section": "428",
+  "internal_doublets": [],
+  "investigation": {
+    "status": "in_progress",
+    "corpora": [
+      "gathercole-2014",
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "swete-lxx",
+      "apostolic-fathers"
+    ],
+    "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Isaiah 65:16, paired by Gathercole with the eye-and-ear material, was not re-read."
+  },
+  "research_notes": [
+    {
+      "note_id": "note.t17-2clement-14-5",
+      "summary": "2 Clement 14.5, in the pinned text, says no one can declare what the Lord prepared for his elect.",
+      "reason_excluded": "That “prepared” clause is in 1 Corinthians 2:9 and 1 Clement 34.8. Thomas 17 has no “prepared” clause. Do not treat 14.5 as a parallel of a clause Thomas does not have."
+    },
+    {
+      "note_id": "note.t17-isaiah-65-16",
+      "summary": "Gathercole pairs Isaiah 65:16 with 64:3 as further raw material (“former troubles are forgotten”).",
+      "reason_excluded": "Not the eye/ear/heart triad, and not re-read."
+    },
+    {
+      "note_id": "note.t17-blessed-eyes",
+      "summary": "Matthew 13:16–17 and Luke 10:23–24 bless eyes that see and ears that hear.",
+      "reason_excluded": "Privileged sight and hearing. Not “no eye has seen, and I will give it.” Listed by Funk and not collated."
+    }
+  ],
+  "cross_references": [
+    {
+      "xref_id": "xref.t17-isaiah-64-3",
+      "display_rank": 0,
+      "work_id": "isaiah",
+      "carrier_work_id": null,
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "64.4",
+          "display": "64:4",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "64"
+            },
+            {
+              "name": "verse",
+              "value": "4"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "isaiah.64.4",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Isaiah 64:4 (Swete)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "In Swete, 64:3 is mountains and glory, not the eye clause. 64:4 says we have not heard and our eyes have not seen a god besides you, and his works for those who wait. No hand, and not a gift Jesus will give. English Bibles often number this verse 64:4 as well, or attach it to 64:3.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t17-isaiah-64-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "An unheard report and eyes that have not seen are in Swete 64:4. No hand, and not “I will give it.” Swete 64:3 is a different sentence.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": "isaiah.64.4",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "commentary on saying 17",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ". Read in Swete LXX."
+    },
+    {
+      "xref_id": "xref.t17-pseudo-philo-26-13",
+      "display_rank": 1,
+      "work_id": "pseudo-philo",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "26.13",
+          "display": "Liber antiquitatum biblicarum 26.13",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "26"
+            },
+            {
+              "name": "section",
+              "value": "13"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Pseudo-Philo, Liber antiquitatum biblicarum 26.13",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "A clear parallel of the eye/ear/heart triad, independent of Thomas on Gathercole’s dating. Not attributed to Jesus, and without the hand.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t17-pseudo-philo-26-13",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Eye, ear, and heart are shared. No hand, and not spoken by Jesus.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "commentary on saying 17",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-1corinthians-2-9",
+      "display_rank": 2,
+      "work_id": "1corinthians",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "2.9",
+          "display": "2:9",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "9"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1corinthians.2.9",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Corinthians 2:9",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Eye has not seen, ear has not heard, nor has it entered the human heart, what God has prepared for those who love him. Paul introduces it as scripture. Thomas makes Jesus the giver and adds the hand. This is not proof that Paul quoted Thomas. The verse was not collated to a pinned Greek edition.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t17-1corinthians-2-9",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Eye, ear, and heart are shared. Thomas adds the hand and makes Jesus the giver. Paul calls it scripture and includes what God prepared.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": "1corinthians.2.9",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        },
+        {
+          "link_id": "link.t17-1corinthians-2-9-hand",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "addition",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas adds what no hand has touched. 1 Corinthians 2:9 has no hand clause.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Dewey/Miller §428",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-1clement-34-8",
+      "display_rank": 3,
+      "work_id": "1clement",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "34.8",
+          "display": "34:8",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "34"
+            },
+            {
+              "name": "verse",
+              "value": "8"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "1clement.34.8",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 Clement 34.8",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek has eye, ear, and heart, and what the Lord prepared for those who wait. No hand, and not attributed to Jesus.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t17-1clement-34-8",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Eye, ear, and heart are shared. No hand. The gift is what the Lord prepared for those who wait, not what Jesus will give.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": "1clement.34.8",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        },
+        {
+          "link_id": "link.t17-1clement-34-8-hand",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "addition",
+          "preservation": "not_applicable",
+          "verbal_agreement": "none",
+          "agreement_basis": "semantic",
+          "wording_difference": "Thomas adds the hand. 1 Clement 34.8 does not.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "1 Clement 34.8",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-2clement-11-7",
+      "display_rank": 4,
+      "work_id": "2clement",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "11.7",
+          "display": "11:7",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "11"
+            },
+            {
+              "name": "verse",
+              "value": "7"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "2clement.11.7",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "2 Clement 11.7",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek has the same triad, as promises the righteous will receive. No hand.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t17-2clement-11-7",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Eye, ear, and heart are shared. No hand, and not “I will give it.”",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": "2clement.11.7",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "2 Clement 11.7",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-martyrdom-2-3",
+      "display_rank": 5,
+      "work_id": "martyrdom-of-polycarp",
+      "carrier_work_id": null,
+      "edition_id": "open-apostolic-fathers",
+      "locators": [
+        {
+          "normalized_key": "2.3",
+          "display": "2:3",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "2"
+            },
+            {
+              "name": "verse",
+              "value": "3"
+            }
+          ],
+          "source_id": "apostolic-fathers",
+          "unit_id": "martyrdom-of-polycarp.2.3",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Martyrdom of Polycarp 2.3",
+      "verification": "primary_verified",
+      "provenance": "Open Apostolic Fathers commit a07f9207902d, Greek read in this pass.",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "The pinned Greek keeps goods for those who endure, which ear has not heard, eye has not seen, and which have not come up on a human heart. No hand.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "primary",
+      "reader_display": true,
+      "greek_evidence_role": "P",
+      "links": [
+        {
+          "link_id": "link.t17-martyrdom-2-3",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The triad is shared. No hand, and the goods are for those who endure.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": "martyrdom-of-polycarp.2.3",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Open Apostolic Fathers a07f9207902d",
+      "discovery_locator": "Martyrdom of Polycarp 2.3",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-acts-of-peter-39",
+      "display_rank": 6,
+      "work_id": "acts-of-peter",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "39",
+          "display": "Acts of Peter 39",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "39"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Acts of Peter 39",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole, and Grant and Freedman as quoted on the earlychristianwritings saying-17 page, place the unseen gift in Jesus’ mouth at Acts of Peter 39 (and Martyrdom of Peter 10). The Acts were not re-read.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t17-acts-of-peter-39",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Jesus is reported as the one who shows what eye has not seen. The Acts were not re-read, so the hand clause is not confirmed here.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole chapter 4; earlychristianwritings saying 17",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Secondary report only. Not part of the pinned Greek check."
+    },
+    {
+      "xref_id": "xref.t17-dialogue-57",
+      "display_rank": 7,
+      "work_id": "dialogue-of-the-savior",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "57",
+          "display": "Dialogue of the Savior 57",
+          "divisions": [
+            {
+              "name": "section",
+              "value": "57"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Dialogue of the Savior 57 (NHC III,5, about 139.20–140.9)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Koester and Pagels say sections 56–57 use the saying known from Thomas 17 and 1 Corinthians 2:9. The English of the damaged answer is not an intact four-clause quotation. The Coptic was not collated.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t17-dialogue-57",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "A damaged eye clause is editor-identified. The four Thomas clauses are not intact, and the Coptic was not collated.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "NHS introduction; Funk, DialSav 57",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-judas-47",
+      "display_rank": 8,
+      "work_id": "gospel-of-judas",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "47.10-13",
+          "display": "47.10–13",
+          "divisions": [
+            {
+              "name": "page",
+              "value": "47"
+            },
+            {
+              "name": "line",
+              "value": "10-13"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Gospel of Judas 47.10–13",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Line numbers come from an NTS article title that was not read. The English in Kasser, Meyer, and Wurst 2006 is an invisible Spirit which no angel’s eye has seen and no thought of the heart has comprehended. No ear, no hand, and not “I will give you.” The Coptic lines were not collated.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t17-judas-47",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Angelic eye and heart, plus namelessness. No ear, no hand, and not a gift Jesus will give.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Kasser, Meyer, and Wurst 2006, page 47",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-prayer-of-paul",
+      "display_rank": 9,
+      "work_id": "prayer-of-the-apostle-paul",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "25-29",
+          "display": "lines 25–29",
+          "divisions": [
+            {
+              "name": "line",
+              "value": "25-29"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Prayer of the Apostle Paul (NHC I,1), lines 25–29 in Funk’s numbering",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "conceptual_parallel",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "possible",
+      "confidence_reason": "Meyer’s note, as used in the 2006 Judas volume, compares a request for what eyes of angels have not seen, ears of rulers have not heard, and what has not arisen in the human heart. No hand, and not “I will give you.” The Coptic of NHC I was not re-read.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t17-prayer-of-paul",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Eye, ear, and heart, with angels and rulers as the subjects. No hand, and not a gift from Jesus.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Funk’s saying-17 list; Meyer’s footnote",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-1john-1-1",
+      "display_rank": 10,
+      "work_id": "1john",
+      "carrier_work_id": null,
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "1.1",
+          "display": "1:1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "1"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "1john.1.1",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "1 John 1:1",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "allusion",
+      "overlap": "partial",
+      "verbal_agreement": "limited",
+      "agreement_basis": "semantic",
+      "confidence": "disputed",
+      "confidence_reason": "What was heard, seen, and touched. Some scholars, whom Gathercole reports and doubts, read Thomas’s hand as a rebuttal of this verse. Read in MorphGNT aaed91e57c8e.",
+      "attribution": "unattributed",
+      "reception": "none",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t17-1john-1-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "mismatch",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "semantic",
+          "wording_difference": "Heard, seen, and touched, as a positive claim. Not the negative “no eye has seen, and I will give it.”",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": "1john.1.1",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "commentary on saying 17",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-manichaean-m789",
+      "display_rank": 11,
+      "work_id": "manichaean-m789",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "m789",
+          "display": "M 789 = M 551",
+          "divisions": [
+            {
+              "name": "fragment",
+              "value": "m789"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Manichaean fragments M 789 = M 551",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Later reception, not part of the early cluster of 1 Corinthians 2:9, 1 Clement 34.8, and 2 Clement 11.7. Gathercole says the Middle Iranian copies keep Jesus as giver and the hand. The fragments were not re-read.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t17-manichaean-m789",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Reported later copy keeps Jesus as giver and the hand. Not re-read, and not part of the early shared tradition.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole chapter 4, citing Funk and Nagel",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    },
+    {
+      "xref_id": "xref.t17-sogdian-so18220",
+      "display_rank": 12,
+      "work_id": "sogdian-so18220",
+      "carrier_work_id": null,
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "so18220",
+          "display": "So 18220",
+          "divisions": [
+            {
+              "name": "fragment",
+              "value": "so18220"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Sogdian fragment So 18220",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "overlap": "partial",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "possible",
+      "confidence_reason": "Gathercole says the Sogdian copy keeps the hand without Jesus as giver. Not re-read. Later reception, separate from the early cluster.",
+      "attribution": "unattributed",
+      "reception": "later_reception",
+      "dependence_basis": "",
+      "reader_tier": "secondary",
+      "reader_display": true,
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t17-sogdian-so18220",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Reported later copy keeps the hand and does not make Jesus the giver. Not re-read.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.17",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole 2014",
+      "discovery_locator": "Gathercole chapter 4, citing Funk and Nagel",
+      "passage_distinction": "",
+      "variants": [],
+      "notes": ""
+    }
+  ]
+}
