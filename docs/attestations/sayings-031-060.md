@@ -1,0 +1,428 @@
+# External attestations for Gospel of Thomas 31–60
+
+Catalog of ancient works outside the *Gospel of Thomas* that share, quote, or have been thought to quote sayings 31–60. Each row names the witness, the passage, and how it relates. Labels in the headings are identifiers only. This file is not a translation, a gloss list, or a training set.
+
+**Unit ids:** `thomas.31`–`thomas.60` ([id-scheme.md](../id-scheme.md)).
+
+## What counts
+
+| Code | Meaning here |
+| --- | --- |
+| **N** | New Testament or Septuagint. A verbal parallel is not proof that the other book quotes Thomas. The same rule as PLAN.md §3.2 for 1 Corinthians 2:9 and saying 17. |
+| **P** | Other early literature. A shared saying is distinguished from a probable quotation of Thomas. |
+| Close shared saying | Same saying, substantial overlap. |
+| Partial verbal | One clause or formula overlaps; the rest does not. |
+| Thematic | Similar idea, little shared wording. |
+| Probable reception | A later text uses a form that is distinctive of Thomas against the Synoptics. Still not always a named citation. |
+| Uncertain | Proposed in the scholarship below, and not secure. |
+
+Dewey and Miller’s Q column is a modern reconstruction. It is not listed as an ancient witness. Matthew, Mark, Luke, and John are.
+
+## What is not an external attestation
+
+- The *Gospel of Thomas* itself, in Coptic or in Greek. P.Oxy. 1 preserves Greek Thomas for sayings 26–33 (and material the Coptic places in saying 77). P.Oxy. 655 preserves Greek Thomas for sayings 36–39. Those copies are the work, not outside witnesses. Where the Greek copy is longer than the Coptic saying, outside parallels to the extra clauses are marked as such.
+- Doublets inside Thomas (39 with 102, 48 with 106, 55 with 101, 56 with 80 and 111).
+- P.Oxy. 5575 is not a manuscript of Thomas. It is listed only where its sayings overlap this range.
+- Plato, Aristotle, Plotinus, Galen, and Roman social institutions appear in the commentary as illustrations. They are not listed unless a text actually shares the saying.
+
+## Sources checked
+
+- Simon Gathercole, *The Gospel of Thomas: Introduction and Commentary* (Leiden: Brill, 2014), introduction chapter 4 and the commentary on logia 31–60. Paraphrased. Not quoted at length.
+- Arthur J. Dewey and Robert J. Miller, *The Complete Gospel Parallels* (Salem, OR: Polebridge, 2012), Thomas sections 437–456. Used to see which canonical passages they align. Their English is not reproduced. They print no section for 37, 40, 42, 43, 49–53, 56, or 58–60.
+- Pinned Apostolic Fathers, Open Apostolic Fathers (James Tauber and Seumas Macdonald), commit `a07f920` (CC BY-SA 4.0). 2 Clement 6.1, Ignatius to Polycarp 2.2, Ignatius to the Trallians 11.1, Polycarp to the Philippians 2.3, Didache 11.7, Barnabas 9.4, and Diognetus 4.2 and 4.4 were read in that text.
+- Pinned First1KGreek Philo, `tlg0018.tlg008` at commit `ed91552c` (CC BY-SA 4.0): *That God Is Unchangeable* 159. Philo’s *On the Virtues* and *On the Special Laws* are not in the pinned selection (`tlg001`–`tlg008`).
+- P.Oxy. 5575 as published in *The Oxyrhynchus Papyri* 87 (2023), identified from the editors’ public synopsis. No reconstruction is copied here.
+- Standard New Testament and Septuagint versification. This catalog does not import NA28 or any other copyrighted critical text, and it does not re-collate Vaticanus.
+
+Where a witness below is marked “not rechecked,” Gathercole reports it and this pass did not open that edition.
+
+---
+
+## 31 — Prophet and physician (`thomas.31`)
+
+Dewey and Miller print the prophet clause beside all four Gospels and leave the physician clause without a gospel column.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Mark | 6:4 | Close shared saying (N) | A prophet is without honor in his hometown, among his relatives, and in his house. No physician clause. |
+| Matthew | 13:57 | Close shared saying (N) | The same prophet proverb, limited to hometown and household. |
+| Luke | 4:24 | Close shared saying (N) | The prophet is not acceptable in his hometown. Among the Gospels, this “acceptable” wording is the closest to the Greek Thomas form of the first clause. |
+| John | 4:44 | Close shared saying (N) | The narrator says a prophet has no honor in his own country. Not put on Jesus’ lips as a paired proverb. |
+
+**Physician clause.** No ancient wording of “a physician does not treat those who know him” was found. Luke 4:23, “Physician, heal yourself,” is a different proverb, spoken by the Nazareth crowd just before 4:24. Mark 6:5 is narration about few healings, not this aphorism. Gathercole records Geoffrey Lloyd’s judgment that the physician sentence has no known parallel. Dewey and Miller display it in the same section as the prophet sayings; that layout does not supply a match for the second clause.
+
+## 32 — City on a high hill (`thomas.32`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 5:14 | Partial verbal (N) | A city set on a hill cannot be hidden. Thomas adds that the city is fortified and cannot fall. Those two additions have no Matthean wording. |
+
+1 Enoch 9:5 says nothing is hidden from God. That is a different sentence. It is not listed as a parallel of the city.
+
+## 33 — Proclaim from the roofs, and the lamp (`thomas.33`)
+
+Two sayings stand together here. In the Synoptics they are separate.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 10:27 | Close shared saying (N) | What is heard in the ear is to be proclaimed from the roofs. Matthew also has the dark/light contrast, which this saying does not. |
+| Luke | 12:3 | Close shared saying (N) | What is said in the dark and whispered indoors will be proclaimed from the roofs. The Coptic “in the other ear” has no Lukan match; Gathercole treats that phrase as likely a copying error, not as a second source. |
+| Matthew | 5:15 | Close shared saying (N) | No one lights a lamp and hides it under a basket; it goes on the stand. |
+| Mark | 4:21 | Close shared saying (N) | The lamp is not put under the basket or the bed, but on the stand. |
+| Luke | 8:16 | Close shared saying (N) | Lamp, vessel or bed, then the stand, so that people who enter see the light. |
+| Luke | 11:33 | Close shared saying (N) | Lamp not in a cellar or under a basket, but on the stand. Thomas’s “hidden place” is the extra hiding clause. |
+
+**Uncertain.** Hippolytus, *Refutation* 5.7.28, reports that the Naassenes set proclamation from the roofs beside not hiding a lamp. Those motifs are not adjacent in the Synoptics. Gathercole says they may already have known the pair in Greek, possibly in Thomas. That is possible, not shown. Not rechecked against Hippolytus’s Greek in this pass.
+
+## 34 — Blind guide (`thomas.34`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 15:14 | Close shared saying (N) | If one blind person guides another, both fall into a pit. Thomas matches Matthew’s conditional shape more closely than Luke’s questions. In Matthew the guides are Pharisees. Thomas gives no named group. |
+| Luke | 6:39 | Close shared saying (N) | The same picture, asked as two questions. |
+| Epistula Apostolorum | 47 (47.4 in Watson) | Close shared saying (P) | A blind person leading a blind person, and both falling into a pit, applied to partiality in rebuke. Chapter 47 in the James translation; 47.4 in Francis Watson’s Coptic and Geʿez numbering. Mid-second century. The wording follows the shared saying. It is not evidence that the Epistle quotes Thomas. |
+
+**Uncertain, and not the same sentence.** Philo, *On the Virtues* 7, says that people who trust blind wealth and take a maimed guide must fall. The image is a bad guide and a fall, not “blind leading blind into a pit.” That treatise is outside the pinned First1K files. Gathercole also mentions a possible likeness in *Testament of Reuben* 2.9; that was not confirmed here.
+
+## 35 — Binding the strong man (`thomas.35`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Mark | 3:27 | Close shared saying (N) | No one plunders the strong man’s house unless he first binds him. Thomas says “bind his hands,” then take from the house. |
+| Matthew | 12:29 | Close shared saying (N) | The same sequence: enter, bind, then plunder. |
+| Luke | 11:21–22 | Partial verbal (N) | A strong man guards his goods until a stronger one defeats him and divides the spoil. No binding of the hands, and no “enter the house.” |
+
+**Uncertain.** Clement of Alexandria, *Excerpts from Theodotus* 52.1, has the Savior tell people to bind the body as a strong man and seize its goods. That is an application of the shared picture to the body. It does not show that Theodotus knew Thomas’s wording. Not rechecked here. *Gospel of Philip* 53.10–13, about a soul stolen by robbers, is a different story and is not listed as this saying.
+
+## 36 — Do not worry (`thomas.36`)
+
+The Coptic saying is only the command not to worry, from morning to evening and evening to morning, about what one will wear. The Greek Thomas copy continues with food, lilies that neither card nor spin, a broken sentence about a garment, and who could add to one’s lifespan, with a promise that “he” will give the garment. Those extra clauses are still Thomas. Outside parallels to them are not parallels to the Coptic sentence alone.
+
+### Coptic extent
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 6:25 | Partial verbal (N) | Do not worry about life, food, or drink, or about the body and clothing. Thomas’s Coptic sentence keeps clothing and adds the morning/evening pair. It does not mention food. |
+| Luke | 12:22 | Partial verbal (N) | Do not worry about life and food, or about the body and clothing. Same limit as Matthew relative to the Coptic sentence. |
+
+The morning-to-evening merismus has no Synoptic wording.
+
+### Clauses present in the Greek Thomas form
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 6:26–33 | Close shared saying (N) | Birds, lilies that do not toil or spin, Solomon, grass in the oven, “you are worth more,” the Father who knows, and seeking the kingdom. The Greek Thomas form overlaps the clothing half of this (lilies, garment, lifespan) and mentions food only in the opening. |
+| Luke | 12:24–31 | Close shared saying (N) | Ravens, lilies, lifespan, and the Father who knows. Luke has no “card.” |
+| Justin Martyr | *1 Apology* 15 | Partial verbal (P) | Justin cites Jesus: do not worry about what you will eat or wear; you are better than the birds and the beasts; God feeds them; the Father knows; seek the kingdom. Mid-second century. This is the Synoptic cluster, including food and beasts. It does not have Thomas’s morning/evening pair, and it does not have the lilies. It is a citation of the shared teaching, not of Thomas. |
+| P.Oxy. 5575 | recto–verso | Uncertain shared cluster (P) | A second-century sayings fragment, not a Thomas manuscript. The editors’ reconstruction joins a “do not worry” about food and clothing to birds, lilies, the Father who clothes and knows, and seeking the kingdom, and it also weaves in a “fast from the world” sentence that matches saying 27, which is outside this range. The top of the recto may belong with saying 63, also outside this range. The fragment is generally closer to Matthew than to Luke. It is not reported to preserve the morning/evening merismus. The editors allow that it may share a source with Thomas rather than copy Thomas. |
+
+**Uncertain textual contact, not a quotation.** The first hand of Codex Sinaiticus at Matthew 6:28 has been read as “they do not card” rather than “they grow.” Jongkind argues that this scribe shows knowledge of extracanonical tradition. That would touch the Greek Thomas form’s “card nor spin,” not the Coptic saying. It is not evidence Sinaiticus quotes Thomas.
+
+Epictetus, *Discourses* 1.14.3, is an analogy Gathercole uses against a conjectural emendation of Q. The Discourses are not in the pinned First1K Epictetus files (those are the Stobaeus gnomologies, `tlg0557.tlg004` and `tlg005`). It is not an attestation of this saying.
+
+## 37 — Undress without shame (`thomas.37`)
+
+Dewey and Miller print no parallel. There is no Synoptic saying of this scene.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Gospel of the Egyptians, in Clement of Alexandria | *Stromateis* 3.13.92.2 (the gospel is named at 3.13.93.1) | Partial verbal (P) | “When you trample the garment of shame, and the two become one, and the male and the female are neither male nor female.” The trampling clause is the closest early wording to Thomas’s treading on clothes. The unity clauses also match saying 22, not only 37. Clement’s excerpt has no disciples’ question, no “undress,” and no “feet.” Direction of dependence is uncertain. Not rechecked here. |
+| Manichaean Psalm-Book | II 278.26–30 | Probable reception (P) | A “word of Jesus” about putting off the garment of the flesh and trampling it with the feet. Gathercole judges this closer to saying 37 than the Egyptians excerpt is, because both have undressing and feet, and he still calls the case difficult. Late third century. Not rechecked here. |
+
+**Uncertain and looser.** *Gospel of the Savior* 107.4–9 asks in what form the Lord will appear. That resembles the disciples’ question only. The date of that gospel is disputed; a second-century date has been challenged. *Teachings of Silvanus* 105 and *Gospel of Philip* 66 use stripping as a metaphor for leaving the body or the world. They do not carry this dialogue. None of these was rechecked here.
+
+Genesis 2:25 (naked without shame) and 3:10 (afraid because naked) are background for the motif. They are not this saying.
+
+## 38 — Desired words, then seek and not find (`thomas.38`)
+
+The Greek Thomas copy of this saying is too broken to compare clause by clause. The parallels below are to the Coptic saying.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 13:17 | Partial verbal (N) | Many prophets and righteous people desired to see and hear what the disciples see and hear, and did not. Distant from “you desired to hear these words, and you have no one else to hear them from.” |
+| Luke | 10:24 | Partial verbal (N) | The same “many desired to see and hear and did not.” Dewey and Miller point this saying’s first half here. |
+| John | 7:34 | Partial verbal (N) | “You will seek me and will not find me.” Very close to the second half. John 7:36, 8:21, and 13:33 repeat the seek/not-find or “where I am you cannot come” cluster. |
+| Luke | 17:22 | Partial verbal (N) | “Days are coming when you will desire to see … and you will not see.” Same “days are coming … but you will not” frame. The verbs are seeing, not seeking. |
+| Proverbs (LXX) | 1:28 | Partial verbal (N) | They will seek wisdom and will not find her. The seek/not-find clause only. |
+| Irenaeus | *Against Heresies* 1.20.2 | Uncertain (P) | A Marcosian saying Irenaeus still treats as a word of Jesus: “Often I desired to hear one of these words, and I had no one who might say it.” Epiphanius, *Panarion* 34.18.13, repeats it. The closest extra-canonical wording of the first half. In Thomas the speaker is Jesus, and the hearers have no other source; in the Marcosian form the speaker lacked a teacher. Gathercole doubts that this is influence from Thomas. Not rechecked here. |
+| Cyprian | *Testimonia* 3.29, in three manuscripts | Uncertain (P) | A plus attributed to Baruch: a time will come when you and those after you seek me and will not find me. Gathercole leaves influence from Thomas in doubt. Not rechecked here. |
+
+*Acts of John* 98 (“one person must hear these things from me”) is more distant. It is not listed as a match.
+
+## 39 — Keys of knowledge, and serpents and doves (`thomas.39`)
+
+### Keys
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Luke | 11:52 | Close shared saying (N) | Lawyers have taken away the key of knowledge; they have not entered, and they have hindered those trying to enter. Thomas names Pharisees and scribes, uses plural “keys,” and adds that they hid them. |
+| Matthew | 23:13 | Partial verbal (N) | Scribes and Pharisees do not enter the kingdom and block those who would enter. Matthew has no keys and no “knowledge.” |
+
+**Uncertain textual relatives, not quotations of Thomas.** Some Syriac and Western texts of Luke 11:52 use plural “keys” or “hidden.” Justin, *Dialogue* 17.4, also has plural keys. Gathercole treats “hidden” as a wider Syrian habit, also visible in the Pseudo-Clementines (*Homilies* 18.16; *Recognitions* 1.54; 2.30), not as proof those works quote Thomas. Not rechecked here.
+
+Looser “they do not enter and do not allow others” lines in *Shepherd of Hermas* 72 (Similitude 8.6.5), *Authoritative Teaching* 33, and *Apocalypse of Peter* 78 are reported by Gathercole and were not rechecked. They are not the keys saying.
+
+### Serpents and doves
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 10:16 | Close shared saying (N) | Be shrewd as serpents and innocent as doves. Thomas has this as the positive command after the keys. |
+| Ignatius | *To Polycarp* 2.2 | Partial verbal (P) | Checked in the pinned text: be shrewd as the serpent in everything, and always innocent as the dove. Singular, addressed to Polycarp, with extra phrases. Early second century. The shared admonition, not the keys paragraph, and not a quotation of Thomas. |
+| P.Oxy. 60.4009 | — | Partial verbal (P) | Gathercole reports this fragment beside Matthew 10:16. Some have assigned it to the *Gospel of Peter*; Foster (2006) disputes that assignment. Not a Thomas manuscript, and not rechecked here. |
+
+A marginal note in minuscule 1424 attributes “more than serpents” to “the Jewish gospel” (often called the Gospel of the Nazoreans). That is a variant of Matthew, not of Thomas.
+
+*Song of Songs Rabbah* 2.14 §1, “innocent as doves, cunning as serpents,” is a later midrashic comparison about Israel and the nations. It is not an early citation.
+
+## 40 — Vine planted outside the Father (`thomas.40`)
+
+Dewey and Miller do not print this saying. Gathercole treats Matthew 15:13 as the principal parallel.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 15:13 | Close shared saying (N) | Every plant the heavenly Father did not plant will be uprooted. Spoken against the Pharisees. Thomas narrows “every plant” to a vine, adds that it is not established, and adds that it perishes. |
+| Ignatius | *To the Trallians* 11.1 | Partial verbal (P) | Checked in the pinned text: the people he warns against “are not the Father’s planting.” Early second century. That is Matthew’s “planting of the Father,” not Thomas’s vine that is pulled up by the root. |
+| Gospel of Philip | 85.29–31 | Partial verbal (P) | Gathercole reports a citation there of the Matthean plant saying. Not rechecked here. |
+
+## 41 — To the one who has (`thomas.41`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Mark | 4:25 | Close shared saying (N) | To the one who has, more will be given; from the one who has not, even what he has will be taken. |
+| Matthew | 13:12 | Close shared saying (N) | The same, with Matthew’s extra “and he will have abundance.” |
+| Luke | 8:18 | Close shared saying (N) | The same, softened to “what he thinks he has.” |
+| Matthew | 25:29 | Close shared saying (N) | The same sentence at the end of the talents. |
+| Luke | 19:26 | Close shared saying (N) | The same sentence at the end of the pounds. |
+
+Thomas adds “in his hand” and “the little which he has.” No outside match for those two phrases was found. Gathercole reports further parallels in *Apocalypse of Peter* 83.19–84.6 and Pseudo-Clementine *Homilies* 18.16.4. Those were not rechecked, and they are not needed to identify the saying.
+
+## 42 — Be passers-by (`thomas.42`)
+
+No secure external attestation. Dewey and Miller print no parallel. It is the shortest saying in the collection, and the commentary reviews eight interpretations because the object of “pass by” is unstated.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Philo | *That God Is Unchangeable* 159 | Thematic (P) | Checked in pinned First1K `tlg0018.tlg008`: those who judge it right to pass by earthly things should walk the royal road. This supports one proposed sense, “pass by the world.” It is not the imperative “be passers-by,” and Philo does not attribute it to Jesus. |
+
+**Not witnesses.** A later saying, “the world is a bridge; pass over it but do not build on it,” is a different sentence. Its written trail is medieval and Islamic (Fatehpur Sikri, 1601; Petrus Alphonsi). Gathercole says it is closer to the *Dialogue of the Savior* than to this saying. It is not an early attestation. *Dialogue of the Savior* 124 and 120–121 use “pass by” and “solitary and elect” in an ascent across to the bridal chamber. That is a different instruction. Not rechecked here.
+
+## 43 — Who are you, and the tree and its fruit (`thomas.43`)
+
+Dewey and Miller print no parallel. The Synoptic tree/fruit sayings teach consistency. This saying charges inconsistency: loving the tree and hating the fruit, or the reverse.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| John | 8:25 | Partial verbal (N) | “Who are you?” Jesus answers by pointing to what he has told them from the beginning. Overlaps the question and the appeal to Jesus’ own words. No tree, no “Jews.” |
+| Matthew | 7:16–20; 12:33 | Thematic (N) | A tree is known by its fruit; grapes do not come from thorns. Shared plants, opposite point. |
+| Luke | 6:43–44 | Thematic (N) | The same consistency picture. Saying 45 is the actual parallel of those verses. |
+
+Matthew 11:17 / Luke 7:32 (flute and dirge; this generation will do neither) is a double incongruity. Gathercole compares the shape, not the wording. It is not listed as a match. Charges of Jewish inconsistency in Juvenal, Seneca, Suetonius, and Plutarch are also a different subject.
+
+## 44 — Blasphemy against Father, Son, and Spirit (`thomas.44`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Mark | 3:28–29 | Partial verbal (N) | All sins and blasphemies will be forgiven, but blasphemy against the Holy Spirit will not. No Father/Son pair. The penalty is an eternal sin. |
+| Matthew | 12:31–32 | Partial verbal (N) | A word against the Son of Man is forgiven; a word against the Spirit is not forgiven, in this age or the next. Thomas replaces Son of Man with Son, adds the Father as also forgivable, and replaces the two ages with “on earth or in heaven.” |
+| Luke | 12:10 | Partial verbal (N) | Son of Man forgiven; Spirit not forgiven. No ages clause. |
+| Didache | 11.7 | Partial verbal of the shared saying (P) | Checked in the pinned text: do not test a prophet who speaks in the Spirit, “for every sin will be forgiven, but this sin will not be forgiven.” Early application of the Synoptic saying to prophets. It does not have Thomas’s Father/Son/Spirit triad or “earth or heaven.” |
+| Manichaean *Kephalaia* | 2 Keph. 416.12–16 and 417.25–29 | Probable reception (P) | Gathercole sets this beside Matthew and Thomas. The Manichaean lines forgive blasphemy against Father and Son, refuse forgiveness for the Spirit, and say “neither on earth nor in heaven,” which are the two changes he attributes to Thomas, while also keeping Mark’s eternal condemnation. Late third century. The strongest case in this range that a later text knows Thomas’s form rather than only Matthew. Not rechecked here. |
+
+The Father–Son–Spirit order is already in Matthew 28:19 and, in the pinned text, Didache 7.1 and 7.3. That baptismal formula explains how a triad can be early. It is not a parallel of this blasphemy saying.
+
+Medieval Cathar texts and a Tuscan gospel harmony also use a trinitarian form of the saying (Baarda). They are later reception, not early citations.
+
+## 45 — Grapes, thorns, and the store of the heart (`thomas.45`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 7:16 | Close shared saying (N) | Grapes are not picked from thorns, nor figs from thistles. |
+| Matthew | 12:33–35 | Close shared saying (N) | A good person brings good from a good store; an evil person brings evil; the mouth speaks from the heart. |
+| Luke | 6:43–45 | Close shared saying (N) | Figs are not from thorns, nor grapes from brambles; good and evil stores; the mouth speaks from the heart. Thomas’s “for they do not produce fruit” and the concentration of the overflow clause on wickedness are the extra pieces. |
+| James | 3:12 | Partial verbal (N) | A fig tree does not yield olives, nor a vine figs. Same kind of agricultural impossibility, different plants. |
+
+## 46 — None greater than John, except a child (`thomas.46`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 11:11 | Close shared saying (N) | Among those born of women none is greater than John; yet the least in the kingdom is greater than he. |
+| Luke | 7:28 | Close shared saying (N) | The same two-part saying. |
+| Matthew | 18:3 | Partial verbal (N) | Unless you turn and become like children, you will not enter the kingdom. Thomas joins this to the John saying: the one who becomes a child will know the kingdom and be above John. |
+| Mark | 10:15 | Partial verbal (N) | Whoever does not receive the kingdom as a child will not enter it. |
+| Luke | 18:17 | Partial verbal (N) | The same child saying as Mark. |
+
+“From Adam until John” has no outside match. The clause about John’s eyes “breaking” also has none. Gathercole treats that clause as possibly corrupt and suggests, as a conjecture, the biblical idiom of eyes failing (Deuteronomy 28:65; Lamentations 2:11). Those verses are not witnesses to this saying.
+
+**Uncertain.** Baker argued that Pseudo-Macarius, *Spiritual Homilies* 28.6, also turns “the least in the kingdom” into “the little one.” Gathercole records this among the weaker Macarian parallels. Not rechecked here.
+
+## 47 — Two horses, two masters, wine, and cloth (`thomas.47`)
+
+### Horses and bows
+
+No ancient parallel of “no one can mount two horses or draw two bows” was found. A Roman *desultor* (a rider who jumps between horses) is cultural background in the commentary, not a text that cites the saying.
+
+### Two masters
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 6:24 | Close shared saying (N) | No one can serve two masters; he will hate one and love the other, or hold to one and despise the other. You cannot serve God and mammon. |
+| Luke | 16:13 | Close shared saying (N) | The same, with “no household servant.” Thomas has “impossible,” “honor” and “insult,” and no God/mammon sentence. |
+| 2 Clement | 6.1 | Close shared saying (P) | Checked in the pinned text. “The Lord says: no household servant can serve two masters,” then God and mammon. Early second century, date debated. This matches Luke’s “servant” and the Synoptic God/mammon application. It does not have Thomas’s horses, “impossible,” or “insult,” so it is not a quotation of Thomas. |
+| Manichaean Psalm-Book | I 179.24–27 | Probable partial reception (P) | Gathercole, following Nagel: “it is impossible for a servant ever to serve two masters,” then please one and despise the other. Two contacts with Thomas against the Synoptics (the “impossible for a servant” opening, and the absence of God/mammon), and one contact with Matthew/Luke against Thomas (“despise” rather than “insult”). Late third century. Not rechecked here. |
+
+### Wine and cloth
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Luke | 5:39 | Close shared saying (N) | Nobody who has drunk old wine wants new at once. Only Luke has this among the Gospels. |
+| Mark | 2:22 | Close shared saying (N) | New wine is not put into old skins, or the skins burst. |
+| Matthew | 9:17 | Close shared saying (N) | The same, plus “new wine into new skins.” |
+| Luke | 5:37–38 | Close shared saying (N) | The same as Matthew. |
+| Mark | 2:21 | Partial verbal (N) | An unshrunk patch is not sewn on an old garment. |
+| Matthew | 9:16 | Partial verbal (N) | The same new-patch-on-old-garment saying. |
+| Luke | 5:36 | Partial verbal (N) | A piece is not torn from a new garment to patch an old one. |
+
+Thomas adds the reverse wine saying (old wine into a new skin) and reverses the patch (an old patch on a new garment). No outside match for those two reversals was found.
+
+## 48 — Two at peace, and the mountain (`thomas.48`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 18:19 | Partial verbal (N) | If two agree on earth about anything they ask, it will be done. Thomas’s condition is two making peace “in this one house,” not two agreeing in prayer. Saying 14 rejects prayer, which is one reason Gathercole does not read this as a prayer saying. |
+| Matthew | 21:21 | Partial verbal (N) | Faith can say to this mountain, “be taken up and thrown into the sea.” |
+| Mark | 11:23 | Partial verbal (N) | The same mountain-into-the-sea saying. Thomas has “move away,” with no sea. |
+| Matthew | 17:20 | Partial verbal (N) | Faith like a mustard seed can move a mountain. Dewey and Miller footnote this. The condition is faith, not two making peace. |
+| Luke | 17:6 | Partial verbal (N) | Faith can uproot a mulberry tree into the sea. No mountain. |
+| 1 Corinthians | 13:2 | Partial verbal (N) | Faith that can move mountains, in a list of gifts. No “two” and no “peace.” |
+| Didascalia | 15, Latin | Uncertain (P) | “It is written in the Gospel: if two agree as one and say to this mountain, ‘Get up and throw yourself into the sea,’ it will happen.” Third or fourth century. It joins “two agree” to the mountain, which the Synoptics keep apart and which Thomas also joins. The sea clause matches Matthew, not Thomas’s “move away.” The Syriac Didascalia stays closer to Matthew. Dependence on Thomas is not shown. Not rechecked here. |
+
+## 49 — Solitary and elect (`thomas.49`)
+
+No close external attestation. Dewey and Miller print no parallel. “Blessed are” is a shared form, not this beatitude. Mark 10:40 / Matthew 20:23 and Matthew 25:34 say the kingdom or its places were prepared. That is not “you are from it and will return to it.”
+
+**Uncertain.** *Dialogue of the Savior* 120.6 uses “elect” and “solitary” together, in the reverse order. Koester and Pagels claimed that dialogue knows saying 49. Gathercole’s introduction says the shared themes are not exact and that which work is earlier is unknown. Not rechecked here.
+
+## 50 — Three answers: light, children, motion and rest (`thomas.50`)
+
+No text was found that quotes the three answers. Dewey and Miller print no parallel. Gathercole reads the saying as coaching for questions put by hostile powers in an ascent, and he compares that genre, not a single source. The genre parallels he names, none rechecked here, are: *First Apocalypse of James* (including 33.16–18, “I am a son, and I am from the Father”), the *Gospel of Mary*, a *Gospel of Philip* quoted by Epiphanius, the *apolutrosis* rite in Irenaeus and Epiphanius, *Pistis Sophia*, *2 Jeu*, and the Ophite diagram in Origen, *Against Celsus* 6.31. Origen’s diagram, as Gathercole reports it, includes “I am sent pure, already part of the light of the Son and the Father,” which is closer to the “we have come from the light” answer than the others are. The third answer, “motion and rest,” has no parallel in those ascent texts on Gathercole’s account. Plato, Aristotle, and Plotinus are used in the commentary to explain the phrase. They are not attestations.
+
+“Children of light” in Luke 16:8, John 12:36, and 1 Thessalonians 5:5 is ordinary early Christian language. It does not carry this interrogation.
+
+## 51 — The rest you seek has already come (`thomas.51`)
+
+Dewey and Miller print no parallel. There is no Synoptic saying of “rest for the dead” and “the new world.”
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Mark | 13:4, and Matthew 24:3, Luke 21:7 | Thematic (N) | Disciples ask when the end will come. The question frame only. |
+| Acts | 1:6 | Thematic (N) | “Will you at this time restore the kingdom?” A timing question Jesus redirects. |
+| Luke | 17:20–21 | Thematic (N) | The kingdom does not come with observation; it is among you or within you. The nearest Synoptic idea to “what you seek has come, and you do not know it.” Different wording, and no “rest for the dead.” |
+| 2 Timothy | 2:18 | Thematic (N) | People who say the resurrection has already happened. Same debate about a future hope pulled into the present. Not this dialogue. |
+| Sirach | 38:23 | Partial verbal (N) | “When the dead is at rest, let his remembrance rest.” Gathercole cites the phrase “rest of the dead.” It is a funeral sentence, not this question. |
+
+*Treatise on the Resurrection* 49 and *Gospel of Philip* 56 and 73 also place resurrection before or without a future corpse-raising. Gathercole cites them as part of that debate. They were not rechecked, and they do not quote this saying.
+
+## 52 — Twenty-four prophets (`thomas.52`)
+
+The disciples’ question assumes a view the saying rejects: that the prophets spoke about Jesus. That view is early and widespread. It is context, not a parallel of the rebuke.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Luke | 24:25–27, 44 | Thematic (N) | The prophets, and Moses, spoke about Jesus. This is the claim Thomas’s Jesus dismisses. |
+| Acts | 3:18, 24; 10:43 | Thematic (N) | “All the prophets” bear witness to him. Same claim. |
+| Romans | 1:1–2; 3:21 | Thematic (N) | The gospel promised through the prophets. Same claim. |
+| John | 5:39–40 | Thematic (N) | The scriptures testify about Jesus, and the hearers refuse to come to him. Closer in force, because search of the scriptures is set against coming to Jesus. Still not “you have spoken of the dead.” |
+| Luke | 24:5 | Partial verbal (N) | “Why do you seek the living one among the dead?” Shares living-versus-dead. Different scene: the tomb, not the prophets. |
+| 4 Ezra | 14:44–47 | Not a parallel | Twenty-four books are given for public reading, and seventy more are reserved. This explains why “twenty-four” can mean the Hebrew Bible. It is not the dialogue. The same count appears in later writers (Victorinus of Pettau; rabbinic midrash). Josephus, *Against Apion* 1.38, counts twenty-two. |
+| Augustine | *Against an Adversary of the Law and the Prophets* 2.4.14 | Probable reception (P) | About 421. Augustine quotes “some apocryphal scripture” with disapproval: the apostles asked what to think of the Jewish prophets, who were thought to have sung of Christ’s coming; he answered, “You have abandoned the living one who is before you, and you are telling tales about the dead.” He does not name Thomas. Gathercole presents this as the same saying and says it shows the disciples’ line is a question about the prophets speaking of Jesus. That reading fits. It is the clearest outside citation of this saying in the range. Not rechecked against the Latin edition here. |
+
+## 53 — Circumcision (`thomas.53`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Romans | 2:25–29; 3:1–2 | Partial verbal (N) | Paul can call circumcision an advantage (3:1–2) and can speak of circumcision of the heart in the Spirit (2:29). Thomas uses both ideas and denies the advantage. The “born already circumcised” argument is not Paul’s. |
+| Philippians | 3:3 | Thematic (N) | “We are the circumcision, who worship by the Spirit.” No birth argument. |
+| Colossians | 2:11 | Thematic (N) | A circumcision not made with hands. No birth argument. |
+| Justin Martyr | *Dialogue with Trypho* 19.3 | Partial verbal (P) | Mid-second century. “If circumcision were necessary, as you think, God would not have formed Adam uncircumcised.” The same kind of argument from how God made the body. Justin’s case is Adam’s creation, not children born of their mothers. Not rechecked here. |
+| Barnabas | 9.4–6 | Thematic (P) | Checked in the pinned text. Fleshly circumcision is abolished; the command was circumcision of the heart; other nations also circumcise. A different argument in the same debate. |
+| Diognetus | 4.4 | Thematic (P) | Checked in the pinned text. Boasting in mutilation of the flesh as proof of God’s choice is “worthy of mockery.” Ridicule of circumcision, not the birth argument. Diognetus 4.2, also checked, makes a consistency argument about food laws, which Gathercole compares with saying 43, not with this birth argument. |
+
+**Uncertain early date.** *Tanhuma* B 7 (18a) attributes to Q. Tineius Rufus, governor in the 130s, the question why a child does not leave the womb already circumcised. That is the closest wording. The written source is a late rabbinic collection, so the second-century date is traditional, not secured by an early copy. Not rechecked here.
+
+**Different arguments, often cited beside this saying.** Justin, *Dialogue* 92.2, Cyprian, *Testimonia* 1.8, and Tertullian, *Against the Jews* 2, argue that the patriarchs were not circumcised. Philo, *On the Special Laws* 1.8–10, reads circumcision as cutting off pleasure and pride. That treatise is not in the pinned First1K selection. *Gospel of Philip* 82.26–29 and *Odes of Solomon* 11.1–3 are further “spiritual circumcision” passages. None of these was rechecked here, and none is the birth argument.
+
+## 54 — Blessed are the poor (`thomas.54`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Luke | 6:20 | Close shared saying (N) | Blessed are you poor, for yours is the kingdom of God. Thomas shares “the poor” with no “in spirit,” and shares the second person “yours.” |
+| Matthew | 5:3 | Close shared saying (N) | Blessed are the poor in spirit, for theirs is the kingdom of heaven. Thomas has no “in spirit,” uses Matthew’s “of heaven,” and uses Luke’s “yours.” |
+| Polycarp | *To the Philippians* 2.3 | Close shared saying (P) | Checked in the pinned text: “Blessed are the poor, and those persecuted for righteousness’ sake, for theirs is the kingdom of God.” Third person, kingdom of God, and the persecution beatitude added. Early second century. This agrees with Luke against Thomas’s “yours” and “of heaven.” Not a quotation of Thomas. |
+| James | 2:5 | Partial verbal (N) | God chose the poor to be heirs of the kingdom. Poor plus kingdom, not a beatitude, and not “yours is.” |
+
+## 55 — Hate father and mother, and take up the cross (`thomas.55`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Luke | 14:26–27 | Close shared saying (N) | Whoever does not hate father and mother, and the rest of the household, even his own life, cannot be a disciple; whoever does not carry his own cross cannot be a disciple. Thomas has brothers and sisters in the second line and adds “as I do” / “like me.” Luke’s wife, children, and “even his own life” are absent. |
+| Matthew | 10:37–38 | Close shared saying (N) | Whoever loves father or mother, or son or daughter, more than Jesus is not worthy of him; whoever does not take the cross and follow is not worthy. Thomas uses Luke’s “hate” and “disciple” with Matthew’s “not worthy.” |
+| Mark | 8:34 | Partial verbal (N) | Deny yourself, take up the cross, and follow. Matthew 16:24 and Luke 9:23 are the same. No family sentence. |
+
+Mark 15:21, Matthew 27:32, Luke 23:26, and John 19:17 narrate carrying a cross to execution. They explain the image. They are not this saying.
+
+## 56 — The world is a corpse (`thomas.56`)
+
+Dewey and Miller print no parallel. The identification of the world as a corpse has no outside match in the sources checked.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Hebrews | 11:38 | Partial verbal (N) | Of the persecuted faithful, “the world was not worthy of them.” The second clause of the saying uses that formula for the person who has found the world to be a corpse. Hebrews has no corpse and no “know the world.” Gathercole’s *Composition* (2012) argues that Hebrews is the earliest Christian form of an older Jewish formula, and that Thomas adapts it. That is influence on Thomas, or a shared formula, not Hebrews quoting Thomas. The Jewish passages he cites there (with “the whole world”) were not re-collated in this pass. |
+
+## 57 — Wheat and weeds (`thomas.57`)
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 13:24–30 | Close shared saying (N) | A man sows good seed; his enemy sows weeds by night; the servants ask to pull the weeds; he refuses, lest they uproot the wheat; at harvest the weeds are burned and the wheat is gathered. Thomas keeps that plot and drops the sprouting, the servants’ question, and the gathering of the wheat. Mark and Luke have no form of this parable. The weed-name used here is, on the commentary’s report of Meier, otherwise almost unused in Greek before this parable and in the New Testament occurs only in Matthew. |
+
+**Uncertain later interpretation.** Clement, *Excerpts from Theodotus* 53.1, and Epiphanius, *Panarion* 66.65 (Manichaeans), read weeds among wheat as soul mixed with matter. Gathercole reports both. They show the parable being allegorized. They do not show a quotation of Thomas’s shorter text. Not rechecked here.
+
+## 58 — The one who has laboured and found life (`thomas.58`)
+
+No close shared saying. Dewey and Miller print no parallel. The verb can be read as “laboured” or “suffered,” which is why the parallels scatter.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Matthew | 5:10–11 | Uncertain partial (N) | Blessed are those persecuted for righteousness, and blessed are you when people revile you. A suffering beatitude. No “found life.” |
+| Luke | 6:22 | Uncertain partial (N) | Blessed are you when people hate you. Same limit. |
+| 1 Peter | 3:14 | Uncertain partial (N) | If you suffer for righteousness, you are blessed. Gathercole notes this. It assumes the “suffered” reading. |
+| James | 1:12 | Uncertain partial (N) | Blessed is the one who endures trial; he will receive the crown of life. “Life” is the one extra contact. Gathercole says this is no closer than the Sermon beatitudes. |
+
+## 59 — Look at the living one while you are alive (`thomas.59`)
+
+Dewey and Miller print no parallel. No Synoptic sentence of this warning was found.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Isaiah | 55:6 | Thematic (N) | Seek the Lord while he may be found; call while he is near. The urgency only. No “living one,” and no postmortem failure to see. |
+| John | 7:34; 8:21 | Partial verbal (N) | Seek and not find, or seek and die in one’s sin. These stand closer to saying 38 than to “while you are alive.” |
+
+## 60 — A Samaritan carrying a lamb (`thomas.60`)
+
+No close external attestation. Dewey and Miller print no parallel. Gathercole calls the saying bewildering and textually damaged at the start, and he says criticisms of the temple or of eating meat are not in the text.
+
+| Witness | Reference | Relation | How it relates |
+| --- | --- | --- | --- |
+| Luke | 10:30–35 | Uncertain thematic (N) | The only Synoptic parable that names a Samaritan and a road in Judaea. The traveller is going down from Jerusalem to Jericho, not “into Judaea” with a lamb, and the point is mercy, not a corpse that can be eaten. Gathercole calls a reminiscence possible. The proper nouns are the whole overlap. |
+| Gospel of Philip | 73.19–22 | Uncertain thematic (P) | Gathercole reports: “this world is a corpse-eater.” That matches the application “do not become a corpse and be eaten,” not the Samaritan scene. Direction is unknown. Not rechecked here. |
+
+Gathercole judges similarities in Heracleon, fragment 12 (on John 2:13), probably coincidental. That fragment is not listed as a witness.
+
+---
+
+## Scope notes for this range
+
+Sayings with a real Synoptic partner, sometimes reshaped: 31 (first clause only), 32, 33, 34, 35, 36, 38 (second clause), 39, 40, 41, 44, 45, 46, 47 (not the horses, the reverse wine, or the reversed patch), 48, 54, 55, 57.
+
+Sayings with no secure outside quotation of the saying as a whole: 37 (partial “garment of shame” only), 42, 43, 49, 50, 51, 56 (formula in Hebrews only), 58, 59, 60. Saying 52 is the exception among that group: Augustine cites a near twin without naming the book. Saying 53’s birth argument is closest to Justin’s Adam argument and to a later rabbinic anecdote, not to a copied sentence.
+
+Probable reception of a Thomas-like form, as Gathercole argues from distinctive wording: Manichaean *Kephalaia* for 44, Psalm-Book I 179 for 47, Psalm-Book II 278 for 37, and Augustine for 52. Each is third century or later, and none names the *Gospel of Thomas* in the passage cited.
