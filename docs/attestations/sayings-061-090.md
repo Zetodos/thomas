@@ -31,6 +31,17 @@ Closeness marks, from closest to furthest:
 | Uncertain | The link depends on a damaged text, an emendation, an unnamed book, or a disputed identification. May combine with another mark |
 | Distant | A comparison that has been proposed, and that is a different sentence |
 
+Thematic rows are not close verbal evidence. A pattern such as “all but one”
+or “whoever has will receive” is thematic even when the wording is memorable.
+A **lead** is a proposal with no specific carrier and passage. Leads are
+listed under the saying and are not attestation rows.
+
+Each attestation row ends with **Provenance**. Primary means the passage was
+read in a pinned text in this repo, or in a public report of the edition
+named. Secondary means the reference was taken from Gathercole (2014) or
+from Dewey and Miller (2012) and was not re-read in the pinned Vaticanus
+transcription.
+
 **Q is not a witness.** Where Matthew and Luke both have a saying, both are
 listed. Scholars often assign that pair to the sayings source Q. Q is a
 modern reconstruction, not an ancient book, so it is not given a row.
@@ -98,9 +109,6 @@ has no outside parallel.
   darkness, the darkness is great; Luke adds a warning to keep that light
   from being darkness. Thomas ties light and darkness to being divided or
   not, not to the eye.
-- **Mark 15:40 and 16:1.** Distant. The only Salome named in the New
-  Testament is among the women at the cross and the tomb. She has no
-  dialogue of this kind.
 - **Clement of Alexandria, *Stromateis* 3.9.63–66, especially 3.9.64.1.**
   Uncertain. In this stretch Clement is using a Salome dialogue from the
   *Gospel according to the Egyptians*: she asks how long death will last,
@@ -113,9 +121,6 @@ has no outside parallel.
   double-minded and that her heart is not split. The undivided heart is the
   only contact.
 
-- **Luke 17:26–30 and Matthew 24:37–39.** Distant. The days of Noah, and
-  in Luke also the days of Lot, are the lead-in to the separation sayings.
-  They are not the couch sentence.
 - **Revelation 2:28 and Luke 2:49.** Distant. Sometimes set beside “what
   belongs to my Father.” They do not tell this story.
 - **Excerpta ex Theodoto 36.1.** Distant. Gathercole cites Theodotus’s
@@ -136,16 +141,19 @@ damaged line. Dewey and Miller, section 458, parallel only the hands.
   mysteries, of the kingdom are given to the disciples and hidden from
   outsiders. Thomas says “my mysteries,” spoken to those who are worthy.
   Because “worthy” is restored, do not treat that word as certain.
-- **Clement of Alexandria, *Stromateis* 5.10.63–64.** Quotation, source
-  unnamed. Clement says the Lord declared in a certain gospel that his
-  mystery is for him and for the sons of his house, and that few can
-  receive such things. That is a near form of the mysteries clause, not
-  the hand clause. Clement does not name Thomas.
-- **Pseudo-Clementine *Homilies* 19.20.** Quotation of the same unnamed
-  saying, and partial for the worthy. The homily has the Lord command that
-  his mysteries be kept for him and the sons of his house. The same chapter
-  says that what someone does not know is due to the person worthy to know
-  it, and is taken from the person who is not worthy.
+- **Clement of Alexandria, *Stromateis* 5.10.64.** Uncertain. Language:
+  Greek, in Clement’s Greek *Stromateis*. Public agraphon lists (Pick;
+  Schaff; the Catholic Encyclopedia) give the sense: the Lord declared in
+  a certain gospel that his mystery is for him and for the sons of his
+  house. That is a Jesus saying in an unnamed gospel, not a quotation of
+  Thomas, and not the hand clause. The GCS edition (Stählin) was not
+  re-read. Provenance: secondary, those public citations of *Stromateis*
+  5.10.64.
+- **Pseudo-Clementine *Homilies* 19.20.** Uncertain. Language: Greek, in
+  the Greek *Homilies*. The same lists give a second carrier: the Lord
+  commanded that his mysteries be kept for him and for the sons of his
+  house. Still not named as Thomas. The GCS edition (Rehm) was not re-read.
+  Provenance: secondary, those lists, locator Homily 19.20.
 - **Origen, *Commentary on Matthew* 14.14.** Uncertain, and not a quotation.
   Origen contrasts someone who hands mysteries to underlings, unworthily,
   with someone who hands God’s mysteries to people who are worthy. Gathercole
@@ -169,6 +177,23 @@ section 459.
   is left. Gathercole judges Luke closer to Sirach than Thomas is.
 - **James 4:13–14.** Thematic. Planning for tomorrow is vain because you do
   not know what a day will bring. No rich fool and no night of death.
+- **P.Oxy. LXXXVII 5575, recto line 1.** Uncertain. Not a manuscript of
+  Thomas. Edition: Jeffrey Fish, Daniel B. Wallace, and Michael W. Holmes,
+  “5575. Sayings of Jesus,” *The Oxyrhynchus Papyri* 87, edited by Peter J.
+  Parsons and Nikolaos Gonis (London: Egypt Exploration Society, 2023),
+  transcription p. 9, English translation p. 11. Peter Gurry’s synopsis of
+  the editors’ text (12 September 2023) numbers the opening as recto line 1.
+  What is printed there is a damaged verb: several letters before the verb
+  are lost, the start of the verb is supplied in brackets, the first letter
+  of the surviving ending is marked doubtful, and the readable ending is
+  the letters of “he died.” No subject is on the line. “The rich man” is
+  not in the editors’ text. Mattison’s public-domain translation adds it
+  in parentheses, which he defines as an editorial insertion. The following
+  recto lines are the “do not worry” saying and the fasting saying (Thomas
+  36 and 27 in the other catalogs), not this saying. The death verb is only
+  a candidate for the end of Thomas 63. Provenance: primary for Gurry’s
+  copy of the editors’ line 1. The EES page itself was not re-read.
+  Editors’ date: second century.
 
 ## Saying 64
 
@@ -183,14 +208,13 @@ will not enter the Father’s places. Dewey and Miller, section 460.
   taste the banquet. Luke’s later sending names the poor and the disabled;
   Thomas says to bring whoever is found. Thomas has four excuses rather
   than three, no “taste my banquet,” and a separate ban on buyers and
-  merchants.
+  merchants. Verse 24, the exclusion of the first guests, is inside this
+  range and is not given a second row. It is not the merchant sentence.
 - **Matthew 22:1–14.** Partial, mostly at the opening. A king gives a
   wedding for his son, slaves summon the invited, they refuse, and the
   story ends in violence and a wedding garment. Dewey and Miller align only
   the summons (Matthew 22:2–3) with Thomas. The merchant sentence is not in
   Matthew.
-- **Luke 14:24.** Partial, and already inside the dinner parable above. It
-  excludes the original guests. It is not the merchant sentence.
 - **Deuteronomy 20:5–7 and 24:5.** Distant. Gathercole discusses 20:6–7.
   A man who has built a house and not dedicated it, planted a vineyard and
   not enjoyed it, or betrothed a wife and not married her, may leave the
@@ -234,33 +258,42 @@ and Miller, section 462. The saying is the scripture quotation which the
 synoptics place at the end of the tenants parable, here standing alone and
 in the imperative (“show me”).
 
-- **Psalm 118:22–23 (Septuagint 117:22–23).** Clear. The source sentence: the stone
-  the builders rejected has become the head of the corner, and it is the
-  Lord’s doing. Thomas does not include the second line (“the Lord’s
-  doing”).
-- **Mark 12:10–11, Matthew 21:42, and Luke 20:17.** Clear. Shared citation of that
-  psalm, asked as “have you not read,” inside the tenants parable. Luke
-  stops at the first line, as Thomas does; Mark and Matthew continue
-  through “the Lord’s doing.”
+- **Psalm 118:22 (Septuagint 117:22).** Clear. The source sentence: the
+  stone the builders rejected has become the head of the corner.
+- **Psalm 118:23 (Septuagint 117:23).** Partial. “This is the Lord’s doing.”
+  Mark and Matthew include it. Thomas and Luke 20:17 do not.
+- **Mark 12:10–11.** Clear. Shared citation of the psalm, asked as “have you
+  not read,” inside the tenants parable, including “the Lord’s doing.”
+- **Matthew 21:42.** Clear. The same citation, including “the Lord’s doing.”
+- **Luke 20:17.** Clear. The same citation. Luke stops at the first line,
+  as Thomas does, and does not include “the Lord’s doing.”
 - **Acts 4:11.** Partial. Peter applies the same stone sentence to Jesus.
-- **1 Peter 2:4–8 and Ephesians 2:20.** Partial. 1 Peter 2:7 cites the
-  rejected stone; 2:6 and Ephesians 2:20 use “cornerstone” language from
+- **1 Peter 2:7.** Partial. Cites the rejected stone that became the head
+  of the corner.
+- **1 Peter 2:6.** Partial. The chosen cornerstone laid in Zion, from
   Isaiah 28:16. Gathercole judges Thomas’s word for the stone’s role closer
-  to that cornerstone wording than to the synoptic “head of the corner,”
-  while noting that 1 Peter 2:7 identifies the two stones. This catalog
-  does not treat that judgment as a reconstructed Greek original.
-- **Barnabas 6:2–4** (pinned Apostolic Fathers). Clear, as scripture, not as
-  a citation of Thomas. *Barnabas* 6:2 quotes the chosen cornerstone laid in
-  Zion; 6:4 quotes the rejected stone that became the head of the corner,
-  and the great day the Lord has made.
+  to this cornerstone wording than to the synoptic “head of the corner,”
+  and notes that 1 Peter 2:7 identifies the two stones. That judgment is
+  not a reconstructed Greek original of Thomas.
+- **Isaiah 28:16.** Partial. The source of the cornerstone sentence in
+  1 Peter 2:6. Not the rejected-stone sentence.
+- **Ephesians 2:20.** Partial. Christ is the cornerstone. No rejected stone.
+- **Barnabas 6:2** (pinned Apostolic Fathers). Clear, as scripture, not as
+  a citation of Thomas. Quotes the chosen cornerstone laid in Zion.
+  Provenance: primary, pinned text at `a07f9207902d`, checked.
+- **Barnabas 6:4** (pinned Apostolic Fathers). Clear, as scripture, not as
+  a citation of Thomas. Quotes the rejected stone that became the head of
+  the corner, and the great day the Lord has made.
+  Provenance: primary, pinned text at `a07f9207902d`, checked.
 - **Irenaeus, *Against Heresies* 4.33.1.** Thematic. Use of the same stone
   prophecy, as cited by Gathercole. Not Thomas’s “show me” form.
 - **Hippolytus, *Refutation* 5.7.35.** Uncertain. A different application.
   In the report of the Naassenes, Adam is the corner stone. Gathercole notes
   that this has not been taken as the same saying.
-- **Diatessaron.** Distant, and uncertain. A wording link has been proposed.
-  Gathercole reports that Baarda later judged it too thin to establish.
-  It is kept as a proposed connection, not as a demonstrated parallel.
+**Lead, not a row.** A Diatessaron wording has been proposed for this
+stone. Gathercole reports that Baarda later judged the link too thin. No
+specific Diatessaron witness and locus was verified, so it is not an
+attestation. Provenance: secondary, Gathercole 2014.
 
 ## Saying 67
 
@@ -269,26 +302,32 @@ Dewey and Miller have no section. The Coptic “one” has been emended by some
 editors; this catalog follows the unemended sense Gathercole defends, and
 the parallel list does not depend on the emendation.
 
-No early writer was found quoting this sentence.
+No early writer was found quoting this sentence. The rows below are
+thematic patterns. They are not close verbal evidence.
 
-- **Mark 10:17–22, Matthew 19:16–22, and Luke 18:18–23.** Partial pattern.
-  The questioner has kept all the commandments and is still told that one
-  thing is lacking. The subject is the commandments and selling one’s
-  goods, not knowledge of the All.
-- **Mark 8:36 (Matthew 16:26, Luke 9:25).** Partial pattern. Gaining the
-  whole world and losing one’s life. Gathercole lists it among “all except
-  one” comparisons. The verb is not “know.”
-- **James 2:10.** Partial pattern. Whoever keeps the whole law and fails in
-  one point is guilty of all of it. The subject is the law.
-- **Didache 6:2** (pinned text). Thematic only. Whoever can bear the whole
+- **Mark 10:21.** Thematic. After the commandments, one thing is still
+  lacking. The subject is the commandments and selling one’s goods, not
+  knowledge of the All.
+- **Matthew 19:20–21.** Thematic. The same “all” and “one thing.”
+- **Luke 18:21–22.** Thematic. The same “all” and “one thing.”
+- **Mark 8:36.** Thematic. Gaining the whole world and losing one’s life.
+  Gathercole lists it among “all except one” comparisons. The verb is not
+  “know.”
+- **Matthew 16:26.** Thematic. The same whole-world sentence.
+- **Luke 9:25.** Thematic. The same whole-world sentence.
+- **James 2:10.** Thematic. Whoever keeps the whole law and fails in one
+  point is guilty of all of it. The subject is the law. Not a verbal
+  parallel to knowing the All.
+- **Didache 6:2** (pinned text). Thematic. Whoever can bear the whole
   yoke of the Lord will be perfect; whoever cannot should do what they can.
   That is partial capacity, not “knowing the All.”
-- **Book of Thomas the Contender, NHC II 138,15–18.** Partial, and a
+  Provenance: primary, pinned text at `a07f9207902d`, checked.
+- **Book of Thomas the Contender, NHC II 138,15–18.** Thematic, and a
   different book. The savior tells Thomas that whoever has not known
   himself has known nothing, and whoever has known himself has already
   reached knowledge of the depth of the All. The pairing of self-knowledge
-  and the All is the contact. The direction is reversed: Thomas 67 warns
-  that knowing the All while missing one thing fails entirely.
+  and the All is the contact. The direction is reversed. Not a close verbal
+  parallel.
 
 ## Saying 68
 
@@ -349,27 +388,35 @@ not say “for you shall be filled.”
   Thematic practice. On a fast day taste only bread and water, reckon the
   cost of the food not eaten, and give it to a widow, orphan, or person in
   need. Not a beatitude, and not attributed to Jesus.
-- **Origen, *Homilies on Leviticus* 10.2.** Quotation, uncertain. A near
-  form, source unnamed. Origen says he found it said by the apostles in some book:
-  blessed is the one who fasts in order to feed a poor person. That matches
-  the purpose reading of Thomas’s second beatitude. Origen does not name
-  Thomas. Whether “some book” is Thomas is uncertain.
+- **Origen, *Homilies on Leviticus* 10.2.** Uncertain. Language: Latin.
+  These homilies survive in Rufinus’s Latin, not as a Greek sentence I
+  could check. Gathercole quotes the Latin sense: he found it said by the
+  apostles in some book, blessed is the one who fasts in order to feed a
+  poor person. Thomas’s beatitude is hunger in order to fill a belly, not
+  the same words, and Origen does not name Thomas. A Jesus saying in an
+  unnamed book is not a quotation of Thomas. Edition locator: *Hom. in Lev.*
+  10.2 (GCS Baehrens / Sources Chrétiennes). Provenance: secondary,
+  Gathercole’s citation of the Latin. The GCS volume was not re-read.
 
 ## Saying 70
 
 When you bring forth what is in you, what you have will save you; if you
 do not have it in you, what you lack will kill you. Dewey and Miller have
-no section. No early quotation of this antithesis was found.
+no section. No early quotation of this antithesis was found. The “whoever has”
+sentences are a pattern Gathercole calls a loose reworking. They are
+thematic, not close verbal evidence. Thomas saying 41 is that pattern
+inside Thomas, not an outside witness.
 
-- **Mark 4:25, Matthew 13:12, Matthew 25:29, Luke 8:18, and Luke 19:26.**
-  Partial and, on Gathercole’s judgment, a loose reworking. Whoever has
-  will be given more; whoever has not will lose even what they have.
-  Thomas names the stake as salvation or death and locates the thing
-  inside the person. Thomas saying 41 is the same synoptic sentence inside
-  Thomas, not an outside witness.
-- **Gospel of Mary (BG 8502) 8,18–19 and 18,15–17.** Thematic. The son of
-  man is within, and Levi tells the others to put on the perfect human and
-  bring him forth. Not the save-or-kill antithesis.
+- **Mark 4:25.** Thematic. Whoever has will be given more; whoever does not
+  have will lose what he has.
+- **Matthew 13:12.** Thematic. The same pattern.
+- **Matthew 25:29.** Thematic. The same pattern, in the talents parable.
+- **Luke 8:18.** Thematic. The same pattern.
+- **Luke 19:26.** Thematic. The same pattern, in the pounds parable.
+- **Gospel of Mary (BG 8502) 8,18–19.** Thematic. The son of man is within.
+- **Gospel of Mary (BG 8502) 18,15–17.** Thematic. Levi tells the others to
+  put on the perfect human and bring him forth. Not the save-or-kill
+  antithesis.
 - **Gospel of Judas, Codex Tchacos p. 35.** Thematic. Jesus tells whoever
   is strong to bring forth the perfect human and stand before his face.
   Same “bring forth” image, different sentence.
@@ -455,34 +502,46 @@ depends on that emendation. The speaker is “he said”; Gathercole notes
 that Jesus is the likely speaker but that the line may be a fragment of a
 dialogue in which someone else speaks.
 
-- **Celsus, quoted by Origen, *Against Celsus* 8.15–16.** Quotation,
-  uncertain. A near form, not under Thomas’s name. Celsus says he is quoting a
+- **Celsus, in Origen, *Against Celsus* 8.15.** Uncertain near parallel,
+  and not a quotation of Jesus unless that is assumed. The Coptic match
+  depends on emending both water-words. Celsus says he is quoting a
   *Heavenly Dialogue*: why are many around the well, and no one goes down
-  into it? Origen repeats the question in 8.16, says he cannot tell which
-  sect it comes from, allows that Celsus may have composed it, and denies
-  that it is the church’s teaching. The Greek is a question; Thomas is a
-  statement and adds “Lord.” Neither Celsus nor Origen says the speaker is
-  Jesus.
-- **John 4:14.** Thematic only. Living water. No crowd around a well and
-  no one in it.
+  into it? Origen is the carrier of Celsus’s report. Celsus does not say
+  the speaker is Jesus, and he does not name Thomas. The Greek is a
+  question; Thomas is a statement and adds “Lord.”
+  Provenance: primary for the public English of *Against Celsus* 8.15
+  (newadvent.org / the standard translation). Secondary for the emendation
+  judgment, Gathercole 2014.
+- **Origen, *Against Celsus* 8.16.** Uncertain, same report. Origen repeats
+  the well question, says he cannot tell which sect it comes from, allows
+  that Celsus may have composed it, and denies that it is the church’s
+  teaching. This is not an independent second witness.
+  Provenance: primary for the public English of 8.16.
 
 ## Saying 75
 
 Many stand at the door, but the solitary will enter the bridal chamber.
 Dewey and Miller, section 468.
 
-- **Matthew 7:13–14 and Luke 13:24.** Partial. Many take the wide way; the
-  gate or door into life is narrow, and few find or are able to enter it.
-  Thomas has a crowd at a door, the solitary entering, and a bridal chamber
-  rather than life.
-- **Matthew 25:1–13.** Uncertain. The wise enter the wedding and the door
-  is shut. Gathercole records this as one proposed picture (the solitary
-  as bridal attendants) and prefers a reading in which the solitary is
-  united to Jesus. The ten virgins are not quoted by Thomas.
-- **Gospel of Philip and the Dialogue of the Savior.** Thematic. Both use
-  bridal-chamber language in a wider theology. Gathercole,
-  following Helderman, discusses that setting. Neither is a citation of
-  “many are standing at the door.”
+- **Matthew 7:13–14.** Partial. Many take the wide way; the gate into life
+  is narrow, and few find it. Thomas has a crowd at a door and a bridal
+  chamber, not life.
+- **Luke 13:24.** Partial. Strive to enter the narrow door; many will try
+  and not be able. No bridal chamber.
+- **Matthew 25:10.** Uncertain. The wise enter the wedding and the door is
+  shut. Gathercole records the bridesmaid picture as one proposal and
+  prefers a reading in which the solitary is united to Jesus. The virgins
+  are not quoted by Thomas.
+
+**Lead, not a row.** The Gospel of Philip and the Dialogue of the Savior
+use bridal-chamber language. Gathercole, following Helderman, discusses
+that setting. No specific passage in either work was verified as this
+sentence, so neither is an attestation. Provenance: secondary, Gathercole
+  2014.
+
+Checked and not entered: Matthew 22:14 says many are called but few are
+chosen. That verse is real, and it is not this sentence. It does not put
+many at a door or send the solitary into a bridal chamber.
 
 ## Saying 76
 
@@ -551,14 +610,17 @@ not an outside witness. P.Oxy. 654 and 655 do not contain sayings 61–90.
   Not “I am the All,” and not the wood and the stone.
 - **Epistle of Peter to Philip, NHC VIII 133,26–134,1.** Thematic. Light
   language about the revealer. Not the wood and the stone.
-- **Ecclesiastes 10:9.** Uncertain and different in sense. Whoever moves
-  stones is hurt by them, and whoever splits logs is endangered by them.
-  The two materials match; the point (danger, not presence) does not.
 - **The Gospel of Eve, quoted by Epiphanius, *Panarion* 26.3.1.**
   Uncertain. A revealer says “I am you and you are I,” “where you are, I
   am,” and “I am sown in all.” Gathercole cites it for presence throughout
   the world. Epiphanius assigns it to another group. It does not mention
   wood or stone.
+
+Checked and not entered: Funk lists Manichaean Psalm-Book II, p. 54,
+lines 19–30 (Allberry 1938) beside this saying. Those lines were not
+available in a text I could read, so the wording was not confirmed.
+P.Oxy. 1 places the wood-and-stone lines with saying 30. That papyrus is
+Thomas itself, not an external attribution.
 
 ## Saying 78
 
@@ -577,8 +639,6 @@ and they cannot know the truth. Dewey and Miller, section 471.
 - **Mark 1:6 and Matthew 3:4.** Distant. They describe John’s camel hair,
   which is the synoptic contrast with soft clothing. Thomas does not report
   that contrast.
-- **Ephesians 4:14.** Thematic. Gathercole notes the image of a wind that
-  blows teaching about, as one way to read the shaken reed. Not this saying.
 
 ## Saying 79
 
@@ -610,16 +670,22 @@ the body, of that person the world is not worthy. Dewey and Miller have no
 section. Thomas saying 56 is the internal doublet, with “corpse” where 80
 has “body.” Saying 56 is not an outside witness.
 
-- **Hebrews 11:38.** Partial. Of the faithful who wandered in deserts
-  it is said that the world was not worthy of them. That matches the shape
-  of Thomas’s second clause. Hebrews does not say that knowing the world
-  means finding a body. Gathercole discusses the phrase in his notes on
-  saying 56 and carries it to 80.
-- **Matthew 24:28 and Luke 17:37.** Uncertain, and a different sentence.
-  Where the corpse is (Matthew) or the body is (Luke), the vultures gather.
-  Parallel lists sometimes place this beside saying 80 because of “body”
-  and beside saying 56 because of “corpse.” It does not say that the world
-  is a body or that the world is unworthy.
+Checked and not entered: Kephalaia chapter 47, 120.31–121.2, is cited
+beside saying 56. The reported sentence contrasts worlds above, of soul
+and spirit, with worlds below, of body and carcass. That is not “whoever
+has known the world has found the body,” so it is not added here.
+
+- **Hebrews 11:38.** Thematic, not close verbal evidence. Of the faithful
+  who wandered in deserts it is said that the world was not worthy of them.
+  That shares the shape of Thomas’s second clause only. Hebrews does not
+  say that knowing the world means finding a body. Gathercole discusses the
+  phrase in his notes on saying 56 and carries it to 80.
+- **Matthew 24:28.** Uncertain, and a different sentence. Where the corpse
+  is, the vultures gather. Listed because of “corpse,” which is saying 56’s
+  word, not saying 80’s “body.”
+- **Luke 17:37.** Uncertain, and a different sentence. Where the body is,
+  the vultures gather. It does not say that the world is a body or that the
+  world is unworthy.
 
 ## Saying 81
 
@@ -652,60 +718,70 @@ sentence and is not counted.
 ## Saying 82
 
 Whoever is near me is near the fire; whoever is far from me is far from
-the kingdom. This is the clearest early citation in the range, and none of
-the early citers names Thomas.
+the kingdom. None of the early citers names Thomas. The carriers below are
+not independent Greek attestations of this saying, and none of them is a
+default quotation of Thomas.
 
 - **Mark 9:49.** Thematic. Gathercole notes it. Everyone will be salted
   with fire. No near and far, and no kingdom.
-- **Mark 12:34.** Partial, for the second half only. Gathercole singles it
-  out. A scribe is told he is not far from the kingdom of God. That
-  inverts “far from me is far from the kingdom,” and it is not said of
-  being far from Jesus.
+- **Mark 12:34.** Thematic, for the second half only. Gathercole singles it
+  out. A scribe is told he is not far from the kingdom of God. That is not
+  “far from me is far from the kingdom.”
 - **Luke 12:49.** Thematic. Dewey and Miller, section 474, set this saying
   beside “I came to cast fire on the earth.” That is a different fire
-  saying: no near and far, and no kingdom. Thomas saying 10 is the same
-  fire-on-the-world sentence inside Thomas, not an outside witness.
-- **Origen, Latin homilies on Jeremiah, homily I (III), 3** (Sources
-  Chrétiennes 238). Quotation, source unnamed. Both halves. Origen says he has read
-  somewhere, as if the Savior were speaking, and that he is unsure whether
-  someone imagined it of the Savior or truly remembered it: whoever is near
-  me is near the fire, and whoever is far from me is far from the kingdom.
-  He does not name the book. Gathercole thinks the written source is
-  probably Thomas, and also notes that Origen is unlikely to have thought
-  of it as Thomas, given Origen’s hostile remarks about that Gospel
-  elsewhere. Both cautions stand. Numbering of the Latin Jeremiah homilies
-  varies; the Sources Chrétiennes text is the one used here.
-- **Origen, *Homilies on Joshua* 4.3.** Quotation, of the first half
-  only, introduced as something written: those who draw near to me draw
-  near to fire. The kingdom clause is not in this homily. Origen applies
-  it to standing near the ark: nearness burns or brightens depending on
-  what one is made of.
-- **Didymus the Blind, *On the Psalms*, at Psalm 88:8** (PG 39.1488).
-  Quotation, uncertain as to the book. Both halves, as a word of the Savior: near
-  me, near the fire; far from me, far from the kingdom. Didymus knew a
-  *Gospel of Thomas* by name (he discusses other material from it). He may
-  still have taken this sentence from Origen rather than from a copy of
-  Thomas. Gathercole leaves both possibilities open.
-- **Gospel of the Savior (Berlin “Unknown Gospel”), saying 71 in Emmel’s
-  page order.** Uncertain quotation. Near the fire, but far from me is far from
-  life, not from the kingdom. The date is disputed; proposals run from the
-  second century into the sixth. Gathercole thinks it is probably not
-  quoting Thomas directly, because the “life” form is already a variant
-  shared with the Armenian text below.
-- **Exposition of the Gospel 83, preserved in Armenian and attributed to
-  Ephrem.** Uncertain quotation. The savior says that whoever joins him joins fire,
-  and whoever is far from him is far from life. The verbs differ, the
-  second noun is “life,” the Syriac original is lost, and Gathercole notes
-  that Ephrem’s authorship is itself disputed.
+  saying. Thomas saying 10 is the same fire-on-the-world sentence inside
+  Thomas, not an outside witness.
+- **Origen, Latin homilies on Jeremiah, homily I (III), 3.** Uncertain.
+  Carrier: the Latin homilies, Sources Chrétiennes 238, pp. 324–325, as
+  cited by Gathercole. Not a Greek text. Both halves appear: near the fire,
+  and far from the kingdom. Origen says he has read it somewhere as if the
+  Savior spoke, and that he is unsure whether someone imagined it of the
+  Savior or remembered it. He does not name the book. This is not treated
+  as a quotation of Thomas. Gathercole thinks a written source is probable
+  and also notes that Origen is unlikely to have thought the book was
+  Thomas. Provenance: secondary, Gathercole’s citation of SC 238. The
+  Latin was not re-read in the SC volume for this note.
+- **Origen, *Homilies on Joshua* 4.3.** Uncertain. Carrier: the Latin
+  homilies (Rufinus), Sources Chrétiennes 71, as cited by Gathercole, and
+  the public English on intertextual.bible, which was read. Not a Greek
+  text. Only the first half: those who draw near draw near to fire,
+  introduced as something written. The kingdom clause is absent. Not a
+  quotation of Thomas, and not an independent witness apart from the
+  Jeremiah homily. Provenance: primary for the public English of homily
+  4.3; secondary for the SC 71 page, Gathercole 2014.
+- **Didymus the Blind, *On the Psalms* at Psalm 88:8.** Uncertain. Carrier:
+  Greek, PG 39.1488, as cited by Gathercole. Both halves, kingdom not life,
+  introduced as a word of the Savior. This is the only Greek carrier of the
+  two-clause form in this list. It is not an independent Greek attestation
+  of Thomas: Didymus may have taken the sentence from Origen. He knew a
+  work called the Gospel of Thomas for other material. Gathercole leaves
+  both possibilities open. Provenance: secondary, Gathercole’s citation of
+  PG 39.1488. The PG page was not re-read for this note.
+- **Gospel of the Savior, saying 71 in Emmel’s order.** Uncertain, and a
+  different second clause. Near the fire, but far from the speaker is far
+  from life, not from the kingdom. Not a Greek attestation of Thomas’s
+  wording. The date is disputed. Gathercole thinks it is probably not
+  quoting Thomas, because the “life” form is shared with the Armenian text
+  below. Provenance: secondary, Gathercole 2014, citing Emmel, *Harvard
+  Theological Review* 95 (2002).
+- **Exposition of the Gospel 83, Armenian, attributed to Ephrem.**
+  Uncertain, and the same “life” form, not “kingdom.” The verbs also differ
+  (“joins” rather than “is near”). The Syriac original is lost, and
+  Gathercole notes that Ephrem’s authorship is disputed. Not an independent
+  Greek attestation. Provenance: secondary, Gathercole 2014, citing Egan’s
+  CSCO edition.
 - **Ignatius, *Smyrnaeans* 4.2** (pinned Apostolic Fathers). Thematic.
-  A proverb pattern, not this saying. Ignatius lists death, fire, sword, and beasts,
-  then quotes “near the sword, near God; among the beasts, among God,”
-  provided it is in the name of Jesus Christ. Same “near X, near Y” shape.
-  The content is martyrdom, not the kingdom.
-- **Aesopic proverb collections** (“near Zeus, near the thunderbolt,” and
-  the matching “far” form). Distant. A proverbial shape only. The written
-  collections Gathercole cites are late. They are not an early citation of
-  a saying of Jesus.
+  A proverb pattern, not this saying. Ignatius lists death, fire, sword,
+  and beasts, then quotes “near the sword, near God; among the beasts,
+  among God,” provided it is in the name of Jesus Christ. The content is
+  martyrdom, not the kingdom.
+  Provenance: primary, pinned text at `a07f9207902d`, checked.
+- **Aesopic proverb collections.** Distant, and not one carrier. Gathercole
+  cites two separate late collections: “near Zeus, near the thunderbolt”
+  in the *Proverbs of Aesop* as printed by Leutsch and Schneidewin, *Corpus
+  Paroemiographorum Graecorum* II.228, and the matching “far” form. They
+  are a proverbial shape, not a saying of Jesus. Provenance: secondary,
+  Gathercole 2014. The proverb volumes were not re-read.
 
 ## Saying 83
 
@@ -714,24 +790,19 @@ the light of the Father; that light will be revealed, and his image is
 hidden by his light. Dewey and Miller have no section. No quotation of
 this sentence was found.
 
-- **2 Corinthians 3:18.** Partial. Meyer cites it. Those who behold the
-  Lord’s glory are transformed into the same image. Thomas’s images hide
-  light, and the Father’s image is hidden by his light. Paul does not say
-  that.
-- **2 Corinthians 4:4–6.** Partial. Meyer cites it. The god of this age
-  blinds minds so they do not see the light of the gospel of the glory of
-  Christ, who is the image of God; God has shone in our hearts. Image and
-  light are the contact. Not Thomas’s two-step hiding.
-- **1 Timothy 6:15–16.** Thematic. Meyer cites 6:14–16. God dwells in
+- **2 Corinthians 3:18.** Thematic, not close verbal evidence. Meyer cites
+  it. Those who behold the Lord’s glory are transformed into the same
+  image. Thomas’s images hide light. Paul does not say that.
+- **2 Corinthians 4:4.** Thematic. Christ is the image of God, and the
+  gospel’s light is what blinded minds do not see.
+- **2 Corinthians 4:6.** Thematic. God has shone in our hearts. Not
+  Thomas’s two-step hiding.
+- **1 Timothy 6:16.** Thematic. Meyer cites 6:14–16. God dwells in
   unapproachable light, and no one has seen or can see him. That is light
   that hides God, not images visible to people.
-- **Genesis 1:26–27.** Thematic. Humanity made according to the
-  image and likeness. Thomas is talking about images that hide light, and
-  about the Father’s image hidden by his own light, which Genesis does not
-  say.
-- **Plato.** Thematic only. Gathercole says a Platonic background is
-  possible and that no precise source has been shown. Do not treat the
-  cave story or the *Timaeus* as a witness to this sentence.
+- **Genesis 1:26.** Thematic. Humanity made according to the image.
+- **Genesis 1:27.** Thematic. Humanity made according to the image and
+  likeness. Thomas’s hidden light is not in these verses.
 - **Apocryphon of John, NHC II 4,19–24 and the parallel copies.**
   Uncertain. Gathercole cites the opening vision, in which image and light
   are linked. It is not this saying.
@@ -739,6 +810,12 @@ this sentence was found.
   demiurge tells his authorities to make a human in the image of God and
   in their likeness, so that the human image may become a light for them.
   A different speaker, and a different sentence.
+
+**Lead, not a row.** Gathercole says a Platonic background for this saying
+is possible and that no precise dialogue and section has been shown. “Plato”
+without a passage is not an attestation. The cave analogy he quotes for
+saying 84 is *Republic* 7 and is listed there, not here.
+Provenance: secondary, Gathercole 2014.
 
 Saying 84 continues the same theme. It is not an outside witness.
 
@@ -774,36 +851,44 @@ Adam came into being from a great power and a great wealth, and he did not
 become worthy of you. The second clause is damaged; it is usually restored
 to say that if he had been worthy he would not have tasted death. This
 catalog does not print a restoration as if it were preserved. Dewey and
-Miller have no section. No one was found quoting the sentence.
+Miller have no section. No one was found quoting the sentence. The rows
+below are thematic or distant. They are not close verbal evidence.
 
-- **Genesis 1–3.** Thematic. Adam’s origin and his death. Thomas’s “great
-  power and great wealth,” and the claim that the hearers are beyond Adam,
-  are not in Genesis.
-- **Romans 5:12–19 and 1 Corinthians 15:22, 45–49.** Thematic. Death came
-  through Adam; Christ is the other Adam. Paul does not say Adam came from
-  a great power and great wealth, or that Adam was unworthy of the hearers.
-  Gathercole notes that Adam is named rarely in the New Testament and is
-  not a subject of speculation in the Apostolic Fathers. The pinned
-  Apostolic Fathers were not found to contain this saying. *Barnabas* 6:9–12
-  does retell Adam’s formation from the earth and the image of God; that
-  is Genesis, not this saying.
-- **Hebrews 2:9 and John 8:52.** Partial, and uncertain. Phrase only, if
-  the damaged clause is restored with “taste death.” Hebrews says Jesus tasted death; John 8:52
-  has “will not taste death,” as Thomas saying 1 does. The subject here
-  would be Adam.
-- **Irenaeus, *Against Heresies* 1.24.1.** Thematic report, not a
-  quotation. In the account of Saturninus, the first human receives a spark
-  of life from “the Power.” Gathercole also notes the Valentinian account
-  in 1.5.2, Tatian’s view of Adam condemned in 1.28.1, and Irenaeus’s own
-  defense of Adam in 3.23.8. These show that Adam’s worth was debated in
-  the second century. They do not reproduce Thomas’s sentence.
+- **Genesis 2:7.** Thematic. The human is formed from the earth and receives
+  breath. Not “great power and great wealth.”
+- **Genesis 3:19.** Thematic. The human returns to dust. Not this sentence.
+- **Barnabas 6:9** (pinned Apostolic Fathers). Thematic. Adam was formed
+  from the face of the earth. Genesis retold, not this saying.
+  Provenance: primary, pinned text at `a07f9207902d`, checked.
+- **Romans 5:12.** Thematic. Death came through Adam. Not “great power and
+  great wealth,” and not “unworthy of you.”
+- **Romans 5:14.** Thematic. Death reigned from Adam.
+- **1 Corinthians 15:22.** Thematic. In Adam all die.
+- **1 Corinthians 15:45.** Thematic. The first man, Adam, became a living
+  soul. None of these is a verbal parallel to this saying.
+- **Hebrews 2:9.** Thematic, and uncertain. Jesus tasted death. Only if the
+  damaged second clause of Thomas is restored with “taste death” is there
+  a shared phrase, and the subject is Jesus, not Adam. Not close verbal
+  evidence.
+- **John 8:52.** Thematic, and uncertain. “Will not taste death,” as in
+  Thomas saying 1. The subject here would be Adam, and only if the damaged
+  clause is restored. Not close verbal evidence.
+- **Irenaeus, *Against Heresies* 1.24.1.** Thematic, not a quotation. In
+  the account of Saturninus, the first human receives a spark of life from
+  “the Power.”
+- **Irenaeus, *Against Heresies* 1.5.2.** Thematic. Gathercole notes a
+  Valentinian account of the creator. Not this sentence.
+- **Irenaeus, *Against Heresies* 1.28.1.** Thematic. Tatian’s view of Adam,
+  as reported by Irenaeus. Not this sentence.
+- **Irenaeus, *Against Heresies* 3.23.8.** Thematic. Irenaeus’s own defense
+  of Adam. Not this sentence.
 - **Hippolytus, *Refutation* 5.7.6.** Uncertain. In the Naassene report,
   Adam is enlivened by many powers. “Powers” is the contact Gathercole
-  notes.
-- **Revelation 5:12 and the Teachings of Silvanus (NHC VII,4).** Distant.
-  Lexical only. Revelation 5:12 piles up “power and wealth” among the Lamb’s
-  attributes. Silvanus says a great power and a great glory has made the
-  world known. Neither is about Adam.
+  notes. Not close verbal evidence.
+- **Teachings of Silvanus, NHC VII,4.** Distant. A great power and a great
+  glory has made the world known. Not about Adam. A page and line were not
+  verified, so this stays a distant lexical note rather than a located
+  quotation.
 
 ## Saying 86
 
@@ -847,23 +932,6 @@ quotation of saying 87 was found.
   depends on these two” is not what Macarius says. Quispel argued that
   Macarius knew Thomas; the strongest case he and Gathercole present is
   saying 113, not this one.
-- **Book of Thomas the Contender, NHC II 138,21–139,12.** Thematic, and
-  a different book. Visible bodies survive by eating creatures like
-  themselves, and what changes decays and has no hope of life. A body
-  depending on another body is the contact. Not the woe on the soul.
-- **Plato, *Phaedo* 83d.** Thematic. The soul is fastened to the body by
-  desire, like a nail. Not this saying.
-- **Philo, *De posteritate Caini* 61** (pinned First1K, `tlg0018.tlg006`,
-  section 61). Thematic. Souls that love the body treat the body as a
-  brother and are nailed to perishable matter until death, like people
-  fixed to a stake. Gathercole cites this for the language of the soul
-  hanging on the body. It is not a woe on a body that depends on a body.
-- **Hippolytus, *Refutation* 6.36.7.** Uncertain. Gathercole cites a wider
-  use of “hanging” language here and warns that the image is too common to
-  pin on one sect.
-- **Epictetus, gnomologion from Stobaeus books 3–4, item 20 (31)** (pinned
-  First1K, `tlg0557.tlg005`). Distant. At a banquet one receives both a
-  body and a soul; what is given to the body is soon gone. Not this woe.
 
 ## Saying 88
 
@@ -895,6 +963,10 @@ in the list and are marked for closeness.
   “they will give you what is yours,” and it is not the question about
   which day they come. Luke 12:20, sometimes listed beside this saying, is
   the rich man’s death in saying 63 and is not a parallel here.
+
+Checked and not entered: Matthew 10:40–42 is about receiving a messenger
+and giving a cup of cold water to a little one. It does not say that
+angels and prophets will come and give you what is yours.
 
 ## Saying 89
 
@@ -975,30 +1047,30 @@ No saying in this range is empty.
 | Saying | Closest |
 | --- | --- |
 | 61 | Partial: Luke 17:34 |
-| 62 | Quotation, source unnamed: Clement, *Stromateis* 5.10.63–64. The hand clause is partial: Matthew 6:3–4 |
-| 63 | Clear: Luke 12:16–21 |
+| 62 | Uncertain Greek carriers, not a quotation of Thomas: Clement, *Stromateis* 5.10.64, and Pseudo-Clementine *Homilies* 19.20. The hand clause is partial: Matthew 6:3–4 |
+| 63 | Clear: Luke 12:16–21. P.Oxy. LXXXVII 5575 recto, top line, is an uncertain questioned death verb; “the rich man” is not on the papyrus |
 | 64 | Clear: Luke 14:16–24 |
 | 65 | Clear: Mark 12:1–12 par. |
 | 66 | Clear: Psalm 118:22 and the synoptic citations |
-| 67 | Partial: Mark 10:21 par.; James 2:10. No quotation |
+| 67 | Thematic only: Mark 10:21; James 2:10. Not close verbal evidence. No quotation |
 | 68 | Clear: Matthew 5:11 / Luke 6:22. 1 Peter 4:14 is partial. Clement is an uncertain quotation |
-| 69 | Partial: Matthew 5:6 / Luke 6:21. Origen, *Hom. Lev.* 10.2 is an unnamed quotation |
-| 70 | Partial: Mark 4:25 par. No quotation |
+| 69 | Partial: Matthew 5:6 / Luke 6:21. Origen, *Hom. in Lev.* 10.2 is Latin only, an unnamed book, and not the same hunger wording |
+| 70 | Thematic only: Mark 4:25 and the same pattern in Matthew and Luke. Not close verbal evidence. No quotation |
 | 71 | Partial: Mark 14:58; John 2:19 |
 | 72 | Clear: Luke 12:13–14 |
 | 73 | Clear: Matthew 9:37–38 / Luke 10:2 |
-| 74 | Quotation, uncertain: Celsus in Origen, *Against Celsus* 8.15–16 |
+| 74 | Uncertain near parallel, only if the Coptic is emended: Celsus’s *Heavenly Dialogue* in Origen, *Against Celsus* 8.15. Not a Jesus quotation |
 | 75 | Partial: Matthew 7:13–14 / Luke 13:24 |
 | 76 | Clear: Matthew 13:45–46 |
 | 77 | Partial: John 8:12 for the light; Matthew 18:20 for “I am there.” No outside quotation of the wood and stone lines |
 | 78 | Clear: Matthew 11:7–9 / Luke 7:24–26 |
 | 79 | Clear: Luke 11:27–28 and 23:29 |
-| 80 | Partial: Hebrews 11:38 |
+| 80 | Thematic: Hebrews 11:38. Not close verbal evidence |
 | 81 | Partial: 1 Corinthians 4:8; *Dialogue of the Savior* |
-| 82 | Quotation: Origen, Latin *Hom. Jer.* I (III), 3; Didymus on Psalm 88:8, book unnamed. Mark 12:34 is a partial phrase |
-| 83 | Partial: 2 Corinthians 3:18 and 4:4–6. No quotation of the saying |
+| 82 | Uncertain. Latin carriers: Origen, Jeremiah homily I (III), 3, and Joshua 4.3. Greek carrier: Didymus, PG 39.1488, possibly dependent on Origen. Not a default quotation of Thomas. Gospel of the Savior 71 has “life,” not “kingdom” |
+| 83 | Thematic: 2 Corinthians 3:18 and 4:4. Not close verbal evidence. Plato without a passage is a lead, not a row |
 | 84 | Partial: 1 Corinthians 15:49. Philo, *Opif.* 134 is thematic |
-| 85 | Thematic: Romans 5 and 1 Corinthians 15. No quotation |
+| 85 | Thematic: Romans 5:12 and 1 Corinthians 15:22. Not close verbal evidence. No quotation |
 | 86 | Clear: Matthew 8:20 / Luke 9:58. Plutarch, *Tiberius Gracchus* 9.4–5 is the same shape, not a saying of Jesus |
 | 87 | Uncertain: Pseudo-Macarius. No clear parallel |
 | 88 | Thematic: Matthew 23:34; Didache 11 and 13. No quotation |
