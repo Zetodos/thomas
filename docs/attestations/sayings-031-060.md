@@ -470,8 +470,8 @@ Dewey and Miller, section 455.
 | Matthew | 10:37 | close | no | N | unchecked | family | Whoever loves father or mother, or son or daughter, more than Jesus is not worthy of him. Thomas uses “hate” and “disciple” with Matthew’s “not worthy.” |
 | Matthew | 10:38 | close | no | N | unchecked | cross | Whoever does not take the cross and follow is not worthy. |
 | Mark | 8:34 | partial | no | N | unchecked | cross only | Deny yourself, take up the cross, and follow. No family sentence. |
-| Matthew | 16:24 | partial | no | N | unchecked | cross only | The same cross saying. |
-| Luke | 9:23 | partial | no | N | unchecked | cross only | The same cross saying, with “daily.” |
+| Matthew | 16:24 | partial | no | N | unchecked | cross only | The same cross saying. The next verse, Matthew 16:25, is about saving and losing one’s life and is not this saying. |
+| Luke | 9:23 | partial | no | N | unchecked | cross only | The same cross saying, with “daily.” The next verse, Luke 9:24, is about saving and losing one’s life and is not this saying. |
 | Mark | 15:21 | distant | no | N | unchecked | passion narration, not this saying | Simon of Cyrene carries the cross. Explains the image. Not the discipleship saying. |
 | Matthew | 27:32 | distant | no | N | unchecked | passion narration, not this saying | The same narrative. |
 | Luke | 23:26 | distant | no | N | unchecked | passion narration, not this saying | The same narrative. |
@@ -537,7 +537,7 @@ Dewey and Miller print no parallel. Gathercole calls the saying textually damage
 
 | Witness | Reference | Closeness | Uncertain | Class | Checked | Scope | How it relates |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Luke | 10:30–35 | thematic | yes | N | unchecked | Samaritan and a Judaean road | The only Synoptic parable that names a Samaritan and a road in Judaea. The traveller goes down from Jerusalem to Jericho, not “into Judaea” with a lamb, and the point is mercy, not a corpse that can be eaten. The proper nouns are the whole overlap. |
+| Luke | 10:30–35 | distant | yes | N | unchecked | different story, not a parallel of the lamb scene | A different Samaritan story. The traveller goes down from Jerusalem to Jericho, not “into Judaea” with a lamb, and the point is mercy, not a corpse that can be eaten. A shared kind of character is not a parallel of this scene. The row is kept so the comparison is not lost. |
 | *Gospel of Philip* | 73.19–22 | thematic | yes | P | not rechecked | corpse that is eaten | Gathercole reports: “this world is a corpse-eater.” Matches the application, not the Samaritan scene. Direction unknown. |
 | Heracleon | fragment 12, on John 2:13 | uncertain | yes | P | not rechecked | unresolved similarity | Gathercole notes similarities and judges them probably coincidental. Kept so the lead is not dropped. |
 
