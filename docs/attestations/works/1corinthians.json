@@ -1,9 +1,11 @@
 {
   "schema_version": "2",
   "work_id": "1corinthians",
-  "title": "Paul, 1 Corinthians",
+  "title": "1 Corinthians",
   "author": null,
   "category": "new_testament",
-  "date_label": "first century",
-  "notes": "Registered for the saying 31-60 candidate catalog. No edition is attached, and no Greek evidence role is claimed."
+  "date_earliest": null,
+  "date_latest": null,
+  "date_label": "",
+  "notes": ""
 }

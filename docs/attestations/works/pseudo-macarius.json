@@ -1,9 +1,11 @@
 {
   "schema_version": "2",
   "work_id": "pseudo-macarius",
-  "title": "Pseudo-Macarius, Spiritual Homilies",
+  "title": "Pseudo-Macarius, homilies",
   "author": null,
   "category": "patristic",
-  "date_label": "fourth or fifth century",
-  "notes": "Registered for the saying 31-60 candidate catalog. No edition is attached, and no Greek evidence role is claimed."
+  "date_earliest": null,
+  "date_latest": null,
+  "date_label": "",
+  "notes": ""
 }
