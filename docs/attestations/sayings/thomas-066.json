@@ -17,13 +17,18 @@
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Clear: Psalm 118:22 and the synoptic citations. Barnabas quotes it as scripture, not as Thomas. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Clear: Psalm 118:22 and the synoptic citations. Barnabas quotes it as scripture, not as Thomas. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament and Septuagint passages were read in MorphGNT/SBLGNT commit aaed91e57c8e and Swete commit 26bad3eb42bb."
   },
   "research_notes": [
     {
       "note_id": "note.thomas-66-diatessaron",
       "summary": "A Diatessaron wording has been proposed for the stone.",
       "reason_excluded": "Gathercole reports that Baarda later judged the link too thin. No specific witness and locus was verified."
+    },
+    {
+      "note_id": "note.thomas-66-psalm-118-23",
+      "summary": "Psalm 118:23 (Septuagint 117:23) was set aside after the verse was located.",
+      "reason_excluded": "The next line, the Lord's doing. Thomas does not have it. Not a separate parallel."
     }
   ],
   "cross_references": [
@@ -47,14 +52,14 @@
               "value": "22"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": "psalms.118.22",
           "span_ids": []
         }
       ],
       "display_citation": "Psalm 118:22 (Septuagint 117:22)",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb, read at Psalm 117:22 (the Greek number of Hebrew 118:22)",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -66,7 +71,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-psalm-118-22",
@@ -76,11 +81,11 @@
           "preservation": "not_applicable",
           "verbal_agreement": "close",
           "agreement_basis": "semantic",
-          "wording_difference": "Thomas puts it in the imperative. The Greek psalm number is 117. Not re-read in Swete.",
+          "wording_difference": "Thomas puts it in the imperative. Read in Swete at Psalm 117:22, the Greek number of Hebrew 118:22.",
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "psalms.118.22",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -93,73 +98,8 @@
       "notes": ""
     },
     {
-      "xref_id": "xref.thomas-66-psalm-118-23",
-      "display_rank": 1,
-      "work_id": "psalms",
-      "carrier_work_id": null,
-      "edition_id": "swete-lxx",
-      "locators": [
-        {
-          "normalized_key": "118.23",
-          "display": "Psalm 118:23 (Septuagint 117:23)",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "118"
-            },
-            {
-              "name": "verse",
-              "value": "23"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "psalms.118.23",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Psalm 118:23 (Septuagint 117:23)",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "allusion",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "possible",
-      "confidence_reason": "This is the Lord's doing.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-66-psalm-118-23",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Mark and Matthew include it. Thomas and Luke 20:17 do not.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 66",
-      "passage_distinction": "The next line of the psalm, not the rejected-stone sentence in 118:22.",
-      "variants": [],
-      "notes": ""
-    },
-    {
       "xref_id": "xref.thomas-66-mark-12-10",
-      "display_rank": 2,
+      "display_rank": 1,
       "work_id": "mark",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -181,14 +121,14 @@
               "value": "11"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Mark 12:10-11",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "close",
@@ -200,7 +140,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-mark-12-10",
@@ -214,7 +154,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "mark.12.10",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -228,7 +168,7 @@
     },
     {
       "xref_id": "xref.thomas-66-matt-21-42",
-      "display_rank": 3,
+      "display_rank": 2,
       "work_id": "matthew",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -246,14 +186,14 @@
               "value": "42"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "matthew.21.42",
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 21:42",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "close",
@@ -265,7 +205,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-matt-21-42",
@@ -279,7 +219,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.21.42",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -293,7 +233,7 @@
     },
     {
       "xref_id": "xref.thomas-66-luke-20-17",
-      "display_rank": 4,
+      "display_rank": 3,
       "work_id": "luke",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -311,14 +251,14 @@
               "value": "17"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.20.17",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 20:17",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -330,7 +270,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-luke-20-17",
@@ -344,7 +284,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.20.17",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -358,7 +298,7 @@
     },
     {
       "xref_id": "xref.thomas-66-acts-4-11",
-      "display_rank": 5,
+      "display_rank": 4,
       "work_id": "acts",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -376,14 +316,14 @@
               "value": "11"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "acts.4.11",
           "span_ids": []
         }
       ],
       "display_citation": "Acts 4:11",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -395,7 +335,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-acts-4-11",
@@ -409,7 +349,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "acts.4.11",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -423,7 +363,7 @@
     },
     {
       "xref_id": "xref.thomas-66-1peter-2-7",
-      "display_rank": 6,
+      "display_rank": 5,
       "work_id": "1peter",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -441,14 +381,14 @@
               "value": "7"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "1peter.2.7",
           "span_ids": []
         }
       ],
       "display_citation": "1 Peter 2:7",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -460,7 +400,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-1peter-2-7",
@@ -474,7 +414,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "1peter.2.7",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -488,7 +428,7 @@
     },
     {
       "xref_id": "xref.thomas-66-1peter-2-6",
-      "display_rank": 7,
+      "display_rank": 6,
       "work_id": "1peter",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -506,14 +446,14 @@
               "value": "6"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "1peter.2.6",
           "span_ids": []
         }
       ],
       "display_citation": "1 Peter 2:6",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -525,7 +465,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-1peter-2-6",
@@ -539,7 +479,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "1peter.2.6",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -553,7 +493,7 @@
     },
     {
       "xref_id": "xref.thomas-66-isaiah-28-16",
-      "display_rank": 8,
+      "display_rank": 7,
       "work_id": "isaiah",
       "carrier_work_id": null,
       "edition_id": "swete-lxx",
@@ -571,14 +511,14 @@
               "value": "16"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": "isaiah.28.16",
           "span_ids": []
         }
       ],
       "display_citation": "Isaiah 28:16",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -590,7 +530,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-isaiah-28-16",
@@ -604,7 +544,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "isaiah.28.16",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -618,7 +558,7 @@
     },
     {
       "xref_id": "xref.thomas-66-eph-2-20",
-      "display_rank": 9,
+      "display_rank": 8,
       "work_id": "ephesians",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -636,14 +576,14 @@
               "value": "20"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "ephesians.2.20",
           "span_ids": []
         }
       ],
       "display_citation": "Ephesians 2:20",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -655,7 +595,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-66-eph-2-20",
@@ -669,7 +609,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.66",
-          "witness_unit_id": null,
+          "witness_unit_id": "ephesians.2.20",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -683,7 +623,7 @@
     },
     {
       "xref_id": "xref.thomas-66-barnabas-6-2",
-      "display_rank": 10,
+      "display_rank": 9,
       "work_id": "barnabas",
       "carrier_work_id": null,
       "edition_id": "open-apostolic-fathers",
@@ -748,7 +688,7 @@
     },
     {
       "xref_id": "xref.thomas-66-barnabas-6-4",
-      "display_rank": 11,
+      "display_rank": 10,
       "work_id": "barnabas",
       "carrier_work_id": null,
       "edition_id": "open-apostolic-fathers",
@@ -813,7 +753,7 @@
     },
     {
       "xref_id": "xref.thomas-66-irenaeus-4-33-1",
-      "display_rank": 12,
+      "display_rank": 11,
       "work_id": "irenaeus-against-heresies",
       "carrier_work_id": null,
       "edition_id": "irenaeus-ah-bibliographic",
@@ -882,7 +822,7 @@
     },
     {
       "xref_id": "xref.thomas-66-hippolytus-5-7-35",
-      "display_rank": 13,
+      "display_rank": 12,
       "work_id": "hippolytus-refutatio",
       "carrier_work_id": null,
       "edition_id": "hippolytus-refutatio-bibliographic",

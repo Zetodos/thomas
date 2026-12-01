@@ -18,7 +18,7 @@
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Latin carriers and one unread Greek carrier. Not a default quotation of Thomas. The Savior and the Armenian text have life, not kingdom. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Latin carriers and one unread Greek carrier. Not a default quotation of Thomas. The Savior and the Armenian text have life, not kingdom. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
   },
   "research_notes": [],
   "cross_references": [
@@ -42,14 +42,14 @@
               "value": "49"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "mark.9.49",
           "span_ids": []
         }
       ],
       "display_citation": "Mark 9:49",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -61,7 +61,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-82-mark-9-49",
@@ -75,7 +75,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.82",
-          "witness_unit_id": null,
+          "witness_unit_id": "mark.9.49",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -107,14 +107,14 @@
               "value": "34"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "mark.12.34",
           "span_ids": []
         }
       ],
       "display_citation": "Mark 12:34",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -126,7 +126,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-82-mark-12-34",
@@ -140,7 +140,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.82",
-          "witness_unit_id": null,
+          "witness_unit_id": "mark.12.34",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -172,14 +172,14 @@
               "value": "49"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.12.49",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 12:49",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -191,7 +191,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-82-luke-12-49",
@@ -205,7 +205,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.82",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.12.49",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

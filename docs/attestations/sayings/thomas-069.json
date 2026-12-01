@@ -17,9 +17,15 @@
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "The hunger clause is not the synoptic you shall be filled. Origen's Latin homily is an unnamed book, not a quotation of Thomas. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "The hunger clause is not the synoptic you shall be filled. Origen's Latin homily is an unnamed book, not a quotation of Thomas. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament and Septuagint passages were read in MorphGNT/SBLGNT commit aaed91e57c8e and Swete commit 26bad3eb42bb."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-69-matt-5-8",
+      "summary": "Matthew 5:8 was set aside after the verse was located.",
+      "reason_excluded": "The pure in heart. A topical neighbor, not this beatitude."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-69-matt-5-10",
@@ -45,14 +51,14 @@
               "value": "11"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 5:10-11",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -64,7 +70,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-69-matt-5-10",
@@ -78,7 +84,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.69",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.5.10",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -91,73 +97,8 @@
       "notes": ""
     },
     {
-      "xref_id": "xref.thomas-69-matt-5-8",
-      "display_rank": 1,
-      "work_id": "matthew",
-      "carrier_work_id": null,
-      "edition_id": "morphgnt-sblgnt",
-      "locators": [
-        {
-          "normalized_key": "5.8",
-          "display": "Matthew 5:8",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "5"
-            },
-            {
-              "name": "verse",
-              "value": "8"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "matthew.5.8",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Matthew 5:8",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "The pure in heart.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-69-matt-5-8",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "A topical neighbor of persecuted in their hearts, not this beatitude.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.69",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 69",
-      "passage_distinction": "The pure in heart, not the persecution beatitude in 5:10-11.",
-      "variants": [],
-      "notes": ""
-    },
-    {
       "xref_id": "xref.thomas-69-clement-quis-dives-25",
-      "display_rank": 2,
+      "display_rank": 1,
       "work_id": "clement-quis-dives",
       "carrier_work_id": null,
       "edition_id": "clement-quis-dives-bibliographic",
@@ -218,7 +159,7 @@
     },
     {
       "xref_id": "xref.thomas-69-matt-5-6",
-      "display_rank": 3,
+      "display_rank": 2,
       "work_id": "matthew",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -236,14 +177,14 @@
               "value": "6"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "matthew.5.6",
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 5:6",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -255,7 +196,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-69-matt-5-6",
@@ -269,7 +210,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.69",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.5.6",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -283,7 +224,7 @@
     },
     {
       "xref_id": "xref.thomas-69-luke-6-21",
-      "display_rank": 4,
+      "display_rank": 3,
       "work_id": "luke",
       "carrier_work_id": null,
       "edition_id": "morphgnt-sblgnt",
@@ -301,14 +242,14 @@
               "value": "21"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.6.21",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 6:21",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -320,7 +261,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-69-luke-6-21",
@@ -334,7 +275,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.69",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.6.21",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -348,7 +289,7 @@
     },
     {
       "xref_id": "xref.thomas-69-isaiah-58-6",
-      "display_rank": 5,
+      "display_rank": 4,
       "work_id": "isaiah",
       "carrier_work_id": null,
       "edition_id": "swete-lxx",
@@ -370,14 +311,14 @@
               "value": "7"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Isaiah 58:6-7",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -389,7 +330,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-69-isaiah-58-6",
@@ -403,7 +344,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.69",
-          "witness_unit_id": null,
+          "witness_unit_id": "isaiah.58.6",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -417,7 +358,7 @@
     },
     {
       "xref_id": "xref.thomas-69-hermas-22-3-7",
-      "display_rank": 6,
+      "display_rank": 5,
       "work_id": "shepherd-of-hermas",
       "carrier_work_id": null,
       "edition_id": "open-apostolic-fathers",
@@ -486,7 +427,7 @@
     },
     {
       "xref_id": "xref.thomas-69-origen-leviticus-10-2",
-      "display_rank": 7,
+      "display_rank": 6,
       "work_id": "origen-leviticus-homilies",
       "carrier_work_id": null,
       "edition_id": "origen-leviticus-latin",

@@ -16,7 +16,7 @@
       "swete-lxx"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Clear scene: Luke 12:13-14. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Clear scene: Luke 12:13-14. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament and Septuagint passages were read in MorphGNT/SBLGNT commit aaed91e57c8e and Swete commit 26bad3eb42bb."
   },
   "research_notes": [
     {
@@ -50,14 +50,14 @@
               "value": "14"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Luke 12:13-14",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "narrative_parallel",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -69,7 +69,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-72-luke-12-13",
@@ -83,7 +83,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.72",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.12.13",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -115,14 +115,14 @@
               "value": "14"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": "exodus.2.14",
           "span_ids": []
         }
       ],
       "display_citation": "Exodus 2:14",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -134,7 +134,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-72-exodus-2-14",
@@ -148,7 +148,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.72",
-          "witness_unit_id": null,
+          "witness_unit_id": "exodus.2.14",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -180,14 +180,14 @@
               "value": "35"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "acts.7.35",
           "span_ids": []
         }
       ],
       "display_citation": "Acts 7:35",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -199,7 +199,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-72-acts-7-35",
@@ -213,7 +213,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.72",
-          "witness_unit_id": null,
+          "witness_unit_id": "acts.7.35",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

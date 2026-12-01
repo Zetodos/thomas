@@ -16,7 +16,7 @@
       "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Thematic: Hebrews 11:38. Not close verbal evidence. Saying 56 is internal. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Thematic: Hebrews 11:38. Not close verbal evidence. Saying 56 is internal. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
   },
   "research_notes": [
     {
@@ -46,14 +46,14 @@
               "value": "38"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "hebrews.11.38",
           "span_ids": []
         }
       ],
       "display_citation": "Hebrews 11:38",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -65,7 +65,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-80-heb-11-38",
@@ -79,7 +79,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.80",
-          "witness_unit_id": null,
+          "witness_unit_id": "hebrews.11.38",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -111,14 +111,14 @@
               "value": "28"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "matthew.24.28",
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 24:28",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -130,7 +130,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-80-matt-24-28",
@@ -144,7 +144,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.80",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.24.28",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -176,14 +176,14 @@
               "value": "37"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.17.37",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 17:37",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -195,7 +195,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-80-luke-17-37",
@@ -209,7 +209,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.80",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.17.37",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

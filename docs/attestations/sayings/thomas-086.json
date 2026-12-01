@@ -15,7 +15,7 @@
       "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Clear: Matthew 8:20 and Luke 9:58. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Clear: Matthew 8:20 and Luke 9:58. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
   },
   "research_notes": [],
   "cross_references": [
@@ -39,14 +39,14 @@
               "value": "20"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "matthew.8.20",
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 8:20",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -58,7 +58,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-86-matt-8-20",
@@ -72,7 +72,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.86",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.8.20",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -104,14 +104,14 @@
               "value": "58"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.9.58",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 9:58",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -123,7 +123,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-86-luke-9-58",
@@ -137,7 +137,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.86",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.9.58",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

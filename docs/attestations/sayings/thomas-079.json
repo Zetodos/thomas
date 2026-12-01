@@ -15,7 +15,7 @@
       "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Clear: Luke 11:27-28 and Luke 23:29. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Clear: Luke 11:27-28 and Luke 23:29. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
   },
   "research_notes": [],
   "cross_references": [
@@ -43,14 +43,14 @@
               "value": "28"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Luke 11:27-28",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -62,7 +62,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-79-luke-11-27",
@@ -76,7 +76,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.79",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.11.27",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -108,14 +108,14 @@
               "value": "29"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.23.29",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 23:29",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -127,7 +127,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-79-luke-23-29",
@@ -141,7 +141,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.79",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.23.29",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

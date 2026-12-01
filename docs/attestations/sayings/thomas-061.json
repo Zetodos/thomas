@@ -15,7 +15,7 @@
       "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Partial: Luke 17:34. Not close verbal evidence for the light and the handover. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Partial: Luke 17:34. Not close verbal evidence for the light and the handover. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
   },
   "research_notes": [
     {
@@ -80,14 +80,14 @@
               "value": "34"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.17.34",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 17:34",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -99,7 +99,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-61-luke-17-34",
@@ -113,7 +113,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.61",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.17.34",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -145,14 +145,14 @@
               "value": "35"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.17.35",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 17:35",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -164,7 +164,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-61-luke-17-35",
@@ -178,7 +178,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.61",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.17.35",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -214,14 +214,14 @@
               "value": "41"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 24:40-41",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -233,7 +233,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-61-matt-24-40",
@@ -247,7 +247,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.61",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.24.40",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -279,14 +279,14 @@
               "value": "27"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "matthew.11.27",
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 11:27",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -298,7 +298,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-61-matt-11-27",
@@ -312,7 +312,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.61",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.11.27",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -344,14 +344,14 @@
               "value": "22"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "luke.10.22",
           "span_ids": []
         }
       ],
       "display_citation": "Luke 10:22",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -363,7 +363,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-61-luke-10-22",
@@ -377,7 +377,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.61",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.10.22",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -413,14 +413,14 @@
               "value": "23"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 6:22-23",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -432,7 +432,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-61-matt-6-22",
@@ -446,7 +446,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.61",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.6.22",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -482,14 +482,14 @@
               "value": "36"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Luke 11:34-36",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -501,7 +501,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-61-luke-11-34",
@@ -515,7 +515,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.61",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.11.34",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

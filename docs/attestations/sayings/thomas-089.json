@@ -15,7 +15,7 @@
       "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Clear: Luke 11:39-41 and Matthew 23:25-26. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Clear: Luke 11:39-41 and Matthew 23:25-26. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
   },
   "research_notes": [],
   "cross_references": [
@@ -43,14 +43,14 @@
               "value": "41"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Luke 11:39-41",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -62,7 +62,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-89-luke-11-39",
@@ -76,7 +76,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.89",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.11.39",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -112,14 +112,14 @@
               "value": "26"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 23:25-26",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -131,7 +131,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-89-matt-23-25",
@@ -145,7 +145,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.89",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.23.25",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -177,14 +177,14 @@
               "value": "18"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "mark.7.18",
           "span_ids": []
         }
       ],
       "display_citation": "Mark 7:18",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -196,7 +196,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-89-mark-7-18",
@@ -210,7 +210,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.89",
-          "witness_unit_id": null,
+          "witness_unit_id": "mark.7.18",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -242,14 +242,14 @@
               "value": "17"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "matthew.15.17",
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 15:17",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -261,7 +261,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-89-matt-15-17",
@@ -275,7 +275,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.89",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.15.17",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

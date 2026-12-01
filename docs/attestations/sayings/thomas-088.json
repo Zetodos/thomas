@@ -15,7 +15,7 @@
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Thematic only. Not Matthew 10:40-42. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Thematic only. Not Matthew 10:40-42. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
   },
   "research_notes": [
     {
@@ -94,14 +94,14 @@
               "value": "42"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 10:40-42",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -113,7 +113,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-88-matt-10-40",
@@ -127,7 +127,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.88",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.10.40",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -137,7 +137,7 @@
       "discovery_locator": "commentary on saying 88",
       "passage_distinction": "",
       "variants": [],
-      "notes": "Not re-read in the pinned Greek New Testament, so this is not N."
+      "notes": "Read in MorphGNT/SBLGNT. The range is the receive-a-prophet clause. Not a minted span."
     }
   ]
 }

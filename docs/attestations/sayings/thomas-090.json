@@ -18,7 +18,7 @@
       "first1k-koine-prose"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Clear: Matthew 11:28-30. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Clear: Matthew 11:28-30. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament and Septuagint passages were read in MorphGNT/SBLGNT commit aaed91e57c8e and Swete commit 26bad3eb42bb."
   },
   "research_notes": [
     {
@@ -77,14 +77,14 @@
               "value": "30"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 11:28-30",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -96,7 +96,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-90-matt-11-28",
@@ -110,7 +110,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.11.28",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -142,14 +142,14 @@
               "value": "19"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": "sirach.24.19",
           "span_ids": []
         }
       ],
       "display_citation": "Sirach 24:19",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -161,7 +161,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-90-sirach-24-19",
@@ -175,7 +175,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
+          "witness_unit_id": "sirach.24.19",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -207,14 +207,14 @@
               "value": "26"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": "sirach.51.26",
           "span_ids": []
         }
       ],
       "display_citation": "Sirach 51:26",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -226,7 +226,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-90-sirach-51-26",
@@ -240,7 +240,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
+          "witness_unit_id": "sirach.51.26",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -272,14 +272,14 @@
               "value": "28"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": "sirach.6.28",
           "span_ids": []
         }
       ],
       "display_citation": "Sirach 6:28",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -291,7 +291,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-90-sirach-6-28",
@@ -305,7 +305,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.90",
-          "witness_unit_id": null,
+          "witness_unit_id": "sirach.6.28",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

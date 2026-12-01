@@ -16,7 +16,7 @@
       "first1k-koine-prose"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Partial: 1 Corinthians 15:49. Philo, On the Creation 134, is thematic. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Partial: 1 Corinthians 15:49. Philo, On the Creation 134, is thematic. Generic rows were set aside. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament passages were read in MorphGNT/SBLGNT commit aaed91e57c8e."
   },
   "research_notes": [
     {
@@ -51,14 +51,14 @@
               "value": "49"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": "1corinthians.15.49",
           "span_ids": []
         }
       ],
       "display_citation": "1 Corinthians 15:49",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -70,7 +70,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-84-1cor-15-49",
@@ -84,7 +84,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.84",
-          "witness_unit_id": null,
+          "witness_unit_id": "1corinthians.15.49",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""

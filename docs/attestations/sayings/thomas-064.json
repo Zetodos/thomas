@@ -16,9 +16,15 @@
       "swete-lxx"
     ],
     "discovery_source": "Gathercole 2014",
-    "notes": "Clear: Luke 14:16-24. Verse 24 is inside that range. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence."
+    "notes": "Clear: Luke 14:16-24. Verse 24 is inside that range. Unit candidates only. No phrase evidence is approved. Thematic rows are not close verbal evidence. Retained New Testament and Septuagint passages were read in MorphGNT/SBLGNT commit aaed91e57c8e and Swete commit 26bad3eb42bb."
   },
-  "research_notes": [],
+  "research_notes": [
+    {
+      "note_id": "note.thomas-64-deut-24-5",
+      "summary": "Deuteronomy 24:5 was set aside after the verse was located.",
+      "reason_excluded": "A newly married man is exempt from the army. That is not Thomas's dinner excuses."
+    }
+  ],
   "cross_references": [
     {
       "xref_id": "xref.thomas-64-luke-14-16",
@@ -44,14 +50,14 @@
               "value": "24"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Luke 14:16-24",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "whole",
       "verbal_agreement": "close",
@@ -63,7 +69,7 @@
       "dependence_basis": "",
       "reader_tier": "primary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-64-luke-14-16",
@@ -77,7 +83,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.64",
-          "witness_unit_id": null,
+          "witness_unit_id": "luke.14.16",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -113,14 +119,14 @@
               "value": "14"
             }
           ],
-          "source_id": null,
+          "source_id": "morphgnt-sblgnt",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Matthew 22:1-14",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "MorphGNT/SBLGNT commit aaed91e57c8e",
       "relationship": "shared_saying",
       "overlap": "partial",
       "verbal_agreement": "limited",
@@ -132,7 +138,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-64-matt-22-1",
@@ -146,7 +152,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.64",
-          "witness_unit_id": null,
+          "witness_unit_id": "matthew.22.1",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -182,14 +188,14 @@
               "value": "7"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": null,
           "span_ids": []
         }
       ],
       "display_citation": "Deuteronomy 20:5-7",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -201,7 +207,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-64-deut-20-5",
@@ -215,7 +221,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.64",
-          "witness_unit_id": null,
+          "witness_unit_id": "deuteronomy.20.5",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
@@ -228,73 +234,8 @@
       "notes": ""
     },
     {
-      "xref_id": "xref.thomas-64-deut-24-5",
-      "display_rank": 3,
-      "work_id": "deuteronomy",
-      "carrier_work_id": null,
-      "edition_id": "swete-lxx",
-      "locators": [
-        {
-          "normalized_key": "24.5",
-          "display": "Deuteronomy 24:5",
-          "divisions": [
-            {
-              "name": "chapter",
-              "value": "24"
-            },
-            {
-              "name": "verse",
-              "value": "5"
-            }
-          ],
-          "source_id": null,
-          "unit_id": "deuteronomy.24.5",
-          "span_ids": []
-        }
-      ],
-      "display_citation": "Deuteronomy 24:5",
-      "verification": "secondary_only",
-      "provenance": "",
-      "relationship": "conceptual_parallel",
-      "overlap": "none",
-      "verbal_agreement": "none",
-      "agreement_basis": "semantic",
-      "confidence": "disputed",
-      "confidence_reason": "A newly married man is exempt.",
-      "attribution": "unattributed",
-      "reception": "none",
-      "dependence_basis": "",
-      "reader_tier": "secondary",
-      "reader_display": true,
-      "greek_evidence_role": "none",
-      "links": [
-        {
-          "link_id": "link.thomas-64-deut-24-5",
-          "resolution": "unit",
-          "clause_scope": "coptic_present",
-          "alignment": "mismatch",
-          "preservation": "not_applicable",
-          "verbal_agreement": "none",
-          "agreement_basis": "semantic",
-          "wording_difference": "Not Thomas's bought house or estate.",
-          "coptic_span_ids": [],
-          "witness_span_ids": [],
-          "coptic_unit_id": "thomas.64",
-          "witness_unit_id": null,
-          "editorial_validation": "unvalidated",
-          "excerpt": "",
-          "excerpt_license": ""
-        }
-      ],
-      "discovery_source": "Gathercole 2014",
-      "discovery_locator": "commentary on saying 64",
-      "passage_distinction": "A different exemption from 20:5-7.",
-      "variants": [],
-      "notes": ""
-    },
-    {
       "xref_id": "xref.thomas-64-sirach-26-29",
-      "display_rank": 4,
+      "display_rank": 3,
       "work_id": "sirach",
       "carrier_work_id": null,
       "edition_id": "swete-lxx",
@@ -312,14 +253,14 @@
               "value": "29"
             }
           ],
-          "source_id": null,
+          "source_id": "swete-lxx",
           "unit_id": "sirach.26.29",
           "span_ids": []
         }
       ],
       "display_citation": "Sirach 26:29",
-      "verification": "secondary_only",
-      "provenance": "",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX commit 26bad3eb42bb",
       "relationship": "conceptual_parallel",
       "overlap": "none",
       "verbal_agreement": "none",
@@ -331,7 +272,7 @@
       "dependence_basis": "",
       "reader_tier": "secondary",
       "reader_display": true,
-      "greek_evidence_role": "none",
+      "greek_evidence_role": "N",
       "links": [
         {
           "link_id": "link.thomas-64-sirach-26-29",
@@ -345,7 +286,7 @@
           "coptic_span_ids": [],
           "witness_span_ids": [],
           "coptic_unit_id": "thomas.64",
-          "witness_unit_id": null,
+          "witness_unit_id": "sirach.26.29",
           "editorial_validation": "unvalidated",
           "excerpt": "",
           "excerpt_license": ""
