@@ -95,7 +95,7 @@ uv run thomas reconstruct run --saying thomas.2
 uv run thomas eval run
 ```
 
-`thomas reconstruct run`, `thomas reconstruct inspect`, and `thomas eval run` default to `--model v1`. `--model v2`, `--model v3`, `--model v4`, and `--model v5` select the neural tracks (`thomas reconstruct inspect --saying thomas.7 --model v4` displays per-morpheme alignments). `thomas model build-v2`, `thomas model build-v3`, `thomas model build-v4`, and `thomas model build-v5` train them. The committed neural weights remain Git LFS. Seed or auxiliary reuse of `model-v5` is refused when the compatibility fingerprint is missing or differs.
+`thomas reconstruct run`, `thomas reconstruct inspect`, and `thomas eval run` default to `--model v1`. `--model v2`, `--model v3`, `--model v4`, and `--model v5` select the neural tracks (`thomas reconstruct inspect --saying thomas.7 --model v4` displays per-morpheme alignments). `thomas model build-v2`, `thomas model build-v3`, `thomas model build-v4`, and `thomas model build-v5` train them. The committed neural weights remain Git LFS. `thomas model build-v5 --reuse-aux` and `--reuse-seeds` are disabled for this release and exit before writing any file.
 
 Quality & zero-leakage checks:
 
