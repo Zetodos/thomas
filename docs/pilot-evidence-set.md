@@ -17,14 +17,14 @@ This is **not** a polished critical edition.
 | --- | --- | --- |
 | Coptic Thomas | `dilley-thomas` | Dilley / SCRIPTORIUM v6.2.0 units `thomas.7` / `.17` / `.30` / `.77` (JAK-30) |
 | Greek fragments (G) | `dclp-poxy-*` | P.Oxy. 1 / 654 / 655; `evaluation-witness` (JAK-31) |
-| Greek NT spine | `ntvmr-vaticanus-b` | Vaticanus B\* only — **do not retarget** |
+| Greek NT spine | `morphgnt-sblgnt` | MorphGNT / SBLGNT. The pilot JSON uses this id. Vaticanus is not the spine. |
 
 ## Per-saying attested vs missing
 
 | Saying | Attested / recorded | Missing / placeholder |
 | --- | --- | --- |
 | **7** | Dilley Coptic unit; **G** P.Oxy. 654 **partial coverage** (`poxy-654-dclp`, ~lines 40–42; word-level deferred); **L** ⲙⲁⲕⲁⲣⲓⲟⲥ ← μακάριος | **N**, **P**; other P.Oxy. mss; G word-level line/span IDs |
-| **17** | Dilley Coptic unit; **N** 1 Cor 2:9 as **Greek verbal parallel** (not proof Paul quoted Thomas — PLAN.md §3.2) | **G**, **L**, **P**; 1 Cor verse `TextUnit` not yet in NT pilot ranges |
+| **17** | Dilley Coptic unit; **N** 1 Cor 2:9 (`1cor.2.9` on `morphgnt-sblgnt`) as a **Greek verbal parallel** (not proof Paul quoted Thomas — PLAN.md §3.2) | **G**, **L**, **P** |
 | **30** | Dilley Coptic unit; **G** P.Oxy. 1 **partial coverage**; divergent-sequence witness alignment with 77 | **L**, **P**; **N** semantic placeholder only; G word-level spans |
 | **77** | Dilley Coptic unit; **G** P.Oxy. 1 **77b partial coverage**; same divergent-sequence witness alignment with 30 | **L**, **N**, **P**; G word-level spans |
 

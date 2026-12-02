@@ -1,11 +1,9 @@
 # Training artifacts
 
-Greek–Coptic training policy and (later) observed alignments.
+Greek–Coptic training policy and the committed NT split.
 
-| Path | Contents | Owner |
-| --- | --- | --- |
-| [`splits/horner-vaticanus-nt-split-v3.json`](splits/horner-vaticanus-nt-split-v3.json) | Canonical whole-passage train/dev/holdout for Horner × Vaticanus B\* **v3** (407 units; 396 nonempty) | **JAK-43** (consumed by JAK-36 / align CLI) |
-| [`horner-vaticanus-nt-v3-inventory.json`](horner-vaticanus-nt-v3-inventory.json) | Slot / nonempty / split counts after expansion | **JAK-43** |
-| [`splits/horner-vaticanus-nt-split-v2.json`](splits/horner-vaticanus-nt-split-v2.json) | Archival Phase 1 split (46 units) | **JAK-33** |
+| Path | Contents |
+| --- | --- |
+| [`splits/nt-split-v1.json`](splits/nt-split-v1.json) | Whole-passage train/dev/holdout for Horner × MorphGNT SBLGNT (`horner-morphgnt-nt-split-v1`: 7,782 train, 51 dev, 41 holdout) |
 
-Do **not** place a competing NT split JSON under `data/sources/pilot/`. See [`docs/eval-data-readiness.md`](../../docs/eval-data-readiness.md) and [`docs/benchmark-holdouts.md`](../../docs/benchmark-holdouts.md).
+The older Horner × Vaticanus files (`horner-vaticanus-nt-split-v3.json`, `horner-vaticanus-nt-split-v2.json`, `horner-vaticanus-nt-v3-inventory.json`) are not in this tree. Do **not** place a competing NT split under `data/sources/`. Holdout policy: [`docs/benchmark-holdouts.md`](../../docs/benchmark-holdouts.md). Omission and divergence catalogs: [`data/evidence/`](../evidence/).

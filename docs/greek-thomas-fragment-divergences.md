@@ -36,4 +36,4 @@ Independent early sayings parallel overlapping Synoptics and Thomas traditions. 
 
 - Not a letter-by-letter critical apparatus (JAK-28 / editorial phases).
 - Not permission to train on fragment Greek when evaluating reconstruction of those same sayings.
-- Not multi-edition Greek NT policy (Vaticanus B\* only for NT spine).
+- Not the Greek NT spine. That spine is MorphGNT SBLGNT (`morphgnt-sblgnt`); see [`benchmark-holdouts.md`](benchmark-holdouts.md).
