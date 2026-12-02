@@ -24,7 +24,7 @@ Derived layered corpus: [`data/sources/fragments/greek-thomas-fragments.json`](.
 | `lacuna` | `gap` (including gaps nested inside `supplied`) | Lost / illegible spans — never flattened away |
 | `restoration` | `supplied` text (+ `ex` abbreviation expansions) | Scholarly restorations / expansions — **not** surviving letters |
 
-`thomas sources build-fragments` verifies each TEI file’s bytes against its manifest checksum before parsing (rejects mismatched `--tei-dir` inputs).
+`thomas sources build` verifies each TEI file’s bytes against its manifest checksum before parsing (rejects a mismatched TEI directory). There is no `sources build-fragments` command.
 
 Editorial `app` uses **`lem` only**; `rdg` (Attridge, Fitzmyer, Hofius, …) are not promoted into layers. This is **not** redistribution of Layton/Attridge continuous critical Greek.
 
@@ -45,7 +45,7 @@ Rejects missing licenses/checksums on fragment manifests, dangling `source_id`s 
 Regenerate the derived JSON after TEI edits:
 
 ```bash
-uv run thomas sources build-fragments
+uv run thomas sources build
 ```
 
 ## Attribution

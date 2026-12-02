@@ -48,16 +48,16 @@ Gated corpora (Wells **Sahidica**, **NTAEG**, **Bohairica**, `UD_Coptic`) are **
    - Clause chunker + Coptic→Koine morphosyntactic transfer grammar (VBD speech formulas, `ⲛϭⲓ` postposed subjects, `οὐ μή` + subjunctive, attributive/articular participles, conditionals, modal infinitives, copular agreement).
    - Smoothed 3-gram Koine LM (`train` split + Swete LXX) + deterministic log-linear beam search (`beam_size=8`, weights tuned strictly on 51-verse NT `dev`).
 
-`model-v2` and `model-v3` are separate from-scratch neural decoders. `model-v3` can condition on a leak-free `model-v1` draft. Their weights are the Git LFS files named above. The commands below still build and run `model-v1`.
+`model-v2`, `model-v3`, and `model-v4` are separate neural decoders. `model-v3` and `model-v4` can condition on a leak-free `model-v1` draft. Their weights are the Git LFS files named above. The commands below still build and run `model-v1`.
 
 ## Verified Benchmark Results (`model-v1`)
 
 See [`docs/benchmark-report.md`](docs/benchmark-report.md) and [`data/generated/eval-report-v1.json`](data/generated/eval-report-v1.json):
 
-- **41 Intact NT Gospel Holdouts:** Coverage `1.0000`, Content Lemma F1 `0.5586` (`P=0.5700, R=0.5477`), All-Token Lemma F1 `0.5789`, Surface F1 `0.3335`, Morph Accuracy `0.5605`, chrF++ `0.2423`, BLEU-4 `0.0312`.
-- **Span-Aligned, Lacuna-Aware P.Oxy. 1 / 654 / 655 (20 overlapping units):**
-  - **Convergent Clauses (23 spans / 19 units / 312 surviving words):** Content Lemma Recall **`0.6432`**, Top-3 Recall **`0.6973`**, Content Lemma F1 **`0.5324`**, Surviving Char F1 (exact / Koine itacism) **`0.7116` / `0.7260`**, Loanwords **`1.0000` (14/14)**.
-  - **Overall (29 spans / 20 units / 368 surviving words):** Content Lemma Recall `0.5849`, Content Lemma F1 `0.4901`, Surviving Char F1 (itacism) `0.6934`.
+- **41 Intact NT Gospel Holdouts:** Coverage `1.0000`, ordered content lemma F1 `0.5880` (`P=0.5796`, `R=0.5966`), ordered surface F1 `0.3475`, morph accuracy `0.5887`, chrF++ `0.2897`, BLEU-4 `0.0418`. Unordered content lemma F1 is `0.6554`.
+- **Span-aligned, lacuna-aware P.Oxy. 1 / 654 / 655 (29 spans / 20 units):**
+  - **Convergent clauses (23 spans / 19 units / 232 unrestored words):** surviving-only ordered lemma F1 **`0.4175`** (`R=0.6750`), surviving char F1 (exact / itacism) **`0.7036` / `0.7185`**, clear-ink char F1 **`0.7250`**, aligned loanword retention **`0.9091` (11)**.
+  - **Overall (262 unrestored words):** surviving-only ordered lemma F1 `0.3963` (`R=0.6466`), surviving char F1 (itacism) `0.6867`.
 
 ## Published neural tracks
 

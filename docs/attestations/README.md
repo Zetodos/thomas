@@ -1,8 +1,15 @@
 # Attestation catalog
 
-Cross-references for the Gospel of Thomas. Published saying files are
-unit-level candidates. No span is minted and no phrase is approved as
-Greek evidence. A partial catalog is valid, and so is a completed one.
+The catalog is JSON: `catalog.json`, plus `works/`, `editions/`, `sayings/`,
+and `memberships/`. It is not the markdown notes
+`sayings-001-030.md` and `sayings-031-060.md`. Those files are research
+notes. They are not a second catalog, and they are not read by
+`scripts/check_attestation_sayings.py`.
+
+Published saying files are unit-level candidates. No span is minted and no
+phrase is approved as Greek evidence. There are no `evidence/` or
+`testimonia/` files in this tree. A partial catalog is valid, and so is a
+completed one.
 
 The files are research notes and, separately, approved Greek evidence. They
 are not training data and they are not read by the deterministic decoder.
@@ -42,8 +49,9 @@ If it is present it must match those files. `state: complete` still requires
 | Book-level mention | `testimonia/{testimonia_id}.json` |
 
 `NNN` is the saying number in ASCII digits, from `thomas-000.json` (prologue,
-`thomas.0`) through `thomas-114.json`. `catalog.json` `state` is `partial`
-until those 115 files exist. A partial list does not relax that complete gate.
+`thomas.0`) through `thomas-114.json`. Those 115 saying files are on disk.
+`catalog.json` `state` is still `partial`: `complete` also requires every
+investigation to be `complete`. A partial state does not relax that gate.
 There is no per-saying quota.
 
 Schema version `"2"`. Models live in `zetodos_thomas.schemas.attestation`.
@@ -158,5 +166,6 @@ row to its reference, edition, and work. `search_text` is derived.
 
 Each saying file is independent. Registry files are shared: add a work or
 edition, do not retitle an existing id. Update `sayings_present` to the files
-on disk. Leave `state` as `partial` until `thomas-000.json` through
-`thomas-114.json` all exist. Do not satisfy the gate by lowering it.
+on disk. Leave `state` as `partial` until every investigation is
+`complete`, even when `thomas-000.json` through `thomas-114.json` all
+exist. Do not satisfy the gate by lowering it.
