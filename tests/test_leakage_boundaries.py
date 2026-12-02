@@ -254,7 +254,9 @@ def test_runtime_refusal_of_thomas_poxy_and_excluded_units() -> None:
         )
 
 
-@pytest.mark.parametrize("model_name", ("model-v1", "model-v2", "model-v3", "model-v4"))
+@pytest.mark.parametrize(
+    "model_name", ("model-v1", "model-v2", "model-v3", "model-v4", "model-v5")
+)
 def test_frozen_model_provenance_and_ccl_checksum(model_name: str) -> None:
     """Verify corpus split/CCL checksums and manifest-to-artifact digest consistency.
 
@@ -333,7 +335,9 @@ def test_real_thomas_and_fragment_corpora_refused_at_runtime() -> None:
         )
 
 
-@pytest.mark.parametrize("model_name", ("model-v1", "model-v2", "model-v3", "model-v4"))
+@pytest.mark.parametrize(
+    "model_name", ("model-v1", "model-v2", "model-v3", "model-v4", "model-v5")
+)
 def test_committed_ccl_and_idiom_tables_contain_no_manual_fallbacks(
     model_name: str, tmp_path: Path
 ) -> None:
@@ -353,7 +357,38 @@ def test_committed_ccl_and_idiom_tables_contain_no_manual_fallbacks(
     # When CCL TEI XML is present locally, prove byte-for-byte parity with a fresh parse
     if CCL_XML_PATH.is_file():
         expected_sha = load_manifest_sha256(CCL_MANIFEST)
-        fresh = CclLexicon.from_tei_xml(CCL_XML_PATH, expected_sha256=expected_sha)
+        prov_path = model_dir / "training-provenance.json"
+        prov_extra: dict[str, object] = {}
+        if prov_path.is_file():
+            prov_extra = json.loads(prov_path.read_text(encoding="utf-8")).get(
+                "extra", {}
+            )
+        if prov_extra.get("ccl_clean_abbrevs"):
+            from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt
+            from zetodos_thomas.neural.accent_restorer import strip_greek_to_bare
+
+            split = load_nt_split(SPLIT_PATH)
+            nt_train_ids = clean_nt_train_ids(split)
+            morphgnt_all = load_morphgnt_nt(
+                REPO_ROOT / "data" / "downloads" / "morphgnt-sblgnt"
+            )
+            canon_lemmas: dict[str, str] = {}
+            for uid, gu in sorted(morphgnt_all.items()):
+                if uid not in nt_train_ids:
+                    continue
+                for tok in gu.tokens:
+                    if tok.lemma:
+                        bk = strip_greek_to_bare(tok.lemma)
+                        if bk and bk not in canon_lemmas:
+                            canon_lemmas[bk] = tok.lemma
+            fresh = CclLexicon.from_tei_xml(
+                CCL_XML_PATH,
+                expected_sha256=expected_sha,
+                canonical_greek_lemmas=canon_lemmas,
+                clean_abbrevs=True,
+            )
+        else:
+            fresh = CclLexicon.from_tei_xml(CCL_XML_PATH, expected_sha256=expected_sha)
         fresh_path = tmp_path / "fresh-ccl.json"
         fresh.save_json(fresh_path)
         assert ccl_path.read_bytes() == fresh_path.read_bytes(), (

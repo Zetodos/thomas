@@ -225,6 +225,9 @@ class NeuralKoineDecoder:
         paradigm_inflector: GreekInflector | None = None,
         lexical_model: LexicalTranslationModel | None = None,
         canonicalize_preps: bool = False,
+        explicit_morph_cues: bool = False,
+        decompose_compounds: bool = False,
+        reverse_pure_coptic: bool = False,
     ) -> None:
         self.tokenizer = tokenizer
         self.forward_models = forward_models
@@ -247,6 +250,14 @@ class NeuralKoineDecoder:
         self._unaccented = unaccented_target
         self._tgt_grc_tag: str | None = "<TGT_GRC>" if use_target_lang_tag else None
         self._canonicalize_preps = canonicalize_preps
+        self._explicit_morph_cues = explicit_morph_cues
+        self._decompose_compounds = decompose_compounds
+        self._reverse_pure_coptic = reverse_pure_coptic
+        self._known_coptic_lemmas: frozenset[str] = (
+            frozenset(self.lexical_model._by_lemma.keys())
+            if self.lexical_model is not None
+            else frozenset()
+        )
         # Precompute bare prefixes of all zero-holdout known Greek surfaces and
         # lemmas so beam search can immediately penalize dead subword prefixes
         # (e.g. `δαπανήσει`, `φορτίοντίον`, `ἐξαλείπτας`) without delaying until
@@ -348,11 +359,20 @@ class NeuralKoineDecoder:
             RerankWeights.load_json(w_path) if w_path.is_file() else RerankWeights()
         )
 
+        paradigm_inf: GreekInflector | None = None
+        if any(model_dir.glob("greek-paradigms-*.json")):
+            paradigm_inf = GreekInflector.load_shards(model_dir)
+        lex_model: LexicalTranslationModel | None = None
+        if any(model_dir.glob("lemma-align-*.json")):
+            lex_model = LexicalTranslationModel.load_shards(model_dir)
+
         need_v1 = (
             weights.use_v1_draft
             or weights.include_v1_candidate
-            or weights.use_constrained_beam
-            or abs(weights.w_bipartite_cov) > 1e-6
+            or (
+                (weights.use_constrained_beam or abs(weights.w_bipartite_cov) > 1e-6)
+                and (paradigm_inf is None or lex_model is None)
+            )
         )
         resolved_v1_dir = v1_model_dir
         if resolved_v1_dir is None and need_v1:
@@ -367,15 +387,9 @@ class NeuralKoineDecoder:
         ):
             v1_dec = KoineBeamDecoder.from_model_dir(resolved_v1_dir)
             v1_dec.weights = dataclasses.replace(v1_dec.weights, beam_size=2)
-        paradigm_inf: GreekInflector | None = None
-        if any(model_dir.glob("greek-paradigms-*.json")):
-            paradigm_inf = GreekInflector.load_shards(model_dir)
-        elif v1_dec is not None:
+        if paradigm_inf is None and v1_dec is not None:
             paradigm_inf = v1_dec.inflector
-        lex_model: LexicalTranslationModel | None = None
-        if any(model_dir.glob("lemma-align-*.json")):
-            lex_model = LexicalTranslationModel.load_shards(model_dir)
-        elif v1_dec is not None:
+        if lex_model is None and v1_dec is not None:
             lex_model = v1_dec.lexicon
         if v1_dec is not None:
             if lex_model is not None and any(model_dir.glob("lemma-align-*.json")):
@@ -402,6 +416,9 @@ class NeuralKoineDecoder:
             paradigm_inflector=paradigm_inf,
             lexical_model=lex_model,
             canonicalize_preps=getattr(cfg, "canonicalize_preps", False),
+            explicit_morph_cues=getattr(cfg, "explicit_morph_cues", False),
+            decompose_compounds=getattr(cfg, "decompose_compounds", False),
+            reverse_pure_coptic=getattr(cfg, "reverse_pure_coptic", False),
         )
 
     @torch.no_grad()
@@ -783,6 +800,9 @@ class NeuralKoineDecoder:
                             bare_copy_pen += pol_w * (n_cop_negs - g_negs)
                 prev_c_lem = ""
                 gw_prev = ""
+                _valid_1char_grc = frozenset(
+                    {"ὁ", "ἡ", "ἤ", "ἥ", "ἅ", "ὅ", "ὦ", "ᾖ", "ᾗ", "ᾧ"}
+                )
                 for gw in cand_words:
                     is_bare_copy = (
                         not self._unaccented
@@ -790,6 +810,13 @@ class NeuralKoineDecoder:
                         and is_bare_coptic_copy_word(gw)
                     )
                     if is_bare_copy:
+                        bare_copy_pen += 1.5
+                    if (
+                        not self._unaccented
+                        and w.use_constrained_beam
+                        and len(gw) == 1
+                        and gw not in _valid_1char_grc
+                    ):
                         bare_copy_pen += 1.5
                     p0 = self.inflector.analyze_surface(gw)[0]
                     b_lem = _strip_bare(p0[0])
@@ -972,7 +999,13 @@ class NeuralKoineDecoder:
             b_lem = _strip_bare(lem)
             b_surf = _strip_bare(word)
             pen = 0.0
-            if forbid_hemera and b_lem == "ημερα":
+            if (
+                not self._unaccented
+                and len(word) == 1
+                and word not in {"ὁ", "ἡ", "ἤ", "ἥ", "ἅ", "ὅ", "ὦ", "ᾖ", "ᾗ", "ᾧ"}
+            ):
+                pen -= 4.0
+            elif forbid_hemera and b_lem == "ημερα":
                 pen -= 8.0
             elif b_lem in cross_pos_bans:
                 pen -= 6.0
@@ -1031,12 +1064,17 @@ class NeuralKoineDecoder:
         """Decode one Coptic morpheme chunk into aligned ``GeneratedToken``s."""
         coptic_only_text, _ = serialize_coptic_morphemes(
             morphemes,
-            ccl_lexicon=self.ccl_lexicon,
+            ccl_lexicon=None if self._reverse_pure_coptic else self.ccl_lexicon,
             domain_tag=domain_tag,
             greekify=self._greekify,
             unaccented_hints=self._unaccented,
-            native_gloss_hints=self.native_gloss_hints,
+            native_gloss_hints=(
+                None if self._reverse_pure_coptic else self.native_gloss_hints
+            ),
             canonicalize_preps=self._canonicalize_preps,
+            explicit_morph_cues=self._explicit_morph_cues,
+            decompose_compounds=self._decompose_compounds,
+            known_coptic_lemmas=self._known_coptic_lemmas or None,
         )
         draft_arg = v1_chunk_greek if self.weights.use_v1_draft else None
         src_text, char_spans = serialize_coptic_morphemes(
@@ -1049,6 +1087,9 @@ class NeuralKoineDecoder:
             native_gloss_hints=self.native_gloss_hints,
             target_tag=self._tgt_grc_tag,
             canonicalize_preps=self._canonicalize_preps,
+            explicit_morph_cues=self._explicit_morph_cues,
+            decompose_compounds=self._decompose_compounds,
+            known_coptic_lemmas=self._known_coptic_lemmas or None,
         )
         src_ids, tok_to_seq = self.tokenizer.encode_with_coptic_seq_map(
             src_text, char_spans
@@ -1677,12 +1718,17 @@ def tune_rerank_weights_on_dev(
             continue
         coptic_only, _ = serialize_coptic_morphemes(
             ms,
-            ccl_lexicon=decoder.ccl_lexicon,
+            ccl_lexicon=None if decoder._reverse_pure_coptic else decoder.ccl_lexicon,
             domain_tag="<DOM_NT>",
             greekify=decoder._greekify,
             unaccented_hints=decoder._unaccented,
-            native_gloss_hints=decoder.native_gloss_hints,
+            native_gloss_hints=(
+                None if decoder._reverse_pure_coptic else decoder.native_gloss_hints
+            ),
             canonicalize_preps=decoder._canonicalize_preps,
+            explicit_morph_cues=decoder._explicit_morph_cues,
+            decompose_compounds=decoder._decompose_compounds,
+            known_coptic_lemmas=decoder._known_coptic_lemmas or None,
         )
         v1_t = decoder._v1_draft_for_chunk(c_unit, ms)
         src_text, char_spans = serialize_coptic_morphemes(
@@ -1695,6 +1741,9 @@ def tune_rerank_weights_on_dev(
             native_gloss_hints=decoder.native_gloss_hints,
             target_tag=decoder._tgt_grc_tag,
             canonicalize_preps=decoder._canonicalize_preps,
+            explicit_morph_cues=decoder._explicit_morph_cues,
+            decompose_compounds=decoder._decompose_compounds,
+            known_coptic_lemmas=decoder._known_coptic_lemmas or None,
         )
         src_ids, tok_to_seq = decoder.tokenizer.encode_with_coptic_seq_map(
             src_text, char_spans
@@ -1990,15 +2039,15 @@ def tune_rerank_weights_on_dev(
         under_grid = (0.0,)
         agree_grid = (0.0,)
     else:
-        alpha_grid = (0.85, 0.95, 1.0)
-        rev_grid = (0.35, 0.65, 0.95) if decoder.reverse_model is not None else (0.0,)
-        lm_grid = (0.0, 0.08, 0.15) if decoder.koine_lm is not None else (0.0,)
+        alpha_grid = (0.95, 1.0)
+        rev_grid = (0.65, 0.95) if decoder.reverse_model is not None else (0.0,)
+        lm_grid = (0.04, 0.08, 0.15, 0.0) if decoder.koine_lm is not None else (0.0,)
         loan_grid = (1.2, 1.8)
         cov_grid = (0.0, 0.4) if w_base.use_v1_draft else (0.0,)
-        bip_grid = (0.6, 1.2, 1.8)
+        bip_grid = (1.2, 1.8)
         attn_grid = (0.15, 0.35, 0.60)
         under_grid = (0.5, 1.2)
-        agree_grid = (0.0, 0.35, 0.55)
+        agree_grid = (0.55, 0.75)
 
     best_obj = -1.0
     best_w = w_base

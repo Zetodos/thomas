@@ -13,6 +13,7 @@ from zetodos_thomas.cli.model_cmd import (
     MODEL_V2_REL,
     MODEL_V3_REL,
     MODEL_V4_REL,
+    MODEL_V5_REL,
 )
 from zetodos_thomas.ingest.dilley_thomas import load_thomas_corpus
 from zetodos_thomas.ingest.paths import require_repo_root, resolve_thomas_path
@@ -22,6 +23,7 @@ GENERATED_THOMAS_REL = Path("data/generated/thomas-generated-v1.json")
 GENERATED_THOMAS_V2_REL = Path("data/generated/thomas-generated-v2.json")
 GENERATED_THOMAS_V3_REL = Path("data/generated/thomas-generated-v3.json")
 GENERATED_THOMAS_V4_REL = Path("data/generated/thomas-generated-v4.json")
+GENERATED_THOMAS_V5_REL = Path("data/generated/thomas-generated-v5.json")
 
 reconstruct_app = typer.Typer(
     name="reconstruct",
@@ -60,7 +62,12 @@ def reconstruct_run(
     model: str = typer.Option(
         "v1",
         "--model",
-        help="Model track: v1 (classical), v2 (neural), v3, or v4 (faithfulness-first)",
+        help="Model track: v1, v2, v3, v4, or v5",
+    ),
+    sandhi: bool = typer.Option(
+        False,
+        "--sandhi/--no-sandhi",
+        help="Display deterministic Koine sandhi (οὐ→οὐκ/οὐχ, ἐκ→ἐξ) for --saying",
     ),
 ) -> None:
     """Deterministically reconstruct Koine Greek for Thomas saying(s) offline."""
@@ -70,13 +77,16 @@ def reconstruct_run(
 
     root = require_repo_root(repo_root)
     m_low = model.lower()
+    is_v5 = m_low in {"v5", "model-v5"}
     is_v4 = m_low in {"v4", "model-v4"}
     is_v3 = m_low in {"v3", "model-v3"}
     is_v2 = m_low in {"v2", "model-v2"}
-    is_neural = is_v2 or is_v3 or is_v4
+    is_neural = is_v2 or is_v3 or is_v4 or is_v5
     v1_dir = root / MODEL_REL
     model_dir = (
-        (root / MODEL_V4_REL)
+        (root / MODEL_V5_REL)
+        if is_v5
+        else (root / MODEL_V4_REL)
         if is_v4
         else (root / MODEL_V3_REL)
         if is_v3
@@ -87,7 +97,9 @@ def reconstruct_run(
     marker = "seq2seq-config.json" if is_neural else "decoder-weights.json"
     if not (model_dir / marker).is_file():
         cmd = (
-            "thomas model build-v4"
+            "thomas model build-v5"
+            if is_v5
+            else "thomas model build-v4"
             if is_v4
             else "thomas model build-v3"
             if is_v3
@@ -129,11 +141,18 @@ def reconstruct_run(
                 + "\n",
                 encoding="utf-8",
             )
-        typer.echo(f"{gen.unit_id}: {gen.greek_text}")
+        disp_text = gen.greek_text
+        if sandhi:
+            from zetodos_thomas.neural.corpus import apply_koine_sandhi
+
+            disp_text = apply_koine_sandhi(disp_text)
+        typer.echo(f"{gen.unit_id}: {disp_text}")
         return
 
     model_id = (
-        "model-v4"
+        "model-v5"
+        if is_v5
+        else "model-v4"
         if is_v4
         else "model-v3"
         if is_v3
@@ -146,7 +165,9 @@ def reconstruct_run(
     else:
         generated = decoder.decode_corpus(corpus.units)  # type: ignore[attr-defined]
     default_rel = (
-        GENERATED_THOMAS_V4_REL
+        GENERATED_THOMAS_V5_REL
+        if is_v5
+        else GENERATED_THOMAS_V4_REL
         if is_v4
         else GENERATED_THOMAS_V3_REL
         if is_v3
@@ -202,7 +223,12 @@ def reconstruct_inspect(
     model: str = typer.Option(
         "v1",
         "--model",
-        help="Model track: v1 (default), v2, v3, or v4 (e.g. --model v4)",
+        help="Model track: v1 (default), v2, v3, v4, or v5",
+    ),
+    sandhi: bool = typer.Option(
+        False,
+        "--sandhi/--no-sandhi",
+        help="Also print deterministic Koine sandhi display text",
     ),
     repo_root: Path | None = typer.Option(
         None,
@@ -219,13 +245,16 @@ def reconstruct_inspect(
 
     root = require_repo_root(repo_root)
     m_low = model.lower()
+    is_v5 = m_low in {"v5", "model-v5"}
     is_v4 = m_low in {"v4", "model-v4"}
     is_v3 = m_low in {"v3", "model-v3"}
     is_v2 = m_low in {"v2", "model-v2"}
-    is_neural = is_v2 or is_v3 or is_v4
+    is_neural = is_v2 or is_v3 or is_v4 or is_v5
     v1_dir = root / MODEL_REL
     model_dir = (
-        (root / MODEL_V4_REL)
+        (root / MODEL_V5_REL)
+        if is_v5
+        else (root / MODEL_V4_REL)
         if is_v4
         else (root / MODEL_V3_REL)
         if is_v3
@@ -257,6 +286,10 @@ def reconstruct_inspect(
     typer.echo(f"=== {saying} ({model_dir.name}) ===")
     typer.echo(f"COPTIC: {match.normalized_text}")
     typer.echo(f"GREEK : {gen.greek_text}")
+    if sandhi:
+        from zetodos_thomas.neural.corpus import apply_koine_sandhi
+
+        typer.echo(f"SANDHI: {apply_koine_sandhi(gen.greek_text)}")
     typer.echo("")
     unaligned_content: list[str] = []
     for m in match.morphemes:

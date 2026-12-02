@@ -232,26 +232,44 @@ _PREVERB_ANALYSIS_RULES: tuple[tuple[str, str, bool], ...] = tuple(
 
 # Suffix stripping tables sorted longest-first within each group:
 # (bare_suffix, candidate_nom_endings, morphgnt_sig, allow_oov_synthesis)
+# MorphGNT 8-slot layout: [0]person [1]tense [2]voice [3]mood
+#                         [4]case   [5]num   [6]gen   [7]degree
 _VERB_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
-    ("θησονται", ("ω",), "V-:3PFI-P-", True),
-    ("ησονται", ("ω",), "V-:3PFI-M-", True),
-    ("θησεται", ("ω",), "V-:3SFI-P-", True),
-    ("ησεται", ("ω",), "V-:3SFI-M-", True),
-    ("σουσιν", ("ω",), "V-:3PFI-A-", False),
-    ("εσθαι", ("ομαι", "ω"), "V-:--PMN--", True),
-    ("ασθαι", ("ω", "ομαι"), "V-:--AMN--", True),
-    ("ουσιν", ("ω",), "V-:3PPI-A-", True),
-    ("ονται", ("ομαι", "ω"), "V-:3PPI-M-", True),
+    ("ηθησονται", ("εω", "αω"), "V-:3FPI-P--", False),
+    ("ηθησεται", ("εω", "αω"), "V-:3FPI-S--", False),
+    ("θησονται", ("ω", "ζω", "θω"), "V-:3FPI-P--", False),
+    ("ησονται", ("εω", "αω", "ω"), "V-:3FMI-P--", False),
+    ("θησεται", ("ω", "ζω", "θω"), "V-:3FPI-S--", False),
+    ("ησεται", ("εω", "αω", "ω"), "V-:3FMI-S--", False),
+    ("ησουσιν", ("εω", "αω"), "V-:3FAI-P--", False),
+    ("ανθησαν", ("αινω",), "V-:3API-P--", False),
+    ("ηθησαν", ("εω", "αω"), "V-:3API-P--", False),
+    ("ωμενους", ("αομαι", "αω", "οω"), "V-:-PMPAPM-", False),
+    ("ωμενος", ("αομαι", "αω", "οω"), "V-:-PMPNSM-", False),
+    ("ωμενον", ("αομαι", "αω", "οω"), "V-:-PMPASM-", False),
+    ("ωμενοι", ("αομαι", "αω", "οω"), "V-:-PMPNPM-", False),
+    ("ησουσι", ("εω", "αω"), "V-:3FAI-P--", False),
+    ("ησετε", ("εω", "αω"), "V-:2FAI-P--", False),
+    ("ησεις", ("εω", "αω"), "V-:2FAI-S--", False),
+    ("σουσιν", ("ω", "ζω"), "V-:3FAI-P--", False),
+    ("σονται", ("ω", "ζω"), "V-:3FMI-P--", False),
+    ("εσθαι", ("ομαι", "ω"), "V-:-PMN----", False),
+    ("ασθαι", ("ω", "ομαι"), "V-:-AMN----", False),
+    ("ουσιν", ("ω",), "V-:3PAI-P--", False),
+    ("ονται", ("ομαι", "ω"), "V-:3PMI-P--", False),
     ("ησομεν", ("εω", "αω", "ω"), "V-:1FAI-P--", False),
     ("ημενος", ("εω", "αω"), "V-:-XPPNSM-", False),
     ("ημενον", ("εω", "αω"), "V-:-XPPNSN-", False),
-    ("σουσι", ("ω",), "V-:3PFI-A-", False),
-    ("θησαν", ("ω",), "V-:3PAI-P-", True),
-    ("ουμεν", ("εω", "ω"), "V-:1PPI-A-", True),
-    ("ουσι", ("ω",), "V-:3PPI-A-", True),
-    ("οντο", ("ομαι", "ω"), "V-:3PII-M-", True),
-    ("ειται", ("εω", "ω"), "V-:3SPI-M-", False),
+    ("σουσι", ("ω", "ζω"), "V-:3FAI-P--", False),
+    ("σεται", ("ω", "ζω"), "V-:3FMI-S--", False),
+    ("θησαν", ("ω", "ζω", "θω"), "V-:3API-P--", False),
+    ("ουμεν", ("εω", "ω"), "V-:1PAI-P--", False),
+    ("ουσι", ("ω",), "V-:3PAI-P--", False),
+    ("οντο", ("ομαι", "ω"), "V-:3IMI-P--", False),
+    ("ειται", ("εω", "ω"), "V-:3PMI-S--", False),
     ("σομεν", ("ω",), "V-:1FAI-P--", False),
+    ("ησει", ("εω", "αω"), "V-:3FAI-S--", False),
+    ("ωμενη", ("αομαι", "αω", "οω"), "V-:-PMPNSF-", False),
     ("οντας", ("ω",), "V-:-PAPAPM-", False),
     ("οντες", ("ω",), "V-:-PAPNPM-", False),
     ("οντος", ("ω",), "V-:-PAPGSM-", False),
@@ -270,18 +288,23 @@ _VERB_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
     ("μενης", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPGSF-", False),
     ("μενω", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPDSM-", False),
     ("σασθω", ("ω", "ομαι"), "V-:3AMD-S--", False),
-    ("εται", ("ομαι", "ω"), "V-:3SPI-M-", True),
+    ("εται", ("ομαι", "ω"), "V-:3PMI-S--", False),
     ("οντα", ("ω",), "V-:-PAPASM-", False),
     ("ουσα", ("ω",), "V-:-PAPNSF-", False),
     ("σητε", ("ω",), "V-:2AAS-P--", False),
     ("ασθω", ("ω", "ομαι"), "V-:3AMD-S--", False),
     ("μενη", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPNSF-", False),
     ("μενα", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPNPN-", False),
-    ("ετο", ("ω", "ομαι"), "V-:3SII-M-", True),
-    ("ετε", ("ω",), "V-:2PPI-A-", False),
-    ("ειν", ("ω",), "V-:--PAN--", False),
+    ("ξεις", ("γω", "κω", "χω", "σσω"), "V-:2FAI-S--", False),
+    ("σεις", ("ω", "ζω"), "V-:2FAI-S--", False),
+    ("εσεν", ("εω",), "V-:3AAI-S--", False),
+    ("σεν", ("ω", "ζω"), "V-:3AAI-S--", False),
+    ("ετο", ("ω", "ομαι"), "V-:3IMI-S--", False),
+    ("ετε", ("ω",), "V-:2PAI-P--", False),
+    ("ειν", ("ω",), "V-:-PAN----", False),
     ("σον", ("ω", "ζω", "δω", "τω"), "V-:2AAD-S--", False),
     ("σω", ("ω", "ζω", "δω", "τω"), "V-:1FAI-S--", False),
+    ("σε", ("ω", "ζω"), "V-:3AAI-S--", False),
     ("ευων", ("ευω",), "V-:-PAPNSM-", True),
     ("αζων", ("αζω",), "V-:-PAPNSM-", True),
     ("ων", ("ω",), "V-:-PAPNSM-", False),
@@ -1561,11 +1584,12 @@ class GreekInflector:
             sw_exact: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
             sw_coarse: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
             for word, cnt in swete_word_counts.items():
-                if cnt < 3:
+                if cnt < 3 or any(ch.isascii() and ch.isalnum() for ch in word):
                     continue
                 parses = base_inf.analyze_surface(word)
                 lem, mf, lp = parses[0]
-                if mf.pos not in {"N-", "A-", "V-"} or lp <= -4.5:
+                # Require attested/known-lemma parses (reject OOV synthesis at <= -3.5)
+                if mf.pos not in {"N-", "A-", "V-"} or lp <= -3.5:
                     continue
                 surf = _normalize_polytonic_for_match(word)
                 sig = mf.signature()
@@ -1630,9 +1654,21 @@ class GreekInflector:
             stem = bare[: -len(suf)]
             if len(stem) < 2:
                 continue
+            # Greek verbs in -αιω/-ειω/-οιω never form passive -αιθησεται
+            # (e.g. καίω -> καυθήσεται, never καιθήσεται).
+            if suf.startswith("θη") and stem.endswith(("αι", "ει", "οι")):
+                continue
             cand_stems = [stem]
-            if len(stem) >= 4 and stem.startswith("ε"):
+            # Strip syllabic augment `ε-` for known-lemma lookup (safe because
+            # allow_oov=False prevents synthesizing bogus `μπλήσω` lemmas).
+            if len(stem) >= 2 and stem.startswith("ε"):
                 cand_stems.append(stem[1:])
+            # Passive sigmatic stem de-assimilation (`πλησ-`->`πληθ-`/`πιμπλημ-`)
+            if suf.startswith("θη") and stem.endswith("σ") and len(stem) >= 4:
+                for repl in ("θ", "ζ", "δ", "τ"):
+                    cand_stems.append(stem[:-1] + repl)
+                if stem.endswith("πλησ"):
+                    cand_stems.append(stem[:-4] + "πιμπλημ")
             if suf.startswith(("μεν", "ημεν")):
                 extra_stems: list[str] = []
                 for base_s in list(cand_stems):
@@ -1668,6 +1704,10 @@ class GreekInflector:
                     hit = self._known_lemmas.get(cs + ne)
                     if hit is not None and hit[1] == "V-":
                         return [(hit[0], sig, -2.2 if allow_oov else -2.7)]
+                if cs.endswith("πιμπλημ"):
+                    hit_mi = self._known_lemmas.get(cs + "ι")
+                    if hit_mi is not None and hit_mi[1] == "V-":
+                        return [(hit_mi[0], sig, -2.5)]
             if allow_oov and len(stem) >= 3:
                 base_stem = (
                     stem[1:] if (len(stem) >= 4 and stem.startswith("ε")) else stem

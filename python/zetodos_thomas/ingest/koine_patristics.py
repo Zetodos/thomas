@@ -59,6 +59,8 @@ def _clean_koine_sentence(raw: str) -> str:
             tok = tok.translate(_LATIN_LOOKALIKES)
         elif _LATIN_CHAR_RE.search(tok) or _NUM_TOK_RE.match(tok):
             continue
+        if _LATIN_CHAR_RE.search(tok) or any(ch.isdigit() for ch in tok):
+            return ""
         tok = _nfc(tok)
         if tok:
             tokens.append(tok)
@@ -186,7 +188,11 @@ def load_first1k_koine_sentences(
 
 
 def load_all_patristic_koine_sentences(
-    downloads_dir: Path, *, min_words: int = 6, max_words: int = 38
+    downloads_dir: Path,
+    *,
+    min_words: int = 6,
+    max_words: int = 38,
+    apostolic_fathers_only: bool = False,
 ) -> list[tuple[str, str]]:
     """Load deduplicated patristic & 1st-century Koine Greek sentences if present."""
     out: list[tuple[str, str]] = []
@@ -199,12 +205,13 @@ def load_all_patristic_koine_sentences(
             if sent not in seen:
                 seen.add(sent)
                 out.append((uid, sent))
-    f1k_dir = downloads_dir / "first1k-koine-prose"
-    if f1k_dir.is_dir():
-        for uid, sent in load_first1k_koine_sentences(
-            f1k_dir, min_words=min_words, max_words=max_words
-        ):
-            if sent not in seen:
-                seen.add(sent)
-                out.append((uid, sent))
+    if not apostolic_fathers_only:
+        f1k_dir = downloads_dir / "first1k-koine-prose"
+        if f1k_dir.is_dir():
+            for uid, sent in load_first1k_koine_sentences(
+                f1k_dir, min_words=min_words, max_words=max_words
+            ):
+                if sent not in seen:
+                    seen.add(sent)
+                    out.append((uid, sent))
     return out

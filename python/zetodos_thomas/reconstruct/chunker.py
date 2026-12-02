@@ -95,7 +95,13 @@ def _split_clauses(morphemes: list[CopticMorpheme]) -> list[list[CopticMorpheme]
             continue
 
         start_new = False
-        if m.pos == "CONJ" and m.lemma in _CLAUSE_SPLIT_CONJ and cur:
+        if (
+            m.pos == "CONJ"
+            and m.lemma in _CLAUSE_SPLIT_CONJ
+            and cur
+            and cur[-1].pos != "CONJ"
+            and cur[-1].lemma not in {"ϩⲓⲛⲁ", "ϫⲉ", "ⲧⲟⲧⲉ"}
+        ):
             # ⲁⲩⲱ starts new coord clause once a predicate has been seen
             if m.lemma != "ⲁⲩⲱ" or seen_pred:
                 start_new = True

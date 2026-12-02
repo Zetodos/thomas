@@ -33,6 +33,9 @@ class Seq2SeqConfig(BaseModel):
     use_gloss_hints: bool = False
     use_target_lang_tag: bool = False
     canonicalize_preps: bool = False
+    explicit_morph_cues: bool = False
+    decompose_compounds: bool = False
+    reverse_pure_coptic: bool = False
 
 
 class KoineCausalLMConfig(BaseModel):

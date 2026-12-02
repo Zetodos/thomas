@@ -308,6 +308,28 @@ class KoineAgreementCritic:
                     mf.model_copy(update={"gender": "N" if mf.gender == "M" else "M"}),
                 )
 
+        # Contract present active participle NSM in circumflex -ῶν (e.g. ὁ βλασφημῶν)
+        # when the underlying -έω / -άω verb lemma is attested in the known lexicon.
+        if low.endswith("ῶν") and len(low) >= 5:
+            bare_w = _strip_bare(low)
+            stem_w = bare_w[:-2]
+            for suf in ("εω", "αω"):
+                v_entry = self._analyzer._known_lemmas.get(stem_w + suf)
+                if v_entry is not None and v_entry[1] == "V-":
+                    _push(
+                        v_entry[0],
+                        GreekMorphFeatures(
+                            pos="V-",
+                            tense="P",
+                            voice="A",
+                            mood="P",
+                            case="N",
+                            number="S",
+                            gender="M",
+                        ),
+                    )
+                    break
+
         res = tuple(expanded)
         self._parse_cache[word] = res
         return res

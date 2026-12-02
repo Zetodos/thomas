@@ -57,6 +57,8 @@ _CLOSED_PROCLITIC_POS = {
     "ANEGPST",
     "ANEGAOR",
     "ANEGJUS",
+    "ANEGOPT",
+    "AOPT",
     "ANY",
     "NEG",
     "CONJ",
@@ -127,6 +129,69 @@ _GREEK_LOAN_ENDINGS = (
     "ⲟⲩ",
 )
 
+_GREEK_TO_COPTIC_SCRIPT = str.maketrans(
+    {
+        "α": "ⲁ",
+        "β": "ⲃ",
+        "γ": "ⲅ",
+        "δ": "ⲇ",
+        "ε": "ⲉ",
+        "ζ": "ⲍ",
+        "η": "ⲏ",
+        "θ": "ⲑ",
+        "ι": "ⲓ",
+        "κ": "ⲕ",
+        "λ": "ⲗ",
+        "μ": "ⲙ",
+        "ν": "ⲛ",
+        "ξ": "ⲝ",
+        "ο": "ⲟ",
+        "π": "ⲡ",
+        "ρ": "ⲣ",
+        "σ": "ⲥ",
+        "ς": "ⲥ",
+        "τ": "ⲧ",
+        "υ": "ⲩ",
+        "φ": "ⲫ",
+        "χ": "ⲭ",
+        "ψ": "ⲯ",
+        "ω": "ⲱ",
+    }
+)
+_ASCII_OR_LACUNA_RE = re.compile(r"[A-Za-z0-9.]")
+
+
+def _greek_nprop_to_coptic_stems(greek_lemma: str) -> list[str]:
+    """Deterministically transliterate a Greek proper noun into Sahidic Coptic stems."""
+    nfd = unicodedata.normalize("NFD", greek_lemma.strip())
+    has_rough = "\u0314" in nfd[:4]
+    bare = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn").lower()
+    if len(bare) < 3 or _ASCII_OR_LACUNA_RE.search(bare):
+        return []
+    cop = bare.translate(_GREEK_TO_COPTIC_SCRIPT)
+    if not cop or not all(
+        "\u2c80" <= ch <= "\u2cff" or "\u03e2" <= ch <= "\u03ef" for ch in cop
+    ):
+        return []
+    variants: list[str] = [cop]
+    if has_rough and not cop.startswith("ϩ"):
+        variants.append("ϩ" + cop)
+    # Semitic-Greek names with hiatus (e.g. Ἰωάννης -> ⲓⲱϩⲁⲛⲛⲏⲥ, Ἰούδας)
+    if "ⲱⲁ" in cop:
+        variants.append(cop.replace("ⲱⲁ", "ⲱϩⲁ"))
+    if "ⲉⲓ" in cop:
+        variants.append(cop.replace("ⲉⲓ", "ⲓ"))
+    if "ⲁⲓ" in cop:
+        variants.append(cop.replace("ⲁⲓ", "ⲉ"))
+    return list(dict.fromkeys(v for v in variants if len(v) >= 3))
+
+
+def _expand_horner_staurograms(norm: str) -> str:
+    """Expand CopSahHorner SWORD ASCII staurogram shorthand into full stem."""
+    if "x" in norm or "X" in norm:
+        return norm.replace("ⲥx", "ⲥⲧⲁⲩⲣ").replace("ⲥX", "ⲥⲧⲁⲩⲣ")
+    return norm
+
 
 def _nfc(text: str) -> str:
     return unicodedata.normalize("NFC", text)
@@ -173,6 +238,9 @@ def _extract_ccl_stems(ccl_xml: Path) -> dict[str, list[tuple[str, str, float]]]
             change = form.attrib.get("change", "")
             if "deprecated" in change:
                 continue
+            form_type = form.attrib.get("type", "")
+            if form_type in {"abbreviated", "abbreviation"}:
+                continue
             orth_el = form.find(f"{_TEI_NS}orth")
             if orth_el is None or not orth_el.text:
                 continue
@@ -180,15 +248,19 @@ def _extract_ccl_stems(ccl_xml: Path) -> dict[str, list[tuple[str, str, float]]]
             if "(" in raw_orth or " " in raw_orth or not raw_orth:
                 continue
             norm_orth = normalize_coptic(raw_orth)
-            if not norm_orth or len(norm_orth) < 2:
+            if (
+                not norm_orth
+                or len(norm_orth) < 2
+                or _ASCII_OR_LACUNA_RE.search(norm_orth)
+            ):
                 continue
             usg_el = form.find(f"{_TEI_NS}usg[@type='geo']")
             geo = usg_el.text.strip() if usg_el is not None and usg_el.text else ""
-            if form.attrib.get("type") == "lemma" and not lemma_form:
+            if form_type == "lemma" and not lemma_form:
                 lemma_form = norm_orth
             if geo and "S" not in geo and "?" not in geo:
                 continue
-            is_inflected = form.attrib.get("type") == "inflected"
+            is_inflected = form_type == "inflected"
             orths.append((norm_orth, geo, is_inflected))
 
         if not lemma_form and orths:
@@ -196,6 +268,14 @@ def _extract_ccl_stems(ccl_xml: Path) -> dict[str, list[tuple[str, str, float]]]
         if not lemma_form:
             continue
         for surf, geo, is_infl in orths:
+            # Skip CCL scribal abbreviations (e.g. ⲧⲣⲟⲥ -> ⲥⲧⲁⲩⲣⲟⲥ,
+            # ⲟⲓⲕ -> ⲟⲓⲕⲟⲛⲟⲙⲟⲥ, ⲁⲥ -> ⲁⲥⲫⲁⲗⲓⲁ) that otherwise shred proper
+            # nouns (`ⲡⲉⲧⲣⲟⲥ`) and native nouns (`ⲡⲟⲓⲕ`).
+            if surf != lemma_form and (
+                (len(surf) <= 4 and len(lemma_form) >= 7)
+                or (len(lemma_form) >= 6 and len(surf) * 2 <= len(lemma_form))
+            ):
+                continue
             weight = 1.0 if ("S" in geo or not geo) else 0.75
             if is_infl:
                 weight *= 0.88
@@ -253,8 +333,9 @@ class CopticAnalyzer:
         ot_zip: Path,
         ccl_xml: Path | None = None,
         exclude_books: set[str] | None = None,
+        nt_train_greek_nprops: Iterable[str] | None = None,
     ) -> CopticAnalyzer:
-        """Train analyzer strictly from sahidic.ot_TT.zip + optional CCL v1.2."""
+        """Train analyzer from sahidic.ot_TT.zip + optional CCL/NT-train NPROPs."""
         excluded = set(exclude_books or ())
         ot_by_book = load_sahidic_ot_chapters(ot_zip)
 
@@ -280,14 +361,21 @@ class CopticAnalyzer:
                 pos_seq: list[str] = ["<s>", "<s>"]
                 for m in unit.morphemes:
                     by_g[m.group_seq].append(m)
-                    # Filter noisy OT single-char NPROP/UNKNOWN tags (e.g. ⲁ as NPROP)
-                    if m.pos == "UNKNOWN" or (m.norm == "ⲁ" and m.pos == "NPROP"):
-                        pos_seq.append("APST" if m.norm == "ⲁ" else m.pos)
+                    # Filter noisy OT single-char NPROP/UNKNOWN, corrupt ART=ⲉⲧ,
+                    # and lacuna/ASCII fragments.
+                    m_lem = "ⲉⲧⲉⲣⲉ" if (m.norm == "ⲉⲧ" and m.pos == "ART") else m.lemma
+                    m_pos = "CREL" if (m.norm == "ⲉⲧ" and m.pos == "ART") else m.pos
+                    if (
+                        m_pos == "UNKNOWN"
+                        or (m.norm == "ⲁ" and m_pos == "NPROP")
+                        or (m_pos != "PUNCT" and _ASCII_OR_LACUNA_RE.search(m.norm))
+                    ):
+                        pos_seq.append("APST" if m.norm == "ⲁ" else m_pos)
                         continue
-                    stem_counts[m.norm][(m.lemma, m.pos)] += 1
-                    uni_pos[m.pos] += 1
-                    morph_pos[(m.norm, m.pos)] += 1
-                    pos_seq.append(m.pos)
+                    stem_counts[m.norm][(m_lem, m_pos)] += 1
+                    uni_pos[m_pos] += 1
+                    morph_pos[(m.norm, m_pos)] += 1
+                    pos_seq.append(m_pos)
                 pos_seq.append("</s>")
                 for i in range(2, len(pos_seq)):
                     bi_pos[(pos_seq[i - 1], pos_seq[i])] += 1
@@ -298,36 +386,52 @@ class CopticAnalyzer:
                     sig = tuple(
                         (
                             m.norm,
-                            "ⲁ" if (m.norm == "ⲁ" and m.pos == "NPROP") else m.lemma,
-                            "APST" if (m.norm == "ⲁ" and m.pos == "NPROP") else m.pos,
+                            "ⲁ"
+                            if (m.norm == "ⲁ" and m.pos == "NPROP")
+                            else "ⲉⲧⲉⲣⲉ"
+                            if (m.norm == "ⲉⲧ" and m.pos == "ART")
+                            else m.lemma,
+                            "APST"
+                            if (m.norm == "ⲁ" and m.pos == "NPROP")
+                            else "CREL"
+                            if (m.norm == "ⲉⲧ" and m.pos == "ART")
+                            else m.pos,
                         )
                         for m in grp_morphs
                     )
-                    if any(pos_v == "UNKNOWN" for _, _, pos_v in sig):
+                    if any(
+                        pos_v == "UNKNOWN"
+                        or (pos_v != "PUNCT" and _ASCII_OR_LACUNA_RE.search(n_v))
+                        for n_v, _, pos_v in sig
+                    ):
                         continue
                     ng = normalize_coptic("".join(m.norm for m in grp_morphs))
-                    if ng:
+                    if ng and not _ASCII_OR_LACUNA_RE.search(ng):
                         group_counts[ng][sig] += 1
                     if 0 <= g_idx < len(raw_orig_groups):
                         raw_ng = normalize_coptic(raw_orig_groups[g_idx])
-                        if raw_ng and raw_ng != ng:
+                        if (
+                            raw_ng
+                            and raw_ng != ng
+                            and not _ASCII_OR_LACUNA_RE.search(raw_ng)
+                        ):
                             group_counts[raw_ng][sig] += 1
 
                     # Intra-group transitions & proclitic/suffix distributions
-                    g_pos = ["<g>", *[m.pos for m in grp_morphs], "</g>"]
+                    g_pos = ["<g>", *[p_v for _, _, p_v in sig], "</g>"]
                     for j in range(1, len(g_pos)):
                         intra_bi_counts[(g_pos[j - 1], g_pos[j])] += 1
                         intra_prev_totals[g_pos[j - 1]] += 1
 
-                    if len(grp_morphs) >= 2:
-                        for m in grp_morphs[:-1]:
-                            if m.pos in _CLOSED_PROCLITIC_POS:
-                                proclitic_counts[m.norm][(m.norm, m.lemma, m.pos)] += 1
-                        last_m = grp_morphs[-1]
-                        if last_m.pos == "PPERO":
-                            suffix_counts[last_m.norm][
-                                (last_m.norm, last_m.lemma, last_m.pos)
-                            ] += 1
+                    if len(sig) >= 2:
+                        for n_v, l_v, p_v in sig[:-1]:
+                            if p_v in _CLOSED_PROCLITIC_POS and not (
+                                _ASCII_OR_LACUNA_RE.search(n_v)
+                            ):
+                                proclitic_counts[n_v][(n_v, l_v, p_v)] += 1
+                        ln_v, ll_v, lp_v = sig[-1]
+                        if lp_v == "PPERO" and not _ASCII_OR_LACUNA_RE.search(ln_v):
+                            suffix_counts[ln_v][(ln_v, ll_v, lp_v)] += 1
 
         group_lex: dict[str, list[tuple[tuple[MorphemeSpec, ...], float]]] = {}
         for ng, cnt in group_counts.items():
@@ -371,6 +475,20 @@ class CopticAnalyzer:
             u_list.append(("ⲟⲩ", "ⲟⲩ", "ART", -0.65))
         proclitic_lex["ⲩ"] = u_list
 
+        # Ensure standard Sahidic negative/positive possessive existentials
+        # (`ⲙⲙⲛⲧ-`, `ⲙⲛⲧ-`, `ⲟⲩⲛⲧ-`, `ⲩⲛⲧ-`) and assimilated `ⲁϫⲙ-` (`ⲁϫⲛ` "without")
+        # can take bound pronominal/nominal complements inside a Horner bound group.
+        for ex_surf, ex_lem, ex_pos in (
+            ("ⲙⲙⲛⲧ", "ⲙⲛⲧⲉ", "EXIST"),
+            ("ⲙⲛⲧ", "ⲙⲛⲧⲉ", "EXIST"),
+            ("ⲟⲩⲛⲧ", "ⲟⲩⲛⲧⲉ", "EXIST"),
+            ("ⲩⲛⲧ", "ⲟⲩⲛⲧⲉ", "EXIST"),
+            ("ⲁϫⲙ", "ⲁϫⲛ", "PREP"),
+        ):
+            ex_list = proclitic_lex.setdefault(ex_surf, [])
+            if not any(p == ex_pos for _, _, p, _ in ex_list):
+                ex_list.append((ex_surf, ex_lem, ex_pos, -0.25))
+
         suffix_lex: dict[str, list[tuple[str, str, str, float]]] = {}
         for surf, cnt in suffix_counts.items():
             suf_tot = max(sum(cnt.values()), 1)
@@ -396,7 +514,11 @@ class CopticAnalyzer:
 
         merged_stems: dict[str, list[tuple[str, str, float]]] = {}
         ccl_stems = _extract_ccl_stems(ccl_xml) if ccl_xml and ccl_xml.is_file() else {}
-        all_norms = set(stem_counts) | set(ccl_stems)
+        nt_nprop_stems: set[str] = set()
+        if nt_train_greek_nprops is not None:
+            for g_np in nt_train_greek_nprops:
+                nt_nprop_stems.update(_greek_nprop_to_coptic_stems(g_np))
+        all_norms = set(stem_counts) | set(ccl_stems) | nt_nprop_stems
         for norm_tok in all_norms:
             combined: dict[tuple[str, str], float] = {}
             ot_cnt = stem_counts.get(norm_tok)
@@ -408,6 +530,10 @@ class CopticAnalyzer:
             for lemma, pos, log_w in ccl_stems.get(norm_tok, ()):
                 if (lemma, pos) not in combined:
                     combined[(lemma, pos)] = log_w - 0.15
+            if norm_tok in nt_nprop_stems and not ot_cnt:
+                combined[(norm_tok, "NPROP")] = max(
+                    combined.get((norm_tok, "NPROP"), -9.0), 1.05
+                )
             merged_stems[norm_tok] = [
                 (lemma, pos, score)
                 for (lemma, pos), score in sorted(
@@ -448,6 +574,8 @@ class CopticAnalyzer:
             (n, pos): math.log((c + 0.1) / (pos_tok_totals[pos] + 10.0))
             for (n, pos), c in morph_pos.items()
         }
+        for np_stem in nt_nprop_stems:
+            morph_pos_logp.setdefault((np_stem, "NPROP"), -2.5)
 
         ud_parser = CopticDependencyParser.train(ot_by_book, exclude_books=excluded)
 
@@ -697,6 +825,13 @@ class CopticAnalyzer:
         hits = self._tables.stem_lex.get(seg)
         if hits:
             return hits
+        # Standard Sahidic diphthong variants (`ⲟⲓ`/`ⲩⲓ`/`ⲁⲉⲓ` <-> `ⲟⲉⲓ`/`ⲩⲉⲓ`/`ⲁⲓ`)
+        if len(seg) >= 4:
+            for src_s, dst_s in (("ⲟⲓ", "ⲟⲉⲓ"), ("ⲩⲓ", "ⲩⲉⲓ"), ("ⲁⲉⲓ", "ⲁⲓ")):
+                if src_s in seg:
+                    alt_v = self._tables.stem_lex.get(seg.replace(src_s, dst_s))
+                    if alt_v:
+                        return [(lemma, pos, sc - 0.35) for lemma, pos, sc in alt_v]
         if len(seg) >= 5:
             simplified = _GEMINATE_RE.sub(r"\1", seg)
             if simplified != seg:
@@ -715,10 +850,35 @@ class CopticAnalyzer:
         """Score stem/suffix completions from ``rest`` (char offset ``start_idx``)."""
         ends: list[tuple[tuple[MorphemeSpec, ...], float]] = []
 
-        # 1. Exact stem (or geminate-relaxed stem)
-        for lemma, pos, stem_lp in self._stem_hits(rest)[:3]:
-            sc = stem_lp + self._intra(prev_pos, pos) + self._intra(pos, "</g>")
+        # 1. Exact stem (or orthographic/geminate-relaxed stem)
+        exact_hits = self._stem_hits(rest)
+        for lemma, pos, stem_lp in exact_hits[:3]:
+            # After PPERS (e.g. `ⲁ ϥ ϯ`), `ϯ` is verb "give", never PDEM/PPERS.
+            if prev_pos == "PPERS" and rest == "ϯ" and pos in {"PPERS", "PDEM"}:
+                continue
+            # Inside a bound group, a transitive verb (`V`) or `EXIST + PPERO`
+            # takes a nominal complement, never a trailing subject `PPERS`.
+            if prev_pos == "V" and pos == "PPERS":
+                continue
+            tr_in = (
+                -0.3
+                if (prev_pos == "PPERO" and pos in {"N", "ART", "NPROP", "NUM"})
+                else self._intra(prev_pos, pos)
+            )
+            # Possessive articles (`PPOS`, e.g. `ⲛⲉⲩ`, `ⲡⲉⲧⲛ`) take nouns;
+            # before verbs (`ⲛⲛⲉⲩⲕⲣⲓⲛⲉ`, `ⲡⲉⲧⲛⲥⲟⲟⲩⲛ`) prefer `ANEGOPT+PPERS`
+            # or `ART+CREL+PPERS`.
+            if prev_pos == "PPOS" and pos in {"V", "VSTAT"}:
+                tr_in -= 2.8
+            sc = stem_lp + tr_in + self._intra(pos, "</g>")
             ends.append((((rest, lemma, pos),), sc))
+
+        # Penalize splitting an intact >=3-char known stem into `stem + 1-char suffix`
+        # (prevents shredding `ϫⲱⲕ` -> `ϫⲱ + ⲕ`).
+        intact_known_stem = len(rest) >= 3 and any(
+            pos in {"N", "NPROP", "V", "VSTAT", "VIMP", "ADV", "NUM"}
+            for _, pos, _ in exact_hits
+        )
 
         # 2. Stem + pronominal suffix (suffix_lex at end)
         max_s = min(self._max_suffix_len, len(rest) - 2)
@@ -728,13 +888,28 @@ class CopticAnalyzer:
             suf_hits = self._tables.suffix_lex.get(suf)
             if not suf_hits:
                 continue
+            split_pen = -0.85 if (intact_known_stem and k == 1) else 0.0
             for s_norm, s_lemma, s_pos, s_lp in suf_hits:
                 end_tr = self._intra(s_pos, "</g>")
                 for lemma, pos, stem_lp in self._stem_hits(stem)[:2]:
-                    if pos in {"V", "PREP", "N", "PDEM", "PPOS", "IMOD", "NUM"}:
+                    if pos in {
+                        "V",
+                        "PREP",
+                        "N",
+                        "PDEM",
+                        "PPOS",
+                        "IMOD",
+                        "NUM",
+                        "EXIST",
+                    }:
+                        ppos_v_pen = (
+                            -2.8 if (prev_pos == "PPOS" and pos == "V") else 0.0
+                        )
                         sc = (
                             stem_lp
                             + s_lp
+                            + split_pen
+                            + ppos_v_pen
                             + self._intra(prev_pos, pos)
                             + self._intra(pos, s_pos)
                             + end_tr
@@ -742,12 +917,13 @@ class CopticAnalyzer:
                         ends.append(
                             (((stem, lemma, pos), (s_norm, s_lemma, s_pos)), sc)
                         )
-                # Direct prepositional/modal pronominal base from proclitic_lex
+                # Direct prepositional/modal/existential base from proclitic_lex
                 for p_n, p_lem, p_pos, p_lp in self._tables.proclitic_lex.get(stem, ()):
-                    if p_pos in {"PREP", "IMOD", "PPOS"}:
+                    if p_pos in {"PREP", "IMOD", "PPOS", "EXIST"}:
                         sc = (
                             p_lp
                             + s_lp
+                            + split_pen
                             + self._intra(prev_pos, p_pos)
                             + self._intra(p_pos, s_pos)
                             + end_tr
@@ -769,16 +945,20 @@ class CopticAnalyzer:
                 )
                 ends.append((((a_n, a_l, a_p), (uncrased, lemma, pos)), sc))
 
-        # 4. Ordinal ⲙⲉϩ + known NUM or light verb ⲣ + known/Greek-loan stem
+        # 4. Ordinal ⲙⲉϩ + known NUM or light verb ⲣ + known content/Greek-loan stem
         if rest.startswith("ⲙⲉϩ") and len(rest) >= 5:
             inner = rest[3:]
             if any(p == "NUM" for _, p, _ in self._stem_hits(inner)):
                 sc = -1.1 + self._intra(prev_pos, "NUM") + self._intra("NUM", "</g>")
                 ends.append((((rest, rest, "NUM"),), sc))
-        if rest.startswith("ⲣ") and len(rest) >= 3:
+        if rest.startswith("ⲣ") and len(rest) >= 4:
             inner = rest[1:]
-            if self._stem_hits(inner) or any(
-                inner.endswith(e) for e in _GREEK_LOAN_ENDINGS
+            inner_hits = self._stem_hits(inner)
+            has_content_inner = any(
+                p in {"N", "NPROP", "V", "VSTAT", "ADV"} for _, p, _ in inner_hits
+            )
+            if has_content_inner or (
+                len(inner) >= 4 and any(inner.endswith(e) for e in _GREEK_LOAN_ENDINGS)
             ):
                 sc = -1.2 + self._intra(prev_pos, "V") + self._intra("V", "</g>")
                 ends.append((((rest, rest, "V"),), sc))
@@ -804,9 +984,18 @@ class CopticAnalyzer:
                 if prev_pos in {"PPERS", "FUT", "ACAUS", "ACONJ", "APST", "ACOND_PPERS"}
                 else "NPROP"
             )
-            # Strongly discourage stripping a 1-2 char proclitic off an unattested OOV
-            # word (prevents shredding e.g. ⲛⲓⲕⲟⲇⲏⲙⲟⲥ -> ⲛⲓ + ⲕⲟⲇⲏⲙⲟⲥ)
-            single_char_pen = 4.2 if (0 < start_idx <= 2 and prev_pos != "<g>") else 0.0
+            # Strongly discourage stripping short/spurious proclitics off an
+            # unattested OOV word (prevents shredding e.g. ⲛⲓⲕⲟⲇⲏⲙⲟⲥ -> ⲛ+ⲓ+ⲕ+ⲟⲇⲏⲙⲟⲥ).
+            single_char_pen = (
+                4.2
+                if (0 < start_idx <= 2 and prev_pos != "<g>")
+                else 2.2
+                if (
+                    start_idx >= 3
+                    and prev_pos not in {"PREP", "ART", "PPOS", "VBD", "NEG", "FUT"}
+                )
+                else 0.0
+            )
             oov_sc = (
                 -2.8
                 - 1.6 * len(rest)
@@ -866,11 +1055,14 @@ class CopticAnalyzer:
                         continue
                     nxt = norm_group[i + k :]
                     for p_norm, p_lemma, p_pos, p_lp in proc_hits:
-                        if p_norm == "ⲙ" and not nxt.startswith(
-                            ("ⲡ", "ⲫ", "ⲙ", "ⲃ", "ⲯ")
+                        if p_norm == "ⲙ" and (
+                            not nxt.startswith(("ⲡ", "ⲫ", "ⲙ", "ⲃ", "ⲯ"))
+                            or nxt.startswith("ⲙⲛ")
                         ):
                             continue
-                        if piece == "ϩⲙ" and not nxt.startswith(("ⲡ", "ⲫ", "ⲙ")):
+                        if piece in {"ϩⲙ", "ⲁϫⲙ"} and not nxt.startswith(
+                            ("ⲡ", "ⲫ", "ⲙ")
+                        ):
                             continue
                         if piece == "ⲩ" and not (
                             i > 0 and norm_group[i - 1] in {"ⲉ", "ⲁ", "ⲏ"}
@@ -881,9 +1073,43 @@ class CopticAnalyzer:
                             "CREL",
                             "CCIRC",
                             "ACONJ",
+                            "NEG",
+                            "ANEGPST",
+                            "ANEGAOR",
+                            "ANEGOPT",
                         }:
                             continue
-                        if p_pos == "PPERS" and prev_pos in {"ART", "PPOS", "PDEM"}:
+                        if p_pos == "PPERS" and prev_pos in {
+                            "ART",
+                            "PPOS",
+                            "PDEM",
+                            "PPERS",
+                            "PREP",
+                            "COP",
+                        }:
+                            continue
+                        # Grammatically illegal Sahidic intra-group sequences:
+                        # 1) `ⲙⲡⲉ` (ANEGPST) never precedes present `ϯ` (1sg PPERS);
+                        # 2) `ⲙⲡ` (ANEGPST) + `ⲣ` is always negative imperative `ⲙⲡⲣ`;
+                        # 3) `PPERS` never precedes `ϯ` as PDEM (`ⲁ ϥ ϯ` = verb "give");
+                        # 4) Circumstantial `ⲉ` never precedes conjunctive `ACONJ`
+                        #    (`ⲉⲛⲅ`/`ⲉⲛϥ`/`ⲉⲛⲧⲉⲧⲛ` = `CCIRC + NEG + PPERS`);
+                        # 5) `PREP`/`ART` never precedes `CPRET` (`ⲛⲛⲉⲩ`=`ANEGOPT`);
+                        # 6) Consecutive `ART` (`ⲛⲉ+ⲧ`) are illegal (`ⲛⲉⲧ`=`ART+CREL`);
+                        # 7) After `CREL`, `ⲛ` is `PPERS` ("we") or `NEG`, never `PREP`.
+                        if prev_pos == "ANEGPST" and piece == "ϯ":
+                            continue
+                        if piece == "ⲙⲡ" and p_pos == "ANEGPST" and nxt.startswith("ⲣ"):
+                            continue
+                        if prev_pos == "PPERS" and piece == "ϯ" and p_pos == "PDEM":
+                            continue
+                        if p_pos == "ACONJ" and prev_pos in {"CCIRC", "PREP"}:
+                            continue
+                        if p_pos == "CPRET" and prev_pos in {"PREP", "ART"}:
+                            continue
+                        if p_pos == "ART" and prev_pos == "ART":
+                            continue
+                        if prev_pos == "CREL" and piece == "ⲛ" and p_pos == "PREP":
                             continue
                         tr = self._intra(prev_pos, p_pos)
                         for p_score, p_seq in paths_sorted:
@@ -894,7 +1120,30 @@ class CopticAnalyzer:
                                 (sc, (*p_seq, (p_norm, p_lemma, p_pos)))
                             )
 
-                # Standard Sahidic haplology ⲧⲉⲧⲛⲁ = ⲧⲉⲧⲛ (PPERS) + ⲛⲁ (FUT) before V
+                # Possessive existential `ⲙⲙⲛⲧ`/`ⲙⲛⲧ`/`ⲟⲩⲛⲧ` + pronominal subject
+                # + bound nominal object (`ⲙⲙⲛⲧⲟⲩⲛⲟⲩⲛⲉ` -> `ⲙⲙⲛⲧ + ⲟⲩ + ⲛⲟⲩⲛⲉ`).
+                if prev_pos == "EXIST":
+                    max_sk = min(self._max_suffix_len, L - i - 2)
+                    for sk in range(max_sk, 0, -1):
+                        s_piece = norm_group[i : i + sk]
+                        s_hits = self._tables.suffix_lex.get(s_piece)
+                        if not s_hits:
+                            continue
+                        for s_norm, s_lem, s_pos, s_lp in s_hits[:1]:
+                            tr_s = max(self._intra(prev_pos, s_pos), -0.3)
+                            for p_score, p_seq in paths_sorted:
+                                if len(p_seq) >= 5:
+                                    continue
+                                states[i + sk][s_pos].append(
+                                    (
+                                        p_score + s_lp + tr_s + 0.85,
+                                        (*p_seq, (s_norm, s_lem, s_pos)),
+                                    )
+                                )
+
+                # Standard Sahidic haplologies:
+                # 1) `ⲧⲉⲧⲛⲁ` = `ⲧⲉⲧⲛ` (PPERS) + `ⲛⲁ` (FUT)
+                # 2) `ⲡⲉϯ` = `ⲡ` (ART) + `ⲉⲧ` (CREL) + `ⲓ` (PPERS) (e.g. `ⲙⲡⲉϯϫⲱ`)
                 if (
                     rest.startswith("ⲧⲉⲧⲛⲁ")
                     and len(rest) >= 7
@@ -914,9 +1163,33 @@ class CopticAnalyzer:
                                 ),
                             )
                         )
+                if (
+                    rest.startswith("ⲡⲉϯ")
+                    and len(rest) >= 5
+                    and prev_pos in {"<g>", "PREP", "CONJ"}
+                ):
+                    tr_p = (
+                        self._intra(prev_pos, "ART")
+                        + self._intra("ART", "CREL")
+                        + self._intra("CREL", "PPERS")
+                    )
+                    for p_score, p_seq in paths_sorted:
+                        if len(p_seq) >= 4:
+                            continue
+                        states[i + 3]["PPERS"].append(
+                            (
+                                p_score - 0.45 + tr_p,
+                                (
+                                    *p_seq,
+                                    ("ⲡ", "ⲡ", "ART"),
+                                    ("ⲉⲧ", "ⲉⲧⲉⲣⲉ", "CREL"),
+                                    ("ⲓ", "ⲁⲛⲟⲕ", "PPERS"),
+                                ),
+                            )
+                        )
 
                 # Construct transitive verb + bound object inside a single group
-                # (e.g. ⲉϣⲁⲩⲥⲟⲩⲛⲡϣⲏⲛ = ... + ⲥⲟⲩⲛ + ⲡ + ϣⲏⲛ, ⲛⲉϫⲡϫⲏ = ⲛⲉϫ + ⲡ + ϫⲏ)
+                # (e.g. `ⲉϣⲁⲩⲥⲟⲩⲛⲡϣⲏⲛ`, `ϣⲁⲥⲣⲟⲩⲛⲟϭ` = ... + ⲣ + ⲟⲩ + ⲛⲟϭ)
                 if prev_pos in {
                     "<g>",
                     "PPERS",
@@ -932,8 +1205,10 @@ class CopticAnalyzer:
                     "CFOC",
                 }:
                     max_vk = min(8, L - i - 2)
-                    for vk in range(max_vk, 1, -1):
+                    for vk in range(max_vk, 0, -1):
                         v_piece = norm_group[i : i + vk]
+                        if vk == 1 and v_piece not in {"ⲣ", "ϯ"}:
+                            continue
                         v_hits = self._tables.stem_lex.get(v_piece)
                         if not v_hits:
                             continue
@@ -962,7 +1237,7 @@ class CopticAnalyzer:
         _left, core, _right = _strip_edge_punct(raw_group)
         if not core:
             return [(((raw_group, raw_group, "PUNCT"),), 0.0)]
-        norm = normalize_coptic(core)
+        norm = _expand_horner_staurograms(normalize_coptic(core))
         if not norm:
             return [(((raw_group, raw_group, "PUNCT"),), 0.0)]
 
@@ -972,15 +1247,45 @@ class CopticAnalyzer:
             return [(tuple(_NOMINA_SACRA[norm]), 0.0)]
 
         seen = self._tables.group_lex.get(norm)
+        # Sahidic diphthong spelling variants for attested bound groups
+        # (e.g. Horner `ⲛⲉⲩⲓⲟⲧⲉ` -> `ⲛⲉⲩⲉⲓⲟⲧⲉ`, `ⲛⲁⲉⲓ` -> `ⲛⲁⲓ` alongside `ⲛⲁ + ⲉⲓ`).
+        alt_seen: list[tuple[tuple[MorphemeSpec, ...], float]] = []
+        for src_s, dst_s in (("ⲩⲓ", "ⲩⲉⲓ"), ("ⲟⲓ", "ⲟⲉⲓ"), ("ⲁⲉⲓ", "ⲁⲓ")):
+            if src_s in norm:
+                v_hit = self._tables.group_lex.get(norm.replace(src_s, dst_s))
+                if v_hit:
+                    alt_seen.extend((sig, lp - 0.25) for sig, lp in v_hit)
         lat = self._lattice_candidates(norm, doc_bare_stems=doc_bare_stems)
+        has_exact_content_stem = any(
+            pos in {"N", "NPROP", "V", "VSTAT", "VIMP", "ADV", "NUM"}
+            for _, pos, _ in self._stem_hits(norm)
+        )
         merged: dict[tuple[MorphemeSpec, ...], float] = {}
         if seen:
             for sig, lp in seen:
                 merged[sig] = lp + 2.2
-        for sig, lp in lat:
+        for sig, lp in alt_seen:
+            cand_sc = lp + 2.15
             prev = merged.get(sig)
-            if prev is None or lp > prev:
-                merged[sig] = lp
+            if prev is None or cand_sc > prev:
+                merged[sig] = cand_sc
+        # Horner demonstrative `ⲛⲁⲉⲓ` = `ⲛⲁⲓ` ("these") when no subject precedes `ⲛⲁ`.
+        if norm == "ⲛⲁⲉⲓ":
+            pdem_sig: tuple[MorphemeSpec, ...] = (("ⲛⲁⲓ", "ⲡⲁⲓ", "PDEM"),)
+            merged[pdem_sig] = max(merged.get(pdem_sig, -9.0), 2.15)
+        for sig, lp in lat:
+            adj_lp = lp
+            # Penalize pure-proclitic chains (no content stem at all) when the
+            # whole group is already a known content stem (e.g. `ϩⲁⲙⲏⲛ` vs `ϩⲁ+ⲙⲏ+ⲛ`).
+            if (
+                has_exact_content_stem
+                and len(sig) >= 3
+                and all(p in _CLOSED_PROCLITIC_POS for _, _, p in sig)
+            ):
+                adj_lp -= 2.5
+            prev = merged.get(sig)
+            if prev is None or adj_lp > prev:
+                merged[sig] = adj_lp
         return sorted(merged.items(), key=lambda item: -item[1])[:8]
 
     def _collect_bare_doc_stems(self, all_raw_groups: Iterable[str]) -> set[str]:
@@ -1071,6 +1376,14 @@ class CopticAnalyzer:
                 for sig, seg_score in cands:
                     sc = cur_score + seg_score
                     s0, s1 = p0, p1
+                    # Sahidic `FUT` (`ⲛⲁ`) requires a preceding subject; cannot open
+                    # a clause immediately after <s>/PUNCT/COP/CONJ.
+                    if (
+                        sig
+                        and sig[0][2] == "FUT"
+                        and s1 in {"<s>", "PUNCT", "COP", "CONJ"}
+                    ):
+                        sc -= 2.5
                     ctx_sc = 0.0
                     for norm_m, _lemma_m, pos_m in sig:
                         if pos_m == "PUNCT":

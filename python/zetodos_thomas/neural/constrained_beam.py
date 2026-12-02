@@ -108,20 +108,24 @@ def _chunk_has_fall_context(morphemes: Sequence[CopticMorpheme]) -> bool:
 
 
 def is_grammaticalized_prep_noun(morphemes: Sequence[CopticMorpheme], idx: int) -> bool:
-    """Return True if ``morphemes[idx]`` is a bare compound-preposition noun."""
+    """Return True if ``morphemes[idx]`` is a grammaticalized prep/locative noun."""
     m = morphemes[idx]
     if m.pos != "N":
         return False
     lem_s = normalize_coptic(m.lemma).replace("\u2cff", "")
     norm_s = normalize_coptic(m.norm).replace("\u2cff", "")
     key = lem_s or norm_s
+    prev = _prev_non_punct(morphemes, idx)
+    prev_pos = prev.pos if prev is not None else None
+    # Demonstrative locative idiom `ⲡⲓ/ⲡⲉⲓ ⲥⲁ` ("here/there" -> ὧδε/ἐκεῖ),
+    # never lexical `μέρος` or homonymous `κάλλος` ("beauty").
+    if key == "ⲥⲁ" and prev_pos == "PDEM":
+        return True
     if key not in COMPOUND_PREP_NOUNS:
         return False
     # `ⲥⲱⲕ ϩⲏⲧ-` ("lead/guide") is a verbal phrasal idiom, not a PREP+ϩⲏⲧ locative.
     if _is_sok_het(morphemes, idx):
         return False
-    prev = _prev_non_punct(morphemes, idx)
-    prev_pos = prev.pos if prev is not None else None
     return prev_pos not in _DETERMINER_POS
 
 
@@ -262,15 +266,17 @@ def count_spurious_phrase_repeats(
     greek_words: Sequence[str],
     morphemes: Sequence[CopticMorpheme],
 ) -> int:
-    """Count repeated 3-word phrases exceeding Coptic content-lemma multiplicity."""
+    """Count repeated 3-word/4-word phrases exceeding Coptic content multiplicity."""
     if len(greek_words) < 6:
         return 0
     c_counts: dict[str, int] = defaultdict(int)
+    c_seq: list[str] = []
     for m in morphemes:
         if m.pos in CONTENT_COPTIC_POS:
             lem = normalize_coptic(m.lemma or m.norm).replace("\u2cff", "")
             if lem:
                 c_counts[lem] += 1
+                c_seq.append(lem)
     max_cop_mult = max(c_counts.values(), default=1)
     bare_w = [_strip_bare(w) for w in greek_words]
     tri_counts: dict[tuple[str, str, str], int] = defaultdict(int)
@@ -283,6 +289,24 @@ def count_spurious_phrase_repeats(
     for cnt in tri_counts.values():
         if cnt > cap and cnt >= 2:
             excess += cnt - cap
+    # Catch intra-chunk clause loops (>=4-word span repeating when Coptic has no
+    # repeated 2-content-lemma bigram, even if an unrelated noun appears twice).
+    if len(bare_w) >= 8:
+        bi_counts: dict[tuple[str, str], int] = defaultdict(int)
+        for i in range(len(c_seq) - 1):
+            bi_counts[(c_seq[i], c_seq[i + 1])] += 1
+        quad_cap = max(max(bi_counts.values(), default=1), 1)
+        quad_counts: dict[tuple[str, str, str, str], int] = defaultdict(int)
+        for i in range(len(bare_w) - 3):
+            quad = (bare_w[i], bare_w[i + 1], bare_w[i + 2], bare_w[i + 3])
+            if (
+                sum(1 for tok in quad if len(tok) >= 4 and tok not in _ARTICLE_BARE)
+                >= 2
+            ):
+                quad_counts[quad] += 1
+        for cnt in quad_counts.values():
+            if cnt > quad_cap and cnt >= 2:
+                excess += cnt - quad_cap
     return excess
 
 
@@ -367,7 +391,14 @@ def extract_coptic_negation_events(
             if idx - last_neg_coord_idx <= 2:
                 continue
             events.append((idx, m.seq, "prohib"))
-        elif m.pos == "EXIST" and lem in {"ⲙⲛ", "ⲙⲙⲛ"}:
+        elif m.pos == "EXIST" and lem in {
+            "ⲙⲛ",
+            "ⲙⲙⲛ",
+            "ⲙⲛⲧⲉ",
+            "ⲙⲛⲧⲁ",
+            "ⲙⲙⲛⲧⲉ",
+            "ⲙⲙⲛⲧⲁ",
+        }:
             last_neg_conj_idx = idx
             if idx - last_neg_coord_idx <= 2:
                 continue
@@ -377,7 +408,7 @@ def extract_coptic_negation_events(
                 continue
             if lem == "ⲁⲛ":
                 last_an_idx = idx
-                if idx - last_neg_conj_idx <= 6:
+                if idx - last_neg_conj_idx <= 6 or idx - last_neg_coord_idx <= 5:
                     continue
             kind = "prohib" if lem in {"ⲙⲡⲣ", "ⲧⲙ"} else "indic"
             events.append((idx, m.seq, kind))
@@ -385,6 +416,9 @@ def extract_coptic_negation_events(
             kind = "prohib" if lem in {"ⲙⲏⲇⲉ", "ⲙⲏⲧⲉ"} else "indic"
             events.append((idx, m.seq, kind))
             last_neg_coord_idx = idx
+        elif m.pos == "CONJ" and lem in {"ⲉⲓⲙⲏⲧⲓ", "ⲉⲓⲙⲏ"}:
+            events.append((idx, m.seq, "prohib"))
+            last_neg_conj_idx = idx
     return events
 
 
@@ -587,9 +621,59 @@ def propose_polarity_repairs(
     )
     if lo_w >= hi_w:
         lo_w, hi_w = 0, n_w
+    # Speech-introduction guard: when the unmatched Coptic negation lies inside
+    # a reported saying after an opening `ⲡⲉϫⲉ`/`ⲡⲉϫⲁ` frame, never negate the
+    # Greek speech-intro verb itself (e.g. `οὐ λέγει ὁ Ἰησοῦς`).
+    has_opening_speech_intro = m_idx >= 2 and any(
+        normalize_coptic(morphemes[k].lemma or morphemes[k].norm).replace("\u2cff", "")
+        in {"ⲡⲉϫⲉ", "ⲡⲉϫⲁ"}
+        for k in range(min(m_idx, 3))
+    )
+    if has_opening_speech_intro and lo_w == 0:
+        _speech_verbs = frozenset(
+            {"ειπεν", "ειπαν", "ειπον", "λεγει", "λεγουσιν", "λεγουσι"}
+        )
+        _speech_fill = frozenset(
+            {
+                "και",
+                "δε",
+                "ουν",
+                "γαρ",
+                "προσ",
+                "αυτω",
+                "αυτοισ",
+                "αυτη",
+                "αυτον",
+                "αυτουσ",
+                "ο",
+                "οι",
+                "η",
+                "ιησουσ",
+                "μαθηται",
+                "κυριοσ",
+                "αυτου",
+                "οτι",
+            }
+        )
+        s_idx = 0
+        if s_idx < n_w and bare_w[s_idx] == "και":
+            s_idx += 1
+        if s_idx < n_w and bare_w[s_idx] in _speech_verbs:
+            s_idx += 1
+            while s_idx < n_w and bare_w[s_idx] in _speech_fill:
+                s_idx += 1
+            if 0 < s_idx < hi_w:
+                lo_w = s_idx
     m_obj = morphemes[m_idx]
     m_lem = normalize_coptic(m_obj.lemma or m_obj.norm).replace("\u2cff", "")
-    is_exist_neg = m_obj.pos == "EXIST" and m_lem in {"ⲙⲛ", "ⲙⲙⲛ"}
+    is_exist_neg = m_obj.pos == "EXIST" and m_lem in {
+        "ⲙⲛ",
+        "ⲙⲙⲛ",
+        "ⲙⲛⲧⲉ",
+        "ⲙⲛⲧⲁ",
+        "ⲙⲙⲛⲧⲉ",
+        "ⲙⲙⲛⲧⲁ",
+    }
     rel_p = (m_idx + 0.5) / n_morphs
 
     parsed = [inflector.analyze_surface(w)[0] for w in words]
@@ -951,7 +1035,7 @@ def build_chunk_lexical_constraints(
         rel_p = (m_idx + 0.5) / n_morphs
         min_st = (
             0
-            if cur_prec_content == 0
+            if (cur_prec_content == 0 or n_np <= 10)
             else max(cur_prec_content, int((rel_p - 0.16) * est_tgt))
         )
 
@@ -1074,6 +1158,11 @@ def build_chunk_lexical_constraints(
                 inflector.all_inflected_forms(cap, pos="NPROP", max_forms=16)
             )
 
+        hard_min_st = (
+            0
+            if (cur_prec_content == 0 or n_np <= 10)
+            else max(0, int((rel_p - 0.35) * est_tgt))
+        )
         trie = ConstraintTrie.from_surfaces(
             label=g_hint,
             lemma=g_hint,
@@ -1083,7 +1172,7 @@ def build_chunk_lexical_constraints(
             rel_pos=rel_p,
             unaccented=unaccented,
             is_hard_loan=True,
-            min_step=min_st,
+            min_step=hard_min_st,
         )
         if trie is not None:
             constraints.append(trie)
@@ -1817,7 +1906,21 @@ def build_coptic_content_candidate_sets(
             if gh:
                 cands.add(_strip_bare(gh))
         if native_gloss_hints:
-            for k_try in (f"{key_lem}|{m.pos}", key_lem, norm_s):
+            c_pos_key = (
+                "VS"
+                if m.pos == "VSTAT"
+                else "N"
+                if m.pos == "NPROP"
+                else "V"
+                if m.pos in {"VBD", "VIMP"}
+                else m.pos
+            )
+            for k_try in (
+                f"{key_lem}|{c_pos_key}",
+                f"{key_lem}|{m.pos}",
+                key_lem,
+                norm_s,
+            ):
                 gl = native_gloss_hints.get(k_try)
                 if gl:
                     cands.add(_strip_bare(gl))
@@ -2103,7 +2206,7 @@ def build_missing_content_constraints(
                             rel_p_oov = (m_idx + 0.5) / n_morphs
                             min_st_oov = (
                                 0
-                                if cur_prec_content == 0
+                                if (cur_prec_content == 0 or n_np <= 10)
                                 else max(
                                     cur_prec_content,
                                     int((rel_p_oov - 0.16) * est_tgt),
@@ -2153,9 +2256,12 @@ def build_missing_content_constraints(
         )
         if top_prov != "L":
             if m.pos in {"N", "NUM"}:
-                # Never drop an unmatched content noun/numeral just because
-                # prob < 0.50 or tot_cnt < 3; require only a real alignment.
+                # Require real alignment; for high-frequency polysemous nouns
+                # (tot_cnt >= 8), require stronger confidence so noisy low-prob
+                # mappings never force spurious nouns while keeping hapax nouns.
                 if top_prob < 0.08 or tot_cnt < 1.0:
+                    continue
+                if tot_cnt >= 8.0 and top_prob < 0.20 and top3_prob < 0.45:
                     continue
             elif is_ptc_interj:
                 if top_prob < 0.50 or tot_cnt < 3.0:
@@ -2229,7 +2335,7 @@ def build_missing_content_constraints(
         rel_p = (m_idx + 0.5) / n_morphs
         min_st = (
             0
-            if cur_prec_content == 0
+            if (cur_prec_content == 0 or n_np <= 10)
             else max(cur_prec_content, int((rel_p - 0.16) * est_tgt))
         )
         if rel_p >= 0.70:

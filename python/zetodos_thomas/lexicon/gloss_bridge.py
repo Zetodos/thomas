@@ -212,11 +212,34 @@ def _nfc(text: str) -> str:
     return unicodedata.normalize("NFC", text)
 
 
+_EN_LEXICON_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "dragnet": ("seine",),
+    "seine": ("dragnet",),
+    "suckle": ("suck",),
+    "suckling": ("suck",),
+    "copper": ("brass",),
+    "brass": ("copper",),
+    "flattery": ("flatter",),
+    "flattering": ("flatter",),
+    "cajole": ("flatter",),
+    "carpenter": ("craftsman",),
+}
+
+
 def _extract_en_content_words(text: str) -> set[str]:
     """Extract normalized lowercase English content stems from a dictionary gloss."""
     out: set[str] = set()
+    low = text.lower()
+    # Strip broken leading etymology fragments ending in an unmatched ')'
+    # (common in Strong's XML when a nested Greek derivation tag precedes strongs_def)
+    close_idx = low.find(")")
+    open_idx = low.find("(")
+    if 0 <= close_idx <= 180 and (open_idx < 0 or close_idx < open_idx):
+        low = low[close_idx + 1 :]
+    # Strip KJV optional suffixes like "suck(-ling)" or "sow(-er)" before parens
+    low = re.sub(r"\(-[a-z]+\)", " ", low)
     # Strip parenthetical notes like "(lit. ...)" before tokenizing
-    cleaned = re.sub(r"\([^)]*\)", " ", text.lower())
+    cleaned = re.sub(r"\([^)]*\)", " ", low)
     for tok in _WORD_RE.findall(cleaned):
         if tok in _EN_STOPWORDS:
             continue
@@ -230,6 +253,8 @@ def _extract_en_content_words(text: str) -> set[str]:
         elif len(tok) > 4 and tok.endswith("s") and not tok.endswith("ss"):
             out.add(tok[:-1])
         out.add(tok)
+        for syn in _EN_LEXICON_SYNONYMS.get(tok, ()):
+            out.add(syn)
     return out
 
 
@@ -310,13 +335,27 @@ def _parse_ccl_native_entries(
     for _ev, elem in ET.iterparse(ccl_xml, events=("end",)):
         if elem.tag != f"{_TEI_NS}entry":
             continue
-        # Skip Greek loanwords (already handled cleanly by CclLexicon!)
-        if elem.find(f".//{_TEI_NS}etym") is not None:
+        # Skip Greek loanwords (handled directly by CclLexicon), while keeping
+        # native Egyptian entries that cite Egyptian/Demotic etymologies (WCNae/cf).
+        is_greek_loan = False
+        for ref in elem.findall(f".//{_TEI_NS}etym//{_TEI_NS}ref"):
+            rtype = ref.attrib.get("type", "")
+            if (
+                rtype.startswith("greek_lemma")
+                or rtype.lower() == "greek"
+                or ref.attrib.get(_XML_LANG) == "grc"
+            ):
+                is_greek_loan = True
+                break
+        if is_greek_loan:
             elem.clear()
             continue
 
-        # Require Sahidic dialect ("S") lemma form
+        # Require Sahidic dialect ("S") lemma form; preserve up to 3 distinct
+        # orthographic variants and fall back to bound/construct forms (trailing -/⸗)
+        # when no unbound Sahidic spelling exists.
         sah_lemmas: list[str] = []
+        bound_lemmas: list[str] = []
         for form in elem.findall(f"{_TEI_NS}form"):
             if form.attrib.get("type") != "lemma":
                 continue
@@ -329,18 +368,29 @@ def _parse_ccl_native_entries(
                 continue
             for orth in form.findall(f"{_TEI_NS}orth"):
                 raw_o = (orth.text or "").strip()
-                if (
-                    not raw_o
-                    or raw_o.startswith("*")
-                    or "-" in raw_o
-                    or " " in raw_o
-                    or "⸗" in raw_o
-                ):
+                if not raw_o or raw_o.startswith("*") or " " in raw_o:
+                    continue
+                if "-" in raw_o or "⸗" in raw_o:
+                    stripped_b = raw_o.rstrip("-⸗")
+                    if (
+                        stripped_b
+                        and "-" not in stripped_b
+                        and "⸗" not in stripped_b
+                        and not stripped_b.startswith("*")
+                    ):
+                        norm_b = normalize_coptic(stripped_b).replace("\u2cff", "")
+                        if len(norm_b) >= 3 and norm_b not in bound_lemmas:
+                            bound_lemmas.append(norm_b)
                     continue
                 norm_o = normalize_coptic(raw_o).replace("\u2cff", "")
-                if len(norm_o) >= 2 and not norm_o.startswith("*"):
+                if (
+                    len(norm_o) >= 2
+                    and not norm_o.startswith("*")
+                    and norm_o not in sah_lemmas
+                ):
                     sah_lemmas.append(norm_o)
-        if not sah_lemmas:
+        chosen_lemmas = sah_lemmas[:3] if sah_lemmas else bound_lemmas[:2]
+        if not chosen_lemmas:
             elem.clear()
             continue
 
@@ -369,11 +419,11 @@ def _parse_ccl_native_entries(
                     continue
                 en_words.update(_extract_en_content_words(quote.text))
         if en_words:
-            lem = sah_lemmas[0]
-            key = (lem, c_pos)
-            if key not in seen:
-                seen.add(key)
-                entries.append((lem, c_pos, en_words))
+            for lem in chosen_lemmas:
+                key = (lem, c_pos)
+                if key not in seen:
+                    seen.add(key)
+                    entries.append((lem, c_pos, en_words))
         elem.clear()
     return entries
 
