@@ -8,7 +8,7 @@
   "dewey_miller_section": "428",
   "internal_doublets": [],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
@@ -17,7 +17,7 @@
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Isaiah 65:16, paired by Gathercole with the eye-and-ear material, was not re-read."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Apostolic Fathers passages used here were read at a07f9207902d. Isaiah 65:16 was read in that Swete pin: former affliction is forgotten and does not come up on the heart. No eye, no ear, no hand, and not a gift Jesus will give, so it stays a note. Matthew 13:16–17 and Luke 10:23–24 were read in MorphGNT: eyes that see and ears that hear are blessed. They are not this saying. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
@@ -27,13 +27,13 @@
     },
     {
       "note_id": "note.t17-isaiah-65-16",
-      "summary": "Gathercole pairs Isaiah 65:16 with 64:3 as further raw material (“former troubles are forgotten”).",
-      "reason_excluded": "Not the eye/ear/heart triad, and not re-read."
+      "summary": "Isaiah 65:16 in Swete says former affliction is forgotten and does not come up on the heart.",
+      "reason_excluded": "Read in Swete. No eye, no ear, and no hand. It is not the unseen gift, and not a gift Jesus will give."
     },
     {
       "note_id": "note.t17-blessed-eyes",
       "summary": "Matthew 13:16–17 and Luke 10:23–24 bless eyes that see and ears that hear.",
-      "reason_excluded": "Privileged sight and hearing. Not “no eye has seen, and I will give it.” Listed by Funk and not collated."
+      "reason_excluded": "Read in MorphGNT. Privileged sight and hearing. Not “no eye has seen, and I will give it.”"
     }
   ],
   "cross_references": [
@@ -200,7 +200,7 @@
       "verbal_agreement": "close",
       "agreement_basis": "lexical",
       "confidence": "probable",
-      "confidence_reason": "Eye has not seen, ear has not heard, nor has it entered the human heart, what God has prepared for those who love him. Paul introduces it as scripture. Thomas makes Jesus the giver and adds the hand. This is not proof that Paul quoted Thomas. The verse was not collated to a pinned Greek edition.",
+      "confidence_reason": "Read in MorphGNT. Eye has not seen, ear has not heard, and it has not entered the human heart, what God prepared for those who love him. Paul introduces it as scripture. Thomas makes Jesus the giver and adds the hand. This is not proof that Paul quoted Thomas.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",

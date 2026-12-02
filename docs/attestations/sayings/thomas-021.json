@@ -10,25 +10,25 @@
     "thomas.103"
   ],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
       "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: no Shenoute passage is checked. Gathercole cites Young, Vigiliae Christianae 24 (1970) 127–137."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Matthew 24:43–44, Luke 12:39–40, and Mark 4:26–29 were read again. 1 Thessalonians 5:2 and 5:4, 2 Peter 3:10, Revelation 3:3 and 16:15, and Luke 12:33 were read in the same pin. They have a thief, and no householder. No Shenoute passage is in the pinned texts. Young, Vigiliae Christianae 24 (1970) 127–137, was not opened. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
       "note_id": "note.t21-thief-day",
       "summary": "1 Thessalonians 5:2 and 5:4, 2 Peter 3:10, Revelation 3:3 and 16:15, and Pistis Sophia 121 use a thief for an unexpected day or death.",
-      "reason_excluded": "They do not contain the householder."
+      "reason_excluded": "Read in MorphGNT. They use a thief for an unexpected day. They do not contain the householder."
     },
     {
       "note_id": "note.t21-luke-12-33",
       "summary": "Luke 12:33 is treasure “where no thief approaches.”",
-      "reason_excluded": "Thematic only. The householder scene is 12:39–40."
+      "reason_excluded": "Read in MorphGNT. Treasure where no thief approaches. The householder scene is 12:39–40."
     },
     {
       "note_id": "note.t21-gospel-of-mary",
@@ -38,7 +38,7 @@
     {
       "note_id": "note.t21-shenoute",
       "summary": "Gathercole, chapter 4, reports D. W. Young, Vigiliae Christianae 24 (1970) 127–137, on a possible use of saying 21.",
-      "reason_excluded": "No Shenoute passage is quoted or checked here."
+      "reason_excluded": "No Shenoute passage is in the pinned texts. Young’s article was not opened, and no passage is checked here."
     }
   ],
   "cross_references": [

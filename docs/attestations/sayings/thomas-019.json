@@ -8,24 +8,25 @@
   "dewey_miller_section": null,
   "internal_doublets": [],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
-      "dewey-miller"
+      "dewey-miller",
+      "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Gospel of Truth 27.30–28.4 was not re-read."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Matthew 3:9, Matthew 4:3, Luke 3:8, Luke 4:3, and Luke 19:40 were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Stones become children, bread, or criers. None minister to disciples. Gospel of Truth 27.30–28.4 is not in a pinned text. The Nag Hammadi edition was not re-collated, so it stays a note. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
       "note_id": "note.t19-gospel-of-truth",
       "summary": "Gospel of Truth 27.30–28.4 is called a looser parallel of the same beatitude.",
-      "reason_excluded": "Not re-read, and not close enough to enter as a reference."
+      "reason_excluded": "Not in a pinned text. The Nag Hammadi edition was not re-collated, so it is not a reference."
     },
     {
       "note_id": "note.t19-stones",
       "summary": "Matthew 3:9 / Luke 3:8, Luke 19:40, and Matthew 4:3 / Luke 4:3 use stones as children, as criers, or as bread.",
-      "reason_excluded": "None says the stones will minister to disciples who listen."
+      "reason_excluded": "Read in MorphGNT. Children from stones, stones that cry out, or a stone turned to bread. None says the stones will minister to disciples who listen."
     },
     {
       "note_id": "note.t19-other-fives",

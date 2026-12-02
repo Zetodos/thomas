@@ -10,7 +10,7 @@
     "thomas.14"
   ],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
@@ -19,7 +19,7 @@
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Aristides, Apology 15, and Theophilus, To Autolycus 2.34, were not opened. The Syriac Acts of Thomas negative rule in Connolly, JTS 36 (1935) 353–356, has no chapter checked."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Apostolic Fathers passages used here were read at a07f9207902d. Acts 15:20 and 15:29 were read again: idol food, blood, what is strangled, and sexual immorality, with no negative rule. Exodus 20:16 was read in Swete and is false witness. Tobit 4:15 and Didache 1.2 were read again and keep the negative rule. Aristides, Apology 15, Theophilus, To Autolycus 2.34, and the Syriac Acts passage in Connolly are not in these pins and were not opened. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
@@ -30,17 +30,17 @@
     {
       "note_id": "note.t6-false-witness",
       "summary": "Exodus 20:16 forbids false witness.",
-      "reason_excluded": "That commandment sits beside “do not lie” and is not this saying."
+      "reason_excluded": "Read in Swete. That commandment sits beside “do not lie” and is not this saying."
     },
     {
       "note_id": "note.t6-unread-rule",
       "summary": "Aristides, Apology 15, and Theophilus, To Autolycus 2.34, are listed by Gathercole as carriers of the negative rule.",
-      "reason_excluded": "Those two texts were not opened. Tobit 4:15 was read in Swete and is a reference. Acts 15:20 and 15:29 in MorphGNT SBLGNT forbid idol food, blood, what is strangled, and sexual immorality. They do not contain the negative rule. A Western addition is not in this pin, so it is not entered."
+      "reason_excluded": "Aristides, Apology 15, and Theophilus, To Autolycus 2.34, are not in the pinned texts and were not opened. Acts 15:20 and 15:29 were read in MorphGNT. They forbid idol food, blood, what is strangled, and sexual immorality. They do not contain the negative rule. A Western addition is not in this pin."
     },
     {
       "note_id": "note.t6-syriac-acts",
       "summary": "R. H. Connolly, JTS 36 (1935) 353–356, cited by Gathercole, discusses a negative golden rule in the Syriac Acts of Thomas.",
-      "reason_excluded": "The Syriac was not re-read, and no chapter is checked here."
+      "reason_excluded": "The Syriac is not in the pinned texts. The bibliographic Acts edition was not opened, and no chapter is checked here."
     }
   ],
   "cross_references": [

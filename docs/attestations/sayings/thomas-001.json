@@ -8,15 +8,16 @@
   "dewey_miller_section": "413",
   "internal_doublets": [],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
       "morphgnt-sblgnt",
+      "swete-lxx",
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: 4 Ezra 6:26, cited by Gathercole for a pre-Christian taste-death idiom. The verse was not opened, so it is not a reference."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. John 8:51, Mark 9:1, Matthew 16:28, Luke 9:27, and Hebrews 2:9 were read again in that MorphGNT pin. 4 Ezra is not in the pinned Swete text: the files are Esdras A and Esdras B, and this work has no edition. The verse was not opened, so it stays a note. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
@@ -37,7 +38,7 @@
     {
       "note_id": "note.t1-4-ezra",
       "summary": "Gathercole cites 4 Ezra 6:26 for a pre-Christian “taste death” idiom.",
-      "reason_excluded": "The verse was not re-read, so the claim stays his and is not a checked quotation."
+      "reason_excluded": "Swete’s pin has Esdras A and Esdras B, not 4 Ezra, and this work has no edition. The verse was not opened, so it is not a reference."
     },
     {
       "note_id": "note.t1-ignatius-eucharist",
@@ -79,7 +80,7 @@
       "verbal_agreement": "close",
       "agreement_basis": "lexical",
       "confidence": "probable",
-      "confidence_reason": "The shared words are “will never taste death.” John ties them to keeping Jesus’ word. Thomas ties them to finding the interpretation. Dependence either way is not demonstrable. The verse was not collated to a pinned Greek edition.",
+      "confidence_reason": "The shared words are “will never taste death.” In MorphGNT, 8:51 says he will not see death. In 8:52 the listeners restate that as not tasting death, if someone keeps his word. Thomas ties not tasting death to finding the interpretation. Dependence either way is not demonstrable.",
       "attribution": "unattributed",
       "reception": "none",
       "dependence_basis": "",

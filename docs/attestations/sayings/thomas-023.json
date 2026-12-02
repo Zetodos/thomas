@@ -8,19 +8,21 @@
   "dewey_miller_section": null,
   "internal_doublets": [],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
-      "dewey-miller"
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "swete-lxx"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Mandaean Prayers 90 and Right Ginza 305 and 307 were not re-read."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Deuteronomy 32:30 and Jeremiah 3:14 were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. One pursues thousands. One is taken from a city and two from a clan. Matthew 22:14 was read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d: many are called, few are chosen. None is one from a thousand and two from ten thousand, so those verses stay notes. Ecclesiastes is not in the Swete pin, so 7:28 was not read. Mandaean Prayers 90 and Right Ginza 305 and 307 are not in the pinned texts and were not read. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
       "note_id": "note.t23-stock-numbers",
-      "summary": "Deuteronomy 32:30, Jeremiah 3:14, Ecclesiastes 7:28, and Matthew 22:14 use one-against-many or few-chosen patterns.",
-      "reason_excluded": "The numerical pattern, not this election saying."
+      "summary": "Deuteronomy 32:30, Jeremiah 3:14, and Matthew 22:14 use one-against-many or few-chosen patterns. Ecclesiastes 7:28 is cited with them.",
+      "reason_excluded": "Read in Swete and MorphGNT, except Ecclesiastes, which is not in the Swete pin and was not read. One pursues thousands, one comes from a city and two from a clan, and many are called. Not one from a thousand and two from ten thousand."
     },
     {
       "note_id": "note.t23-few-initiates",
@@ -30,7 +32,7 @@
     {
       "note_id": "note.t23-mandaean-ginza",
       "summary": "Mandaean Prayers 90 and Right Ginza 305 and 307 use the numbers.",
-      "reason_excluded": "A possible echo, or the numbers without the election frame. Not re-read."
+      "reason_excluded": "Not in the pinned texts and not re-read. A possible echo, or the numbers without the election frame."
     }
   ],
   "cross_references": [

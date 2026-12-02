@@ -8,14 +8,15 @@
   "dewey_miller_section": null,
   "internal_doublets": [],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
+      "swete-lxx",
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: 2 Baruch 14.18–19 and 15.7, Sifre Deuteronomy §47 on 11:21, b. Sanhedrin 98b, Aristides, Apology 1, and Proverbs 10:25 were not re-read."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Apostolic Fathers passages used here were read at a07f9207902d. Hermas, Vision 1.1.6, and Diognetus 10.2 were read again. Proverbs 10:25 was read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d: a storm removes the wicked, and the righteous turns aside and is saved forever. It does not say that heaven and earth came to be for a person, so it stays a note. 2 Baruch 14.18–19 and 15.7, Sifre Deuteronomy §47 on 11:21, b. Sanhedrin 98b, and Aristides, Apology 1, are not in the pinned texts and were not opened. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
@@ -24,9 +25,14 @@
       "reason_excluded": "Historical context for James or for a commission. None quotes this saying. Mark 9:31–34 is a different departure-and-rank scene."
     },
     {
+      "note_id": "note.t12-proverbs-10-25",
+      "summary": "Proverbs 10:25 in Swete: a passing storm removes the wicked, and the righteous turns aside and is saved forever.",
+      "reason_excluded": "Read in Swete. A storm removes the wicked, and the righteous turns aside and is saved forever. It does not say that heaven and earth came to be for a person."
+    },
+    {
       "note_id": "note.t12-unread-creation",
-      "summary": "2 Baruch 14.18–19 and 15.7, Sifre Deuteronomy §47 on 11:21, b. Sanhedrin 98b, Aristides Apology 1, and Proverbs 10:25.",
-      "reason_excluded": "Gathercole cites them for creation for the righteous, an individual, or the world. None was re-read."
+      "summary": "2 Baruch 14.18–19 and 15.7, Sifre Deuteronomy §47 on 11:21, b. Sanhedrin 98b, and Aristides, Apology 1.",
+      "reason_excluded": "Gathercole cites them for creation for the righteous, an individual, or the world. They are not in the pinned texts and were not opened."
     },
     {
       "note_id": "note.t12-quispel",
