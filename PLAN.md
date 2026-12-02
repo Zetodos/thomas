@@ -1,7 +1,7 @@
 # Zetodos Thomas — Implementation Plan
 
 **Repository:** <https://github.com/Zetodos/thomas>
-**Status:** Proposed implementation plan; validate reconstruction feasibility before committing to a full engine
+**Status:** Original proposal. The checkout has moved past this plan. Current commands, models, and paths are in [`README.md`](README.md). Section 7's `web/` tree is not in the repository. Section 8's command names are not the CLI. Unchecked boxes below are not an open pull-request list: Phase 0–2 landed in merged pull requests `#1` and `#7`–`#20`, and `model-v1` through `model-v4` are published (`#25`, `#30`, `#36`). The static site, critical edition, and English downloads in later phases are not in the tree.
 **Target:** Version 0.1, an open-source, offline-capable, evidence-based reconstruction and reader for the *Gospel of Thomas*
 
 ## 1. Objective
@@ -225,7 +225,7 @@ uv run ruff format --check .
 uv run ty check
 ```
 
-These are **planned command names**, not assertions that implementations already exist. The `--logion` / `--all` interface should be implemented using a clear, Typer-compatible option design. CI must validate that running `reconstruct`, `export`, and `verify-offline` never invokes network access or an Ollama/cloud service.
+These are **planned command names**, not the CLI in this checkout. The implemented commands are `thomas setup`, `thomas sources validate`, `thomas sources build`, `thomas model build`, `thomas model build-v2`, `thomas model build-v3`, `thomas model build-v4`, `thomas reconstruct run`, `thomas reconstruct inspect`, and `thomas eval run`. There is no `corpus`, `mappings`, `critical`, `export`, or `verify-offline` command, and no `--logion` or `--with-models` flag. `reconstruct run` takes `--saying` and `--all`.
 
 ## 9. Implementation sequence for Cursor
 
@@ -387,6 +387,4 @@ Each phase should end with a runnable demonstration, tests, documentation, and a
 
 ## 14. Immediate next action
 
-**Implement Phase 0 and the smallest possible Phase 1 corpus import needed to start Phase 2.** The first meaningful deliverable is not a polished website: it is an inspectable Greek–Sahidic dataset, a reproducible lexical/phrase-alignment experiment, and a benchmark report demonstrating whether useful Greek can be recovered from withheld Coptic passages.
-
-Only after that feasibility result should Cursor plan the production-grade reconstruction decoder in detail.
+This section is not an open task. Phase 0 and the feasibility path it names are already merged (`#1`, `#7`–`#20`). Published reconstruction tracks and their reports are in [`README.md`](README.md). The website and critical-edition exports in Phases 4–6 are still absent.

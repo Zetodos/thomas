@@ -1,10 +1,10 @@
 # External attestations for Gospel of Thomas 31–60
 
-Catalog of ancient works outside the *Gospel of Thomas* that share, quote, or have been thought to quote sayings 31–60. Each row names the witness, the passage, and how it relates. Heading labels are identifiers only. This file is not a translation, a gloss list, or a training set. It prints no Coptic or Greek.
+Research note on ancient works outside the *Gospel of Thomas* that share, quote, or have been thought to quote sayings 31–60. This file is not the attestation catalog. The catalog is [`catalog.json`](catalog.json) and [`sayings/thomas-031.json`](sayings/thomas-031.json) through [`sayings/thomas-060.json`](sayings/thomas-060.json). Each row names the witness, the passage, and how it relates. Heading labels are identifiers only. This file is not a translation, a gloss list, or a training set. It prints no Coptic or Greek.
 
 **Unit ids:** `thomas.31`–`thomas.60` ([id-scheme.md](../id-scheme.md)).
 
-Columns are the ones a later typed saying file can store without collapsing distinctions:
+The typed saying files already store these distinctions. The columns below are the note’s labels, not a second schema:
 
 | Column | Values |
 | --- | --- |

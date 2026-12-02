@@ -1,6 +1,6 @@
 # External attestations for Thomas sayings 1–30
 
-Reference list for the prologue (`thomas.0`) and Coptic sayings 1–30 (Nag Hammadi Codex II order). Every connection found in the sources below is kept: quotations, clear parallels, and weaker or uncertain ones. This file is a scholarly note. It is not a training corpus, a gloss, or a set of translation pairs.
+Research note for the prologue (`thomas.0`) and Coptic sayings 1–30 (Nag Hammadi Codex II order). This file is not the attestation catalog. The catalog is [`catalog.json`](catalog.json) and the saying files under [`sayings/`](sayings/). Every connection found in the sources below is kept: quotations, clear parallels, and weaker or uncertain ones. This file is not a training corpus, a gloss, or a set of translation pairs.
 
 Sayings 0–30 of this inventory are transcribed as unit-level candidates in `sayings/thomas-000.json` through `sayings/thomas-030.json`. No spans are minted, and no phrase evidence is approved. Nothing here belongs under `data/`. Common gestures, topics, and single words are not saying parallels. A saying may have no qualifying primary reference.
 
@@ -32,7 +32,7 @@ Thomas manuscripts are not references. Nag Hammadi Codex II is the Coptic text o
 - Pinned First1K selection (`first1k-koine-prose`, commit `ed91552c5253`): Epictetus `tlg0557.tlg004–005` and Philo `tlg0018.tlg001–008`. Gathercole’s commentary on these sayings does not use those works as witnesses. No First1K reference is entered below.
 - P.Oxy. LXXXVII 5575, under saying 27: the editors’ restoration as reported in public discussion of that edition. The papyrus is not a manuscript of Thomas.
 
-Verse numbers are the ordinary NT and LXX numbers. This note does not choose between the project’s Vaticanus and SBLGNT pins, and it does not supply Greek or Coptic wording.
+Verse numbers are the ordinary NT and LXX numbers. This note did not collate them to a Greek edition. The repository’s Greek NT pin is MorphGNT SBLGNT (`morphgnt-sblgnt`), not Vaticanus. This note does not supply Greek or Coptic wording.
 
 ---
 

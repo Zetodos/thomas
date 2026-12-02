@@ -2,36 +2,33 @@
 
 Place explicit setup downloads here. Contents of this directory (except this README) are **not** committed.
 
-## Download (preferred)
+## Download
 
 From the repo root (requires network once):
 
 ```bash
-uv run thomas sources download
-# equivalent: uv run python scripts/download_pilot_sources.py
+uv run thomas setup
 ```
 
-That command:
-
-1. Fetches CrossWire `CopSahHorner.zip`, verifies the sha256 from `data/manifests/copsahhorner.json`, and unpacks to `data/downloads/sword/`
-2. Fetches INTF/NTVMR Codex Vaticanus GA 03 (`docID=20003`) **teiraw** for the pilot ranges into `data/downloads/ntvmr-vaticanus/`, verifying sha256 pins from `data/manifests/ntvmr-vaticanus-b.json` (throttled; **no manuscript images**)
-3. Fetches Dilley / SCRIPTORIUM Gospel of Thomas TreeTagger SGML (`thomas_gospel.tt`, corpora v6.2.0) into `data/downloads/dilley-thomas/`, verifying sha256 from `data/manifests/dilley-thomas.json`
+`thomas setup` fetches the pinned manifests (Horner, Dilley Thomas, CCL/DDGLC, Sahidic OT, MorphGNT SBLGNT, Swete LXX, Strong's Greek, Apostolic Fathers, First1K Koine prose, SCRIPTORIUM Apophthegmata), verifies their checksums, and builds local `eflomal`. It does not download Vaticanus TEI. There is no `thomas sources download` command and no `scripts/download_pilot_sources.py`.
 
 Re-fetch even when local files already match:
 
 ```bash
-uv run thomas sources download --force
+uv run thomas setup --force
 ```
 
-## Regenerate imports (optional)
+Skip the aligner build with `uv run thomas setup --skip-aligners`.
 
-After a successful download:
+## Rebuild committed imports (optional)
+
+After a successful setup, and only when the downloads are present:
 
 ```bash
-uv sync --locked --extra sword   # or rely on the dev group
-uv run thomas sources build-pilot
-uv run thomas sources build-thomas
+uv run thomas sources build
 ```
+
+That rewrites the Dilley corpus, the layered fragment JSON, and `data/training/splits/nt-split-v1.json`. There is no `sources build-pilot` or `sources build-thomas` command.
 
 ## Offline validate
 
