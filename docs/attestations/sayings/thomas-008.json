@@ -8,14 +8,14 @@
   "dewey_miller_section": "419",
   "internal_doublets": [],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
       "morphgnt-sblgnt"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Clement, Stromateis 1.1.16.3 and 6.11.95.3, and the Abercius epitaph, lines 13–14, were not re-read."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Matthew 13:47–50 was read again: a dragnet of every kind, good kept and bad thrown out. Clement, Stromateis 1.1.16.3 and 6.11.95.3, are not in a pinned text file. The GCS edition was not opened. The Abercius epitaph is not in the pinned texts and was not read. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
@@ -26,7 +26,7 @@
     {
       "note_id": "note.t8-clement-fish",
       "summary": "Clement, Stromateis 1.1.16.3 and 6.11.95.3, and the Abercius epitaph, lines 13–14, use fish images.",
-      "reason_excluded": "Gathercole says the differences from Clement are numerous, and Abercius is a distant fish image. Neither was re-read as this parable."
+      "reason_excluded": "Neither passage is in a pinned text. The GCS edition was not opened, and the Abercius epitaph was not read. They are not this parable."
     }
   ],
   "cross_references": [

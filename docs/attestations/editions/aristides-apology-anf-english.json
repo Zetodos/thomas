@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "aristides-apology-anf-english",
+  "title": "Aristides, Apology, ANF English",
+  "work_ids": [
+    "aristides-apology"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "english",
+  "text_form": "translation",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Ante-Nicene Fathers English of Aristides, Apology 15, as printed at newadvent.org/fathers/1012.htm. Translation of the Syriac form. Not a Greek edition.",
+  "url": "https://www.newadvent.org/fathers/1012.htm",
+  "notes": "Chapter 15 describes Christian conduct. The negative rule there is English, not verified Greek."
+}

@@ -10,16 +10,18 @@
     "thomas.14"
   ],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
       "morphgnt-sblgnt",
       "swete-lxx",
-      "apostolic-fathers"
+      "apostolic-fathers",
+      "theophilus-autolycus-dods-english",
+      "aristides-apology-anf-english"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Retained LXX verses were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Aristides, Apology 15, and Theophilus, To Autolycus 2.34, were not opened. The Syriac Acts of Thomas negative rule in Connolly, JTS 36 (1935) 353–356, has no chapter checked."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Acts 15:20 and 15:29 were read in MorphGNT: idol food, blood, what is strangled, and sexual immorality. That is a checked negative. The decree does not contain the negative rule. Exodus 20:16 was read in Swete and is false witness, a checked negative. Tobit 4:15 and Didache 1.2 were read again and keep the negative rule. Theophilus, To Autolycus 2.34, was read in the Dods English on the BKV page: whatever a man would not wish done to himself, he should not do to another. Aristides, Apology 15, was read in the ANF English: Christians do not do to others what they would not want done to themselves. Both are secondary translations, not Greek verification. The Syriac Acts passage in Connolly remains unresolved: no chapter was opened. That is not a checked negative. No spans are minted and no phrase evidence is approved."
   },
   "research_notes": [
     {
@@ -30,17 +32,12 @@
     {
       "note_id": "note.t6-false-witness",
       "summary": "Exodus 20:16 forbids false witness.",
-      "reason_excluded": "That commandment sits beside “do not lie” and is not this saying."
-    },
-    {
-      "note_id": "note.t6-unread-rule",
-      "summary": "Aristides, Apology 15, and Theophilus, To Autolycus 2.34, are listed by Gathercole as carriers of the negative rule.",
-      "reason_excluded": "Those two texts were not opened. Tobit 4:15 was read in Swete and is a reference. Acts 15:20 and 15:29 in MorphGNT SBLGNT forbid idol food, blood, what is strangled, and sexual immorality. They do not contain the negative rule. A Western addition is not in this pin, so it is not entered."
+      "reason_excluded": "Read in Swete. That commandment sits beside “do not lie” and is not this saying."
     },
     {
       "note_id": "note.t6-syriac-acts",
       "summary": "R. H. Connolly, JTS 36 (1935) 353–356, cited by Gathercole, discusses a negative golden rule in the Syriac Acts of Thomas.",
-      "reason_excluded": "The Syriac was not re-read, and no chapter is checked here."
+      "reason_excluded": "Unresolved. The Syriac was not opened, and no chapter is checked. This is not a checked negative."
     }
   ],
   "cross_references": [
@@ -385,6 +382,132 @@
       "passage_distinction": "",
       "variants": [],
       "notes": ""
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t6-theophilus-2-34",
+      "display_rank": 5,
+      "work_id": "theophilus-to-autolycus",
+      "edition_id": "theophilus-autolycus-dods-english",
+      "locators": [
+        {
+          "normalized_key": "ii.34",
+          "display": "Book 2, chapter 34",
+          "divisions": [
+            {
+              "name": "book",
+              "value": "2"
+            },
+            {
+              "name": "chapter",
+              "value": "34"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Theophilus, To Autolycus 2.34 (Dods English)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in the Dods English. Whatever a man would not wish done to himself, he should not do to another, among commands taught by the prophets. Thomas says what you hate, do not do. Theophilus does not name Thomas. The BKV page also prints a Greek line of the same rule. This row is the English and is not a Greek-evidence role.",
+      "attribution": "other",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t6-theophilus-2-34",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The negative rule is shared. Dods has what one would not wish done to oneself. Thomas has what you hate. Theophilus sets it in a list of prophetic commands and does not name Thomas. This is English, not verified Greek.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.6",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Dods, Ante-Nicene Fathers, BKV compare page",
+      "discovery_locator": "To Autolycus 2.34"
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t6-aristides-15",
+      "display_rank": 6,
+      "work_id": "aristides-apology",
+      "edition_id": "aristides-apology-anf-english",
+      "locators": [
+        {
+          "normalized_key": "15",
+          "display": "15",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "15"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Aristides, Apology 15 (ANF English)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in the ANF English of chapter 15. Christians do not do to others what they would not want others to do to them. That is described as conduct, not as a saying of Jesus, and not in the hate wording. The English translates the Syriac form. It is not verified Greek.",
+      "attribution": "other",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t6-aristides-15",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The negative rule is shared as a description of Christian conduct. The wording is what one would not want done, not what one hates. Thomas is not named. This is English, not verified Greek.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.6",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Ante-Nicene Fathers English, newadvent.org/fathers/1012.htm",
+      "discovery_locator": "Apology 15"
     }
   ]
 }

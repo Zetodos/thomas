@@ -8,7 +8,7 @@
   "dewey_miller_section": "420",
   "internal_doublets": [],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
@@ -16,7 +16,7 @@
       "apostolic-fathers"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: Justin, Dialogue with Trypho 125, was not re-read. Infancy Gospel of Thomas 11.1, P.Egerton 2 fragment 2 verso, and Apocryphon of James 8.3 stay unmarked possibles, not references."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Retained NT verses were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d. Apostolic Fathers passages used here were read at a07f9207902d. Mark 4:3–8 was read again: path, rock, thorns, and good soil. 1 Clement 24.5 was read again: the sower casts seed that dies and rises, not the four soils. Justin, Dialogue 125, is not in a pinned text and was not read. Infancy Gospel of Thomas 11.1, P.Egerton 2 fragment 2 verso, and Apocryphon of James 8.3 stay unmarked possibles, not references. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
   },
   "research_notes": [
     {
@@ -27,7 +27,7 @@
     {
       "note_id": "note.t9-other-sowers",
       "summary": "Justin, Dialogue 125, Infancy Gospel of Thomas 11.1, P.Egerton 2 fragment 2 verso, Apocryphon of James 8.3, and Hippolytus, Refutatio 5.8.28–29, are listed by Gathercole.",
-      "reason_excluded": "Dialogue 125 was not re-read. The others are marked only as possible, and Hippolytus is not claimed to be interpreting Thomas rather than the synoptic parable."
+      "reason_excluded": "Dialogue 125 is not in a pinned text and was not read. The others are marked only as possible. Hippolytus, Refutatio 5.8.28–29, was not opened. Wendland is not a pinned file, and it is not claimed as an interpretation of Thomas rather than the synoptic parable."
     }
   ],
   "cross_references": [

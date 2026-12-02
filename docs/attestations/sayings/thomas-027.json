@@ -8,25 +8,23 @@
   "dewey_miller_section": null,
   "internal_doublets": [],
   "investigation": {
-    "status": "in_progress",
+    "status": "complete",
     "corpora": [
       "gathercole-2014",
       "dewey-miller",
-      "apostolic-fathers"
+      "morphgnt-sblgnt",
+      "swete-lxx",
+      "apostolic-fathers",
+      "gathercole-2012"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Apostolic Fathers passages used here were read at a07f9207902d. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. Still pending: the Liber Graduum passages on fasting to the world were not re-read. P.Oxy. LXXXVII 5575 stays a secondary report; that volume was not opened."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Leviticus 23:32 and 26:34–35 and 2 Chronicles 36:21 were read in Swete and are checked negatives: a day of humbling or the land’s sabbath. Hebrews 4:9–11, Barnabas 15, Ignatius to the Magnesians 9.1, and Hermas, Similitude 5.1, were read in the pins and are checked negatives: a remaining rest, no longer sabbatizing, or a fast from evil. Clement’s Greek was not opened, so those rows stay secondary. Liber Graduum Memra 15.16 and 29.7 are secondary from Gathercole 2012. The Syriac was not opened. Gospel of Truth 32.27–30 remains unresolved: it was not re-read. P.Oxy. LXXXVII 5575 stays a secondary report; that volume was not opened. No spans are minted and no phrase evidence is approved."
   },
   "research_notes": [
     {
       "note_id": "note.t27-sabbath-theme",
-      "summary": "Barnabas 3 and 15, Ignatius Magnesians 9.1, Leviticus 23:32 and 26:34–35, 2 Chronicles 36:21, Hebrews 3–4, Gospel of Truth 32.27–30, and Hermas Similitude 5.1 (pinned 22.1.3–5) were read or noted.",
-      "reason_excluded": "True fast, no longer sabbatizing, land sabbath, or eschatological rest. None is “fast from the world” plus “sabbatize the sabbath.”"
-    },
-    {
-      "note_id": "note.t27-liber-graduum",
-      "summary": "Gathercole reports Baker’s observation that “fasting to the world” occurs in the Liber Graduum.",
-      "reason_excluded": "Later, and the influence is judged slender and perhaps indirect. The text was not re-read."
+      "summary": "Barnabas 3.1 and 15, Ignatius Magnesians 9.1, Leviticus 23:32 and 26:34–35, 2 Chronicles 36:21, Hebrews 4:9–11, and Hermas Similitude 5.1 (pinned 22.1.3–5) were read. Gospel of Truth 32.27–30 was not.",
+      "reason_excluded": "Checked negatives in the pins: a day of humbling, no longer sabbatizing, the land’s sabbath, a remaining rest, or a fast from evil. None is this saying. Gospel of Truth 32.27–30 is unresolved: it was not re-read."
     }
   ],
   "cross_references": [
@@ -224,6 +222,88 @@
       "passage_distinction": "",
       "variants": [],
       "notes": "The verso is the lilies material and belongs with saying 36. A damaged death clause and a “do not worry” clause on the recto are not this saying."
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "Syriac inaccessible in this pass. Secondary report only.",
+      "dependence_basis": "",
+      "reception": "later_reception",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t27-liber-graduum",
+      "display_rank": 3,
+      "work_id": "liber-graduum",
+      "edition_id": null,
+      "locators": [
+        {
+          "normalized_key": "15.16",
+          "display": "Memra 15.16 (Kmosko col. 373)",
+          "divisions": [
+            {
+              "name": "memra",
+              "value": "15"
+            },
+            {
+              "name": "section",
+              "value": "16"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        },
+        {
+          "normalized_key": "29.7",
+          "display": "Memra 29.7 (Kmosko col. 828)",
+          "divisions": [
+            {
+              "name": "memra",
+              "value": "29"
+            },
+            {
+              "name": "section",
+              "value": "7"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Liber Graduum, Memra 15.16 and 29.7",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "verbal_agreement": "unknown",
+      "agreement_basis": "unknown",
+      "confidence": "probable",
+      "confidence_reason": "Read in Gathercole, The Composition of the Gospel of Thomas (2012), pages 63–64. He cites Memra 15.16 (Kmosko column 373, twice) and Memra 29.7 (column 828) for the fast-to-the-world phrase and says it is quite likely borrowed from Thomas. The Syriac was not opened, so the wording is his report. No Greek is inferred. His 2014 commentary was not re-opened; the earlier note of a more cautious judgment stands beside this.",
+      "attribution": "unattributed",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t27-liber-graduum",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "unknown",
+          "agreement_basis": "unknown",
+          "wording_difference": "Gathercole reports the fast-to-the-world phrase at Memra 15.16 and 29.7 and treats it as later borrowing. The sabbath clause is not part of this report. The Syriac was not opened.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.27",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Gathercole, The Composition of the Gospel of Thomas (2012)",
+      "discovery_locator": "pages 63-64; Kmosko, Patrologia Syriaca I.3, Memra 15.16 col. 373 and Memra 29.7 col. 828"
     }
   ]
 }
