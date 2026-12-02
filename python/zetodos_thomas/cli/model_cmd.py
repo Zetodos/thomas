@@ -2591,6 +2591,15 @@ def build_model_v5(
     split_path = resolve_nt_split_path(root)
     v1_dir = root / MODEL_REL
     target_dir = out_dir or (root / MODEL_V5_REL)
+    # Reuse is disabled for this release. Refuse before mkdir or any other
+    # write so a rejected run cannot alter a frozen model directory.
+    if reuse_aux or reuse_seeds:
+        typer.secho(
+            "refusing model-v5 reuse for this release: --reuse-aux and "
+            "--reuse-seeds are disabled before any file is written",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(code=1)
     target_dir.mkdir(parents=True, exist_ok=True)
     dev = resolve_device(device)
     typer.echo(
@@ -2881,6 +2890,7 @@ def build_model_v5(
         explicit_morph_cues=explicit_morph_cues,
         decompose_compounds=decompose_compounds,
         reverse_pure_coptic=True,
+        inference_generation="v5",
     )
     (target_dir / "seq2seq-config.json").write_text(
         json.dumps(cfg.model_dump(mode="json"), indent=2) + "\n", encoding="utf-8"
@@ -3529,7 +3539,9 @@ def build_model_v5(
             "max_morphemes": tuned_w.max_morphemes,
             "min_tail_morphemes": tuned_w.min_tail_morphemes,
             "use_v1_draft": use_v1_draft,
-            "run_mode": "reused" if (reuse_aux or reuse_seeds) else "fresh",
+            "inference_generation": "v5",
+            "reuse_disabled": True,
+            "run_mode": "fresh",
             "effective_command": format_v5_command(
                 compat_settings, reuse_aux=reuse_aux, reuse_seeds=reuse_seeds
             ),

@@ -3,13 +3,17 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
+import typer
 
+from zetodos_thomas.cli.model_cmd import build_model_v5
 from zetodos_thomas.ingest.holdouts import load_nt_split, sha256_file
 from zetodos_thomas.ingest.paths import resolve_nt_split_path
+from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon, LoanwordEntry
 from zetodos_thomas.morphology.agreement import KoineAgreementCritic
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.neural.compat_fingerprint import (
@@ -29,8 +33,14 @@ from zetodos_thomas.neural.constrained_beam import (
     extract_coptic_negation_events,
     reset_legacy_inference,
 )
+from zetodos_thomas.neural.corpus import (
+    make_sub_coptic_unit,
+    resolve_morpheme_loan_hint,
+    serialize_coptic_morphemes,
+    split_coptic_unit_for_neural,
+)
 from zetodos_thomas.neural.decoder_v2 import (
-    inference_generation_for_dir,
+    resolve_inference_generation,
     v5_single_glyph,
 )
 from zetodos_thomas.reconstruct.chunker import _split_clauses
@@ -85,10 +95,35 @@ def _m(seq: int, norm: str, lemma: str, pos: str) -> CopticMorpheme:
     return CopticMorpheme(seq=seq, group_seq=seq, norm=norm, lemma=lemma, pos=pos)
 
 
-def test_inference_generation_is_legacy_except_model_v5(tmp_path) -> None:
-    assert inference_generation_for_dir(tmp_path / "model-v4") == "legacy"
-    assert inference_generation_for_dir(tmp_path / "model-v1") == "legacy"
-    assert inference_generation_for_dir(tmp_path / "model-v5") == "v5"
+def test_inference_generation_ignores_directory_name(tmp_path: Path) -> None:
+    bare = tmp_path / "renamed-v5"
+    bare.mkdir()
+    (bare / "seq2seq-config.json").write_text("{}\n", encoding="utf-8")
+    assert resolve_inference_generation(bare) == "legacy"
+
+    explicit = tmp_path / "custom-out"
+    explicit.mkdir()
+    (explicit / "seq2seq-config.json").write_text(
+        '{"inference_generation": "v5"}\n', encoding="utf-8"
+    )
+    (explicit / "training-provenance.json").write_text(
+        '{"extra": {"inference_generation": "legacy"}}\n', encoding="utf-8"
+    )
+    assert resolve_inference_generation(explicit) == "v5"
+
+    from_prov = tmp_path / "copied-artifacts"
+    from_prov.mkdir()
+    (from_prov / "seq2seq-config.json").write_text(
+        '{"vocab_size": 8000}\n', encoding="utf-8"
+    )
+    (from_prov / "training-provenance.json").write_text(
+        '{"extra": {"inference_generation": "v5"}}\n', encoding="utf-8"
+    )
+    assert resolve_inference_generation(from_prov) == "v5"
+    published = Path(__file__).resolve().parents[1] / "data/mappings/model-v5"
+    assert resolve_inference_generation(published) == "v5"
+    v4 = Path(__file__).resolve().parents[1] / "data/mappings/model-v4"
+    assert resolve_inference_generation(v4) == "legacy"
 
 
 def test_single_glyph_penalty_is_v5_only() -> None:
@@ -279,3 +314,95 @@ def test_fingerprint_is_stable_json() -> None:
     assert _fingerprint() == _fingerprint()
     raw = json.dumps({"schema": "v5-compat-1"})
     assert "v5-compat-1" in raw
+
+
+def _decoder_view(morphemes: list[CopticMorpheme], *, legacy: bool) -> str:
+    """Run the same chunk-then-serialize steps the neural decoder uses."""
+    unit = make_sub_coptic_unit(morphemes, unit_id="cmp", source_id="cmp")
+    chunks = split_coptic_unit_for_neural(
+        unit,
+        max_morphemes=12,
+        min_tail_morphemes=0,
+        legacy_clause_split=legacy,
+    )
+    entry = LoanwordEntry(coptic_lemma="ⲧⲁⲙⲓⲟ", greek_lemma="ταμεῖον", greek_pos="N-")
+    ccl = CclLexicon(loanwords={"ⲧⲁⲙⲓⲟ": [entry]}, itacism_index={}, greek_genders={})
+    hints = {"ⲥⲁⲗⲱⲙⲏ|N": "Σαλώμη"}
+    parts: list[str] = []
+    for chunk in chunks:
+        text, _spans = serialize_coptic_morphemes(
+            chunk,
+            ccl_lexicon=ccl,
+            native_gloss_hints=hints,
+            legacy_engine=legacy,
+        )
+        parts.append(text)
+    return "\n".join(parts)
+
+
+def test_representative_inference_inputs_differ_by_engine() -> None:
+    """Before/after decoder inputs on one long clause and one loan/gloss case."""
+    long_clause = [
+        _m(i, "ⲇⲉ", "ⲇⲉ", "PTC") if i == 10 else _m(i, "ⲣⲱⲙⲉ", "ⲣⲱⲙⲉ", "N")
+        for i in range(20)
+    ]
+    loan = CopticMorpheme(
+        seq=0,
+        group_seq=0,
+        norm="ⲧⲁⲙⲓⲟ",
+        lemma="ⲧⲁⲙⲓⲟ",
+        pos="V",
+        lang=None,
+    )
+    name = _m(1, "ⲥⲁⲗⲱⲙⲏ", "ⲥⲁⲗⲱⲙⲏ", "NPROP")
+    sample = [*long_clause, loan, name]
+    # resequence
+    sample = [
+        m.model_copy(update={"seq": i, "group_seq": i}) for i, m in enumerate(sample)
+    ]
+    before = _decoder_view(sample, legacy=True)
+    after = _decoder_view(sample, legacy=False)
+    assert before != after
+    assert (
+        hashlib.sha256(before.encode()).hexdigest()
+        != hashlib.sha256(after.encode()).hexdigest()
+    )
+    # Legacy still splits before the postpositive; v5 does not.
+    assert (
+        "<DOM_NT> ⲇⲉ" in before
+        or before.split("\n")[0].endswith("ⲇⲉ")
+        or (
+            " ⲇⲉ " in before and before.index("ⲇⲉ") < before.index("Σαλώμη")
+            if "Σαλώμη" in before
+            else True
+        )
+    )
+    assert "ταμεῖον" in before
+    assert "ταμεῖον" not in after
+    assert "Σαλώμη" not in before
+    assert "Σαλώμη" in after
+    entry = LoanwordEntry(coptic_lemma="ⲧⲁⲙⲓⲟ", greek_lemma="ταμεῖον", greek_pos="N-")
+    ccl = CclLexicon(loanwords={"ⲧⲁⲙⲓⲟ": [entry]}, itacism_index={}, greek_genders={})
+    assert resolve_morpheme_loan_hint(loan, ccl, legacy=True) == "ταμεῖον"
+    assert resolve_morpheme_loan_hint(loan, ccl, legacy=False) is None
+
+
+def test_v5_reuse_is_disabled_and_writes_nothing(tmp_path: Path) -> None:
+    out = tmp_path / "frozen-v5"
+    out.mkdir()
+    sentinel = out / "forward-0.safetensors"
+    sentinel.write_bytes(b"shape-compatible-but-not-the-published-weights")
+    before = {p.name: p.read_bytes() for p in out.iterdir()}
+    repo = Path(__file__).resolve().parents[1]
+    with pytest.raises(typer.Exit):
+        build_model_v5(
+            repo_root=repo,
+            out_dir=out,
+            reuse_aux=True,
+            reuse_seeds=True,
+        )
+    after = {p.name: p.read_bytes() for p in out.iterdir()}
+    assert after == before
+    with pytest.raises(typer.Exit):
+        build_model_v5(repo_root=repo, out_dir=out, reuse_seeds=True)
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == before

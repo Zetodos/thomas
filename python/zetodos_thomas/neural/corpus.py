@@ -392,7 +392,10 @@ def _pos_tag_token(pos: str) -> str:
 
 
 def resolve_morpheme_loan_hint(
-    m: CopticMorpheme, ccl_lexicon: CclLexicon | None
+    m: CopticMorpheme,
+    ccl_lexicon: CclLexicon | None,
+    *,
+    legacy: bool = False,
 ) -> str | None:
     """Resolve normalized Greek lemma hint for a Coptic Greek-loanword morpheme."""
     if ccl_lexicon is None or m.pos not in _LOAN_HINT_POS:
@@ -420,7 +423,8 @@ def resolve_morpheme_loan_hint(
             else base
         )
         exact_orth_hit = (
-            stripped != base
+            not legacy
+            and stripped != base
             and len(stripped) >= 5
             and stripped in ccl_lexicon._loanwords
         )
@@ -432,24 +436,42 @@ def resolve_morpheme_loan_hint(
             # Prevent native Egyptian words (e.g. verb ⲣϩⲟⲧⲉ "fear" vs ὅτε,
             # or verb ⲧⲁⲙⲓⲟ "create" vs noun ταμεῖον) from colliding with
             # cross-POS Greek loanwords when not explicitly tagged lang="Greek".
+            # Legacy tracks keep the pre-v5 guard (no VBD, no noun/verb swap).
             if m.lang != "Greek":
                 gp = hits[0].greek_pos
-                if m.pos in {"N", "NPROP", "V", "VSTAT", "VIMP", "VBD"} and gp not in {
-                    "N-",
-                    "A-",
-                    "V-",
-                    "NPROP",
-                    "",
-                }:
-                    return None
-                if m.pos in {"V", "VSTAT", "VIMP", "VBD"} and gp in {
-                    "N-",
-                    "A-",
-                    "NPROP",
-                }:
-                    return None
-                if m.pos in {"N", "NPROP"} and gp == "V-":
-                    return None
+                if legacy:
+                    if m.pos in {"N", "NPROP", "V", "VSTAT", "VIMP"} and gp not in {
+                        "N-",
+                        "A-",
+                        "V-",
+                        "NPROP",
+                        "",
+                    }:
+                        return None
+                else:
+                    if m.pos in {
+                        "N",
+                        "NPROP",
+                        "V",
+                        "VSTAT",
+                        "VIMP",
+                        "VBD",
+                    } and gp not in {
+                        "N-",
+                        "A-",
+                        "V-",
+                        "NPROP",
+                        "",
+                    }:
+                        return None
+                    if m.pos in {"V", "VSTAT", "VIMP", "VBD"} and gp in {
+                        "N-",
+                        "A-",
+                        "NPROP",
+                    }:
+                        return None
+                    if m.pos in {"N", "NPROP"} and gp == "V-":
+                        return None
             g_hint = normalize_greek_target(hits[0].greek_lemma)
             return g_hint or None
     return None
@@ -518,6 +540,7 @@ def serialize_coptic_morphemes(
     explicit_morph_cues: bool = False,
     decompose_compounds: bool = False,
     known_coptic_lemmas: Collection[str] | None = None,
+    legacy_engine: bool = False,
 ) -> tuple[str, list[tuple[int, int, int]]]:
     """Serialize Coptic morphemes compactly + optional `<V1>` draft + char spans.
 
@@ -560,7 +583,9 @@ def serialize_coptic_morphemes(
                 toks.append(_pos_tag_token(m.pos))
             loan_added = False
             if loan_drop_p <= 0.0 or rng is None or rng.random() >= loan_drop_p:
-                g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon)
+                g_hint = resolve_morpheme_loan_hint(
+                    m, ccl_lexicon, legacy=legacy_engine
+                )
                 if g_hint:
                     if unaccented_hints:
                         g_hint = strip_greek_to_bare(g_hint)
@@ -574,33 +599,41 @@ def serialize_coptic_morphemes(
                 and m.pos in _CONTENT_LEM_POS
                 and (loan_drop_p <= 0.0 or rng is None or rng.random() >= loan_drop_p)
             ):
-                c_pos_key = (
-                    "VS"
-                    if m.pos == "VSTAT"
-                    else "N"
-                    if m.pos == "NPROP"
-                    else "V"
-                    if m.pos in {"VBD", "VIMP"}
-                    else m.pos
-                )
                 key_lem = lem_s or head
                 orth_lem = _coptic_orth_key(key_lem) if len(key_lem) >= 4 else ""
                 ao_lem = _coptic_ao_key(key_lem) if len(key_lem) >= 4 else ""
-                typed_hint = (
-                    native_gloss_hints.get(f"{key_lem}|NPROP")
-                    if m.pos == "NPROP"
-                    else None
-                ) or native_gloss_hints.get(f"{key_lem}|{c_pos_key}")
-                if not typed_hint and head != key_lem:
-                    cand_h = native_gloss_hints.get(f"{head}|{c_pos_key}")
-                    if cand_h and not (
-                        c_pos_key == "V"
-                        and not cand_h.endswith(("ω", "ῶ", "μαι", "μι"))
-                    ):
-                        typed_hint = cand_h
-                if not typed_hint and c_pos_key == "VS":
-                    typed_hint = native_gloss_hints.get(f"{key_lem}|V")
-                if not typed_hint and c_pos_key == "V":
+                if legacy_engine:
+                    c_pos_key = "VS" if m.pos == "VSTAT" else m.pos
+                    typed_hint = native_gloss_hints.get(
+                        f"{key_lem}|{c_pos_key}"
+                    ) or native_gloss_hints.get(f"{head}|{c_pos_key}")
+                    if not typed_hint and c_pos_key == "VS":
+                        typed_hint = native_gloss_hints.get(f"{key_lem}|V")
+                else:
+                    c_pos_key = (
+                        "VS"
+                        if m.pos == "VSTAT"
+                        else "N"
+                        if m.pos == "NPROP"
+                        else "V"
+                        if m.pos in {"VBD", "VIMP"}
+                        else m.pos
+                    )
+                    typed_hint = (
+                        native_gloss_hints.get(f"{key_lem}|NPROP")
+                        if m.pos == "NPROP"
+                        else None
+                    ) or native_gloss_hints.get(f"{key_lem}|{c_pos_key}")
+                    if not typed_hint and head != key_lem:
+                        cand_h = native_gloss_hints.get(f"{head}|{c_pos_key}")
+                        if cand_h and not (
+                            c_pos_key == "V"
+                            and not cand_h.endswith(("ω", "ῶ", "μαι", "μι"))
+                        ):
+                            typed_hint = cand_h
+                    if not typed_hint and c_pos_key == "VS":
+                        typed_hint = native_gloss_hints.get(f"{key_lem}|V")
+                if not legacy_engine and not typed_hint and c_pos_key == "V":
                     # Sahidic nominalized infinitives (e.g. ⲣⲓⲕⲉ|N -> κλίνω)
                     # may store a Greek verb gloss under |N in eflomal.
                     cand_n = native_gloss_hints.get(f"{key_lem}|N")
@@ -649,7 +682,8 @@ def serialize_coptic_morphemes(
                         break
                 ae_hint: str | None = None
                 if (
-                    not typed_hint
+                    not legacy_engine
+                    and not typed_hint
                     and not untyped_hint
                     and len(key_lem) >= 5
                     and known_coptic_lemmas is not None
@@ -755,8 +789,23 @@ def _is_clean_clause_split_at(ms: Sequence[CopticMorpheme], idx: int) -> bool:
     )
 
 
+def _legacy_clause_boundary(ms: Sequence[CopticMorpheme], idx: int) -> bool:
+    """Pre-v5 split point: conjunctions, particles, and clause norms."""
+    if idx <= 0 or idx >= len(ms):
+        return False
+    norm_i = normalize_coptic(ms[idx].norm).replace("\u2cff", "")
+    return (
+        ms[idx].pos in {"CONJ", "PTC"}
+        or norm_i in _CLAUSE_SPLIT_NORMS
+        or ms[idx - 1].pos == "PUNCT"
+    )
+
+
 def _split_long_clause(
-    ms: list[CopticMorpheme], max_morphemes: int
+    ms: list[CopticMorpheme],
+    max_morphemes: int,
+    *,
+    legacy_clause_split: bool = False,
 ) -> list[list[CopticMorpheme]]:
     """Split an over-long unpunctuated Coptic clause near natural conjunctions."""
     out: list[list[CopticMorpheme]] = []
@@ -771,7 +820,14 @@ def _split_long_clause(
         split_at = hi
         # Prefer splitting immediately before a clause conjunction near the budget
         for idx in range(hi, lo - 1, -1):
-            if _is_clean_clause_split_at(ms, idx):
+            if legacy_clause_split:
+                norm_i = normalize_coptic(ms[idx].norm).replace("\u2cff", "")
+                is_boundary = (
+                    ms[idx].pos in {"CONJ", "PTC"} or norm_i in _CLAUSE_SPLIT_NORMS
+                )
+            else:
+                is_boundary = _is_clean_clause_split_at(ms, idx)
+            if is_boundary:
                 split_at = idx
                 break
         if split_at <= start:
@@ -805,7 +861,13 @@ def split_coptic_unit_for_neural(
             chunks.append(buf)
             buf = []
         if len(cl_ms) > max_morphemes:
-            chunks.extend(_split_long_clause(cl_ms, max_morphemes))
+            chunks.extend(
+                _split_long_clause(
+                    cl_ms,
+                    max_morphemes,
+                    legacy_clause_split=legacy_clause_split,
+                )
+            )
         else:
             buf.extend(cl_ms)
     if buf:
@@ -828,10 +890,11 @@ def split_coptic_unit_for_neural(
                 best_idx = max(lo, min(mid, hi))
                 best_dist = len(merged) + 1
                 for idx in range(lo, hi + 1):
-                    if (
-                        _is_clean_clause_split_at(merged, idx)
-                        and abs(idx - mid) < best_dist
-                    ):
+                    if legacy_clause_split:
+                        is_boundary = _legacy_clause_boundary(merged, idx)
+                    else:
+                        is_boundary = _is_clean_clause_split_at(merged, idx)
+                    if is_boundary and abs(idx - mid) < best_dist:
                         best_dist = abs(idx - mid)
                         best_idx = idx
                 chunks[-2:] = [merged[:best_idx], merged[best_idx:]]

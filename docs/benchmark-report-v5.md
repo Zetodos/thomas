@@ -4,7 +4,7 @@ Exposed development comparison of the published `model-v5` run on 41 NT holdout 
 
 ## Exclusion policy and what was already inspected
 
-Training rows exclude the 41 NT holdout verses and the 51 NT dev verses. Dev is used only to tune rerank weights. Gospel of Thomas and P.Oxy. rows are not training rows. The evaluator does not load CCL XML. There is no curated Thomas idiom list and no CCL manual fallback in the frozen lexicon.
+Training rows exclude the 41 NT holdout verses and the 51 NT dev verses. Dev verses are not gradient-training rows. They are used for validation and checkpoint selection (reverse dev pairs, Koine LM dev text, forward and fine-tune dev pairs, and the choice between the joint and fine-tuned checkpoints) and also to tune rerank weights. Gospel of Thomas and P.Oxy. rows are not training rows. The evaluator does not load CCL XML. There is no curated Thomas idiom list and no CCL manual fallback in the frozen lexicon.
 
 That row exclusion is not blind evaluation. The v5 analyzer, lexicon, gloss, and decoder changes were chosen after reading NT dev, NT holdout, P.Oxy., and all 115 Thomas outputs, including pre-audit holdout scores. Full canonical NT train (7,782 verses) still contains Thomas parallels; `excluded_synoptic_thomas_count` for this run is 0. The patristic filter drops Greek sentences that share an excluded-NT 5-gram. It does not prove that every auxiliary corpus is free of overlap. Back-translation filtering (length ratio, polarity, and gloss checks) is a heuristic, not a check that each synthetic sentence is a faithful translation.
 
@@ -109,7 +109,7 @@ A versioned follow-up, not applied on this branch, is [`docs/model-v5-follow-up.
 
 ## 5. Shared engine and frozen outputs
 
-`model-v1` remains the default track. v5 changes to the shared inflector, agreement critic, clause split, and constrained beam are gated: directories other than `model-v5` load `inference_generation="legacy"`. A SHA-256 of `forward-*.safetensors` does not mean decoded text is unchanged. This note does not claim bit-identical legacy decoding, because the frozen Thomas files were not regenerated.
+`model-v1` remains the default track. The engine generation is the `inference_generation` field in `seq2seq-config.json` when present, otherwise `training-provenance.json`. The directory name is not a version. Published `model-v5` declares `v5` in provenance; configs that omit the field stay `legacy`. v5 changes to the shared inflector, agreement critic, clause split (including long-clause and orphan-tail boundaries), loan-hint guards, and gloss fallback are gated on that field. A SHA-256 of `forward-*.safetensors` does not mean decoded text is unchanged. This note does not claim bit-identical legacy decoding, because the frozen Thomas files were not regenerated.
 
 On the reviewed one-character penalty, a single glyph outside {ὁ, ἡ, ἤ, ἥ, ἅ, ὅ, ὦ, ᾖ, ᾗ, ᾧ} adds 1.5 to the constrained-beam rerank penalty when `inference_generation` is `v5`, and 0.0 when it is `legacy`.
 

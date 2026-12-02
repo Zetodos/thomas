@@ -1151,7 +1151,7 @@ def build_chunk_lexical_constraints(
 
         if m.pos not in _HARD_LOAN_POS:
             continue
-        g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon)
+        g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy_inference())
         if not g_hint:
             continue
         bare_h = _strip_bare(g_hint)
@@ -1937,7 +1937,7 @@ def build_coptic_content_candidate_sets(
             continue
         cands: set[str] = set()
         if ccl_lexicon is not None:
-            gh = resolve_morpheme_loan_hint(m, ccl_lexicon)
+            gh = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy_inference())
             if gh:
                 cands.add(_strip_bare(gh))
         if native_gloss_hints:
