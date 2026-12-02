@@ -48,9 +48,9 @@ from zetodos_thomas.schemas.holdout import PassageRole
 from zetodos_thomas.schemas.linguistic import CopticMorpheme
 
 
-def _settings(**overrides: object) -> V5CompatSettings:
-    base = dict(
-        seeds=5,
+def _settings(*, seeds: int = 5) -> V5CompatSettings:
+    return V5CompatSettings(
+        seeds=seeds,
         epochs=26,
         ft_epochs=6,
         pretrain_epochs=6,
@@ -70,12 +70,14 @@ def _settings(**overrides: object) -> V5CompatSettings:
         lm_layers=6,
         exclude_synoptic_thomas=False,
     )
-    base.update(overrides)
-    return V5CompatSettings(**base)  # type: ignore[arg-type]
 
 
-def _fingerprint(**overrides: object) -> str:
-    pins = dict(
+def _fingerprint(
+    *,
+    tokenizer_sha256: str = "2" * 64,
+    settings: V5CompatSettings | None = None,
+) -> str:
+    return v5_compat_fingerprint(
         nt_split_sha256="a" * 64,
         nt_train_unit_ids_sha256="b" * 64,
         ot_train_unit_ids_sha256="c" * 64,
@@ -83,12 +85,10 @@ def _fingerprint(**overrides: object) -> str:
         excluded_dev_sha256="e" * 64,
         excluded_synoptic_sha256="f" * 64,
         ccl_xml_sha256="1" * 64,
-        tokenizer_sha256="2" * 64,
+        tokenizer_sha256=tokenizer_sha256,
         seq2seq_config_sha256="3" * 64,
-        settings=_settings(),
+        settings=_settings() if settings is None else settings,
     )
-    pins.update(overrides)
-    return v5_compat_fingerprint(**pins)  # type: ignore[arg-type]
 
 
 def _m(seq: int, norm: str, lemma: str, pos: str) -> CopticMorpheme:
