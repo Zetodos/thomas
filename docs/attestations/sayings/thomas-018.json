@@ -4,31 +4,421 @@
   "saying": 18,
   "kind": "logion",
   "title": "The end is where the beginning is",
-  "summary": "The disciples ask about their end. Jesus says the end will be where the beginning is, and blessed is the one who stands at the beginning.",
+  "summary": "The disciples ask about their end. The end is where the beginning is. The one who stands at the beginning and knows the end will not taste death.",
   "dewey_miller_section": null,
   "internal_doublets": [
+    "thomas.1",
+    "thomas.19",
     "thomas.49"
   ],
   "investigation": {
     "status": "complete",
     "corpora": [
       "gathercole-2014",
-      "dewey-miller"
+      "dewey-miller",
+      "morphgnt-sblgnt",
+      "rsv-4ezra-english"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. No external reference was retained. The exclusions are in the research notes. No spans are minted and no phrase evidence is approved. No further check is queued."
+    "notes": "The closing clause is the same will-not-taste-death idiom as sayings 1 and 19, attached here to standing at the beginning and knowing the end. John 8:51 and 8:52, Mark 9:1, Matthew 16:28, and Luke 9:27 were read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d and kept as secondary lexical candidates. 4 Ezra 6:26 was read in the RSV English and kept as a translation of the idiom, not as Greek and not as a pre-Christian source. Hebrews 2:9 is a death that happened and is not added. No spans are minted and no phrase evidence is approved."
   },
   "research_notes": [
     {
       "note_id": "note.t18-philip",
       "summary": "Gospel of Philip 68.22–24 says there was no death while Eve was still in Adam.",
       "reason_excluded": "Gathercole sets this beside a deathless beginning. It does not say the end will be where the beginning is."
-    },
-    {
-      "note_id": "note.t18-taste-death",
-      "summary": "The “will not taste death” clause repeats the idiom of saying 1.",
-      "reason_excluded": "Recorded there. It is not a second external witness."
     }
   ],
-  "cross_references": []
+  "cross_references": [
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t18-john-8-51",
+      "display_rank": 0,
+      "work_id": "john",
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.51",
+          "display": "8:51",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "51"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.8.51",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 8:51",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in MorphGNT. The promise is for the one who keeps his word, and the verb is see, not taste. It belongs with 8:52, which restates the same promise as taste. The conditions differ from this saying.",
+      "attribution": "unattributed",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t18-john-8-51",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "MorphGNT says he will not see death if someone keeps his word. Thomas 18 attaches not tasting death to standing at the beginning and knowing the end. The verb here is see, not taste.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.18",
+          "witness_unit_id": "john.8.51",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "John 8:51"
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t18-john-8-52",
+      "display_rank": 1,
+      "work_id": "john",
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "8.52",
+          "display": "8:52",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "8"
+            },
+            {
+              "name": "verse",
+              "value": "52"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "john.8.52",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "John 8:52",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in MorphGNT. 8:52 is the listeners’ taste-death restatement of 8:51. The shared expression is not tasting death. The condition is keeping his word.",
+      "attribution": "unattributed",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t18-john-8-52",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The listeners restate the promise as not tasting death if someone keeps his word. Thomas 18 attaches not tasting death to standing at the beginning and knowing the end.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.18",
+          "witness_unit_id": "john.8.52",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "John 8:52"
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t18-mark-9-1",
+      "display_rank": 2,
+      "work_id": "mark",
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.1",
+          "display": "9:1",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "1"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "mark.9.1",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Mark 9:1",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in MorphGNT. The negative taste-death expression is shared. The condition is a deadline until they see the kingdom come with power, not this saying’s condition.",
+      "attribution": "unattributed",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t18-mark-9-1",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Some standing here will not taste death until they see the kingdom come with power. Thomas 18 attaches not tasting death to standing at the beginning and knowing the end.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.18",
+          "witness_unit_id": "mark.9.1",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Mark 9:1"
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t18-matthew-16-28",
+      "display_rank": 3,
+      "work_id": "matthew",
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "16.28",
+          "display": "16:28",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "16"
+            },
+            {
+              "name": "verse",
+              "value": "28"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "matthew.16.28",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Matthew 16:28",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in MorphGNT. The negative taste-death expression is shared. The condition is a deadline until they see the Son of Man coming in his kingdom.",
+      "attribution": "unattributed",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t18-matthew-16-28",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Some standing here will not taste death until they see the Son of Man coming in his kingdom. Thomas 18 attaches not tasting death to standing at the beginning and knowing the end.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.18",
+          "witness_unit_id": "matthew.16.28",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Matthew 16:28"
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t18-luke-9-27",
+      "display_rank": 4,
+      "work_id": "luke",
+      "edition_id": "morphgnt-sblgnt",
+      "locators": [
+        {
+          "normalized_key": "9.27",
+          "display": "9:27",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "9"
+            },
+            {
+              "name": "verse",
+              "value": "27"
+            }
+          ],
+          "source_id": "morphgnt-sblgnt",
+          "unit_id": "luke.9.27",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Luke 9:27",
+      "verification": "primary_verified",
+      "provenance": "SBL Greek New Testament, MorphGNT commit aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d, read in this pass.",
+      "relationship": "shared_saying",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in MorphGNT. The negative taste-death expression is shared. The condition is a deadline until they see the kingdom of God. Luke has no “with power” and no Son of Man.",
+      "attribution": "unattributed",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t18-luke-9-27",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "Some standing here will not taste death until they see the kingdom of God. Thomas 18 attaches not tasting death to standing at the beginning and knowing the end.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.18",
+          "witness_unit_id": "luke.9.27",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "MorphGNT SBLGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+      "discovery_locator": "Luke 9:27"
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t18-4ezra-6-26",
+      "display_rank": 5,
+      "work_id": "4ezra",
+      "edition_id": "rsv-4ezra-english",
+      "locators": [
+        {
+          "normalized_key": "6.26",
+          "display": "6:26",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "6"
+            },
+            {
+              "name": "verse",
+              "value": "26"
+            }
+          ],
+          "source_id": null,
+          "unit_id": null,
+          "span_ids": []
+        }
+      ],
+      "display_citation": "4 Ezra 6:26 (RSV English)",
+      "verification": "secondary_only",
+      "provenance": "",
+      "relationship": "shared_saying",
+      "verbal_agreement": "close",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in the RSV English. People who were taken up, and who from birth have not tasted death, will be seen. The book’s frame is thirty years after the destruction of the city, so this row does not call it pre-Christian. It is a translation, not surviving Greek.",
+      "attribution": "unattributed",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "none",
+      "links": [
+        {
+          "link_id": "link.t18-4ezra-6-26",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "close",
+          "agreement_basis": "lexical",
+          "wording_difference": "The RSV idiom is people taken up who from birth have not tasted death. Thomas 18 attaches not tasting death to standing at the beginning and knowing the end. This is English, not a Greek text.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.18",
+          "witness_unit_id": null,
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Revised Standard Version English of 4 Ezra",
+      "discovery_locator": "4 Ezra 6:26"
+    }
+  ]
 }

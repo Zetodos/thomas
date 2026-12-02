@@ -16,13 +16,13 @@
       "swete-lxx"
     ],
     "discovery_source": "Gathercole 2014 and the Dewey/Miller synopsis",
-    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Deuteronomy 32:30 and Jeremiah 3:14 were read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. One pursues thousands. One is taken from a city and two from a clan. Matthew 22:14 was read in MorphGNT aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d: many are called, few are chosen. None is one from a thousand and two from ten thousand, so those verses stay notes. Ecclesiastes is not in the Swete pin, so 7:28 was not read. Mandaean Prayers 90 and Right Ginza 305 and 307 are not in the pinned texts and were not read. Other witnesses stay secondary, with a discovery locator, or are recorded as not this saying. No spans are minted and no phrase evidence is approved. No further check is queued."
+    "notes": "Searched Gathercole 2014 on this saying and the Dewey/Miller synopsis. Jeremiah 3:14 was read in Swete 26bad3eb42bba98471d154c954e36a6f30a0279d. One is taken from a city and two from a clan and brought to Zion. That is the one-from-X and two-from-Y selection pattern. The measures are not a thousand and ten thousand, and the result is not standing as a single one. Deuteronomy 32:30 was read in Swete and is a checked negative: one pursues thousands. Matthew 22:14 was read in MorphGNT and is a checked negative: many are called, few are chosen. Ecclesiastes 7:28 is unresolved: Ecclesiastes is not in the Swete pin and was not read. Mandaean Prayers 90 and Right Ginza 305 and 307 are unresolved: they were not opened. No spans are minted and no phrase evidence is approved."
   },
   "research_notes": [
     {
       "note_id": "note.t23-stock-numbers",
-      "summary": "Deuteronomy 32:30, Jeremiah 3:14, and Matthew 22:14 use one-against-many or few-chosen patterns. Ecclesiastes 7:28 is cited with them.",
-      "reason_excluded": "Read in Swete and MorphGNT, except Ecclesiastes, which is not in the Swete pin and was not read. One pursues thousands, one comes from a city and two from a clan, and many are called. Not one from a thousand and two from ten thousand."
+      "summary": "Deuteronomy 32:30 and Matthew 22:14 are one-against-many or few-chosen lines. Ecclesiastes 7:28 is cited with them.",
+      "reason_excluded": "Deuteronomy 32:30 and Matthew 22:14 were read. One pursues thousands, and many are called. Those are checked negatives. Ecclesiastes 7:28 is unresolved: it is not in the Swete pin and was not read. Jeremiah 3:14 is a reference, not this note."
     },
     {
       "note_id": "note.t23-few-initiates",
@@ -32,7 +32,7 @@
     {
       "note_id": "note.t23-mandaean-ginza",
       "summary": "Mandaean Prayers 90 and Right Ginza 305 and 307 use the numbers.",
-      "reason_excluded": "Not in the pinned texts and not re-read. A possible echo, or the numbers without the election frame."
+      "reason_excluded": "Unresolved. The Mandaean texts were not opened. This is not a checked negative."
     }
   ],
   "cross_references": [
@@ -364,6 +364,71 @@
       "passage_distinction": "",
       "variants": [],
       "notes": ""
+    },
+    {
+      "carrier_work_id": null,
+      "passage_distinction": "",
+      "variants": [],
+      "notes": "",
+      "dependence_basis": "",
+      "reception": "none",
+      "reader_display": true,
+      "overlap": "partial",
+      "xref_id": "xref.t23-jeremiah-3-14",
+      "display_rank": 5,
+      "work_id": "jeremiah",
+      "edition_id": "swete-lxx",
+      "locators": [
+        {
+          "normalized_key": "3.14",
+          "display": "3:14",
+          "divisions": [
+            {
+              "name": "chapter",
+              "value": "3"
+            },
+            {
+              "name": "verse",
+              "value": "14"
+            }
+          ],
+          "source_id": "swete-lxx",
+          "unit_id": "jeremiah.3.14",
+          "span_ids": []
+        }
+      ],
+      "display_citation": "Jeremiah 3:14 (Swete)",
+      "verification": "primary_verified",
+      "provenance": "Swete LXX, lxx-swete commit 26bad3eb42bba98471d154c954e36a6f30a0279d, read in this pass.",
+      "relationship": "shared_saying",
+      "verbal_agreement": "limited",
+      "agreement_basis": "lexical",
+      "confidence": "probable",
+      "confidence_reason": "Read in Swete. Turn back, and I will take you, one from a city and two from a clan, and bring you to Zion. The one-from-X and two-from-Y shape is shared. The measures are a city and a clan, not a thousand and ten thousand, and the result is not standing as a single one.",
+      "attribution": "unattributed",
+      "reader_tier": "secondary",
+      "greek_evidence_role": "N",
+      "links": [
+        {
+          "link_id": "link.t23-jeremiah-3-14",
+          "resolution": "unit",
+          "clause_scope": "coptic_present",
+          "alignment": "match",
+          "preservation": "not_applicable",
+          "verbal_agreement": "limited",
+          "agreement_basis": "lexical",
+          "wording_difference": "One from a city and two from a clan, brought to Zion. Thomas is one from a thousand and two from ten thousand, who stand as a single one.",
+          "coptic_span_ids": [],
+          "witness_span_ids": [],
+          "coptic_unit_id": "thomas.23",
+          "witness_unit_id": "jeremiah.3.14",
+          "editorial_validation": "unvalidated",
+          "excerpt": "",
+          "excerpt_license": ""
+        }
+      ],
+      "discovery_source": "Swete LXX 26bad3eb42bba98471d154c954e36a6f30a0279d",
+      "discovery_locator": "Jeremiah 3:14"
     }
   ]
 }

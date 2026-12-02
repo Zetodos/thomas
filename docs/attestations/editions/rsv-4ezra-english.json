@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "rsv-4ezra-english",
+  "title": "4 Ezra, Revised Standard Version English",
+  "work_ids": [
+    "4ezra"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "english",
+  "text_form": "translation",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Revised Standard Version English of 4 Ezra 6:26, as printed at tparents.org. Translation. Not a Greek text.",
+  "url": "https://www.tparents.org/Library/Unification/Books/RSV/RsvAp/4Ezra.htm",
+  "notes": "The same English opens thirty years after the destruction of the city. This row does not treat the book as pre-Christian."
+}

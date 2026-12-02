@@ -1,0 +1,16 @@
+{
+  "schema_version": "2",
+  "edition_id": "theophilus-autolycus-dods-english",
+  "title": "Theophilus, To Autolycus, Dods English",
+  "work_ids": [
+    "theophilus-to-autolycus"
+  ],
+  "source_id": null,
+  "version": "",
+  "language": "english",
+  "text_form": "translation",
+  "license": "custom:not-redistributed",
+  "bibliographic_locator": "Marcus Dods, Theophilus to Autolycus 2.34, Ante-Nicene Fathers, as printed on the BKV compare page. English translation. Not a Greek edition.",
+  "url": "https://bkv.unifr.ch/de/works/cpg-1107/compare/theophilus-to-autolycus/51/ad-autolycum",
+  "notes": "The page heading is Chapter XXXIV, The Prophets Enjoined Holiness of Life. A Greek line is printed beside the English. This edition is the English, so the row is not P."
+}
