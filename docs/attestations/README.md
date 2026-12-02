@@ -32,9 +32,11 @@ Add `memberships/{edition_id}--{work_id}.json` when an edition covers another
 work. Do not append that work to a shared `work_ids` list.
 
 `sayings_present` is optional. Omit it and the files on disk are the list.
-If it is present it must match those files. `state: complete` still requires
-`thomas-000.json` through `thomas-114.json`, and every investigation must be
-`complete` with declared corpora and a discovery source.
+If it is present it must match those files. The gate is unchanged: it is met
+only when `thomas-000.json` through `thomas-114.json` exist (115 files) and
+every `investigation.status` is `complete`, with declared corpora and a
+discovery source. `catalog.json` holds the current state. This README does
+not. Do not lower the gate.
 
 ## Filenames
 
@@ -49,9 +51,9 @@ If it is present it must match those files. `state: complete` still requires
 | Book-level mention | `testimonia/{testimonia_id}.json` |
 
 `NNN` is the saying number in ASCII digits, from `thomas-000.json` (prologue,
-`thomas.0`) through `thomas-114.json`. Those 115 saying files are on disk.
-`catalog.json` `state` is still `partial`: `complete` also requires every
-investigation to be `complete`. A partial state does not relax that gate.
+`thomas.0`) through `thomas-114.json`. The gate above is 115 files plus every
+investigation `complete`. Read `catalog.json` for the state that is set now.
+A shorter file list does not relax the gate.
 There is no per-saying quota.
 
 Schema version `"2"`. Models live in `zetodos_thomas.schemas.attestation`.
@@ -130,10 +132,14 @@ Coptic.
 
 ## Investigation and inclusion
 
-`investigation.status` is `not_started`, `in_progress`, or `complete`. It is
-not the same fact as whether references exist. A complete saying may have an
-empty `cross_references` list: nothing was accepted in the declared corpora,
-which is not a claim about every other book.
+`investigation.status` is `not_started`, `in_progress`, or `complete`. A
+finished investigation means the declared search is done: the corpora and
+discovery source named on that saying were checked, and the file records what
+that search accepted. It does not mean every external witness was verified.
+Secondary-only references and unresolved leads can remain. It is not the same
+fact as whether references exist. A finished saying may have an empty
+`cross_references` list: nothing was accepted in the declared corpora, which
+is not a claim about every other book.
 
 Reader tier, for the shared rubric:
 
@@ -166,6 +172,6 @@ row to its reference, edition, and work. `search_text` is derived.
 
 Each saying file is independent. Registry files are shared: add a work or
 edition, do not retitle an existing id. Update `sayings_present` to the files
-on disk. Leave `state` as `partial` until every investigation is
-`complete`, even when `thomas-000.json` through `thomas-114.json` all
-exist. Do not satisfy the gate by lowering it.
+on disk. Write the catalog state only in `catalog.json`, and only when the
+gate is met: 115 saying files, `thomas-000.json` through `thomas-114.json`,
+and every investigation `complete`. Do not satisfy the gate by lowering it.

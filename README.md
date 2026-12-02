@@ -10,7 +10,7 @@ Offline, deterministic, auditable **Koine Greek reconstruction (`Generated Greek
 Reconstruct grammatically coherent Koine Greek for all 115 units (`thomas.0`–`thomas.114`) of the Sahidic Coptic *Gospel of Thomas* while enforcing strict provenance boundaries:
 
 1. **Attested Greek Fragments (Category G)** — P.Oxy. 1 / 654 / 655 DCLP EpiDoc TEI witnesses preserving surviving letters, unclear ink, lacunae, abbreviations, and editorial restorations as separate layers (`evaluation-witness` only — never leaked into training or decoding).
-2. **Generated Greek (Category C)** — deterministic, offline reconstructions from Coptic. The default track is `model-v1`, with morpheme-level provenance (`L` loanword, `N` NT bitext, `P` OT/LXX bitext, `C` grammatical transfer). `model-v2`, `model-v3`, and `model-v4` are optional neural tracks (`--model v2`, `--model v3`, `--model v4`).
+2. **Generated Greek (Category C)** — deterministic, offline reconstructions from Coptic. The default track is `model-v1`. Its morpheme tags (`L` loanword, `N` NT bitext, `P` OT/LXX bitext, `C` grammatical transfer) say where a generated token came from. Those letters are not the evidence codes in [PLAN.md](PLAN.md) §3.2, and they are not `greek_evidence_role` in the attestation catalog. There, `N` is a New Testament or Septuagint parallel and `P` is other early Greek. `model-v2`, `model-v3`, and `model-v4` are optional neural tracks (`--model v2`, `--model v3`, `--model v4`).
 3. **Critical Greek** — Separately authored scholarly edition (not automated output).
 
 The pipeline does **not** claim to recover a lost archetype with certainty; convergent and redactionally divergent P.Oxy. clauses are reported separately in [`docs/benchmark-report.md`](docs/benchmark-report.md).
@@ -31,7 +31,9 @@ Project-owned Python code under `python/` and tests under `tests/` are licensed 
 | **Apostolic Fathers** | **Open Apostolic Fathers** (`apostolic-fathers`; CC BY-SA text already inside `model-v3` weights) | CC BY-SA 4.0 |
 | **First1K Koine prose** | **First1KGreek** Epictetus and Philo (`first1k-koine-prose`; CC BY-SA text already inside `model-v3` weights) | CC BY-SA 4.0 |
 | **Apophthegmata Patrum** | **Coptic SCRIPTORIUM** (`scriptorium-apophthegmata`) | CC BY 4.0 |
-| **Greek Thomas fragments** | **DCLP P.Oxy. 1 / 654 / 655** (`greek-thomas-fragments.json`, `evaluation-witness`) | CC BY 4.0 / CC BY-SA 3.0 |
+| **Greek Thomas fragments** | **DCLP P.Oxy. 1 / 654 / 655** (`dclp-poxy-*.json` TEI and derived `greek-thomas-fragments.json`, `evaluation-witness`) | CC BY 3.0 |
+
+The DCLP transcriptions (`data/manifests/dclp-poxy-1.json`, `dclp-poxy-654.json`, `dclp-poxy-655.json`) are CC BY 3.0. The derived layered corpus `data/sources/fragments/greek-thomas-fragments.json` is built from those TEI files and stays under the same CC BY 3.0 terms. It does not carry a separate license. CC BY 4.0 / CC BY-SA 3.0 on the row above is the MorphGNT / SBLGNT spine, not these fragments.
 
 Gated corpora (Wells **Sahidica**, **NTAEG**, **Bohairica**, `UD_Coptic`) are **never** fetched, read, or bundled. Ordinary tracked and generated files stay strictly `< 1024 KiB` (`--maxkb=1024`). Neural weights for `model-v2`, `model-v3`, and `model-v4` (`data/mappings/model-v[234]/` `*.safetensors` and `*.model`) are Git LFS and sit outside that cap (`.gitattributes`, `.pre-commit-config.yaml`).
 
