@@ -15,6 +15,7 @@ from zetodos_thomas.ingest.holdouts import (
     clean_nt_train_ids,
     load_manifest_sha256,
     load_nt_split,
+    sha256_file,
     write_training_provenance,
 )
 from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt, pair_horner_morphgnt
@@ -24,6 +25,16 @@ from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
 from zetodos_thomas.lexicon.idioms import IdiomAndValencyTable
 from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
+from zetodos_thomas.neural.compat_fingerprint import (
+    CompatReuseError,
+    V5CompatSettings,
+    assert_bt_cache_compatible,
+    assert_v5_artifact_reuse,
+    file_sha256,
+    format_v5_command,
+    hash_unit_ids,
+    v5_compat_fingerprint,
+)
 from zetodos_thomas.reconstruct.decoder import (
     KoineBeamDecoder,
     tune_weights_on_dev,
@@ -762,6 +773,7 @@ def build_model_v2(
         v1_decoder=v1_fast,
         weights=base_w,
         device="cpu",
+        inference_generation="legacy",
     )
     typer.echo("Tuning noisy-channel rerank weights strictly on NT DEV (51 verses)...")
     tuned_w = tune_rerank_weights_on_dev(decoder=dec, dev_units=bundle.nt_dev_units)
@@ -1562,6 +1574,7 @@ def build_model_v3(
         greekify_source=True,
         unaccented_target=unaccented_target,
         use_target_lang_tag=use_tgt_tag,
+        inference_generation="legacy",
     )
     typer.echo("Tuning noisy-channel rerank weights strictly on NT DEV (51 verses)...")
     tuned_w = tune_rerank_weights_on_dev(decoder=dec, dev_units=bundle.nt_dev_units)
@@ -2376,6 +2389,7 @@ def build_model_v4(
         unaccented_target=False,
         use_target_lang_tag=use_eng_multitask,
         canonicalize_preps=True,
+        inference_generation="legacy",
     )
     typer.echo(
         "Tuning faithfulness + coverage rerank weights strictly on NT DEV (51v)..."
@@ -2583,6 +2597,34 @@ def build_model_v5(
         f"Training model-v5 ({layers}+{layers}, d={d_model}, lm={lm_layers}L, "
         f"v1_draft={use_v1_draft}) on device={dev} -> {target_dir}"
     )
+    compat_settings = V5CompatSettings(
+        seeds=seeds,
+        epochs=epochs,
+        ft_epochs=ft_epochs,
+        pretrain_epochs=pretrain_epochs,
+        coverage_loss_weight=coverage_loss_weight,
+        align_loss_weight=align_loss_weight,
+        use_patristic_bt=use_patristic_bt,
+        use_apop_denoise=use_apop_denoise,
+        use_v1_draft=use_v1_draft,
+        bt_beam_size=bt_beam_size,
+        neg_imp_oversample=neg_imp_oversample,
+        explicit_morph_cues=explicit_morph_cues,
+        decompose_compounds=decompose_compounds,
+        max_len=max_len,
+        vocab_size=vocab_size,
+        d_model=d_model,
+        layers=layers,
+        lm_layers=lm_layers,
+        exclude_synoptic_thomas=exclude_synoptic_thomas,
+    )
+    if reuse_seeds and not reuse_aux:
+        typer.secho(
+            "refusing seed reuse without auxiliary reuse: forward seeds are "
+            "certified only with the tokenizer and config that produced them",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(code=1)
 
     split = load_nt_split(split_path)
     holdout_ids = {
@@ -2736,6 +2778,50 @@ def build_model_v5(
 
     # 4. Train or reuse shared Greekified SentencePiece BPE tokenizer
     tok_model = target_dir / "tokenizer.model"
+    cfg_path = target_dir / "seq2seq-config.json"
+    reuse_fp: str | None = None
+    if reuse_aux or reuse_seeds:
+        prov_path = target_dir / "training-provenance.json"
+        if not tok_model.is_file() or not cfg_path.is_file() or not prov_path.is_file():
+            typer.secho(
+                "refusing reuse: tokenizer, seq2seq config, or provenance is missing",
+                fg=typer.colors.RED,
+            )
+            raise typer.Exit(code=1)
+        if not ccl_xml.is_file():
+            typer.secho(
+                "refusing reuse: CCL XML is missing, so the fingerprint cannot "
+                "be checked",
+                fg=typer.colors.RED,
+            )
+            raise typer.Exit(code=1)
+        reuse_fp = v5_compat_fingerprint(
+            nt_split_sha256=sha256_file(split_path),
+            nt_train_unit_ids_sha256=hash_unit_ids(
+                ex.unit_id for ex in bundle.nt_train
+            ),
+            ot_train_unit_ids_sha256=hash_unit_ids(
+                ex.unit_id for ex in bundle.ot_train
+            ),
+            excluded_holdout_sha256=hash_unit_ids(holdout_ids),
+            excluded_dev_sha256=hash_unit_ids(dev_ids),
+            excluded_synoptic_sha256=hash_unit_ids(excluded_synoptic),
+            ccl_xml_sha256=sha256_file(ccl_xml),
+            tokenizer_sha256=file_sha256(tok_model),
+            seq2seq_config_sha256=file_sha256(cfg_path),
+            settings=compat_settings,
+        )
+        stored_prov = json.loads(prov_path.read_text(encoding="utf-8"))
+        try:
+            assert_v5_artifact_reuse(
+                reuse_aux=reuse_aux,
+                reuse_seeds=reuse_seeds,
+                provenance=stored_prov,
+                current_fingerprint=reuse_fp,
+            )
+        except CompatReuseError as exc:
+            typer.secho(str(exc), fg=typer.colors.RED)
+            raise typer.Exit(code=1) from exc
     if reuse_aux and tok_model.is_file():
         typer.echo("4/7 Reusing existing Greekified SentencePiece tokenizer...")
         tokenizer = BilingualTokenizer.load(tok_model)
@@ -2959,10 +3045,28 @@ def build_model_v5(
     patristic_bt_pairs: list[tuple[str, str]] = []
     if reuse_aux and rev_path.is_file() and bt_cache.is_file():
         typer.echo("5/7 Reusing clean pure-Coptic reverse model & verified BT...")
+        if reuse_fp is None:
+            typer.secho(
+                "refusing BT reuse: compatibility fingerprint was not checked",
+                fg=typer.colors.RED,
+            )
+            raise typer.Exit(code=1)
         reverse_model = KoineSeq2SeqTransformer.load_safetensors(
             rev_path, cfg, device="cpu"
         )
         cached_bt = json.loads(bt_cache.read_text(encoding="utf-8"))
+        allowed_bt_greek = set(bundle.swete_unaligned_greek)
+        if use_patristic_bt:
+            allowed_bt_greek.update(bundle.patristic_greek)
+        try:
+            assert_bt_cache_compatible(
+                cached_bt,
+                fingerprint=reuse_fp,
+                allowed_greek=allowed_bt_greek,
+            )
+        except CompatReuseError as exc:
+            typer.secho(str(exc), fg=typer.colors.RED)
+            raise typer.Exit(code=1) from exc
         swete_bt_pairs = [(str(a), str(b)) for a, b in cached_bt.get("swete", [])]
         patristic_bt_pairs = [
             (str(a), str(b)) for a, b in cached_bt.get("patristic", [])
@@ -3071,7 +3175,26 @@ def build_model_v5(
             )
         bt_cache.write_text(
             json.dumps(
-                {"swete": swete_bt_pairs, "patristic": patristic_bt_pairs},
+                {
+                    "compat_fingerprint": v5_compat_fingerprint(
+                        nt_split_sha256=sha256_file(split_path),
+                        nt_train_unit_ids_sha256=hash_unit_ids(
+                            ex.unit_id for ex in bundle.nt_train
+                        ),
+                        ot_train_unit_ids_sha256=hash_unit_ids(
+                            ex.unit_id for ex in bundle.ot_train
+                        ),
+                        excluded_holdout_sha256=hash_unit_ids(holdout_ids),
+                        excluded_dev_sha256=hash_unit_ids(dev_ids),
+                        excluded_synoptic_sha256=hash_unit_ids(excluded_synoptic),
+                        ccl_xml_sha256=sha256_file(ccl_xml),
+                        tokenizer_sha256=file_sha256(tok_model),
+                        seq2seq_config_sha256=file_sha256(cfg_path),
+                        settings=compat_settings,
+                    ),
+                    "swete": swete_bt_pairs,
+                    "patristic": patristic_bt_pairs,
+                },
                 ensure_ascii=False,
             ),
             encoding="utf-8",
@@ -3348,6 +3471,7 @@ def build_model_v5(
         explicit_morph_cues=explicit_morph_cues,
         decompose_compounds=decompose_compounds,
         reverse_pure_coptic=True,
+        inference_generation="v5",
     )
     typer.echo(
         "Tuning faithfulness + agreement + coverage rerank weights on NT DEV (51v)..."
@@ -3405,6 +3529,27 @@ def build_model_v5(
             "max_morphemes": tuned_w.max_morphemes,
             "min_tail_morphemes": tuned_w.min_tail_morphemes,
             "use_v1_draft": use_v1_draft,
+            "run_mode": "reused" if (reuse_aux or reuse_seeds) else "fresh",
+            "effective_command": format_v5_command(
+                compat_settings, reuse_aux=reuse_aux, reuse_seeds=reuse_seeds
+            ),
+            "compat_fingerprint": v5_compat_fingerprint(
+                nt_split_sha256=sha256_file(split_path),
+                nt_train_unit_ids_sha256=hash_unit_ids(
+                    ex.unit_id for ex in bundle.nt_train
+                ),
+                ot_train_unit_ids_sha256=hash_unit_ids(
+                    ex.unit_id for ex in bundle.ot_train
+                ),
+                excluded_holdout_sha256=hash_unit_ids(holdout_ids),
+                excluded_dev_sha256=hash_unit_ids(dev_ids),
+                excluded_synoptic_sha256=hash_unit_ids(excluded_synoptic),
+                ccl_xml_sha256=sha256_file(ccl_xml),
+                tokenizer_sha256=file_sha256(tok_model),
+                seq2seq_config_sha256=file_sha256(cfg_path),
+                settings=compat_settings,
+            ),
+            "bt_checks": "heuristic",
         },
     )
 

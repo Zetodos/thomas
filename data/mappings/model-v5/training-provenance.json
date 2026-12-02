@@ -98,6 +98,10 @@
     "use_constrained_beam": true,
     "max_morphemes": 72,
     "min_tail_morphemes": 10,
-    "use_v1_draft": false
+    "use_v1_draft": false,
+    "run_mode": "fresh",
+    "effective_command": "uv run thomas model build-v5 --seeds 5 --epochs 26 --ft-epochs 6 --pretrain-epochs 6 --cov-loss-weight 0.50 --align-loss-weight 0.30 --use-patristic-bt --use-apop-denoise --no-use-v1-draft --bt-beam-size 3 --neg-imp-oversample 0.50 --explicit-morph-cues --decompose-compounds --max-len 384 --vocab-size 8000 --d-model 384 --layers 6 --lm-layers 6 --include-synoptic-thomas --no-reuse-aux --no-reuse-seeds",
+    "compat_fingerprint": "1a9b5c17b17de2316fbc506c6582d89510317fdfc076eedb113037c2ea06e76f",
+    "bt_checks": "heuristic"
   }
 }

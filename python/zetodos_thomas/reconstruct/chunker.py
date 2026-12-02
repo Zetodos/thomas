@@ -74,7 +74,11 @@ class CopticClause:
     morphemes: list[CopticMorpheme] = field(default_factory=list)
 
 
-def _split_clauses(morphemes: list[CopticMorpheme]) -> list[list[CopticMorpheme]]:
+def _split_clauses(
+    morphemes: list[CopticMorpheme],
+    *,
+    legacy_clause_split: bool = False,
+) -> list[list[CopticMorpheme]]:
     """Split morpheme stream into clauses uniformly on Dilley Thomas & Horner NT."""
     if not morphemes:
         return []
@@ -95,12 +99,16 @@ def _split_clauses(morphemes: list[CopticMorpheme]) -> list[list[CopticMorpheme]
             continue
 
         start_new = False
+        blocked_after_conj = (
+            not legacy_clause_split
+            and cur
+            and (cur[-1].pos == "CONJ" or cur[-1].lemma in {"ϩⲓⲛⲁ", "ϫⲉ", "ⲧⲟⲧⲉ"})
+        )
         if (
             m.pos == "CONJ"
             and m.lemma in _CLAUSE_SPLIT_CONJ
             and cur
-            and cur[-1].pos != "CONJ"
-            and cur[-1].lemma not in {"ϩⲓⲛⲁ", "ϫⲉ", "ⲧⲟⲧⲉ"}
+            and not blocked_after_conj
         ):
             # ⲁⲩⲱ starts new coord clause once a predicate has been seen
             if m.lemma != "ⲁⲩⲱ" or seen_pred:
@@ -408,7 +416,11 @@ def _chunk_clause_morphemes(clause_ms: list[CopticMorpheme]) -> CopticClause:
     return CopticClause(chunks=chunks, postpositive=postpos, morphemes=clause_ms)
 
 
-def chunk_unit(unit: CopticUnit) -> list[CopticClause]:
+def chunk_unit(
+    unit: CopticUnit, *, legacy_clause_split: bool = False
+) -> list[CopticClause]:
     """Chunk a ``CopticUnit`` into grammatical clauses and NP/PP/VP spans."""
-    raw_clauses = _split_clauses(unit.morphemes)
+    raw_clauses = _split_clauses(
+        unit.morphemes, legacy_clause_split=legacy_clause_split
+    )
     return [_chunk_clause_morphemes(c) for c in raw_clauses]

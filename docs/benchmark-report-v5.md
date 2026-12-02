@@ -1,6 +1,14 @@
 # Benchmark Evaluation Report (`model-v5`)
 
-Offline, zero-leakage evaluation across 41 NT holdout verses and span-aligned P.Oxy. 1/654/655 papyri (full canonical NT TRAIN (7,782 verses) included; zero Gospel of Thomas or P.Oxy. material in training; zero curated Thomas idioms, zero CCL manual fallbacks, zero P.Oxy. eval stem cribs, and zero CCL XML loaded by the evaluator).
+Exposed development comparison of the published `model-v5` run on 41 NT holdout verses and span-aligned P.Oxy. 1/654/655 papyri. The scores below are the committed run. They are not an untouched final test.
+
+## Exclusion policy and what was already inspected
+
+Training rows exclude the 41 NT holdout verses and the 51 NT dev verses. Dev is used only to tune rerank weights. Gospel of Thomas and P.Oxy. rows are not training rows. The evaluator does not load CCL XML. There is no curated Thomas idiom list and no CCL manual fallback in the frozen lexicon.
+
+That row exclusion is not blind evaluation. The v5 analyzer, lexicon, gloss, and decoder changes were chosen after reading NT dev, NT holdout, P.Oxy., and all 115 Thomas outputs, including pre-audit holdout scores. Full canonical NT train (7,782 verses) still contains Thomas parallels; `excluded_synoptic_thomas_count` for this run is 0. The patristic filter drops Greek sentences that share an excluded-NT 5-gram. It does not prove that every auxiliary corpus is free of overlap. Back-translation filtering (length ratio, polarity, and gloss checks) is a heuristic, not a check that each synthetic sentence is a faithful translation.
+
+No later model may treat this holdout, these P.Oxy. spans, or these Thomas outputs as unseen. A genuinely untouched evaluation set for later model selection does not exist yet. Do not read the tables as a locked generalization claim. The non-synoptic P.Oxy. stratum is lower than `model-v4` and is reported as an exposed comparison, not as a proven gain.
 
 ## 1. Intact NT Gospel Holdout Split (`41 verses`)
 
@@ -79,3 +87,39 @@ Offline, zero-leakage evaluation across 41 NT holdout verses and span-aligned P.
 | `thomas.37.poxy655.a` | ⲡⲉϫⲉ ⲛⲉϥ ⲙⲁⲑⲏⲧⲏⲥ ϫⲉ ⲁϣ ⲛ ϩⲟⲟⲩ ⲉ ⲕ ⲛⲁ ⲟⲩⲱⲛϩ ⲉⲃⲟⲗ ⲛⲁ ⲛ ⲁⲩⲱ ⲁϣ ⲛ ϩⲟⲟⲩ ⲉ ⲛ ⲛⲁ ⲛⲁⲩ ⲉⲣⲟ ⲕ ⲡⲉϫⲉ ⲓⲏⲥⲟⲩⲥ ϫⲉ ϩⲟⲧⲁⲛ ⲉⲧⲉⲧⲛϣⲁⲛ ⲕⲉⲕ ⲧⲏⲩⲧⲛ ⲁϩⲏⲩ ⲙⲡⲉ ⲧⲛ ϣⲓⲡⲉ | λέγουσιν αὐτῷ οἱ μαθηταὶ αὐτοῦ πότε ὑμεῖν ἐμφανὴς ἔσει καὶ πότε σε ὀψόμεθα λέγει ὅταν ἐκδύσησθε μ αἰσχυνθῆτε | εἶπεν δέ πρός τούς μαθητάς αὐτοῦ ἡμέρας ὀφθήσεται ἡμῖν καί ποίᾳ ἡμέρᾳ ᾗ ὄψῃ σε λέγει Ἰησοῦς ὅταν ἐκδύσητε καί οὐ ἐπαισχύνεσθε | 0.623 |
 | `thomas.38.poxy655.a` | ⲡⲉϫⲉ ⲓⲏⲥⲟⲩⲥ ϫⲉ ϩⲁϩ ⲛ ⲥⲟⲡ · ⲁ ⲧⲉⲧⲛ ⲣⲉⲡⲓⲑⲩⲙⲉⲓ ⲉ ⲥⲱⲧⲙ ⲁ ⲛⲉⲓ ϣⲁϫⲉ ⲛⲁⲓ · ⲉⲧ ϯ ϫⲱ ⲙⲙⲟ ⲟⲩ ⲛⲏ ⲧⲛ ⲁⲩⲱ ⲙⲛⲧⲏ ⲧⲛ ⲕⲉ ⲟⲩⲁ ⲉ ⲥⲟⲧⲙ ⲟⲩ ⲛⲧⲟⲟⲧ ϥ ⲟⲩⲛ ϩⲉⲛ ϩⲟⲟⲩ ⲛⲁ ϣⲱⲡⲉ ⲛⲧⲉ ⲧⲛ ϣⲓⲛⲉ ⲛⲥⲱ ⲓ ⲧⲉⲧⲛ ⲛⲁ ϩⲉ ⲁⲛ ⲉⲣⲟ ⲓ | λέ ο τ γ κ ν κ ἡ σ | εἶπεν δέ ὁ Ἰησοῦς πολλάκις ἐπεθύμησα ἀκοῦσαι ταῦτα τά ῥήματα ἅ λέγω ὑμῖν καί οὐ ἔχετε μίαν παρά αὐτοῦ ἀκούειν αὐτός ἔσται ἡμέραι καί ζητήσετε με οὐ εὑρήσετε | 0.625 |
 | `thomas.39.poxy655.a` | ⲡⲉϫⲉ ⲓⲏⲥⲟⲩⲥ ϫⲉ ⲙ ⲫⲁⲣⲓⲥⲁⲓⲟⲥ ⲙⲛ ⲛ ⲅⲣⲁⲙⲙⲁⲧⲉⲩⲥ ⲁ ⲩ ϫⲓ ⲛ ϣⲁϣⲧ · ⲛ ⲧ ⲅⲛⲱⲥⲓⲥ ⲁ ⲩ ϩⲟⲡ ⲟⲩ ⲟⲩⲧⲉ ⲙⲡ ⲟⲩ ⲃⲱⲕ ⲉϩⲟⲩⲛ ⲁⲩⲱ ⲛ ⲉⲧ ⲟⲩⲱϣ ⲉ ⲃⲱⲕ ⲉϩⲟⲩⲛ ⲙⲡ ⲟⲩ ⲕⲁⲁ ⲩ ⲛⲧⲱⲧⲛ ⲇⲉ ϣⲱⲡⲉ ⲙ ⲫⲣⲟⲛⲓⲙⲟⲥ ⲛ ⲧ ϩⲉ ⲛ ⲛ ϩⲟϥ ⲁⲩⲱ ⲛ ⲁⲕⲉⲣⲁⲓⲟⲥ ⲛ ⲧ ϩⲉ ⲛ ⲛ ϭⲣⲟⲙⲡⲉ | ἔλ τῆς κρυψ εἰσῆ εἰσερ καν δὲ γεί μοι ὡ κέραι | εἶπεν δέ ὁ Ἰησοῦς πρός τούς Φαρισαίους καί γραμματεῖς λαβόντες τάς κλεῖδας τῆς γνώσεως ἔκρυψαν αὐτούς οὔτε εἰσελθόντες καί οἱ θέλοντες εἰσελθεῖν οὐ ἀφῆκαν ὑμεῖς δέ φρόνιμοι γίνεσθε ὡς οἱ ὄφεις καί ἀκέραιοι ὡς τρυγών | 0.746 |
+
+## 4. Critic hits are not actual errors
+
+`KoineAgreementCritic` counts only the patterns it implements. A run with no critic hit is not a run with no agreement error, and a critic hit is not by itself a meaning error. This report does not claim zero agreement errors.
+
+These lines are in the frozen `data/generated/thomas-generated-v5.json` and are real residual failures. They were not edited for this note.
+
+| Saying | Frozen output (excerpt) | What is wrong |
+| --- | --- | --- |
+| `thomas.49` | μακαρία ἐστίν μοναχός καί ἐκλεκτοί | Feminine singular predicate with a masculine singular noun and a masculine plural |
+| `thomas.54` | μακαρία ἐστίν τοῖς πτωχοῖς | Feminine singular predicate with a dative plural subject |
+| `thomas.75` | ἀλλά μοναχός οὐ μόνον | Spurious negation. The Coptic saying has no negation |
+| `thomas.77` | ἔφθασεν ὁ Ἰησοῦς ξύλον ἐγώ φέρω τόν λίθον | The split command (σχίστε / split the wood) is dropped |
+| `thomas.96` | ἐποίησεν αὐτόν μοιχούς μεγάλους | Adulterers instead of loaves |
+| `thomas.111` | οὐ ὄψεται πρόσωπον | Face instead of death (οὐκ ὄψεται θάνατον) |
+
+Back-translation checks that dropped or kept Swete and patristic sentences are heuristic filters. They do not certify that a kept synthetic sentence means what the Greek says.
+
+A versioned follow-up, not applied on this branch, is [`docs/model-v5-follow-up.md`](model-v5-follow-up.md). It is not a license to add Thomas-specific decoder rules or to tune on this exposed holdout.
+
+## 5. Shared engine and frozen outputs
+
+`model-v1` remains the default track. v5 changes to the shared inflector, agreement critic, clause split, and constrained beam are gated: directories other than `model-v5` load `inference_generation="legacy"`. A SHA-256 of `forward-*.safetensors` does not mean decoded text is unchanged. This note does not claim bit-identical legacy decoding, because the frozen Thomas files were not regenerated.
+
+On the reviewed one-character penalty, a single glyph outside {ὁ, ἡ, ἤ, ἥ, ἅ, ὅ, ὦ, ᾖ, ᾗ, ᾧ} adds 1.5 to the constrained-beam rerank penalty when `inference_generation` is `v5`, and 0.0 when it is `legacy`.
+
+Committed output files were not rewritten. Their SHA-256 values:
+
+| File | SHA-256 |
+| --- | --- |
+| `data/generated/thomas-generated-v1.json` | `93099a97a92fa958c8d7268bda2e29521e428d6231b36095814c2558ea971738` |
+| `data/generated/thomas-generated-v2.json` | `eacc4795508b43958d48fa68a287f61ecdb551775731eaaa5e15089b41cafa45` |
+| `data/generated/thomas-generated-v3.json` | `6c358d57d8d18a7613a616bb69c29d0ef1f8f39592e333bc31e665e9646eb54c` |
+| `data/generated/thomas-generated-v4.json` | `d34e6a94809f6666c3a0e5d65f13da7627f31f29b12d55e887201a96886530d1` |
+| `data/generated/thomas-generated-v5.json` | `be7fb5997b19341e2d5741d6ffd2e6d3a709a5bc00f05c15c72eda645013815d` |
+| `data/generated/eval-report-v5.json` | `cfa1d3beb7e4e841a958c08bee278546227f6c29db2a0dfe47e040c3f3c5c0bf` |

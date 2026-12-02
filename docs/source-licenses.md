@@ -78,6 +78,8 @@ The default Greek NT is the MorphGNT edition of SBLGNT, not Vaticanus B\* and no
 - Manifest each published artifact with license and derivation notes.
 - Published `model-v3` weights under `data/mappings/model-v3/` (Git LFS) already incorporate the **CC BY-SA 4.0** Apostolic Fathers and First1K Koine prose corpora named above, together with the other CC BY-SA sources in this allowlist, and are licensed **CC BY-SA 4.0**. Strong's Greek is CC0 1.0. SCRIPTORIUM Apophthegmata is CC BY 4.0. `model-v4` provenance records the same Swete and patristic back-translation sources, so those CC BY-SA texts are inside `data/mappings/model-v4/` as well.
 
+Published `model-v5` weights under `data/mappings/model-v5/` (Git LFS) incorporate CCL/DDGLC, Sahidic OT, Swete LXX, MorphGNT SBLGNT, and the Apostolic Fathers, and are licensed **CC BY-SA 4.0**. SCRIPTORIUM Apophthegmata (CC BY 4.0) is also inside those weights. The frozen Thomas generation `data/generated/thomas-generated-v5.json` is derived output of that model, not a new source text.
+
 ## Gated: Wells Sahidica / NTAEG / Bohairica
 
 | Source | Policy |

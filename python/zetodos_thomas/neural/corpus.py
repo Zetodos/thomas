@@ -786,6 +786,7 @@ def split_coptic_unit_for_neural(
     *,
     max_morphemes: int = 36,
     min_tail_morphemes: int = 0,
+    legacy_clause_split: bool = False,
 ) -> list[list[CopticMorpheme]]:
     """Keep verse-length units intact; split long logia to match NT/OT lengths."""
     ms = list(unit.morphemes)
@@ -793,7 +794,7 @@ def split_coptic_unit_for_neural(
         return [ms] if ms else []
 
     # 1. Split on punctuation first, packing consecutive short sentences up to limit
-    clauses = chunk_unit(unit)
+    clauses = chunk_unit(unit, legacy_clause_split=legacy_clause_split)
     chunks: list[list[CopticMorpheme]] = []
     buf: list[CopticMorpheme] = []
     for cl in clauses:

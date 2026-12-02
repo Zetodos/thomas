@@ -28,6 +28,7 @@ from zetodos_thomas.neural.accent_restorer import (
 from zetodos_thomas.neural.constrained_beam import (
     CONTENT_COPTIC_POS,
     assign_bound_group_coptic_seqs,
+    bind_legacy_inference,
     bipartite_lexicon_coverage,
     build_chunk_lexical_constraints,
     build_coptic_content_candidate_sets,
@@ -43,6 +44,7 @@ from zetodos_thomas.neural.constrained_beam import (
     has_local_loop_repeat,
     is_bare_coptic_copy_word,
     propose_polarity_repairs,
+    reset_legacy_inference,
     satisfies_hard_loans,
     wu_attention_coverage_penalty,
 )
@@ -189,6 +191,28 @@ def load_analyzer_inflector(model_dir: Path) -> GreekInflector:
     )
 
 
+_VALID_1CHAR_GRC = frozenset({"ὁ", "ἡ", "ἤ", "ἥ", "ἅ", "ὅ", "ὦ", "ᾖ", "ᾗ", "ᾧ"})
+
+
+def inference_generation_for_dir(model_dir: Path) -> str:
+    """Return ``v5`` only for a model-v5 directory; every other track is legacy.
+
+    A matching weight digest does not mean the shared engine still decodes the
+    way that track was published. Legacy tracks opt out of v5 engine changes.
+    """
+    return "v5" if model_dir.name == "model-v5" else "legacy"
+
+
+def v5_single_glyph(word: str, *, inference_generation: str, unaccented: bool) -> bool:
+    """Return True when the v5 one-character rerank penalty applies to ``word``."""
+    return (
+        inference_generation == "v5"
+        and not unaccented
+        and len(word) == 1
+        and word not in _VALID_1CHAR_GRC
+    )
+
+
 def _strip_bare(word: str) -> str:
     nfd = unicodedata.normalize("NFD", word)
     return (
@@ -228,6 +252,7 @@ class NeuralKoineDecoder:
         explicit_morph_cues: bool = False,
         decompose_compounds: bool = False,
         reverse_pure_coptic: bool = False,
+        inference_generation: str = "v5",
     ) -> None:
         self.tokenizer = tokenizer
         self.forward_models = forward_models
@@ -253,6 +278,9 @@ class NeuralKoineDecoder:
         self._explicit_morph_cues = explicit_morph_cues
         self._decompose_compounds = decompose_compounds
         self._reverse_pure_coptic = reverse_pure_coptic
+        self._inference_generation = inference_generation
+        self.inflector.engine_generation = inference_generation
+        self.paradigm_inflector.engine_generation = inference_generation
         self._known_coptic_lemmas: frozenset[str] = (
             frozenset(self.lexical_model._by_lemma.keys())
             if self.lexical_model is not None
@@ -273,7 +301,9 @@ class NeuralKoineDecoder:
                 known_prefixes.add(b_l[:k_len])
         self._known_bare_prefixes: frozenset[str] = frozenset(known_prefixes)
         self.agreement_critic = KoineAgreementCritic(
-            self.inflector, self.paradigm_inflector
+            self.inflector,
+            self.paradigm_inflector,
+            contract_participles=inference_generation == "v5",
         )
 
         for m in self.forward_models:
@@ -419,6 +449,7 @@ class NeuralKoineDecoder:
             explicit_morph_cues=getattr(cfg, "explicit_morph_cues", False),
             decompose_compounds=getattr(cfg, "decompose_compounds", False),
             reverse_pure_coptic=getattr(cfg, "reverse_pure_coptic", False),
+            inference_generation=inference_generation_for_dir(model_dir),
         )
 
     @torch.no_grad()
@@ -800,9 +831,6 @@ class NeuralKoineDecoder:
                             bare_copy_pen += pol_w * (n_cop_negs - g_negs)
                 prev_c_lem = ""
                 gw_prev = ""
-                _valid_1char_grc = frozenset(
-                    {"ὁ", "ἡ", "ἤ", "ἥ", "ἅ", "ὅ", "ὦ", "ᾖ", "ᾗ", "ᾧ"}
-                )
                 for gw in cand_words:
                     is_bare_copy = (
                         not self._unaccented
@@ -811,11 +839,10 @@ class NeuralKoineDecoder:
                     )
                     if is_bare_copy:
                         bare_copy_pen += 1.5
-                    if (
-                        not self._unaccented
-                        and w.use_constrained_beam
-                        and len(gw) == 1
-                        and gw not in _valid_1char_grc
+                    if w.use_constrained_beam and v5_single_glyph(
+                        gw,
+                        inference_generation=self._inference_generation,
+                        unaccented=self._unaccented,
                     ):
                         bare_copy_pen += 1.5
                     p0 = self.inflector.analyze_surface(gw)[0]
@@ -999,10 +1026,10 @@ class NeuralKoineDecoder:
             b_lem = _strip_bare(lem)
             b_surf = _strip_bare(word)
             pen = 0.0
-            if (
-                not self._unaccented
-                and len(word) == 1
-                and word not in {"ὁ", "ἡ", "ἤ", "ἥ", "ἅ", "ὅ", "ὦ", "ᾖ", "ᾗ", "ᾧ"}
+            if v5_single_glyph(
+                word,
+                inference_generation=self._inference_generation,
+                unaccented=self._unaccented,
             ):
                 pen -= 4.0
             elif forbid_hemera and b_lem == "ημερα":
@@ -1617,10 +1644,20 @@ class NeuralKoineDecoder:
 
     def decode_unit(self, unit: CopticUnit) -> GeneratedUnit:
         """Deterministically reconstruct Koine Greek for one Coptic unit."""
+        legacy_engine = self._inference_generation != "v5"
+        engine_token = bind_legacy_inference(legacy_engine)
+        try:
+            return self._decode_unit_body(unit)
+        finally:
+            reset_legacy_inference(engine_token)
+
+    def _decode_unit_body(self, unit: CopticUnit) -> GeneratedUnit:
+        """Decode one unit under the engine selected by ``decode_unit``."""
         chunks = split_coptic_unit_for_neural(
             unit,
             max_morphemes=self.weights.max_morphemes,
             min_tail_morphemes=self.weights.min_tail_morphemes,
+            legacy_clause_split=self._inference_generation != "v5",
         )
         all_tokens: list[GeneratedToken] = []
         all_alts: list[str] = []
@@ -1681,6 +1718,24 @@ def tune_rerank_weights_on_dev(
     tune_faithfulness: bool = False,
 ) -> RerankWeights:
     """Grid-search noisy-channel rerank weights via ordered LCS on 51-verse NT DEV."""
+    engine_token = bind_legacy_inference(decoder._inference_generation != "v5")
+    try:
+        return _tune_rerank_weights_on_dev_body(
+            decoder=decoder,
+            dev_units=dev_units,
+            tune_faithfulness=tune_faithfulness,
+        )
+    finally:
+        reset_legacy_inference(engine_token)
+
+
+def _tune_rerank_weights_on_dev_body(
+    *,
+    decoder: NeuralKoineDecoder,
+    dev_units: Sequence[tuple[CopticUnit, GreekUnit]],
+    tune_faithfulness: bool = False,
+) -> RerankWeights:
+    """Score the dev grid under the engine bound by the public tuner."""
     content_pos = {"N-", "V-", "A-", "D-"}
     # Row: (t_len, fwd, rev, c_len, lm, lb, cb, bip, attn_c, under_p,
     #       bare_pen, agree_p, lm_lcs, lm_p, sf_lcs, sf_p)

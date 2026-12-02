@@ -164,9 +164,13 @@ class KoineAgreementCritic:
         self,
         analyzer_inflector: GreekInflector,
         paradigm_inflector: GreekInflector,
+        *,
+        contract_participles: bool = True,
     ) -> None:
         self._analyzer = analyzer_inflector
         self._paradigm = paradigm_inflector
+        # v5 synthesizes contract -ῶν participles. Legacy tracks leave them off.
+        self._contract_participles = contract_participles
         multi: dict[str, list[tuple[str, GreekMorphFeatures]]] = defaultdict(list)
         seen: dict[str, set[tuple[str, str]]] = defaultdict(set)
 
@@ -310,7 +314,7 @@ class KoineAgreementCritic:
 
         # Contract present active participle NSM in circumflex -ῶν (e.g. ὁ βλασφημῶν)
         # when the underlying -έω / -άω verb lemma is attested in the known lexicon.
-        if low.endswith("ῶν") and len(low) >= 5:
+        if self._contract_participles and low.endswith("ῶν") and len(low) >= 5:
             bare_w = _strip_bare(low)
             stem_w = bare_w[:-2]
             for suf in ("εω", "αω"):

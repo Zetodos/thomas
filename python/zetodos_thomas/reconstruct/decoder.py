@@ -136,6 +136,8 @@ class KoineBeamDecoder:
     def from_model_dir(cls, model_dir: Path) -> KoineBeamDecoder:
         """Load complete frozen reconstruction model offline from ``model_dir``."""
         inflector = GreekInflector.load_shards(model_dir)
+        # model-v1 is the default track. Keep its analyzer on the pre-v5 table.
+        inflector.engine_generation = "legacy"
         lexicon = LexicalTranslationModel.load_shards(model_dir)
         ccl_lexicon = CclLexicon.load_json(model_dir / "ccl-loanwords.json")
         idioms = IdiomAndValencyTable.load_json(model_dir / "idiom-valency.json")
