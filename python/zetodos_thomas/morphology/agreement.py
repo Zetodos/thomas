@@ -172,17 +172,9 @@ class KoineAgreementCritic:
         self,
         analyzer_inflector: GreekInflector,
         paradigm_inflector: GreekInflector,
-        *,
-        contract_participles: bool = True,
-        extended_predicates: bool = False,
     ) -> None:
         self._analyzer = analyzer_inflector
         self._paradigm = paradigm_inflector
-        # v5 synthesizes contract -ῶν participles. Legacy tracks leave them off.
-        self._contract_participles = contract_participles
-        # v5 predicate-adjective frames: anarthrous and oblique copula NPs,
-        # and nominative personal pronouns. Legacy tracks leave them off.
-        self._extended_predicates = extended_predicates
         multi: dict[str, list[tuple[str, GreekMorphFeatures]]] = defaultdict(list)
         seen: dict[str, set[tuple[str, str]]] = defaultdict(set)
 
@@ -326,7 +318,7 @@ class KoineAgreementCritic:
 
         # Contract present active participle NSM in circumflex -ῶν (e.g. ὁ βλασφημῶν)
         # when the underlying -έω / -άω verb lemma is attested in the known lexicon.
-        if self._contract_participles and low.endswith("ῶν") and len(low) >= 5:
+        if low.endswith("ῶν") and len(low) >= 5:
             bare_w = _strip_bare(low)
             stem_w = bare_w[:-2]
             for suf in ("εω", "αω"):
@@ -551,11 +543,7 @@ class KoineAgreementCritic:
                                 detail=f"{w0} .. {words[i + 2]} {words[i + 3]}",
                             )
                         )
-                elif (
-                    self._extended_predicates
-                    and low2 not in _ARTICLE_PARSES
-                    and words[i + 2] not in _INDECLINABLE
-                ):
+                elif low2 not in _ARTICLE_PARSES and words[i + 2] not in _INDECLINABLE:
                     n2_nom = [
                         m
                         for _, m in ps[i + 2]
@@ -817,7 +805,7 @@ class KoineAgreementCritic:
             if low == "ὅστις":
                 subj = (i, "S", "M")
                 continue
-            if self._extended_predicates and low in _NOM_PERSONAL_PRONOUNS:
+            if low in _NOM_PERSONAL_PRONOUNS:
                 p_num, p_gen = _NOM_PERSONAL_PRONOUNS[low]
                 subj = (i, p_num, p_gen)
                 continue
@@ -908,7 +896,7 @@ class KoineAgreementCritic:
                     subj = None
                     continue
                 is_homoios_w = any(lem == "ὅμοιος" and m.pos == "A-" for lem, m in p)
-                is_makarios_w = self._extended_predicates and any(
+                is_makarios_w = any(
                     lem in {"μακάριος", "ταλαίπωρος"} and m.pos == "A-" for lem, m in p
                 )
                 if (
@@ -943,11 +931,7 @@ class KoineAgreementCritic:
                     for lem, m in p
                     if (
                         (lem == "ὅμοιος" and m.pos == "A-")
-                        or (
-                            self._extended_predicates
-                            and lem in {"μακάριος", "ταλαίπωρος"}
-                            and m.pos == "A-"
-                        )
+                        or (lem in {"μακάριος", "ταλαίπωρος"} and m.pos == "A-")
                         or (
                             next_is_cop
                             and m.pos == "A-"
@@ -1450,7 +1434,7 @@ class KoineAgreementCritic:
                     s_hits = [
                         m for _, m in ps[s_idx] if m.pos == "N-" and m.case == "N"
                     ]
-                    if not s_hits and self._extended_predicates:
+                    if not s_hits:
                         s_hits = [
                             m
                             for _, m in ps[s_idx]

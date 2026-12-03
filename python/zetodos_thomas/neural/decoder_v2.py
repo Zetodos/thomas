@@ -28,7 +28,6 @@ from zetodos_thomas.neural.accent_restorer import (
 from zetodos_thomas.neural.constrained_beam import (
     CONTENT_COPTIC_POS,
     assign_bound_group_coptic_seqs,
-    bind_legacy_inference,
     bipartite_lexicon_coverage,
     build_chunk_lexical_constraints,
     build_coptic_content_candidate_sets,
@@ -46,7 +45,6 @@ from zetodos_thomas.neural.constrained_beam import (
     is_bare_coptic_copy_word,
     negation_count_penalty,
     propose_polarity_repairs,
-    reset_legacy_inference,
     satisfies_hard_loans,
     wu_attention_coverage_penalty,
 )
@@ -196,39 +194,9 @@ def load_analyzer_inflector(model_dir: Path) -> GreekInflector:
 _VALID_1CHAR_GRC = frozenset({"ὁ", "ἡ", "ἤ", "ἥ", "ἅ", "ὅ", "ὦ", "ᾖ", "ᾗ", "ᾧ"})
 
 
-def resolve_inference_generation(model_dir: Path) -> str:
-    """Return the engine generation declared by config or provenance.
-
-    Old configs that omit the field stay ``legacy``. A copied or ``--out-dir``
-    tree is v5 only when the config or ``training-provenance.json`` says so.
-    The directory name is not a version.
-    """
-    cfg_path = model_dir / "seq2seq-config.json"
-    if cfg_path.is_file():
-        raw = json.loads(cfg_path.read_text(encoding="utf-8"))
-        if isinstance(raw, dict):
-            declared = raw.get("inference_generation")
-            if declared in {"legacy", "v5"}:
-                return str(declared)
-    prov_path = model_dir / "training-provenance.json"
-    if prov_path.is_file():
-        prov = json.loads(prov_path.read_text(encoding="utf-8"))
-        extra = prov.get("extra") if isinstance(prov, dict) else None
-        if isinstance(extra, dict):
-            declared = extra.get("inference_generation")
-            if declared in {"legacy", "v5"}:
-                return str(declared)
-    return "legacy"
-
-
-def v5_single_glyph(word: str, *, inference_generation: str, unaccented: bool) -> bool:
-    """Return True when the v5 one-character rerank penalty applies to ``word``."""
-    return (
-        inference_generation == "v5"
-        and not unaccented
-        and len(word) == 1
-        and word not in _VALID_1CHAR_GRC
-    )
+def v5_single_glyph(word: str, *, unaccented: bool) -> bool:
+    """Return True when the one-character rerank penalty applies to ``word``."""
+    return not unaccented and len(word) == 1 and word not in _VALID_1CHAR_GRC
 
 
 def _strip_bare(word: str) -> str:
@@ -270,7 +238,6 @@ class NeuralKoineDecoder:
         explicit_morph_cues: bool = False,
         decompose_compounds: bool = False,
         reverse_pure_coptic: bool = False,
-        inference_generation: str = "v5",
     ) -> None:
         self.tokenizer = tokenizer
         self.forward_models = forward_models
@@ -296,9 +263,6 @@ class NeuralKoineDecoder:
         self._explicit_morph_cues = explicit_morph_cues
         self._decompose_compounds = decompose_compounds
         self._reverse_pure_coptic = reverse_pure_coptic
-        self._inference_generation = inference_generation
-        self.inflector.engine_generation = inference_generation
-        self.paradigm_inflector.engine_generation = inference_generation
         self._known_coptic_lemmas: frozenset[str] = (
             frozenset(self.lexical_model._by_lemma.keys())
             if self.lexical_model is not None
@@ -321,8 +285,6 @@ class NeuralKoineDecoder:
         self.agreement_critic = KoineAgreementCritic(
             self.inflector,
             self.paradigm_inflector,
-            contract_participles=inference_generation == "v5",
-            extended_predicates=inference_generation == "v5",
         )
 
         for m in self.forward_models:
@@ -468,7 +430,6 @@ class NeuralKoineDecoder:
             explicit_morph_cues=getattr(cfg, "explicit_morph_cues", False),
             decompose_compounds=getattr(cfg, "decompose_compounds", False),
             reverse_pure_coptic=getattr(cfg, "reverse_pure_coptic", False),
-            inference_generation=resolve_inference_generation(model_dir),
         )
 
     @torch.no_grad()
@@ -728,11 +689,7 @@ class NeuralKoineDecoder:
         expected_loans: Counter[str] = Counter()
         loan_inflected_bare: set[str] = set()
         for m in morphemes:
-            g_hint = resolve_morpheme_loan_hint(
-                m,
-                self.ccl_lexicon,
-                legacy=self._inference_generation != "v5",
-            )
+            g_hint = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
             if g_hint:
                 expected_loans[_strip_bare(g_hint)] += 1
                 g_pos_h = (
@@ -861,7 +818,6 @@ class NeuralKoineDecoder:
                         bare_copy_pen += 1.5
                     if w.use_constrained_beam and v5_single_glyph(
                         gw,
-                        inference_generation=self._inference_generation,
                         unaccented=self._unaccented,
                     ):
                         bare_copy_pen += 1.5
@@ -961,11 +917,7 @@ class NeuralKoineDecoder:
 
         allowed_bare: set[str] = set()
         for m in morphemes:
-            gh = resolve_morpheme_loan_hint(
-                m,
-                self.ccl_lexicon,
-                legacy=self._inference_generation != "v5",
-            )
+            gh = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
             if gh:
                 allowed_bare.add(_strip_bare(gh))
                 g_pos_h = (
@@ -1050,11 +1002,7 @@ class NeuralKoineDecoder:
             b_lem = _strip_bare(lem)
             b_surf = _strip_bare(word)
             pen = 0.0
-            if v5_single_glyph(
-                word,
-                inference_generation=self._inference_generation,
-                unaccented=self._unaccented,
-            ):
+            if v5_single_glyph(word, unaccented=self._unaccented):
                 pen -= 4.0
             elif forbid_hemera and b_lem == "ημερα":
                 pen -= 8.0
@@ -1126,7 +1074,6 @@ class NeuralKoineDecoder:
             explicit_morph_cues=self._explicit_morph_cues,
             decompose_compounds=self._decompose_compounds,
             known_coptic_lemmas=self._known_coptic_lemmas or None,
-            legacy_engine=self._inference_generation != "v5",
         )
         draft_arg = v1_chunk_greek if self.weights.use_v1_draft else None
         src_text, char_spans = serialize_coptic_morphemes(
@@ -1142,7 +1089,6 @@ class NeuralKoineDecoder:
             explicit_morph_cues=self._explicit_morph_cues,
             decompose_compounds=self._decompose_compounds,
             known_coptic_lemmas=self._known_coptic_lemmas or None,
-            legacy_engine=self._inference_generation != "v5",
         )
         src_ids, tok_to_seq = self.tokenizer.encode_with_coptic_seq_map(
             src_text, char_spans
@@ -1200,7 +1146,7 @@ class NeuralKoineDecoder:
             tok_to_seq=tok_to_seq,
         )
         est_tgt_repair = est_tgt
-        if self._inference_generation == "v5" and ranked and ranked[0][0]:
+        if ranked and ranked[0][0]:
             est_tgt_repair = finished_hypothesis_bpe_len(ranked[0][0])
         # Pass-2 Coverage Repair: if pass-1 dropped content Coptic morphemes,
         # add positional synonym tries and re-rank jointly (and if pass-2
@@ -1490,11 +1436,7 @@ class NeuralKoineDecoder:
         loan_bare_set: set[str] = set()
         loan_surface_to_meta: dict[str, tuple[str, str]] = {}
         for m in morphemes:
-            g_hint = resolve_morpheme_loan_hint(
-                m,
-                self.ccl_lexicon,
-                legacy=self._inference_generation != "v5",
-            )
+            g_hint = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
             if g_hint:
                 loan_bare_set.add(_strip_bare(g_hint))
                 g_pos_h = (
@@ -1681,20 +1623,10 @@ class NeuralKoineDecoder:
 
     def decode_unit(self, unit: CopticUnit) -> GeneratedUnit:
         """Deterministically reconstruct Koine Greek for one Coptic unit."""
-        legacy_engine = self._inference_generation != "v5"
-        engine_token = bind_legacy_inference(legacy_engine)
-        try:
-            return self._decode_unit_body(unit)
-        finally:
-            reset_legacy_inference(engine_token)
-
-    def _decode_unit_body(self, unit: CopticUnit) -> GeneratedUnit:
-        """Decode one unit under the engine selected by ``decode_unit``."""
         chunks = split_coptic_unit_for_neural(
             unit,
             max_morphemes=self.weights.max_morphemes,
             min_tail_morphemes=self.weights.min_tail_morphemes,
-            legacy_clause_split=self._inference_generation != "v5",
         )
         all_tokens: list[GeneratedToken] = []
         all_alts: list[str] = []
@@ -1755,24 +1687,6 @@ def tune_rerank_weights_on_dev(
     tune_faithfulness: bool = False,
 ) -> RerankWeights:
     """Grid-search noisy-channel rerank weights via ordered LCS on 51-verse NT DEV."""
-    engine_token = bind_legacy_inference(decoder._inference_generation != "v5")
-    try:
-        return _tune_rerank_weights_on_dev_body(
-            decoder=decoder,
-            dev_units=dev_units,
-            tune_faithfulness=tune_faithfulness,
-        )
-    finally:
-        reset_legacy_inference(engine_token)
-
-
-def _tune_rerank_weights_on_dev_body(
-    *,
-    decoder: NeuralKoineDecoder,
-    dev_units: Sequence[tuple[CopticUnit, GreekUnit]],
-    tune_faithfulness: bool = False,
-) -> RerankWeights:
-    """Score the dev grid under the engine bound by the public tuner."""
     content_pos = {"N-", "V-", "A-", "D-"}
     # Row: (t_len, fwd, rev, c_len, lm, lb, cb, bip, attn_c, under_p,
     #       bare_pen, agree_p, lm_lcs, lm_p, sf_lcs, sf_p)
@@ -1821,7 +1735,6 @@ def _tune_rerank_weights_on_dev_body(
             explicit_morph_cues=decoder._explicit_morph_cues,
             decompose_compounds=decoder._decompose_compounds,
             known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-            legacy_engine=decoder._inference_generation != "v5",
         )
         v1_t = decoder._v1_draft_for_chunk(c_unit, ms)
         src_text, char_spans = serialize_coptic_morphemes(
@@ -1837,7 +1750,6 @@ def _tune_rerank_weights_on_dev_body(
             explicit_morph_cues=decoder._explicit_morph_cues,
             decompose_compounds=decoder._decompose_compounds,
             known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-            legacy_engine=decoder._inference_generation != "v5",
         )
         src_ids, tok_to_seq = decoder.tokenizer.encode_with_coptic_seq_map(
             src_text, char_spans
@@ -1885,7 +1797,7 @@ def _tune_rerank_weights_on_dev_body(
                 prefix_penalty_fn=pp_fn,
             )
         est_tgt_repair = est_tgt
-        if decoder._inference_generation == "v5" and beam_hyps and beam_hyps[0][0]:
+        if beam_hyps and beam_hyps[0][0]:
             est_tgt_repair = finished_hypothesis_bpe_len(beam_hyps[0][0])
         if (
             w_base.use_coverage_repair
@@ -1968,13 +1880,7 @@ def _tune_rerank_weights_on_dev_body(
 
         exp_loans: Counter[str] = Counter()
         for m in ms:
-            if (
-                gh := resolve_morpheme_loan_hint(
-                    m,
-                    decoder.ccl_lexicon,
-                    legacy=decoder._inference_generation != "v5",
-                )
-            ) is not None:
+            if (gh := resolve_morpheme_loan_hint(m, decoder.ccl_lexicon)) is not None:
                 exp_loans[_strip_bare(gh)] += 1
         n_exp_loans = sum(exp_loans.values())
         draft_lems: set[str] = set()
