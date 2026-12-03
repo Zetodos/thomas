@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon, LoanwordEntry
@@ -13,6 +14,7 @@ from zetodos_thomas.morphology.greek_inflector import (
 )
 from zetodos_thomas.neural.constrained_beam import (
     ConstraintTrie,
+    _strip_bare,
     bind_legacy_inference,
     build_chunk_lexical_constraints,
     build_coptic_content_candidate_sets,
@@ -20,11 +22,14 @@ from zetodos_thomas.neural.constrained_beam import (
     count_greek_negations,
     extract_coptic_negation_events,
     finished_hypothesis_bpe_len,
+    native_nprop_gloss_kind,
     negation_count_penalty,
     pass1_min_keep_bank,
     propose_polarity_repairs,
     reset_legacy_inference,
+    satisfies_hard_loans,
     select_constrained_hypotheses,
+    singular_name_surfaces,
 )
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, GreekMorphFeatures
 
@@ -342,7 +347,9 @@ def test_gloss_vstat_floor_and_pass1_bpe_anchor(tmp_path: Path) -> None:
     assert ignored[0].min_step == short_win[0].min_step
 
 
-def test_nprop_gloss_is_a_pass1_hard_loan(tmp_path: Path) -> None:
+def test_nprop_gloss_needs_transliteration_and_singular_forms(
+    tmp_path: Path,
+) -> None:
     from zetodos_thomas.neural.corpus import SPECIAL_USER_SYMBOLS_V3
     from zetodos_thomas.neural.tokenizer import BilingualTokenizer
 
@@ -360,17 +367,52 @@ def test_nprop_gloss_is_a_pass1_hard_loan(tmp_path: Path) -> None:
         surface_analyses={},
         known_lemmas={"σαλωμη": ("Σαλώμη", "N-")},
     )
+    published = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "data/mappings/model-v5/native-gloss-hints.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert published["ⲥⲁⲗⲱⲙⲏ|NPROP"] == "Σαλώμη"
+    assert published["ⲥⲟⲗⲟⲙⲱⲛ|NPROP"] == "Σαλώμη"
+    assert native_nprop_gloss_kind("ⲥⲁⲗⲱⲙⲏ", published["ⲥⲁⲗⲱⲙⲏ|NPROP"]) == "hard"
+    assert native_nprop_gloss_kind("ⲥⲟⲗⲟⲙⲱⲛ", published["ⲥⲟⲗⲟⲙⲱⲛ|NPROP"]) == "soft"
+    hints = {
+        "ⲥⲁⲗⲱⲙⲏ|NPROP": published["ⲥⲁⲗⲱⲙⲏ|NPROP"],
+        "ⲥⲟⲗⲟⲙⲱⲛ|NPROP": published["ⲥⲟⲗⲟⲙⲱⲛ|NPROP"],
+    }
+    solomon = build_chunk_lexical_constraints(
+        [_m(0, "ⲥⲟⲗⲟⲙⲱⲛ", "ⲥⲟⲗⲟⲙⲱⲛ", "NPROP")],
+        ccl_lexicon=ccl,
+        inflector=inf,
+        tokenizer=tok,
+        native_gloss_hints=hints,
+    )
+    assert solomon == []
     ms = [_m(0, "ⲥⲁⲗⲱⲙⲏ", "ⲥⲁⲗⲱⲙⲏ", "NPROP")]
     cts = build_chunk_lexical_constraints(
         ms,
         ccl_lexicon=ccl,
         inflector=inf,
         tokenizer=tok,
-        native_gloss_hints={"ⲥⲁⲗⲱⲙⲏ|NPROP": "Σαλώμη"},
+        native_gloss_hints=hints,
     )
-    assert len(cts) == 1
+    assert len(cts) == 1, "uncorroborated or unencoded name is not a retained loan"
     assert cts[0].is_hard_loan
-    assert cts[0].label == "Σαλώμη"
+    singular = {_strip_bare(form) for form in singular_name_surfaces(inf, "Σαλώμη")}
+    assert singular
+    assert cts[0].bare_surfaces <= singular
+    assert all(not form.endswith("ων") for form in cts[0].bare_surfaces)
+    # A plural genitive lookalike shares the lemma and is still not the constraint.
+    plural = "σαλωμων"
+    assert plural not in cts[0].bare_surfaces
+    word_starts = tok.word_start_flags()
+    salome_ids = tok.encode("Σαλώμη", add_bos=False, add_eos=False)
+    assert salome_ids, "singular surface did not encode; constraint is unsatisfied"
+    passing = [tok.bos_id, *salome_ids, tok.eos_id]
+    assert satisfies_hard_loans(passing, cts, word_starts, eos_id=tok.eos_id)
+    missing = [tok.bos_id, tok.eos_id]
+    assert not satisfies_hard_loans(missing, cts, word_starts, eos_id=tok.eos_id)
     noun_only = build_chunk_lexical_constraints(
         ms,
         ccl_lexicon=ccl,

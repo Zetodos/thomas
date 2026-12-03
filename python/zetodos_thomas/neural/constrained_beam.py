@@ -30,6 +30,7 @@ from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.neural.accent_restorer import strip_greek_to_bare
 from zetodos_thomas.neural.corpus import (
+    greekify_coptic,
     normalize_greek_for_model,
     resolve_morpheme_loan_hint,
 )
@@ -118,6 +119,42 @@ def _is_sok_het(morphemes: Sequence[CopticMorpheme], idx: int) -> bool:
         return False
     p_lem = normalize_coptic(prev.lemma or prev.norm).replace("\u2cff", "")
     return p_lem == "ⲥⲱⲕ"
+
+
+def native_nprop_gloss_kind(coptic_form: str, greek_gloss: str) -> str:
+    """Return ``hard`` only when ``greek_gloss`` transliterates ``coptic_form``.
+
+    A capitalized ``|NPROP`` gloss is soft by itself. ``ⲥⲟⲗⲟⲙⲱⲛ`` glossed as
+    Σαλώμη does not transliterate, so it must not become a mandatory trie.
+    """
+    if not coptic_form or not greek_gloss or not greek_gloss[:1].isupper():
+        return "soft"
+    coptic_key = normalize_coptic(coptic_form).replace("\u2cff", "")
+    trans = _strip_bare(greekify_coptic(coptic_key))
+    gloss = _strip_bare(greek_gloss)
+    if len(trans) < 3 or trans != gloss:
+        return "soft"
+    return "hard"
+
+
+def singular_name_surfaces(inflector: GreekInflector, lemma: str) -> list[str]:
+    """Inflect a known individual in the singular only.
+
+    A matching lemma label is not retention: plural or unparseable lookalikes
+    such as a genitive plural are left out of the constraint.
+    """
+    forms = inflector.all_inflected_forms(lemma, pos="NPROP", max_forms=24)
+    kept: list[str] = []
+    for form in forms:
+        numbers = {
+            mf.number
+            for _lem, mf, _lp in inflector.analyze_surface(form)
+            if mf.number in {"S", "P"}
+        }
+        if numbers == {"P"}:
+            continue
+        kept.append(form)
+    return kept
 
 
 def _chunk_has_fall_context(morphemes: Sequence[CopticMorpheme]) -> bool:
@@ -1210,6 +1247,7 @@ def build_chunk_lexical_constraints(
         if m.pos not in _HARD_LOAN_POS:
             continue
         g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy_inference())
+        gloss_nprop = False
         if (
             not g_hint
             and not legacy_inference()
@@ -1220,8 +1258,9 @@ def build_chunk_lexical_constraints(
             lem_s = normalize_coptic(m.lemma).replace("\u2cff", "")
             for key in dict.fromkeys(k for k in (lem_s, norm_s) if k):
                 cand = native_gloss_hints.get(f"{key}|NPROP")
-                if cand and cand[0].isupper():
+                if cand and native_nprop_gloss_kind(key, cand) == "hard":
                     g_hint = cand
+                    gloss_nprop = True
                     break
         if not g_hint:
             continue
@@ -1246,20 +1285,27 @@ def build_chunk_lexical_constraints(
         if c_hits and c_hits[0].greek_pos in {"N-", "A-", "V-", "NPROP"}:
             g_pos = c_hits[0].greek_pos
 
-        surfaces = inflector.all_inflected_forms(
-            g_hint, pos=g_pos, max_forms=96 if g_pos == "V-" else 48
-        )
-        # Also include lowercase variant if lemma was capitalized (e.g. Φαρισαῖος)
-        if g_hint[0].isupper():
-            surfaces.extend(
-                inflector.all_inflected_forms(g_hint.lower(), pos=g_pos, max_forms=16)
+        if gloss_nprop:
+            # A corroborated proper name is one person: singular forms only.
+            # Do not expand the lowercase common-noun paradigm into the plural.
+            surfaces = singular_name_surfaces(inflector, g_hint)
+        else:
+            surfaces = inflector.all_inflected_forms(
+                g_hint, pos=g_pos, max_forms=96 if g_pos == "V-" else 48
             )
-        # Also include capitalized variant if Coptic POS is NPROP
-        if m.pos == "NPROP" and g_hint[0].islower():
-            cap = unicodedata.normalize("NFC", g_hint[0].upper() + g_hint[1:])
-            surfaces.extend(
-                inflector.all_inflected_forms(cap, pos="NPROP", max_forms=16)
-            )
+            # Also include lowercase variant if lemma was capitalized (e.g. Φαρισαῖος)
+            if g_hint[0].isupper():
+                surfaces.extend(
+                    inflector.all_inflected_forms(
+                        g_hint.lower(), pos=g_pos, max_forms=16
+                    )
+                )
+            # Also include capitalized variant if Coptic POS is NPROP
+            if m.pos == "NPROP" and g_hint[0].islower():
+                cap = unicodedata.normalize("NFC", g_hint[0].upper() + g_hint[1:])
+                surfaces.extend(
+                    inflector.all_inflected_forms(cap, pos="NPROP", max_forms=16)
+                )
 
         if legacy_inference():
             hard_min_st = min_st
