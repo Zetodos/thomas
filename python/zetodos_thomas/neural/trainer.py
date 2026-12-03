@@ -8,7 +8,7 @@ import gc
 import math
 import random
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 
 import torch
@@ -16,15 +16,22 @@ import torch.nn.functional as F
 from torch import Tensor
 
 from zetodos_thomas.align.lemma_aligner import LexicalTranslationModel
+from zetodos_thomas.ingest.normalize import normalize_coptic
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
+from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.neural.constrained_beam import (
     CONTENT_COPTIC_POS,
     _strip_bare,
     build_coptic_content_candidate_sets,
+    count_greek_negations,
+    extract_coptic_negation_events,
 )
 from zetodos_thomas.neural.corpus import (
+    _KNOWN_POS_SET,
     ParallelExample,
+    _is_clean_greek_sentence,
+    degreekify_coptic,
     normalize_greek_for_model,
     serialize_coptic_morphemes,
 )
@@ -35,6 +42,7 @@ from zetodos_thomas.neural.transformer import (
     KoineSeq2SeqTransformer,
     Seq2SeqConfig,
 )
+from zetodos_thomas.schemas.linguistic import CopticMorpheme
 
 
 def seed_everything(seed: int) -> None:
@@ -149,6 +157,7 @@ def _greedy_decode_batch(
     src_batch: Tensor,
     *,
     max_new_tokens: int,
+    repetition_penalty: float = 1.0,
 ) -> list[list[int]]:
     """Fast batched greedy decoding for dev validation & back-translation."""
     model.eval()
@@ -160,7 +169,22 @@ def _greedy_decode_batch(
 
     for _ in range(max_new_tokens):
         logits, _ = model.decode(ys, memory, src_pad_mask, return_cross_attn=False)
-        next_tok = logits[:, -1, :].argmax(dim=-1)
+        step_logits = logits[:, -1, :]
+        if repetition_penalty > 1.0 and ys.size(1) > 1:
+            # Penalize recently emitted tokens (12-token window) to stop BT loops
+            recent = ys[:, max(1, ys.size(1) - 12) :]
+            step_logits = step_logits.clone()
+            for row_i in range(bsz):
+                if bool(finished[row_i]):
+                    continue
+                seen_ids = recent[row_i].unique()
+                vals = step_logits[row_i, seen_ids]
+                step_logits[row_i, seen_ids] = torch.where(
+                    vals > 0.0,
+                    vals / repetition_penalty,
+                    vals * repetition_penalty,
+                )
+        next_tok = step_logits.argmax(dim=-1)
         next_tok = torch.where(
             finished,
             torch.full_like(next_tok, model.config.pad_id),
@@ -176,6 +200,98 @@ def _greedy_decode_batch(
         seq: list[int] = []
         for tid in row[1:]:
             if tid == model.config.eos_id or tid == model.config.pad_id:
+                break
+            seq.append(int(tid))
+        out.append(seq)
+    return out
+
+
+@torch.no_grad()
+def _beam_decode_batch(
+    model: KoineSeq2SeqTransformer,
+    src_batch: Tensor,
+    *,
+    max_new_tokens: int,
+    beam_size: int = 3,
+    len_alpha: float = 0.8,
+    repetition_penalty: float = 1.08,
+) -> list[list[int]]:
+    """Vectorized batched beam search for higher-fidelity back-translation."""
+    if beam_size <= 1:
+        return _greedy_decode_batch(
+            model,
+            src_batch,
+            max_new_tokens=max_new_tokens,
+            repetition_penalty=repetition_penalty,
+        )
+    model.eval()
+    device = src_batch.device
+    bsz = src_batch.size(0)
+    k = beam_size
+    pad_id = model.config.pad_id
+    bos_id = model.config.bos_id
+    eos_id = model.config.eos_id
+
+    memory, src_pad_mask = model.encode(src_batch)
+    mem_k = memory.repeat_interleave(k, dim=0)
+    mask_k = src_pad_mask.repeat_interleave(k, dim=0)
+
+    ys = torch.full((bsz * k, 1), bos_id, dtype=torch.long, device=device)
+    scores = torch.full((bsz, k), -1e9, dtype=torch.float32, device=device)
+    scores[:, 0] = 0.0
+    finished = torch.zeros((bsz, k), dtype=torch.bool, device=device)
+    lengths = torch.ones((bsz, k), dtype=torch.float32, device=device)
+    vocab_size = model.config.vocab_size
+
+    for _ in range(max_new_tokens):
+        logits, _ = model.decode(ys, mem_k, mask_k, return_cross_attn=False)
+        step_logits = logits[:, -1, :]
+        if repetition_penalty > 1.0 and ys.size(1) > 1:
+            recent = ys[:, max(1, ys.size(1) - 10) :]
+            step_logits = step_logits.clone()
+            flat_fin = finished.reshape(-1)
+            for row_i in range(bsz * k):
+                if bool(flat_fin[row_i]):
+                    continue
+                seen_ids = recent[row_i].unique()
+                vals = step_logits[row_i, seen_ids]
+                step_logits[row_i, seen_ids] = torch.where(
+                    vals > 0.0,
+                    vals / repetition_penalty,
+                    vals * repetition_penalty,
+                )
+        log_p = F.log_softmax(step_logits, dim=-1).view(bsz, k, vocab_size)
+        if bool(finished.any()):
+            fin_lp = torch.full((vocab_size,), -1e9, device=device)
+            fin_lp[pad_id] = 0.0
+            log_p = torch.where(finished.unsqueeze(-1), fin_lp, log_p)
+
+        cand_scores = scores.unsqueeze(-1) + log_p
+        cand_flat = cand_scores.view(bsz, k * vocab_size)
+        top_scores, top_idx = cand_flat.topk(k, dim=-1)
+        beam_idx = top_idx // vocab_size
+        tok_idx = top_idx % vocab_size
+
+        batch_offsets = torch.arange(bsz, device=device).unsqueeze(1) * k
+        gather_rows = (batch_offsets + beam_idx).reshape(-1)
+        ys = torch.cat([ys[gather_rows], tok_idx.reshape(-1, 1)], dim=1)
+        scores = top_scores
+        prev_fin = finished.gather(1, beam_idx)
+        prev_len = lengths.gather(1, beam_idx)
+        lengths = prev_len + (~prev_fin).to(torch.float32)
+        finished = prev_fin | tok_idx.eq(eos_id)
+        if bool(finished.all()):
+            break
+
+    norm_scores = scores / (lengths.clamp(min=1.0) ** len_alpha)
+    best_beam = norm_scores.argmax(dim=-1)
+    ys_3d = ys.view(bsz, k, -1).cpu().tolist()
+    best_idx_list = best_beam.cpu().tolist()
+    out: list[list[int]] = []
+    for b_i, k_i in enumerate(best_idx_list):
+        seq: list[int] = []
+        for tid in ys_3d[b_i][k_i][1:]:
+            if tid == eos_id or tid == pad_id:
                 break
             seq.append(int(tid))
         out.append(seq)
@@ -555,10 +671,8 @@ def train_seq2seq_faithful(
         model.parameters(), lr=lr, betas=(0.9, 0.98), weight_decay=0.05
     )
 
-    first_raw = train_pairs_fn(rng)
-    est_batches = max(1, len(first_raw) // 32)
-    total_steps = max(1, epochs * est_batches)
-    warmup = max(40, int(0.08 * total_steps))
+    total_steps = max(1, epochs)
+    warmup = 40
     step = 0
 
     best_state = copy.deepcopy(
@@ -573,7 +687,7 @@ def train_seq2seq_faithful(
 
     for ep in range(1, epochs + 1):
         model.train()
-        raw_pairs = first_raw if ep == 1 else train_pairs_fn(rng)
+        raw_pairs = train_pairs_fn(rng)
         encoded_train: list[tuple[list[int], list[int], list[int], list[int]]] = []
         for sp in raw_pairs:
             enc = _encode_supervised_pair(
@@ -594,6 +708,9 @@ def train_seq2seq_faithful(
             rng=rng,
             shuffle=True,
         )
+        if ep == 1:
+            total_steps = max(1, epochs * max(len(batches), 1))
+            warmup = max(40, int(0.08 * total_steps))
         tot_loss = tot_cov = tot_aln = 0.0
         tot_toks = n_batches = 0
         for src_b, tgt_b, grp_b, aln_b, gmask_b in batches:
@@ -729,16 +846,93 @@ def train_seq2seq_faithful(
     )
 
 
-def _has_bt_ngram_loop(tokens: Sequence[str], n: int = 3) -> bool:
-    """Return True if a back-translated sequence repeats any token n-gram."""
-    if len(tokens) < n * 2:
-        return False
-    seen: set[tuple[str, ...]] = set()
-    for i in range(len(tokens) - n + 1):
-        ng = tuple(tokens[i : i + n])
-        if ng in seen:
+_TAG_WITH_ARG = frozenset({"<LEM>", "<LOAN>", "<GLOSS>"})
+_MORPH_FOCUS_POS = frozenset(
+    {
+        "NEG",
+        "ANEGPST",
+        "ANEGAOR",
+        "ANEGJUS",
+        "ANEGOPT",
+        "VIMP",
+        "ACOND",
+        "ACOND_PPERS",
+    }
+)
+_EXIST_NEG_LEMMAS = frozenset({"ⲙⲛ", "ⲙⲙⲛ", "ⲙⲛⲧⲉ", "ⲙⲛⲧⲁ", "ⲙⲙⲛⲧⲉ", "ⲙⲙⲛⲧⲁ"})
+_CONJ_NEG_LEMMAS = frozenset({"ⲉⲓⲙⲏⲧⲓ", "ⲉⲓⲙⲏ"})
+
+
+def _has_morph_focus(morphemes: Sequence[CopticMorpheme]) -> bool:
+    """Return True if sequence contains negation, imperative, or conditional cues."""
+    for m in morphemes:
+        if m.pos in _MORPH_FOCUS_POS:
             return True
-        seen.add(ng)
+        if m.pos == "EXIST":
+            norm_s = normalize_coptic(m.norm).replace("\u2cff", "")
+            lem_s = normalize_coptic(m.lemma).replace("\u2cff", "")
+            if norm_s in _EXIST_NEG_LEMMAS or lem_s in _EXIST_NEG_LEMMAS:
+                return True
+        elif m.pos == "CONJ":
+            norm_s = normalize_coptic(m.norm).replace("\u2cff", "")
+            lem_s = normalize_coptic(m.lemma).replace("\u2cff", "")
+            if norm_s in _CONJ_NEG_LEMMAS or lem_s in _CONJ_NEG_LEMMAS:
+                return True
+    return False
+
+
+def count_coptic_head_tokens(serialized_coptic: str) -> list[str]:
+    """Return Coptic head morpheme tokens, excluding ``<...>`` tags & hint args.
+
+    Prevents Greek arguments after ``<LEM>``, ``<LOAN>``, and ``<GLOSS>`` from
+    inflating synthetic Coptic token counts in faithfulness BT filtering.
+    """
+    heads: list[str] = []
+    skip_next = False
+    for tok in serialized_coptic.split():
+        if tok in _TAG_WITH_ARG:
+            skip_next = True
+            continue
+        if skip_next:
+            skip_next = False
+            continue
+        if tok.startswith("<"):
+            continue
+        heads.append(tok)
+    return heads
+
+
+def _has_bt_ngram_loop(tokens: Sequence[str], n: int = 3) -> bool:
+    """Return True if a back-translated sequence exhibits a stuttering loop.
+
+    Allows natural biblical parallelism (two clauses starting with the same
+    short conjunction-subject prefix far apart) while catching:
+    1) Any ``n``-gram repeated within a tight local window (``dist <= 6``),
+    2) Any ``n``-gram occurring ``>= 3`` times in the same sentence, or
+    3) Any longer ``(n + 2)``-gram (default 5-gram) repeated anywhere.
+    """
+    m = len(tokens)
+    if m < n * 2:
+        return False
+    last_pos: dict[tuple[str, ...], int] = {}
+    counts: Counter[tuple[str, ...]] = Counter()
+    for i in range(m - n + 1):
+        ng = tuple(tokens[i : i + n])
+        prev_i = last_pos.get(ng)
+        if prev_i is not None and i - prev_i <= 6:
+            return True
+        last_pos[ng] = i
+        counts[ng] += 1
+        if counts[ng] >= 3:
+            return True
+    long_n = n + 2
+    if m >= long_n * 2:
+        seen_long: set[tuple[str, ...]] = set()
+        for i in range(m - long_n + 1):
+            lng = tuple(tokens[i : i + long_n])
+            if lng in seen_long:
+                return True
+            seen_long.add(lng)
     return False
 
 
@@ -763,7 +957,11 @@ def make_faithful_forward_pairs_epoch(
     native_gloss_hints: Mapping[str, str] | None = None,
     target_tag: str | None = None,
     canonicalize_preps: bool = True,
+    explicit_morph_cues: bool = False,
+    decompose_compounds: bool = False,
+    neg_imp_oversample: float = 0.0,
     multitask_pairs: Sequence[tuple[str, str]] = (),
+    known_coptic_lemmas: Collection[str] | None = None,
 ) -> list[SupervisedPair]:
     """Build one faithfulness-first training epoch (zero word dropping + spans)."""
 
@@ -797,6 +995,9 @@ def make_faithful_forward_pairs_epoch(
             native_gloss_hints=native_gloss_hints,
             target_tag=target_tag,
             canonicalize_preps=canonicalize_preps,
+            explicit_morph_cues=explicit_morph_cues,
+            decompose_compounds=decompose_compounds,
+            known_coptic_lemmas=known_coptic_lemmas,
         )
         content_seq_set = {
             m.seq for m in ex.coptic_morphemes if m.pos in CONTENT_COPTIC_POS
@@ -821,8 +1022,21 @@ def make_faithful_forward_pairs_epoch(
     for _ in range(nt_repeat):
         for ex in nt_train:
             pairs.append(_serialize_ex(ex))
+    if neg_imp_oversample > 0.0:
+        for ex in nt_train:
+            if (
+                _has_morph_focus(ex.coptic_morphemes)
+                and rng.random() < neg_imp_oversample
+            ):
+                pairs.append(_serialize_ex(ex))
     for ex in ot_train:
         pairs.append(_serialize_ex(ex))
+        if (
+            neg_imp_oversample > 0.0
+            and _has_morph_focus(ex.coptic_morphemes)
+            and rng.random() < neg_imp_oversample
+        ):
+            pairs.append(_serialize_ex(ex))
     for ex in clause_aug:
         pairs.append(_serialize_ex(ex))
     for ex in multiverse_aug:
@@ -894,11 +1108,8 @@ def train_seq2seq(
         model.parameters(), lr=lr, betas=(0.9, 0.98), weight_decay=0.05
     )
 
-    # Probe epoch 1 pair count for cosine schedule
-    first_raw = train_pairs_fn(rng)
-    est_batches = max(1, len(first_raw) // 36)
-    total_steps = max(1, epochs * est_batches)
-    warmup = max(40, int(0.08 * total_steps))
+    total_steps = max(1, epochs)
+    warmup = 40
     step = 0
 
     best_state = copy.deepcopy(
@@ -911,7 +1122,7 @@ def train_seq2seq(
 
     for ep in range(1, epochs + 1):
         model.train()
-        raw_pairs = first_raw if ep == 1 else train_pairs_fn(rng)
+        raw_pairs = train_pairs_fn(rng)
         encoded_train: list[tuple[list[int], list[int]]] = []
         for s_txt, t_txt in raw_pairs:
             s_ids = tokenizer.encode(s_txt)
@@ -927,6 +1138,9 @@ def train_seq2seq(
             rng=rng,
             shuffle=True,
         )
+        if ep == 1:
+            total_steps = max(1, epochs * max(len(batches), 1))
+            warmup = max(40, int(0.08 * total_steps))
         tot_loss = 0.0
         tot_toks = 0
         for src_b, tgt_b in batches:
@@ -1050,6 +1264,293 @@ def train_seq2seq(
     )
 
 
+_BT_STRIP_PREFIXES: tuple[str, ...] = (
+    "<DOM_NT>",
+    "<DOM_OT>",
+    "<DOM_BT>",
+    "<DOM_PAT>",
+    "<DOM_APOP>",
+    "<DOM_LEX>",
+    "<TGT_GRC>",
+    "<TGT_ENG>",
+)
+_UNAMBIGUOUS_EXIST_NEG = frozenset({"ⲙⲙⲛ", "ⲙⲛⲧⲉ", "ⲙⲛⲧⲁ", "ⲙⲙⲛⲧⲉ", "ⲙⲙⲛⲧⲁ"})
+
+
+def _hint_matches_greek(h_bare: str, g_bare_set: Collection[str]) -> bool:
+    """Return True if a bare Greek hint matches or shares a root with ``g_bare_set``."""
+    if not h_bare:
+        return False
+    if h_bare in g_bare_set:
+        return True
+    if len(h_bare) >= 4:
+        for gb in g_bare_set:
+            if len(gb) < 4:
+                continue
+            min_p = 4 if min(len(h_bare), len(gb)) <= 6 else 5
+            if gb[:min_p] == h_bare[:min_p]:
+                return True
+            if len(h_bare) >= 5 and gb.endswith(h_bare):
+                return True
+            if len(gb) >= 5 and h_bare.endswith(gb):
+                return True
+    return False
+
+
+def _infer_bt_coptic_pos(
+    head_cop: str,
+    lem_cop: str,
+    prev_pos: str,
+    *,
+    coptic_analyzer: CopticAnalyzer | None,
+    ccl_lexicon: CclLexicon | None,
+    native_gloss_hints: Mapping[str, str] | None,
+) -> str:
+    """Infer Coptic POS for a pure-Coptic BT morpheme without consulting Greek."""
+    if head_cop in _UNAMBIGUOUS_EXIST_NEG or lem_cop in _UNAMBIGUOUS_EXIST_NEG:
+        return "EXIST"
+    if head_cop in _CONJ_NEG_LEMMAS or lem_cop in _CONJ_NEG_LEMMAS:
+        return "CONJ"
+    if coptic_analyzer is not None:
+        tables = coptic_analyzer._tables
+        cands: list[tuple[float, str]] = []
+        for surf_k in (head_cop, lem_cop) if lem_cop != head_cop else (head_cop,):
+            for c_lem, c_pos, sc in tables.stem_lex.get(surf_k, ()):
+                bi = tables.bigram_pos.get((prev_pos, c_pos), -3.5)
+                bonus = 0.6 if c_lem == lem_cop else 0.0
+                cands.append((sc + bi + bonus, c_pos))
+            for _n, c_lem, c_pos, sc in tables.proclitic_lex.get(surf_k, ()):
+                bi = tables.bigram_pos.get((prev_pos, c_pos), -3.5)
+                bonus = 0.6 if c_lem == lem_cop else 0.0
+                cands.append((sc + bi + bonus, c_pos))
+            for _n, c_lem, c_pos, sc in tables.suffix_lex.get(surf_k, ()):
+                bi = tables.bigram_pos.get((prev_pos, c_pos), -3.5)
+                bonus = 0.6 if c_lem == lem_cop else 0.0
+                cands.append((sc + bi + bonus, c_pos))
+        if cands:
+            cands.sort(key=lambda item: -item[0])
+            return cands[0][1]
+    if head_cop in {"ⲙⲛ"} or lem_cop in {"ⲙⲛ"}:
+        return (
+            "EXIST" if prev_pos in {"<s>", "PUNCT", "CONJ", "CREL", "CCIRC"} else "PREP"
+        )
+    if head_cop in {"ⲁⲛ", "ⲙⲡⲣ", "ⲙⲡⲉ", "ⲙⲡ"}:
+        return "NEG"
+    if ccl_lexicon is not None:
+        hits = ccl_lexicon.resolve(norm=head_cop, lemma=lem_cop, pos="N")
+        if hits:
+            gp = hits[0].greek_pos
+            if gp == "V-":
+                return "V"
+            if gp == "D-":
+                return "ADV"
+            return "N"
+    if native_gloss_hints is not None:
+        for cand_p, suffix in (
+            ("V", "V"),
+            ("N", "N"),
+            ("VSTAT", "VS"),
+            ("ADV", "ADV"),
+            ("NUM", "NUM"),
+        ):
+            if f"{lem_cop}|{suffix}" in native_gloss_hints:
+                return cand_p
+    return "N" if len(lem_cop) >= 3 else "OTHER"
+
+
+def reannotate_and_verify_bt_coptic(
+    c_txt: str,
+    g_txt: str,
+    *,
+    ccl_lexicon: CclLexicon,
+    native_gloss_hints: Mapping[str, str] | None,
+    inflector: GreekInflector,
+    coptic_analyzer: CopticAnalyzer | None = None,
+    lexical_model: LexicalTranslationModel | None = None,
+    known_coptic_lemmas: Collection[str] | None = None,
+    domain_tag: str = "<DOM_BT>",
+    target_tag: str | None = None,
+    unaccented_hints: bool = False,
+    canonicalize_preps: bool = True,
+    explicit_morph_cues: bool = True,
+    decompose_compounds: bool = False,
+    ratio_bounds: tuple[float, float] = (0.40, 1.35),
+) -> tuple[str | None, str]:
+    """Deterministically re-annotate pure-Coptic BT and verify faithfulness.
+
+    Parses synthetic pure-Coptic tokens produced by the reverse model, strips
+    any stray ``<LOAN>``/``<GLOSS>`` hints, re-injects test-time hints via
+    ``serialize_coptic_morphemes``, and enforces strict zero-hallucination
+    gates on Greek cleanliness, length ratio/loops, negation polarity, and
+    corroboration of every injected ``<LOAN>`` and ``<GLOSS>`` against ``g_txt``.
+    Returns ``(annotated_source_or_None, status_reason)``.
+    """
+    if not _is_clean_greek_sentence(g_txt):
+        return None, "dirty_greek"
+    cleaned = c_txt.strip()
+    changed = True
+    while changed:
+        changed = False
+        for dom in _BT_STRIP_PREFIXES:
+            if cleaned.startswith(dom):
+                cleaned = cleaned[len(dom) :].strip()
+                changed = True
+    if not cleaned:
+        return None, "empty"
+
+    # Strip any stray <LOAN>/<GLOSS> tags and parse pure-Coptic morpheme stream
+    raw_toks = cleaned.split()
+    morphemes: list[CopticMorpheme] = []
+    prev_pos = "<s>"
+    i = 0
+    n_toks = len(raw_toks)
+    while i < n_toks:
+        tok = raw_toks[i]
+        if tok in {"<LOAN>", "<GLOSS>", "<LEM>"}:
+            i += 2
+            continue
+        if tok == "<PUNCT>":
+            seq_idx = len(morphemes)
+            morphemes.append(
+                CopticMorpheme(
+                    seq=seq_idx,
+                    group_seq=seq_idx,
+                    norm=".",
+                    lemma=".",
+                    pos="PUNCT",
+                    lang="Coptic",
+                )
+            )
+            prev_pos = "PUNCT"
+            i += 1
+            continue
+        if tok.startswith("<"):
+            i += 1
+            continue
+        head_raw = tok
+        lem_raw: str | None = None
+        pos_raw: str | None = None
+        i += 1
+        while i < n_toks:
+            nxt = raw_toks[i]
+            if nxt == "<LEM>" and i + 1 < n_toks:
+                lem_raw = raw_toks[i + 1]
+                i += 2
+            elif nxt in {"<LOAN>", "<GLOSS>"} and i + 1 < n_toks:
+                i += 2
+            elif nxt.startswith("<POS_") and nxt.endswith(">"):
+                pos_raw = nxt[5:-1]
+                i += 1
+            else:
+                break
+        head_cop = normalize_coptic(degreekify_coptic(head_raw)).replace("\u2cff", "")
+        lem_cop = (
+            normalize_coptic(degreekify_coptic(lem_raw)).replace("\u2cff", "")
+            if lem_raw
+            else head_cop
+        )
+        if not head_cop:
+            continue
+        if pos_raw is not None and pos_raw in _KNOWN_POS_SET:
+            pos = pos_raw
+        else:
+            pos = _infer_bt_coptic_pos(
+                head_cop,
+                lem_cop or head_cop,
+                prev_pos,
+                coptic_analyzer=coptic_analyzer,
+                ccl_lexicon=ccl_lexicon,
+                native_gloss_hints=native_gloss_hints,
+            )
+        seq_idx = len(morphemes)
+        morphemes.append(
+            CopticMorpheme(
+                seq=seq_idx,
+                group_seq=seq_idx,
+                norm=head_cop,
+                lemma=lem_cop or head_cop,
+                pos=pos,
+                lang="Coptic",
+            )
+        )
+        prev_pos = pos
+
+    if len(morphemes) < 3:
+        return None, "short"
+
+    annotated, spans = serialize_coptic_morphemes(
+        morphemes,
+        ccl_lexicon=ccl_lexicon,
+        domain_tag=domain_tag,
+        target_tag=target_tag,
+        greekify=True,
+        unaccented_hints=unaccented_hints,
+        native_gloss_hints=native_gloss_hints,
+        canonicalize_preps=canonicalize_preps,
+        explicit_morph_cues=explicit_morph_cues,
+        decompose_compounds=decompose_compounds,
+        known_coptic_lemmas=known_coptic_lemmas,
+    )
+    g_toks = g_txt.split()
+    vis_toks = count_coptic_head_tokens(annotated)
+    if len(vis_toks) < 3:
+        return None, "short"
+    min_ratio, max_ratio = ratio_bounds
+    ratio = len(g_toks) / max(len(vis_toks), 1)
+    if ratio < min_ratio or ratio > max_ratio:
+        return None, "ratio"
+    if _has_bt_ngram_loop(vis_toks, n=3):
+        return None, "loop"
+    if "α <POS_NPROP>" in annotated:
+        return None, "bad_nprop"
+
+    # Strict polarity verification: reject polarity inversions or >1 negation drift
+    g_negs = count_greek_negations(g_toks)
+    c_negs = len(extract_coptic_negation_events(morphemes))
+    if (g_negs > 0) != (c_negs > 0) or abs(g_negs - c_negs) > 1:
+        return None, "polarity"
+
+    # Analyze target Greek sentence once to corroborate every injected <LOAN>/<GLOSS>
+    g_bare_set: set[str] = set()
+    for gw in g_toks:
+        g_bare_set.add(_strip_bare(gw))
+        for lem, _mf, _lp in inflector.analyze_surface(gw)[:2]:
+            if lem:
+                g_bare_set.add(_strip_bare(lem))
+
+    morph_by_seq = {m.seq: m for m in morphemes}
+    for seq_id, start_c, end_c in spans:
+        seg_toks = annotated[start_c:end_c].split()
+        for t_idx, st in enumerate(seg_toks):
+            if st == "<LOAN>" and t_idx + 1 < len(seg_toks):
+                h_bare = _strip_bare(seg_toks[t_idx + 1])
+                if not _hint_matches_greek(h_bare, g_bare_set):
+                    return None, "fake_loan"
+            elif st == "<GLOSS>" and t_idx + 1 < len(seg_toks):
+                h_bare = _strip_bare(seg_toks[t_idx + 1])
+                if _hint_matches_greek(h_bare, g_bare_set):
+                    continue
+                syn_ok = False
+                if lexical_model is not None and seq_id in morph_by_seq:
+                    m_obj = morph_by_seq[seq_id]
+                    for lc in lexical_model.lookup(
+                        coptic_lemma=m_obj.lemma,
+                        coptic_pos=m_obj.pos,
+                        coptic_norm=m_obj.norm,
+                        lang=m_obj.lang,
+                        ccl_lexicon=ccl_lexicon,
+                    )[:4]:
+                        if float(lc.prob_g_given_c) >= 0.12 and _hint_matches_greek(
+                            _strip_bare(lc.greek_lemma), g_bare_set
+                        ):
+                            syn_ok = True
+                            break
+                if not syn_ok:
+                    return None, "fake_gloss"
+
+    return annotated, "ok"
+
+
 @torch.no_grad()
 def generate_backtranslations(
     *,
@@ -1062,6 +1563,19 @@ def generate_backtranslations(
     domain_tag: str = "<DOM_BT>",
     target_tag: str | None = None,
     filter_faithful: bool = False,
+    beam_size: int = 1,
+    repetition_penalty: float = 1.0,
+    ratio_bounds: tuple[float, float] = (0.42, 1.30),
+    ccl_lexicon: CclLexicon | None = None,
+    native_gloss_hints: Mapping[str, str] | None = None,
+    inflector: GreekInflector | None = None,
+    coptic_analyzer: CopticAnalyzer | None = None,
+    lexical_model: LexicalTranslationModel | None = None,
+    known_coptic_lemmas: Collection[str] | None = None,
+    canonicalize_preps: bool = True,
+    explicit_morph_cues: bool = True,
+    decompose_compounds: bool = False,
+    log_fn: Callable[[str], None] | None = None,
 ) -> list[tuple[str, str]]:
     """Back-translate clean Koine sentences into synthetic Coptic inputs."""
     reverse_model.to(device)
@@ -1074,17 +1588,12 @@ def generate_backtranslations(
             encoded.append((s_ids, g_txt))
     encoded.sort(key=lambda item: len(item[0]))
 
-    strip_prefixes = (
-        "<DOM_NT>",
-        "<DOM_OT>",
-        "<DOM_BT>",
-        "<DOM_PAT>",
-        "<DOM_APOP>",
-        "<DOM_LEX>",
-        "<TGT_GRC>",
-        "<TGT_ENG>",
-    )
     prefix = f"{domain_tag} {target_tag}" if target_tag else domain_tag
+    min_ratio, max_ratio = ratio_bounds
+    use_reannotate = (
+        filter_faithful and ccl_lexicon is not None and inflector is not None
+    )
+    stats: Counter[str] = Counter()
 
     bt_pairs: list[tuple[str, str]] = []
     for start in range(0, len(encoded), batch_size):
@@ -1093,34 +1602,70 @@ def generate_backtranslations(
         sb = torch.full((len(chunk), ms), reverse_model.config.pad_id, dtype=torch.long)
         for i, (s, _) in enumerate(chunk):
             sb[i, : len(s)] = torch.tensor(s, dtype=torch.long)
-        pred_seqs = _greedy_decode_batch(
-            reverse_model, sb.to(device), max_new_tokens=min(220, ms * 3)
-        )
+        if beam_size > 1:
+            pred_seqs = _beam_decode_batch(
+                reverse_model,
+                sb.to(device),
+                max_new_tokens=min(240, ms * 3),
+                beam_size=beam_size,
+                repetition_penalty=max(repetition_penalty, 1.05),
+            )
+        else:
+            pred_seqs = _greedy_decode_batch(
+                reverse_model,
+                sb.to(device),
+                max_new_tokens=min(240, ms * 3),
+                repetition_penalty=repetition_penalty,
+            )
         for p_ids, (_, g_txt) in zip(pred_seqs, chunk, strict=True):
             c_txt = tokenizer.decode(p_ids).strip()
             # Filter degenerate empty or runaway-loop synthetic outputs
             c_toks = c_txt.split()
             g_toks = g_txt.split()
             if len(c_toks) < 3 or len(c_toks) > max(180, len(g_toks) * 9):
+                stats["len_bound"] += 1
                 continue
             if len(set(c_toks)) < max(2, len(c_toks) // 5):
+                stats["low_uniq"] += 1
+                continue
+            if use_reannotate:
+                assert ccl_lexicon is not None and inflector is not None
+                reann, reason = reannotate_and_verify_bt_coptic(
+                    c_txt,
+                    g_txt,
+                    ccl_lexicon=ccl_lexicon,
+                    native_gloss_hints=native_gloss_hints,
+                    inflector=inflector,
+                    coptic_analyzer=coptic_analyzer,
+                    lexical_model=lexical_model,
+                    known_coptic_lemmas=known_coptic_lemmas,
+                    domain_tag=domain_tag,
+                    target_tag=target_tag,
+                    unaccented_hints=reverse_model.config.unaccented_target,
+                    canonicalize_preps=canonicalize_preps,
+                    explicit_morph_cues=explicit_morph_cues,
+                    decompose_compounds=decompose_compounds,
+                    ratio_bounds=ratio_bounds,
+                )
+                stats[reason] += 1
+                if reann is not None:
+                    bt_pairs.append((reann, g_txt))
                 continue
             changed = True
             while changed:
                 changed = False
-                for dom in strip_prefixes:
+                for dom in _BT_STRIP_PREFIXES:
                     if c_txt.startswith(dom):
                         c_txt = c_txt[len(dom) :].strip()
                         changed = True
             if not c_txt:
                 continue
             if filter_faithful:
-                # Reject bloated/looping synthetic Coptic that teaches clause dropping
-                vis_toks = [t for t in c_txt.split() if not t.startswith("<")]
+                vis_toks = count_coptic_head_tokens(c_txt)
                 if len(vis_toks) < 3:
                     continue
                 ratio = len(g_toks) / max(len(vis_toks), 1)
-                if ratio < 0.42 or ratio > 1.30:
+                if ratio < min_ratio or ratio > max_ratio:
                     continue
                 if _has_bt_ngram_loop(vis_toks, n=3):
                     continue
@@ -1129,6 +1674,13 @@ def generate_backtranslations(
             bt_pairs.append((f"{prefix} {c_txt}", g_txt))
         if (start // batch_size) % 25 == 0:
             _clear_mps_cache(device)
+    if log_fn is not None and use_reannotate:
+        log_fn(
+            f"  [BT verify {domain_tag}] kept={stats['ok']}/{len(encoded)} "
+            f"(polarity={stats['polarity']}, fake_loan={stats['fake_loan']}, "
+            f"fake_gloss={stats['fake_gloss']}, ratio={stats['ratio']}, "
+            f"loop={stats['loop']}, dirty={stats['dirty_greek']})"
+        )
     reverse_model.to("cpu")
     _clear_mps_cache(device)
     return bt_pairs
@@ -1165,9 +1717,8 @@ def train_causal_koine_lm(
     optimizer = torch.optim.AdamW(
         lm.parameters(), lr=lr, betas=(0.9, 0.98), weight_decay=0.05
     )
-    est_batches = max(1, len(train_seqs) // 48)
-    total_steps = max(1, epochs * est_batches)
-    warmup = max(30, int(0.08 * total_steps))
+    total_steps = max(1, epochs)
+    warmup = 30
     step = 0
 
     best_state = copy.deepcopy(
@@ -1193,6 +1744,9 @@ def train_causal_koine_lm(
         if cur:
             batches.append(cur)
         rng.shuffle(batches)
+        if ep == 1:
+            total_steps = max(1, epochs * max(len(batches), 1))
+            warmup = max(30, int(0.08 * total_steps))
 
         tot_loss = 0.0
         tot_toks = 0
@@ -1315,7 +1869,7 @@ def make_forward_pairs_epoch(
     clause_aug: Sequence[ParallelExample],
     lex_aug: Sequence[tuple[str, str]],
     bt_pairs: Sequence[tuple[str, str]],
-    ccl_lexicon: CclLexicon,
+    ccl_lexicon: CclLexicon | None,
     v1_drafts: Mapping[str, str] | None = None,
     draft_vocab_pool: Sequence[str] = (),
     draft_drop_p: float = 0.25,
@@ -1329,6 +1883,9 @@ def make_forward_pairs_epoch(
     target_tag: str | None = None,
     multitask_pairs: Sequence[tuple[str, str]] = (),
     canonicalize_preps: bool = False,
+    explicit_morph_cues: bool = False,
+    decompose_compounds: bool = False,
+    known_coptic_lemmas: Collection[str] | None = None,
 ) -> list[tuple[str, str]]:
     """Build one randomized-augmentation epoch of Coptic -> Koine training pairs."""
 
@@ -1356,6 +1913,9 @@ def make_forward_pairs_epoch(
                 native_gloss_hints=native_gloss_hints,
                 target_tag=target_tag,
                 canonicalize_preps=canonicalize_preps,
+                explicit_morph_cues=explicit_morph_cues,
+                decompose_compounds=decompose_compounds,
+                known_coptic_lemmas=known_coptic_lemmas,
             )
             pairs.append((s_txt, ex.greek_target))
     for ex in ot_train:
@@ -1372,6 +1932,9 @@ def make_forward_pairs_epoch(
             native_gloss_hints=native_gloss_hints,
             target_tag=target_tag,
             canonicalize_preps=canonicalize_preps,
+            explicit_morph_cues=explicit_morph_cues,
+            decompose_compounds=decompose_compounds,
+            known_coptic_lemmas=known_coptic_lemmas,
         )
         pairs.append((s_txt, ex.greek_target))
     for ex in clause_aug:
@@ -1388,6 +1951,9 @@ def make_forward_pairs_epoch(
             native_gloss_hints=native_gloss_hints,
             target_tag=target_tag,
             canonicalize_preps=canonicalize_preps,
+            explicit_morph_cues=explicit_morph_cues,
+            decompose_compounds=decompose_compounds,
+            known_coptic_lemmas=known_coptic_lemmas,
         )
         pairs.append((s_txt, ex.greek_target))
     pairs.extend(bt_pairs)

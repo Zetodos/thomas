@@ -3092,7 +3092,8 @@ def build_unit_transfer_clauses(
     inflector: GreekInflector,
 ) -> list[list[TransferSlot]]:
     """Chunk ``unit`` into clauses and build transferred Greek slot plans."""
-    clauses = chunk_unit(unit)
+    # model-v1 transfer keeps the pre-v5 clause split. Neural v5 opts in separately.
+    clauses = chunk_unit(unit, legacy_clause_split=True)
     unit_has_2p = any(
         m.lemma in {"ⲛⲧⲱⲧⲛ", "ⲡⲉⲧⲛ"}
         or m.norm in {"ⲧⲉⲧⲛϣⲁⲛ", "ⲉⲧⲉⲧⲛϣⲁⲛ", "ⲧⲉⲧⲛ", "ⲧⲏⲩⲧⲛ", "ⲧⲏⲛⲉ"}

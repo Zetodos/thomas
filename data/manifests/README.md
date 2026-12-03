@@ -26,6 +26,8 @@ Per-source machine-readable **JSON** manifests (stable `id`).
 
 There is no `ntvmr-vaticanus-b.json`. Vaticanus is not the Greek NT spine.
 
+`model-v5` does not add a source. It reuses the manifests above. Its Git LFS weights are CC BY-SA 4.0 because they adapt BY-SA corpora (see [`docs/source-licenses.md`](../../docs/source-licenses.md)).
+
 Do **not** add Sahidica, NTAEG, or Bohairica to this default set.
 Westcott–Hort is not a manifest.
 Do **not** add P.Oxy. 5575 as a Thomas manuscript (independent parallel).

@@ -1,0 +1,20 @@
+{
+  "w_fwd": 1.0,
+  "w_rev": 0.65,
+  "w_lm": 0.08,
+  "w_loan": 1.2,
+  "w_cov": 0.0,
+  "w_bipartite_cov": 1.2,
+  "w_attn_cov": 0.15,
+  "w_under_len": 1.2,
+  "w_agree": 0.55,
+  "len_alpha": 0.95,
+  "beam_size": 8,
+  "max_morphemes": 72,
+  "min_tail_morphemes": 10,
+  "use_v1_draft": false,
+  "include_v1_candidate": false,
+  "use_constrained_beam": true,
+  "use_coverage_repair": true,
+  "multi_morpheme_align": true
+}

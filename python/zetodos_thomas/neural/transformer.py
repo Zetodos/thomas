@@ -33,6 +33,12 @@ class Seq2SeqConfig(BaseModel):
     use_gloss_hints: bool = False
     use_target_lang_tag: bool = False
     canonicalize_preps: bool = False
+    explicit_morph_cues: bool = False
+    decompose_compounds: bool = False
+    reverse_pure_coptic: bool = False
+    # Absent on v1–v4 configs. None means "not declared"; the loader then
+    # reads provenance and otherwise stays on the legacy engine.
+    inference_generation: str | None = None
 
 
 class KoineCausalLMConfig(BaseModel):
