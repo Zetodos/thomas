@@ -242,6 +242,8 @@ _VERB_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
     ("θησεται", ("ω", "ζω", "θω"), "V-:3FPI-S--", False),
     ("ησεται", ("εω", "αω", "ω"), "V-:3FMI-S--", False),
     ("ησουσιν", ("εω", "αω"), "V-:3FAI-P--", False),
+    ("ανθησονται", ("αινω",), "V-:3FPI-P--", False),
+    ("ανθησεται", ("αινω",), "V-:3FPI-S--", False),
     ("ανθησαν", ("αινω",), "V-:3API-P--", False),
     ("ηθησαν", ("εω", "αω"), "V-:3API-P--", False),
     ("ωμενους", ("αομαι", "αω", "οω"), "V-:-PMPAPM-", False),
@@ -255,6 +257,10 @@ _VERB_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
     ("σονται", ("ω", "ζω"), "V-:3FMI-P--", False),
     ("εσθαι", ("ομαι", "ω"), "V-:-PMN----", False),
     ("ασθαι", ("ω", "ομαι"), "V-:-AMN----", False),
+    ("ωσιν", ("αω",), "V-:3PAI-P--", False),
+    ("ωσιν", ("εω", "οω"), "V-:3PAS-P--", False),
+    ("ωσι", ("αω",), "V-:3PAI-P--", False),
+    ("ωσι", ("εω", "οω"), "V-:3PAS-P--", False),
     ("ουσιν", ("ω",), "V-:3PAI-P--", False),
     ("ονται", ("ομαι", "ω"), "V-:3PMI-P--", False),
     ("ησομεν", ("εω", "αω", "ω"), "V-:1FAI-P--", False),
@@ -901,7 +907,12 @@ _SUPPLETIVE_VERBS: dict[str, dict[str, str]] = {
 }
 
 
-def _regular_verb_inflect(lemma: str, target: GreekMorphFeatures) -> str | None:
+def _regular_verb_inflect(
+    lemma: str,
+    target: GreekMorphFeatures,
+    *,
+    v5_ain: bool = False,
+) -> str | None:
     """Pure-Python regular + suppletive Koine verb inflection."""
     bare = characters.strip_accents(characters.strip_breathing(lemma)).lower()
     if len(bare) < 3 or not (bare.endswith("ω") or bare.endswith("ομαι")):
@@ -951,6 +962,9 @@ def _regular_verb_inflect(lemma: str, target: GreekMorphFeatures) -> str | None:
                 characters.strip_breathing(supp["AP_UNAWG"])
             )
         base = _augment_verb_stem(lemma) if with_augment else stem
+        # -αίνω drops ι before θη (ξηραίνω -> ξηρανθήσεται, not ξηραινθήσεται).
+        if v5_ain and bare.endswith("αινω") and base.endswith("αιν"):
+            base = base[:-3] + "αν"
         if is_contract_e or is_contract_a:
             return base + "ηθ"
         if bare.endswith(("όω", "οω")):
@@ -1705,6 +1719,68 @@ class GreekInflector:
             return self._genders[norm]
         return _guess_gender_from_suffix(norm)
 
+    def _known_contract_osin_parses(
+        self, cand_stems: list[str]
+    ) -> list[tuple[str, str, float]]:
+        """Known-lemma readings of ambiguous contract third-plural omega-si forms.
+
+        Alpha-contract present is both indicative and subjunctive. Epsilon- and
+        omicron-contract forms are subjunctive only. Every matching known lemma
+        is kept.
+        """
+        out: list[tuple[str, str, float]] = []
+        seen: set[tuple[str, str]] = set()
+        for cs in cand_stems:
+            for ending, moods in (
+                ("αω", ("I", "S")),
+                ("εω", ("S",)),
+                ("οω", ("S",)),
+            ):
+                hit = self._known_lemmas.get(cs + ending)
+                if hit is None or hit[1] != "V-":
+                    continue
+                for mood in moods:
+                    sig = f"V-:3PA{mood}-P--"
+                    key = (hit[0], sig)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    out.append((hit[0], sig, -2.5 if mood == "I" else -2.7))
+        return out
+
+    def _expand_alpha_contract_osin(
+        self,
+        surface: str,
+        parses: list[tuple[str, GreekMorphFeatures, float]],
+    ) -> list[tuple[str, GreekMorphFeatures, float]]:
+        """Add the other present mood for attested alpha-contract omega-si forms."""
+        if self.engine_generation == "legacy":
+            return parses
+        bare = _bare_greek_key(surface)
+        if not bare.endswith(("ωσιν", "ωσι")) or bare.endswith(("ουσιν", "ουσι")):
+            return parses
+        extra: list[tuple[str, GreekMorphFeatures, float]] = []
+        seen = {(lem, mf.signature()) for lem, mf, _lp in parses}
+        for lem, mf, lp in parses:
+            if (
+                mf.pos != "V-"
+                or mf.tense != "P"
+                or mf.voice != "A"
+                or mf.person != "3"
+                or mf.number != "P"
+                or mf.mood not in {"I", "S"}
+                or not _bare_greek_key(lem).endswith("αω")
+            ):
+                continue
+            other = "S" if mf.mood == "I" else "I"
+            alt = mf.model_copy(update={"mood": other})
+            key = (lem, alt.signature())
+            if key in seen:
+                continue
+            seen.add(key)
+            extra.append((lem, alt, round(lp - 0.2, 4)))
+        return [*parses, *extra]
+
     def _stem_suffix_parse(
         self, bare: str, orig_norm: str, *, verb_only: bool = False
     ) -> list[tuple[str, str, float]]:
@@ -1770,6 +1846,15 @@ class GreekInflector:
                 for ds in deassim:
                     if ds not in cand_stems:
                         cand_stems.append(ds)
+            if (
+                not legacy
+                and suf in {"ωσιν", "ωσι"}
+                and not bare.endswith(("ουσιν", "ουσι", "ασιν", "ασι"))
+            ):
+                multi = self._known_contract_osin_parses(cand_stems)
+                if multi:
+                    return multi
+                continue
             for cs in cand_stems:
                 for ne in nom_ends:
                     hit = self._known_lemmas.get(cs + ne)
@@ -1889,7 +1974,10 @@ class GreekInflector:
         for cand in variants:
             hits = self._surface_analyses.get(cand)
             if hits:
-                return [(lem, self.parse_signature(sig), lp) for lem, sig, lp in hits]
+                return self._expand_alpha_contract_osin(
+                    norm,
+                    [(lem, self.parse_signature(sig), lp) for lem, sig, lp in hits],
+                )
 
         # 2. Elided prepositions/conjunctions (ἐπ’, δ’, ἀπ’, ...)
         bare = _bare_greek_key(norm)
@@ -1909,10 +1997,13 @@ class GreekInflector:
         for bc in bare_vars:
             bhits = self._bare_analyses.get(bc)
             if bhits:
-                return [
-                    (lem, self.parse_signature(sig), round(lp - 0.15, 4))
-                    for lem, sig, lp in bhits
-                ]
+                return self._expand_alpha_contract_osin(
+                    norm,
+                    [
+                        (lem, self.parse_signature(sig), round(lp - 0.15, 4))
+                        for lem, sig, lp in bhits
+                    ],
+                )
 
         # 3b. Exact known dictionary lemma (e.g. `σπείρω`, `τρυγών`) before
         # OOV suffix synthesis so real citation forms are never UNK or misparsed.
@@ -1973,9 +2064,10 @@ class GreekInflector:
         if bare.isalpha():
             suf_hits = self._stem_suffix_parse(bare, norm, verb_only=False)
             if suf_hits:
-                return [
-                    (lem, self.parse_signature(sig), lp) for lem, sig, lp in suf_hits
-                ]
+                return self._expand_alpha_contract_osin(
+                    norm,
+                    [(lem, self.parse_signature(sig), lp) for lem, sig, lp in suf_hits],
+                )
 
         return [(bare, GreekMorphFeatures(pos="UNK"), -5.0)]
 
@@ -2111,7 +2203,11 @@ class GreekInflector:
                 if third is not None:
                     return _cap(third)
         elif eff_target.pos == "V-":
-            reg = _regular_verb_inflect(norm_lem, eff_target)
+            reg = _regular_verb_inflect(
+                norm_lem,
+                eff_target,
+                v5_ain=self.engine_generation != "legacy",
+            )
             if reg is not None:
                 return _cap(reg)
 

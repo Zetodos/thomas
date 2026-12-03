@@ -106,6 +106,14 @@ _COMMON_GENDER_LEMMAS: frozenset[str] = frozenset(
     }
 )
 
+# Nominative personal pronouns. Gender is unspecified, so only number is required.
+_NOM_PERSONAL_PRONOUNS: dict[str, tuple[str, str | None]] = {
+    "ἐγώ": ("S", None),
+    "σύ": ("S", None),
+    "ἡμεῖς": ("P", None),
+    "ὑμεῖς": ("P", None),
+}
+
 # Clause boundary tokens that reset local subject-predicate tracking
 _CLAUSE_BREAKS: frozenset[str] = frozenset(
     {
@@ -166,11 +174,15 @@ class KoineAgreementCritic:
         paradigm_inflector: GreekInflector,
         *,
         contract_participles: bool = True,
+        extended_predicates: bool = False,
     ) -> None:
         self._analyzer = analyzer_inflector
         self._paradigm = paradigm_inflector
         # v5 synthesizes contract -ῶν participles. Legacy tracks leave them off.
         self._contract_participles = contract_participles
+        # v5 predicate-adjective frames: anarthrous and oblique copula NPs,
+        # and nominative personal pronouns. Legacy tracks leave them off.
+        self._extended_predicates = extended_predicates
         multi: dict[str, list[tuple[str, GreekMorphFeatures]]] = defaultdict(list)
         seen: dict[str, set[tuple[str, str]]] = defaultdict(set)
 
@@ -502,17 +514,19 @@ class KoineAgreementCritic:
                             )
                         )
 
-            # 3c. Predicate `μακάριος`/`ταλαίπωρος` + copula + definite NP subject
+            # 3c. Predicate `μακάριος`/`ταλαίπωρος` + copula + NP subject
             # (e.g. `μακαρία ἐστίν ὁ ἄνθρωπος`, `ταλαίπωρος ἐστίν τό σῶμα`).
+            # v5 also flags an anarthrous nominative subject
+            # (`μακαρία ἐστίν μοναχός`). An oblique NP is not the subject.
             if (
-                i + 3 < n
+                i + 2 < n
                 and any(
                     lem in {"μακάριος", "ταλαίπωρος"} and m.pos == "A-" for lem, m in p0
                 )
                 and low1 in {"ἐστίν", "ἐστί", "εἰσίν", "εἰσί"}
             ):
                 low2 = _norm_accent(words[i + 2]).lower()
-                if low2 in {"ὁ", "ἡ", "τό", "οἱ", "αἱ", "τά"}:
+                if low2 in {"ὁ", "ἡ", "τό", "οἱ", "αἱ", "τά"} and i + 3 < n:
                     ra_cng = _ARTICLE_PARSES[low2][0]
                     n3 = [
                         m
@@ -535,6 +549,37 @@ class KoineAgreementCritic:
                                 index=i + 3,
                                 target_index=i,
                                 detail=f"{w0} .. {words[i + 2]} {words[i + 3]}",
+                            )
+                        )
+                elif (
+                    self._extended_predicates
+                    and low2 not in _ARTICLE_PARSES
+                    and words[i + 2] not in _INDECLINABLE
+                ):
+                    n2_nom = [
+                        m
+                        for _, m in ps[i + 2]
+                        if m.pos == "N-" and m.case == "N" and m.number and m.gender
+                    ]
+                    non_n2 = [m for _, m in ps[i + 2] if m.pos != "N-"]
+                    specs = {(m.number, m.gender) for m in n2_nom}
+                    if (
+                        n2_nom
+                        and not non_n2
+                        and specs
+                        and not any(
+                            m.pos == "A-"
+                            and m.case == "N"
+                            and (m.number, m.gender) in specs
+                            for _, m in p0
+                        )
+                    ):
+                        violations.append(
+                            AgreementViolation(
+                                kind="pred_gender",
+                                index=i + 2,
+                                target_index=i,
+                                detail=f"{w0} .. {words[i + 2]}",
                             )
                         )
 
@@ -753,7 +798,7 @@ class KoineAgreementCritic:
 
         # 4. Clause-local Nominative subject (`ἡ βασιλεία`, `ἥτις`, `οἱ ἄνδρες`) vs
         # predicate adj/ptcp gender clash OR M/F plural subject vs 3sg verb clash.
-        subj: tuple[int, str, str] | None = None  # (idx, number, gender)
+        subj: tuple[int, str, str | None] | None = None  # (idx, number, gender)
         for i in range(n):
             w = words[i]
             low = _norm_accent(w).lower()
@@ -771,6 +816,10 @@ class KoineAgreementCritic:
                 continue
             if low == "ὅστις":
                 subj = (i, "S", "M")
+                continue
+            if self._extended_predicates and low in _NOM_PERSONAL_PRONOUNS:
+                p_num, p_gen = _NOM_PERSONAL_PRONOUNS[low]
+                subj = (i, p_num, p_gen)
                 continue
             # Speech-introducer verbs (`εἶπεν`, `λέγει`, etc.) end the framing clause
             if any(
@@ -859,9 +908,13 @@ class KoineAgreementCritic:
                     subj = None
                     continue
                 is_homoios_w = any(lem == "ὅμοιος" and m.pos == "A-" for lem, m in p)
+                is_makarios_w = self._extended_predicates and any(
+                    lem in {"μακάριος", "ταλαίπωρος"} and m.pos == "A-" for lem, m in p
+                )
                 if (
                     i <= subj[0] + 1
                     and not is_homoios_w
+                    and not is_makarios_w
                     and words[subj[0]].lower() not in {"ἥτις", "ὅστις"}
                 ):
                     continue
@@ -891,6 +944,11 @@ class KoineAgreementCritic:
                     if (
                         (lem == "ὅμοιος" and m.pos == "A-")
                         or (
+                            self._extended_predicates
+                            and lem in {"μακάριος", "ταλαίπωρος"}
+                            and m.pos == "A-"
+                        )
+                        or (
                             next_is_cop
                             and m.pos == "A-"
                             and lem
@@ -918,7 +976,19 @@ class KoineAgreementCritic:
                     and not any(m.pos == "P-" for _, m in ps[i - 1])
                 ):
                     s_num, s_gen = subj[1], subj[2]
-                    if s_gen in {"M", "F"} and not any(
+                    if s_gen is None and not any(
+                        m.case == "N" and m.number == s_num for _, m in pred_cands
+                    ):
+                        violations.append(
+                            AgreementViolation(
+                                kind="pred_gender",
+                                index=subj[0],
+                                target_index=i,
+                                detail=f"{words[subj[0]]}({s_num}) .. {w}",
+                            )
+                        )
+                        subj = None
+                    elif s_gen in {"M", "F"} and not any(
                         m.case == "N" and m.number == s_num and m.gender == s_gen
                         for _, m in pred_cands
                     ):
@@ -1338,10 +1408,54 @@ class KoineAgreementCritic:
                     s_num, s_gen = "S", "F"
                 elif s_low == "ὅστις":
                     s_num, s_gen = "S", "M"
+                elif s_low in _NOM_PERSONAL_PRONOUNS:
+                    s_num, pronoun_gen = _NOM_PERSONAL_PRONOUNS[s_low]
+                    wt = words[t_idx]
+                    genders: list[str] = []
+                    if pronoun_gen:
+                        genders = [pronoun_gen]
+                    else:
+                        for _lt, mt in ps[t_idx]:
+                            if (
+                                mt.pos == "A-"
+                                and mt.gender
+                                and mt.gender not in genders
+                            ):
+                                genders.append(mt.gender)
+                    for gen in genders:
+                        for lt, mt in ps[t_idx][:3]:
+                            if mt.pos == "V-" and mt.mood == "P":
+                                t_fix = self._inflect_participle_simple(
+                                    wt, lt, mt, "N", s_num, gen
+                                )
+                            elif mt.pos == "A-":
+                                t_fix = self._safe_inflect(
+                                    lt,
+                                    mt.model_copy(
+                                        update={
+                                            "case": "N",
+                                            "number": s_num,
+                                            "gender": gen,
+                                        }
+                                    ),
+                                    wt,
+                                )
+                            else:
+                                continue
+                            if t_fix:
+                                edits.append({t_idx: t_fix})
+                                break
+                    s_num, s_gen = None, None
                 else:
                     s_hits = [
                         m for _, m in ps[s_idx] if m.pos == "N-" and m.case == "N"
                     ]
+                    if not s_hits and self._extended_predicates:
+                        s_hits = [
+                            m
+                            for _, m in ps[s_idx]
+                            if m.pos == "N-" and m.number and m.gender
+                        ]
                     s_num = s_hits[0].number if s_hits else None
                     s_gen = s_hits[0].gender if s_hits else None
                 if s_num and s_gen:
