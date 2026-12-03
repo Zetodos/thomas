@@ -1,0 +1,400 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Zero-retrain v5 inference follow-ups. Legacy tracks stay on the old engine."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon, LoanwordEntry
+from zetodos_thomas.morphology.agreement import KoineAgreementCritic
+from zetodos_thomas.morphology.greek_inflector import (
+    GreekInflector,
+    _bare_greek_key,
+)
+from zetodos_thomas.neural.constrained_beam import (
+    bind_legacy_inference,
+    build_chunk_lexical_constraints,
+    build_coptic_content_candidate_sets,
+    build_missing_content_constraints,
+    count_greek_negations,
+    extract_coptic_negation_events,
+    finished_hypothesis_bpe_len,
+    negation_count_penalty,
+    pass1_min_keep_bank,
+    reset_legacy_inference,
+)
+from zetodos_thomas.schemas.linguistic import CopticMorpheme, GreekMorphFeatures
+
+
+def _m(
+    seq: int, norm: str, lemma: str, pos: str, lang: str | None = None
+) -> CopticMorpheme:
+    return CopticMorpheme(
+        seq=seq, group_seq=seq, norm=norm, lemma=lemma, pos=pos, lang=lang
+    )
+
+
+def test_optional_pass1_bank_keeps_hard_loan_hypotheses() -> None:
+    assert (
+        pass1_min_keep_bank(
+            n_constraints=4,
+            has_full=True,
+            has_repair=False,
+            n_optional=2,
+        )
+        == 2
+    )
+    assert (
+        pass1_min_keep_bank(
+            n_constraints=8,
+            has_full=True,
+            has_repair=True,
+            n_optional=1,
+        )
+        == 6
+    )
+    assert finished_hypothesis_bpe_len([1, 9, 8, 7, 2]) == 3
+    token = bind_legacy_inference(True)
+    try:
+        assert (
+            pass1_min_keep_bank(
+                n_constraints=4,
+                has_full=True,
+                has_repair=False,
+                n_optional=2,
+            )
+            == 4
+        )
+    finally:
+        reset_legacy_inference(token)
+
+
+def test_relative_hou_and_mepws_and_extra_negations() -> None:
+    assert count_greek_negations(["οὗ", "ἐστιν", "οὐ"]) == 1
+    assert count_greek_negations(["οὐ", "μή"]) == 1
+    ms = [_m(0, "ⲙⲏⲡⲱⲥ", "ⲙⲏⲡⲱⲥ", "CONJ"), _m(1, "ⲃⲱⲕ", "ⲃⲱⲕ", "V")]
+    assert extract_coptic_negation_events(ms) == [(0, 0, "prohib")]
+    assert negation_count_penalty(0, 2) == 0.30
+    assert negation_count_penalty(2, 0) == 1.35 * 2
+    assert negation_count_penalty(2, 1) == 0.15
+    assert negation_count_penalty(1, 1) == 0.0
+    token = bind_legacy_inference(True)
+    try:
+        assert count_greek_negations(["οὗ"]) == 1
+        assert extract_coptic_negation_events(ms) == []
+        assert negation_count_penalty(0, 2) == 0.0
+        assert negation_count_penalty(2, 3) == 0.0
+    finally:
+        reset_legacy_inference(token)
+
+
+def test_fall_context_includes_hatn_on_v5_only() -> None:
+    from zetodos_thomas.align.lemma_aligner import (
+        LexicalCandidate,
+        LexicalTranslationModel,
+    )
+
+    lex = LexicalTranslationModel(
+        by_lemma_pos={
+            ("ϩⲉ", "V"): [
+                LexicalCandidate(
+                    greek_lemma="εὑρίσκω",
+                    greek_pos="V-",
+                    score=0.4,
+                    prob_g_given_c=0.4,
+                    prob_c_given_g=0.4,
+                    count_nt=10.0,
+                    count_ot=0.0,
+                    provenance="N",
+                ),
+                LexicalCandidate(
+                    greek_lemma="πίπτω",
+                    greek_pos="V-",
+                    score=0.3,
+                    prob_g_given_c=0.3,
+                    prob_c_given_g=0.3,
+                    count_nt=8.0,
+                    count_ot=0.0,
+                    provenance="N",
+                ),
+            ]
+        },
+        by_lemma={},
+    )
+    ms = [_m(0, "ϩⲉ", "ϩⲉ", "V"), _m(1, "ϩⲁⲧⲛ", "ϩⲁⲧⲛ", "PREP")]
+    csets = dict(build_coptic_content_candidate_sets(ms, lexical_model=lex))
+    assert "ευρισκω" not in csets[0]
+    assert "πιπτω" in csets[0]
+    token = bind_legacy_inference(True)
+    try:
+        legacy = dict(build_coptic_content_candidate_sets(ms, lexical_model=lex))
+    finally:
+        reset_legacy_inference(token)
+    assert "ευρισκω" in legacy[0]
+
+
+def test_gloss_vstat_floor_and_pass1_bpe_anchor(tmp_path: Path) -> None:
+    from zetodos_thomas.align.lemma_aligner import (
+        LexicalCandidate,
+        LexicalTranslationModel,
+    )
+    from zetodos_thomas.neural.corpus import SPECIAL_USER_SYMBOLS_V3
+    from zetodos_thomas.neural.tokenizer import BilingualTokenizer
+
+    tok = BilingualTokenizer.train(
+        texts=["διψάω διψᾷ ἄρτος ἄρτον ἐστίν ὅν Σαλώμη"] * 40,
+        out_prefix=tmp_path / "tok",
+        vocab_size=384,
+        user_defined_symbols=SPECIAL_USER_SYMBOLS_V3,
+    )
+    ccl = CclLexicon(loanwords={}, itacism_index={}, greek_genders={})
+    inf = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={},
+        known_lemmas={
+            "διψαω": ("διψάω", "V-"),
+            "αρτος": ("ἄρτος", "N-"),
+        },
+    )
+    low = LexicalCandidate(
+        greek_lemma="διψάω",
+        greek_pos="V-",
+        score=0.25,
+        prob_g_given_c=0.25,
+        prob_c_given_g=0.2,
+        count_nt=4.0,
+        count_ot=0.0,
+        provenance="N",
+    )
+    lex = LexicalTranslationModel(
+        by_lemma_pos={("ⲉⲓⲃⲉ", "VSTAT"): [low]},
+        by_lemma={"ⲉⲓⲃⲉ": [low]},
+    )
+    ms = [_m(0, "ⲟⲃⲉ", "ⲉⲓⲃⲉ", "VSTAT")]
+    bare = build_missing_content_constraints(
+        ms,
+        existing_constraints=[],
+        predicted_greek_lemmas=[],
+        ccl_lexicon=ccl,
+        lexical_model=lex,
+        inflector=inf,
+        tokenizer=tok,
+        min_prob=0.50,
+    )
+    assert bare == []
+    corroborated = build_missing_content_constraints(
+        ms,
+        existing_constraints=[],
+        predicted_greek_lemmas=[],
+        ccl_lexicon=ccl,
+        lexical_model=lex,
+        inflector=inf,
+        tokenizer=tok,
+        native_gloss_hints={"ⲉⲓⲃⲉ|VS": "διψάω"},
+        min_prob=0.50,
+    )
+    assert [ct.label for ct in corroborated] == ["διψάω"]
+
+    bread = LexicalCandidate(
+        greek_lemma="ἄρτος",
+        greek_pos="N-",
+        score=0.8,
+        prob_g_given_c=0.8,
+        prob_c_given_g=0.8,
+        count_nt=12.0,
+        count_ot=0.0,
+        provenance="N",
+    )
+    lex_n = LexicalTranslationModel(
+        by_lemma_pos={("ⲟⲉⲓⲕ", "N"): [bread]},
+        by_lemma={"ⲟⲉⲓⲕ": [bread]},
+    )
+    long_ms = [_m(i, "ϣⲁϫⲉ", "ϣⲁϫⲉ", "N") for i in range(12)]
+    long_ms[-1] = _m(11, "ⲟⲉⲓⲕ", "ⲟⲉⲓⲕ", "N")
+    long_ms = [
+        m.model_copy(update={"seq": i, "group_seq": i}) for i, m in enumerate(long_ms)
+    ]
+    short_win = build_missing_content_constraints(
+        long_ms,
+        existing_constraints=[],
+        predicted_greek_lemmas=[],
+        ccl_lexicon=ccl,
+        lexical_model=lex_n,
+        inflector=inf,
+        tokenizer=tok,
+    )
+    anchored = build_missing_content_constraints(
+        long_ms,
+        existing_constraints=[],
+        predicted_greek_lemmas=[],
+        ccl_lexicon=ccl,
+        lexical_model=lex_n,
+        inflector=inf,
+        tokenizer=tok,
+        est_tgt_len=40,
+    )
+    assert short_win and anchored
+    assert anchored[0].min_step > short_win[0].min_step
+    token = bind_legacy_inference(True)
+    try:
+        ignored = build_missing_content_constraints(
+            long_ms,
+            existing_constraints=[],
+            predicted_greek_lemmas=[],
+            ccl_lexicon=ccl,
+            lexical_model=lex_n,
+            inflector=inf,
+            tokenizer=tok,
+            est_tgt_len=40,
+        )
+    finally:
+        reset_legacy_inference(token)
+    assert ignored[0].min_step == short_win[0].min_step
+
+
+def test_nprop_gloss_is_a_pass1_hard_loan(tmp_path: Path) -> None:
+    from zetodos_thomas.neural.corpus import SPECIAL_USER_SYMBOLS_V3
+    from zetodos_thomas.neural.tokenizer import BilingualTokenizer
+
+    tok = BilingualTokenizer.train(
+        texts=["Σαλώμη ἐστίν ὅν ἄνθρωπος"] * 40,
+        out_prefix=tmp_path / "nprop-tok",
+        vocab_size=352,
+        user_defined_symbols=SPECIAL_USER_SYMBOLS_V3,
+    )
+    ccl = CclLexicon(loanwords={}, itacism_index={}, greek_genders={})
+    inf = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={"Σαλώμη": "F"},
+        surface_analyses={},
+        known_lemmas={"σαλωμη": ("Σαλώμη", "N-")},
+    )
+    ms = [_m(0, "ⲥⲁⲗⲱⲙⲏ", "ⲥⲁⲗⲱⲙⲏ", "NPROP")]
+    cts = build_chunk_lexical_constraints(
+        ms,
+        ccl_lexicon=ccl,
+        inflector=inf,
+        tokenizer=tok,
+        native_gloss_hints={"ⲥⲁⲗⲱⲙⲏ|NPROP": "Σαλώμη"},
+    )
+    assert len(cts) == 1
+    assert cts[0].is_hard_loan
+    assert cts[0].label == "Σαλώμη"
+    noun_only = build_chunk_lexical_constraints(
+        ms,
+        ccl_lexicon=ccl,
+        inflector=inf,
+        tokenizer=tok,
+        native_gloss_hints={"ⲥⲁⲗⲱⲙⲏ|N": "Σαλώμη"},
+    )
+    assert noun_only == []
+    token = bind_legacy_inference(True)
+    try:
+        legacy_cts = build_chunk_lexical_constraints(
+            ms,
+            ccl_lexicon=ccl,
+            inflector=inf,
+            tokenizer=tok,
+            native_gloss_hints={"ⲥⲁⲗⲱⲙⲏ|NPROP": "Σαλώμη"},
+        )
+    finally:
+        reset_legacy_inference(token)
+    assert legacy_cts == []
+    cop = [
+        _m(0, "ⲡⲉ", "ⲡⲉ", "COP"),
+        _m(1, "ⲣⲱⲙⲉ", "ⲣⲱⲙⲉ", "N"),
+    ]
+    loan = LoanwordEntry(coptic_lemma="ⲣⲱⲙⲉ", greek_lemma="ἄνθρωπος", greek_pos="N-")
+    # Copula is optional; a real loan stays mandatory. ἄνθρωπος may be UNK here,
+    # so only assert the copula flag on a chunk the tiny vocab can encode.
+    eimi = build_chunk_lexical_constraints(
+        cop,
+        ccl_lexicon=CclLexicon(
+            loanwords={"ⲣⲱⲙⲉ": [loan]}, itacism_index={}, greek_genders={}
+        ),
+        inflector=inf,
+        tokenizer=tok,
+    )
+    optional = [ct for ct in eimi if ct.label == "εἰμί"]
+    assert optional and optional[0].is_optional and not optional[0].is_hard_loan
+
+
+def test_predicate_adjective_gaps_and_repairs() -> None:
+    inf = GreekInflector(
+        paradigms={
+            ("μακάριος", "A-:----NSM-"): "μακάριος",
+            ("μακάριος", "A-:----NSF-"): "μακαρία",
+            ("μακάριος", "A-:----NPM-"): "μακάριοι",
+        },
+        coarse_paradigms={},
+        lemma_genders={"μοναχός": "M", "πτωχός": "M", "γυνή": "F"},
+        surface_analyses={
+            "μακαρία": [("μακάριος", "A-:----NSF-", 0.0)],
+            "μακάριος": [("μακάριος", "A-:----NSM-", 0.0)],
+            "μακάριοι": [("μακάριος", "A-:----NPM-", 0.0)],
+            "ἐστίν": [("εἰμί", "V-:3PAI-S--", 0.0)],
+            "μοναχός": [("μοναχός", "N-:----NSM-", 0.0)],
+            "πτωχοῖς": [("πτωχός", "N-:----DPM-", 0.0)],
+            "γυνή": [("γυνή", "N-:----NSF-", 0.0)],
+        },
+        known_lemmas={"μακαριος": ("μακάριος", "A-")},
+    )
+    critic = KoineAgreementCritic(inf, inf, extended_predicates=True)
+    legacy = KoineAgreementCritic(inf, inf, extended_predicates=False)
+    anarthrous = ["μακαρία", "ἐστίν", "μοναχός"]
+    dative = ["μακαρία", "ἐστίν", "τοῖς", "πτωχοῖς"]
+    pronoun = ["ὑμεῖς", "μακαρία"]
+    assert critic.detect_violations(anarthrous)
+    assert critic.detect_violations(dative)
+    assert critic.detect_violations(pronoun)
+    assert ["μακάριος", "ἐστίν", "μοναχός"] in critic.propose_repairs(anarthrous)
+    assert ["μακάριοι", "ἐστίν", "τοῖς", "πτωχοῖς"] in critic.propose_repairs(dative)
+    assert ["ὑμεῖς", "μακάριοι"] in critic.propose_repairs(pronoun)
+    assert not critic.detect_violations(["μακάριος", "ἐστίν", "μοναχός"])
+    assert not critic.detect_violations(["μακαρία", "ἐστίν", "ἡ", "γυνή"])
+    assert not critic.detect_violations(["ὑμεῖς", "μακάριοι"])
+    assert not legacy.detect_violations(anarthrous)
+    assert not legacy.detect_violations(dative)
+    assert not legacy.detect_violations(pronoun)
+
+
+def test_osin_and_aino_future_passive_parses() -> None:
+    known = {
+        "τρυγαω": ("τρυγάω", "V-"),
+        "ποιεω": ("ποιέω", "V-"),
+        "ξηραινω": ("ξηραίνω", "V-"),
+    }
+    inf = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={},
+        known_lemmas=known,
+    )
+    legacy = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={},
+        known_lemmas=known,
+    )
+    legacy.engine_generation = "legacy"
+    aor = inf.analyze_surface("τρυγῶσιν")[0]
+    assert aor[0] == "τρυγάω"
+    assert aor[1].person == "3" and aor[1].number == "P" and aor[1].mood == "I"
+    sub = inf.analyze_surface("ποιῶσιν")[0]
+    assert sub[0] == "ποιέω"
+    assert sub[1].mood == "S" and sub[1].number == "P"
+    fut = inf.analyze_surface("ξηρανθήσεται")[0]
+    assert fut[0] == "ξηραίνω"
+    assert fut[1].tense == "F" and fut[1].voice == "P" and fut[1].number == "S"
+    feat = GreekMorphFeatures(
+        pos="V-", person="3", tense="F", voice="P", mood="I", number="S"
+    )
+    assert _bare_greek_key(inf.inflect("ξηραίνω", feat)) == "ξηρανθησεται"
+    assert _bare_greek_key(legacy.inflect("ξηραίνω", feat)) == "ξηραινθησεται"
+    assert legacy.analyze_surface("τρυγῶσιν")[0][0] != "τρυγάω"
+    assert legacy.analyze_surface("ξηρανθήσεται")[0][0] != "ξηραίνω"

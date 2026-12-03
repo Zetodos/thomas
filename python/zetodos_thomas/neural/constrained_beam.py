@@ -122,9 +122,13 @@ def _is_sok_het(morphemes: Sequence[CopticMorpheme], idx: int) -> bool:
 
 def _chunk_has_fall_context(morphemes: Sequence[CopticMorpheme]) -> bool:
     """Return True if chunk has pit/downward context disambiguating ``ϩⲉ``='fall'."""
+    fall_lems = {"ϩⲓⲉⲓⲧ", "ⲉⲥⲏⲧ"}
+    # ``ϩⲁⲧⲛ`` ("beside") marks the same fall-vs-find split (e.g. seed beside a path).
+    if not legacy_inference():
+        fall_lems = fall_lems | {"ϩⲁⲧⲛ"}
     for m in morphemes:
         lem = normalize_coptic(m.lemma or m.norm).replace("\u2cff", "")
-        if lem in {"ϩⲓⲉⲓⲧ", "ⲉⲥⲏⲧ"}:
+        if lem in fall_lems:
             return True
     return False
 
@@ -447,7 +451,26 @@ def extract_coptic_negation_events(
         elif not legacy_inference() and m.pos == "CONJ" and lem in {"ⲉⲓⲙⲏⲧⲓ", "ⲉⲓⲙⲏ"}:
             events.append((idx, m.seq, "prohib"))
             last_neg_conj_idx = idx
+        elif not legacy_inference() and lem == "ⲙⲏⲡⲱⲥ":
+            # ``ⲙⲏⲡⲱⲥ`` ("lest") is one prohibitive negation, like Greek μήποτε.
+            events.append((idx, m.seq, "prohib"))
+            last_neg_conj_idx = idx
     return events
+
+
+def _is_counted_greek_negation(word: str) -> bool:
+    """Return True if ``word`` is a negation, not accented relative ``οὗ``."""
+    bare = _strip_bare(word)
+    if bare not in _GREEK_NEG_BARE:
+        return False
+    # Circumflex ``οὗ`` is the relative/adverb, not proclitic ``οὐ``.
+    if (
+        not legacy_inference()
+        and bare == "ου"
+        and "\u0342" in unicodedata.normalize("NFD", word)
+    ):
+        return False
+    return True
 
 
 def count_greek_negations(greek_words: Sequence[str]) -> int:
@@ -456,7 +479,7 @@ def count_greek_negations(greek_words: Sequence[str]) -> int:
     cnt = 0
     i = 0
     while i < len(bare):
-        if bare[i] in _GREEK_NEG_BARE:
+        if _is_counted_greek_negation(greek_words[i]):
             cnt += 1
             if (
                 bare[i] in {"ου", "ουκ", "ουχ"}
@@ -469,6 +492,30 @@ def count_greek_negations(greek_words: Sequence[str]) -> int:
     return cnt
 
 
+def negation_count_penalty(
+    n_coptic: int,
+    n_greek: int,
+    *,
+    strict: bool = False,
+) -> float:
+    """Penalty when Greek negation count drifts from Coptic negation events.
+
+    Legacy tracks penalize only missing negations. v5 also penalizes extras.
+    A total inversion (Coptic negations, zero Greek) keeps the stronger weight.
+    """
+    if legacy_inference():
+        if n_coptic <= 0 or n_greek >= n_coptic:
+            return 0.0
+        if n_greek == 0:
+            return 1.35 * min(n_coptic, 2)
+        return (1.15 if strict else 0.15) * (n_coptic - n_greek)
+    if n_greek == n_coptic:
+        return 0.0
+    if n_coptic > 0 and n_greek == 0:
+        return 1.35 * min(n_coptic, 2)
+    return (1.15 if strict else 0.15) * abs(n_coptic - n_greek)
+
+
 def build_missing_negation_constraints(
     morphemes: Sequence[CopticMorpheme],
     *,
@@ -476,6 +523,7 @@ def build_missing_negation_constraints(
     tokenizer: BilingualTokenizer,
     unaccented: bool = False,
     max_added: int = 3,
+    est_tgt_len: int | None = None,
 ) -> list[ConstraintTrie]:
     """Build positional Pass-2 tries for Coptic negations dropped in Pass-1.
 
@@ -494,7 +542,7 @@ def build_missing_negation_constraints(
     n_g = max(len(bare_g), 1)
     i = 0
     while i < len(bare_g):
-        if bare_g[i] in _GREEK_NEG_BARE:
+        if _is_counted_greek_negation(predicted_greek_words[i]):
             g_neg_pos.append((i + 0.5) / n_g)
             if (
                 bare_g[i] in {"ου", "ουκ", "ουχ"}
@@ -517,7 +565,10 @@ def build_missing_negation_constraints(
 
     n_morphs = max(len(morphemes), 1)
     n_np = max(sum(1 for m in morphemes if m.pos != "PUNCT"), 1)
-    est_tgt = max(int(n_np * 0.85), 8)
+    if est_tgt_len is not None and not legacy_inference():
+        est_tgt = max(int(est_tgt_len), 1)
+    else:
+        est_tgt = max(int(n_np * 0.85), 8)
     added: list[ConstraintTrie] = []
     for r_idx, (m_idx, sq, kind) in enumerate(events[: min(max_added, 2)], start=1):
         rel_p = (m_idx + 0.5) / n_morphs
@@ -599,7 +650,7 @@ def propose_polarity_repairs(
     neg_idxs: set[int] = set()
     i = 0
     while i < n_w:
-        if bare_w[i] in _GREEK_NEG_BARE:
+        if _is_counted_greek_negation(words[i]):
             g_neg_pos.append((i + 0.5) / n_w)
             g_neg_widx.append(i)
             neg_idxs.add(i)
@@ -887,6 +938,7 @@ class ConstraintTrie:
     min_step: int = 0
     max_step: int | None = None
     min_count: int = 1
+    is_optional: bool = False
 
     @property
     def root_children(self) -> dict[int, int]:
@@ -908,6 +960,7 @@ class ConstraintTrie:
         min_step: int = 0,
         max_step: int | None = None,
         min_count: int = 1,
+        is_optional: bool = False,
     ) -> ConstraintTrie | None:
         edges: dict[int, dict[int, int]] = {0: {}}
         terminals: set[int] = set()
@@ -954,6 +1007,7 @@ class ConstraintTrie:
             min_step=min_step,
             max_step=max_step,
             min_count=min_count,
+            is_optional=is_optional,
         )
 
 
@@ -1041,6 +1095,7 @@ def build_chunk_lexical_constraints(
     lexical_model: LexicalTranslationModel | None = None,
     unaccented: bool = False,
     max_constraints: int | None = None,
+    native_gloss_hints: Mapping[str, str] | None = None,
 ) -> list[ConstraintTrie]:
     """Build BPE prefix tries for mandatory chunk loanwords, COP, & resumptive CREL.
 
@@ -1083,6 +1138,7 @@ def build_chunk_lexical_constraints(
                 rel_pos=rel_p,
                 unaccented=unaccented,
                 min_step=min_st,
+                is_optional=True,
             )
             if trie is not None:
                 constraints.append(trie)
@@ -1100,6 +1156,7 @@ def build_chunk_lexical_constraints(
                 rel_pos=rel_p,
                 unaccented=unaccented,
                 min_step=min_st,
+                is_optional=True,
             )
             if trie is not None:
                 constraints.append(trie)
@@ -1152,6 +1209,19 @@ def build_chunk_lexical_constraints(
         if m.pos not in _HARD_LOAN_POS:
             continue
         g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy_inference())
+        if (
+            not g_hint
+            and not legacy_inference()
+            and m.pos == "NPROP"
+            and native_gloss_hints
+        ):
+            norm_s = normalize_coptic(m.norm).replace("\u2cff", "")
+            lem_s = normalize_coptic(m.lemma).replace("\u2cff", "")
+            for key in dict.fromkeys(k for k in (lem_s, norm_s) if k):
+                cand = native_gloss_hints.get(f"{key}|NPROP")
+                if cand and cand[0].isupper():
+                    g_hint = cand
+                    break
         if not g_hint:
             continue
         bare_h = _strip_bare(g_hint)
@@ -1317,6 +1387,35 @@ def satisfies_hard_loans(
         if _count_trie_words(body, tup_set, word_starts, end_is_boundary=True) < needed:
             return False
     return True
+
+
+def pass1_min_keep_bank(
+    *,
+    n_constraints: int,
+    has_full: bool,
+    has_repair: bool,
+    n_optional: int,
+) -> int:
+    """Lowest finished bank kept after hard-loan filtering.
+
+    Optional Pass-1 constraints (``εἰμί`` / ``ὅς``) must not drop a higher-scoring
+    hypothesis that already satisfies every hard loan. Legacy tracks keep the
+    full-bank requirement.
+    """
+    if has_full and has_repair and n_constraints > 6:
+        min_keep = n_constraints - 1
+    elif has_full:
+        min_keep = n_constraints
+    else:
+        min_keep = 0
+    if not legacy_inference() and n_optional > 0:
+        min_keep = max(0, min_keep - n_optional)
+    return min_keep
+
+
+def finished_hypothesis_bpe_len(seq: Sequence[int]) -> int:
+    """Content BPE length of a finished hypothesis, excluding BOS and EOS."""
+    return max(len(seq) - 2, 1)
 
 
 def filter_hard_loan_hyps(
@@ -1797,9 +1896,15 @@ def constrained_ensemble_beam_search(
     # For Pass-1 (no repair tries) or compact repair sets (n_c <= 6), require
     # the full-constraint bank (n_c) when populated. For large Pass-2 repair
     # sets (n_c > 6), keep the top two hard-loan-valid banks so reranking can
-    # prefer a fluent n_c-1 repair over a padded loop.
-    min_keep_bk = (
-        (n_c - 1) if (has_full and has_repair and n_c > 6) else (n_c if has_full else 0)
+    # prefer a fluent n_c-1 repair over a padded loop. Optional εἰμί / ὅς
+    # constraints relax that floor so a higher-scoring hard-loan hypothesis
+    # is not dropped.
+    n_optional = sum(1 for ct in constraints if ct.is_optional)
+    min_keep_bk = pass1_min_keep_bank(
+        n_constraints=n_c,
+        has_full=has_full,
+        has_repair=has_repair,
+        n_optional=n_optional,
     )
     for bk in range(n_c, -1, -1):
         if bk < min_keep_bk:
@@ -2131,6 +2236,7 @@ def build_missing_content_constraints(
     unaccented: bool = False,
     min_prob: float = 0.50,
     max_added: int | None = None,
+    est_tgt_len: int | None = None,
 ) -> list[ConstraintTrie]:
     """Build positional synonym tries for dropped content morphemes."""
     if lexical_model is None:
@@ -2161,7 +2267,10 @@ def build_missing_content_constraints(
     )
     n_morphs = max(len(morphemes), 1)
     n_np = max(sum(1 for x in morphemes if x.pos != "PUNCT"), 1)
-    est_tgt = max(int(n_np * 0.85), 8)
+    if est_tgt_len is not None and not legacy_inference():
+        est_tgt = max(int(est_tgt_len), 1)
+    else:
+        est_tgt = max(int(n_np * 0.85), 8)
     added: list[ConstraintTrie] = []
     per_lemma_added: dict[str, int] = defaultdict(int)
 
@@ -2298,6 +2407,18 @@ def build_missing_content_constraints(
             float(getattr(h, "count_nt", 0.0)) + float(getattr(h, "count_ot", 0.0))
             for h in hits[:3]
         )
+        gloss_vstat = False
+        if (
+            not legacy_inference()
+            and m.pos == "VSTAT"
+            and native_gloss_hints
+            and top_prob >= 0.25
+        ):
+            for gk in (f"{key_lem}|VS", f"{key_lem}|V", f"{norm_s}|VS"):
+                gl = native_gloss_hints.get(gk)
+                if gl and _strip_bare(gl) == _strip_bare(top_lem):
+                    gloss_vstat = True
+                    break
         if top_prov != "L":
             if m.pos in {"N", "NUM"}:
                 # Require real alignment; for high-frequency polysemous nouns
@@ -2329,7 +2450,7 @@ def build_missing_content_constraints(
                 passes_syn_mass = (
                     top_prob >= 0.16 and top3_prob >= 0.34 and top3_cnt >= 10.0
                 )
-                if not (passes_single or passes_syn_mass):
+                if not (passes_single or passes_syn_mass or gloss_vstat):
                     continue
         allowed_cands = cand_by_seq.get(m.seq, set())
         top_pos = str(getattr(top, "greek_pos", ""))

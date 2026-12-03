@@ -242,6 +242,8 @@ _VERB_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
     ("θησεται", ("ω", "ζω", "θω"), "V-:3FPI-S--", False),
     ("ησεται", ("εω", "αω", "ω"), "V-:3FMI-S--", False),
     ("ησουσιν", ("εω", "αω"), "V-:3FAI-P--", False),
+    ("ανθησονται", ("αινω",), "V-:3FPI-P--", False),
+    ("ανθησεται", ("αινω",), "V-:3FPI-S--", False),
     ("ανθησαν", ("αινω",), "V-:3API-P--", False),
     ("ηθησαν", ("εω", "αω"), "V-:3API-P--", False),
     ("ωμενους", ("αομαι", "αω", "οω"), "V-:-PMPAPM-", False),
@@ -255,6 +257,10 @@ _VERB_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
     ("σονται", ("ω", "ζω"), "V-:3FMI-P--", False),
     ("εσθαι", ("ομαι", "ω"), "V-:-PMN----", False),
     ("ασθαι", ("ω", "ομαι"), "V-:-AMN----", False),
+    ("ωσιν", ("αω",), "V-:3PAI-P--", False),
+    ("ωσιν", ("εω", "οω"), "V-:3PAS-P--", False),
+    ("ωσι", ("αω",), "V-:3PAI-P--", False),
+    ("ωσι", ("εω", "οω"), "V-:3PAS-P--", False),
     ("ουσιν", ("ω",), "V-:3PAI-P--", False),
     ("ονται", ("ομαι", "ω"), "V-:3PMI-P--", False),
     ("ησομεν", ("εω", "αω", "ω"), "V-:1FAI-P--", False),
@@ -901,7 +907,12 @@ _SUPPLETIVE_VERBS: dict[str, dict[str, str]] = {
 }
 
 
-def _regular_verb_inflect(lemma: str, target: GreekMorphFeatures) -> str | None:
+def _regular_verb_inflect(
+    lemma: str,
+    target: GreekMorphFeatures,
+    *,
+    v5_ain: bool = False,
+) -> str | None:
     """Pure-Python regular + suppletive Koine verb inflection."""
     bare = characters.strip_accents(characters.strip_breathing(lemma)).lower()
     if len(bare) < 3 or not (bare.endswith("ω") or bare.endswith("ομαι")):
@@ -951,6 +962,9 @@ def _regular_verb_inflect(lemma: str, target: GreekMorphFeatures) -> str | None:
                 characters.strip_breathing(supp["AP_UNAWG"])
             )
         base = _augment_verb_stem(lemma) if with_augment else stem
+        # -αίνω drops ι before θη (ξηραίνω -> ξηρανθήσεται, not ξηραινθήσεται).
+        if v5_ain and bare.endswith("αινω") and base.endswith("αιν"):
+            base = base[:-3] + "αν"
         if is_contract_e or is_contract_a:
             return base + "ηθ"
         if bare.endswith(("όω", "οω")):
@@ -2111,7 +2125,11 @@ class GreekInflector:
                 if third is not None:
                     return _cap(third)
         elif eff_target.pos == "V-":
-            reg = _regular_verb_inflect(norm_lem, eff_target)
+            reg = _regular_verb_inflect(
+                norm_lem,
+                eff_target,
+                v5_ain=self.engine_generation != "legacy",
+            )
             if reg is not None:
                 return _cap(reg)
 

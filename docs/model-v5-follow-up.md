@@ -1,10 +1,14 @@
-# model-v5 follow-up (not applied)
+# model-v5 follow-up
 
-Status: deferred. This note records the 2026-12-02 root-cause audit. It is not implemented on `feat/model-v5-pretrain-and-training`.
+Status: section A is implemented on the v5 inference engine only. Legacy tracks (model-v1 through model-v4) keep the previous behavior. Section B is still deferred and needs a new training run.
 
-Do not turn these items into Thomas-specific decoder rules, and do not tune rerank weights on the exposed NT holdout or on Thomas to land them. Section B changes training inputs and needs a new run. Section A is general only where a later change can be shown without fitting the sayings named below.
+This note records the 2026-12-02 root-cause audit. Do not turn these items into Thomas-specific decoder rules, and do not tune rerank weights on the exposed NT holdout or on Thomas to land them. Section B changes training inputs and needs a new run. Section A is general only where a later change can be shown without fitting the sayings named below.
+
+Published model-v5 weights, the tokenizer, `rerank-weights.json`, and frozen Thomas/eval outputs are unchanged. The coverage-weight sweep in item A3 was not run: it would replace those published rerank weights. The NT-dev tuner already rescores coverage as a cached-beam grid; leave any sweep for a later NT-dev-only rescore.
 
 ## A. Decode, rerank, agreement, inflector
+
+Implemented for v5 decode, rerank, agreement, and the inflector. The sayings below are the audit observations, not fitting targets.
 
 1. Optional Pass-1 constraints (`εἰμί` / `ὅς`) should not drop a higher-scoring hypothesis that already satisfies every hard loan. Relax `min_keep_bk` by the soft-constraint count, still filtered by `satisfies_hard_loans`. Seen on `thomas.87`, `thomas.0`, and `thomas.54`.
 2. Do not count accented relative `οὗ` as a negation. Penalize extra Greek negations as well as missing ones. Count `ⲙⲏⲡⲱⲥ` as a Coptic negation event. Seen on `thomas.75`, `thomas.65`, `thomas.109`, `thomas.57`, and holdout `mark.4.19`.

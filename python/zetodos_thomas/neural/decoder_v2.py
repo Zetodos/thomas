@@ -41,8 +41,10 @@ from zetodos_thomas.neural.constrained_beam import (
     count_spurious_phrase_repeats,
     extract_coptic_negation_events,
     filter_hard_loan_hyps,
+    finished_hypothesis_bpe_len,
     has_local_loop_repeat,
     is_bare_coptic_copy_word,
+    negation_count_penalty,
     propose_polarity_repairs,
     reset_legacy_inference,
     satisfies_hard_loans,
@@ -320,6 +322,7 @@ class NeuralKoineDecoder:
             self.inflector,
             self.paradigm_inflector,
             contract_participles=inference_generation == "v5",
+            extended_predicates=inference_generation == "v5",
         )
 
         for m in self.forward_models:
@@ -842,13 +845,10 @@ class NeuralKoineDecoder:
                     bare_copy_pen += 0.9 * count_spurious_phrase_repeats(
                         cand_words, morphemes
                     )
-                    if n_cop_negs > 0:
-                        g_negs = count_greek_negations(cand_words)
-                        if g_negs == 0:
-                            bare_copy_pen += 1.35 * min(n_cop_negs, 2)
-                        elif g_negs < n_cop_negs:
-                            pol_w = 1.15 if strict_polarity else 0.15
-                            bare_copy_pen += pol_w * (n_cop_negs - g_negs)
+                    g_negs = count_greek_negations(cand_words)
+                    bare_copy_pen += negation_count_penalty(
+                        n_cop_negs, g_negs, strict=strict_polarity
+                    )
                 prev_c_lem = ""
                 gw_prev = ""
                 for gw in cand_words:
@@ -1159,6 +1159,7 @@ class NeuralKoineDecoder:
                 tokenizer=self.tokenizer,
                 lexical_model=self.lexical_model,
                 unaccented=self._unaccented,
+                native_gloss_hints=self.native_gloss_hints,
             )
         else:
             constraints = []
@@ -1198,6 +1199,9 @@ class NeuralKoineDecoder:
             v1_candidate_text=v1_chunk_greek,
             tok_to_seq=tok_to_seq,
         )
+        est_tgt_repair = est_tgt
+        if self._inference_generation == "v5" and ranked and ranked[0][0]:
+            est_tgt_repair = finished_hypothesis_bpe_len(ranked[0][0])
         # Pass-2 Coverage Repair: if pass-1 dropped content Coptic morphemes,
         # add positional synonym tries and re-rank jointly (and if pass-2
         # introduced a newly dropped target such as a tail verb, repair once).
@@ -1226,6 +1230,7 @@ class NeuralKoineDecoder:
                 unaccented=self._unaccented,
                 min_prob=0.50,
                 max_added=None,
+                est_tgt_len=est_tgt_repair,
             )
             missing_neg_tries = build_missing_negation_constraints(
                 morphemes,
@@ -1233,6 +1238,7 @@ class NeuralKoineDecoder:
                 tokenizer=self.tokenizer,
                 unaccented=self._unaccented,
                 max_added=3,
+                est_tgt_len=est_tgt_repair,
             )
             missing_tries = [*missing_tries, *missing_neg_tries]
             if missing_tries:
@@ -1250,7 +1256,7 @@ class NeuralKoineDecoder:
                     min_new_tokens=min_new,
                     len_alpha=self.weights.len_alpha,
                     device=self.device,
-                    est_tgt_len=est_tgt,
+                    est_tgt_len=est_tgt_repair,
                     word_penalty_fn=word_pen_p2,
                     prefix_penalty_fn=prefix_pen_p2,
                 )
@@ -1296,6 +1302,7 @@ class NeuralKoineDecoder:
                         unaccented=self._unaccented,
                         min_prob=0.50,
                         max_added=2,
+                        est_tgt_len=est_tgt_repair,
                     )
                     if missing_p3:
                         all_p3_c = [*all_p2_c, *missing_p3]
@@ -1312,7 +1319,7 @@ class NeuralKoineDecoder:
                             min_new_tokens=min_new,
                             len_alpha=self.weights.len_alpha,
                             device=self.device,
-                            est_tgt_len=est_tgt,
+                            est_tgt_len=est_tgt_repair,
                             word_penalty_fn=word_pen_p3,
                             prefix_penalty_fn=prefix_pen_p3,
                         )
@@ -1847,6 +1854,7 @@ def _tune_rerank_weights_on_dev_body(
                 tokenizer=decoder.tokenizer,
                 lexical_model=decoder.lexical_model,
                 unaccented=decoder._unaccented,
+                native_gloss_hints=decoder.native_gloss_hints,
             )
         else:
             c_tries = []
@@ -1876,6 +1884,9 @@ def _tune_rerank_weights_on_dev_body(
                 word_penalty_fn=wp_fn,
                 prefix_penalty_fn=pp_fn,
             )
+        est_tgt_repair = est_tgt
+        if decoder._inference_generation == "v5" and beam_hyps and beam_hyps[0][0]:
+            est_tgt_repair = finished_hypothesis_bpe_len(beam_hyps[0][0])
         if (
             w_base.use_coverage_repair
             and decoder.lexical_model is not None
@@ -1902,6 +1913,7 @@ def _tune_rerank_weights_on_dev_body(
                 unaccented=decoder._unaccented,
                 min_prob=0.50,
                 max_added=None,
+                est_tgt_len=est_tgt_repair,
             )
             if miss_tries:
                 all_p2_t = [*c_tries, *miss_tries]
@@ -1916,7 +1928,7 @@ def _tune_rerank_weights_on_dev_body(
                     min_new_tokens=min_new,
                     len_alpha=w_base.len_alpha,
                     device=decoder.device,
-                    est_tgt_len=est_tgt,
+                    est_tgt_len=est_tgt_repair,
                     word_penalty_fn=wp_p2,
                     prefix_penalty_fn=pp_p2,
                 )
