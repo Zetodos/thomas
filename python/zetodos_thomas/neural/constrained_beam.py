@@ -13,7 +13,6 @@ Implements deterministic faithfulness guarantees for Coptic -> Koine decoding:
 
 from __future__ import annotations
 
-import contextvars
 import math
 import unicodedata
 from collections import defaultdict
@@ -37,27 +36,6 @@ from zetodos_thomas.neural.corpus import (
 from zetodos_thomas.neural.tokenizer import BilingualTokenizer
 from zetodos_thomas.neural.transformer import KoineSeq2SeqTransformer
 from zetodos_thomas.schemas.linguistic import CopticMorpheme
-
-# Legacy tracks set this so v5 beam/negation/window changes do not alter v1–v4.
-_LEGACY_INFERENCE: contextvars.ContextVar[bool] = contextvars.ContextVar(
-    "thomas_legacy_inference", default=False
-)
-
-
-def bind_legacy_inference(enabled: bool) -> contextvars.Token[bool]:
-    """Select the pre-v5 constrained-beam behavior for the current context."""
-    return _LEGACY_INFERENCE.set(enabled)
-
-
-def reset_legacy_inference(token: contextvars.Token[bool]) -> None:
-    """Restore the previous constrained-beam engine selection."""
-    _LEGACY_INFERENCE.reset(token)
-
-
-def legacy_inference() -> bool:
-    """Return True when the caller asked for pre-v5 beam behavior."""
-    return _LEGACY_INFERENCE.get()
-
 
 CONTENT_COPTIC_POS: frozenset[str] = frozenset(
     {"N", "NPROP", "V", "VSTAT", "VBD", "VIMP", "ADV", "NUM"}
@@ -182,7 +160,7 @@ def is_grammaticalized_prep_noun(morphemes: Sequence[CopticMorpheme], idx: int) 
     prev_pos = prev.pos if prev is not None else None
     # Demonstrative locative idiom `ⲡⲓ/ⲡⲉⲓ ⲥⲁ` ("here/there" -> ὧδε/ἐκεῖ),
     # never lexical `μέρος` or homonymous `κάλλος` ("beauty").
-    if not legacy_inference() and key == "ⲥⲁ" and prev_pos == "PDEM":
+    if key == "ⲥⲁ" and prev_pos == "PDEM":
         return True
     if key not in COMPOUND_PREP_NOUNS:
         return False
@@ -354,7 +332,7 @@ def count_spurious_phrase_repeats(
             excess += cnt - cap
     # Catch intra-chunk clause loops (>=4-word span repeating when Coptic has no
     # repeated 2-content-lemma bigram, even if an unrelated noun appears twice).
-    if not legacy_inference() and len(bare_w) >= 8:
+    if len(bare_w) >= 8:
         bi_counts: dict[tuple[str, str], int] = defaultdict(int)
         for i in range(len(c_seq) - 1):
             bi_counts[(c_seq[i], c_seq[i + 1])] += 1
@@ -455,18 +433,14 @@ def extract_coptic_negation_events(
             if idx - last_neg_coord_idx <= 2:
                 continue
             events.append((idx, m.seq, "prohib"))
-        elif m.pos == "EXIST" and lem in (
-            {"ⲙⲛ", "ⲙⲙⲛ"}
-            if legacy_inference()
-            else {
-                "ⲙⲛ",
-                "ⲙⲙⲛ",
-                "ⲙⲛⲧⲉ",
-                "ⲙⲛⲧⲁ",
-                "ⲙⲙⲛⲧⲉ",
-                "ⲙⲙⲛⲧⲁ",
-            }
-        ):
+        elif m.pos == "EXIST" and lem in {
+            "ⲙⲛ",
+            "ⲙⲙⲛ",
+            "ⲙⲛⲧⲉ",
+            "ⲙⲛⲧⲁ",
+            "ⲙⲙⲛⲧⲉ",
+            "ⲙⲙⲛⲧⲁ",
+        }:
             last_neg_conj_idx = idx
             if idx - last_neg_coord_idx <= 2:
                 continue
@@ -476,9 +450,7 @@ def extract_coptic_negation_events(
                 continue
             if lem == "ⲁⲛ":
                 last_an_idx = idx
-                if idx - last_neg_conj_idx <= 6 or (
-                    not legacy_inference() and idx - last_neg_coord_idx <= 5
-                ):
+                if idx - last_neg_conj_idx <= 6 or idx - last_neg_coord_idx <= 5:
                     continue
             kind = "prohib" if lem in {"ⲙⲡⲣ", "ⲧⲙ"} else "indic"
             events.append((idx, m.seq, kind))
@@ -486,10 +458,10 @@ def extract_coptic_negation_events(
             kind = "prohib" if lem in {"ⲙⲏⲇⲉ", "ⲙⲏⲧⲉ"} else "indic"
             events.append((idx, m.seq, kind))
             last_neg_coord_idx = idx
-        elif not legacy_inference() and m.pos == "CONJ" and lem in {"ⲉⲓⲙⲏⲧⲓ", "ⲉⲓⲙⲏ"}:
+        elif m.pos == "CONJ" and lem in {"ⲉⲓⲙⲏⲧⲓ", "ⲉⲓⲙⲏ"}:
             events.append((idx, m.seq, "prohib"))
             last_neg_conj_idx = idx
-        elif not legacy_inference() and lem == "ⲙⲏⲡⲱⲥ":
+        elif lem == "ⲙⲏⲡⲱⲥ":
             # ``ⲙⲏⲡⲱⲥ`` ("lest") is one prohibitive negation, like Greek μήποτε.
             events.append((idx, m.seq, "prohib"))
             last_neg_conj_idx = idx
@@ -502,11 +474,7 @@ def _is_counted_greek_negation(word: str) -> bool:
     if bare not in _GREEK_NEG_BARE:
         return False
     # Circumflex ``οὗ`` is the relative/adverb, not proclitic ``οὐ``.
-    if (
-        not legacy_inference()
-        and bare == "ου"
-        and "\u0342" in unicodedata.normalize("NFD", word)
-    ):
+    if bare == "ου" and "\u0342" in unicodedata.normalize("NFD", word):
         return False
     return True
 
@@ -538,15 +506,9 @@ def negation_count_penalty(
 ) -> float:
     """Penalty when Greek negation count drifts from Coptic negation events.
 
-    Legacy tracks penalize only missing negations. v5 also penalizes extras.
-    A total inversion (Coptic negations, zero Greek) keeps the stronger weight.
+    Missing and extra negations are both penalized. A total inversion
+    (Coptic negations, zero Greek) keeps the stronger weight.
     """
-    if legacy_inference():
-        if n_coptic <= 0 or n_greek >= n_coptic:
-            return 0.0
-        if n_greek == 0:
-            return 1.35 * min(n_coptic, 2)
-        return (1.15 if strict else 0.15) * (n_coptic - n_greek)
     if n_greek == n_coptic:
         return 0.0
     if n_coptic > 0 and n_greek == 0:
@@ -603,7 +565,7 @@ def build_missing_negation_constraints(
 
     n_morphs = max(len(morphemes), 1)
     n_np = max(sum(1 for m in morphemes if m.pos != "PUNCT"), 1)
-    if est_tgt_len is not None and not legacy_inference():
+    if est_tgt_len is not None:
         est_tgt = max(int(est_tgt_len), 1)
     else:
         est_tgt = max(int(n_np * 0.85), 8)
@@ -746,7 +708,7 @@ def propose_polarity_repairs(
         in {"ⲡⲉϫⲉ", "ⲡⲉϫⲁ"}
         for k in range(min(m_idx, 3))
     )
-    if not legacy_inference() and has_opening_speech_intro and lo_w == 0:
+    if has_opening_speech_intro and lo_w == 0:
         _speech_verbs = frozenset(
             {"ειπεν", "ειπαν", "ειπον", "λεγει", "λεγουσιν", "λεγουσι"}
         )
@@ -783,18 +745,14 @@ def propose_polarity_repairs(
                 lo_w = s_idx
     m_obj = morphemes[m_idx]
     m_lem = normalize_coptic(m_obj.lemma or m_obj.norm).replace("\u2cff", "")
-    is_exist_neg = m_obj.pos == "EXIST" and m_lem in (
-        {"ⲙⲛ", "ⲙⲙⲛ"}
-        if legacy_inference()
-        else {
-            "ⲙⲛ",
-            "ⲙⲙⲛ",
-            "ⲙⲛⲧⲉ",
-            "ⲙⲛⲧⲁ",
-            "ⲙⲙⲛⲧⲉ",
-            "ⲙⲙⲛⲧⲁ",
-        }
-    )
+    is_exist_neg = m_obj.pos == "EXIST" and m_lem in {
+        "ⲙⲛ",
+        "ⲙⲙⲛ",
+        "ⲙⲛⲧⲉ",
+        "ⲙⲛⲧⲁ",
+        "ⲙⲙⲛⲧⲉ",
+        "ⲙⲙⲛⲧⲁ",
+    }
     rel_p = (m_idx + 0.5) / n_morphs
 
     parsed = [inflector.analyze_surface(w)[0] for w in words]
@@ -1160,7 +1118,7 @@ def build_chunk_lexical_constraints(
         rel_p = (m_idx + 0.5) / n_morphs
         min_st = (
             0
-            if cur_prec_content == 0 or (not legacy_inference() and n_np <= 10)
+            if cur_prec_content == 0 or n_np <= 10
             else max(cur_prec_content, int((rel_p - 0.16) * est_tgt))
         )
 
@@ -1246,14 +1204,9 @@ def build_chunk_lexical_constraints(
 
         if m.pos not in _HARD_LOAN_POS:
             continue
-        g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy_inference())
+        g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon)
         gloss_nprop = False
-        if (
-            not g_hint
-            and not legacy_inference()
-            and m.pos == "NPROP"
-            and native_gloss_hints
-        ):
+        if not g_hint and m.pos == "NPROP" and native_gloss_hints:
             norm_s = normalize_coptic(m.norm).replace("\u2cff", "")
             lem_s = normalize_coptic(m.lemma).replace("\u2cff", "")
             for key in dict.fromkeys(k for k in (lem_s, norm_s) if k):
@@ -1307,14 +1260,11 @@ def build_chunk_lexical_constraints(
                     inflector.all_inflected_forms(cap, pos="NPROP", max_forms=16)
                 )
 
-        if legacy_inference():
-            hard_min_st = min_st
-        else:
-            hard_min_st = (
-                0
-                if cur_prec_content == 0 or n_np <= 10
-                else max(0, int((rel_p - 0.35) * est_tgt))
-            )
+        hard_min_st = (
+            0
+            if cur_prec_content == 0 or n_np <= 10
+            else max(0, int((rel_p - 0.35) * est_tgt))
+        )
         trie = ConstraintTrie.from_surfaces(
             label=g_hint,
             lemma=g_hint,
@@ -1446,8 +1396,7 @@ def pass1_min_keep_bank(
     """Lowest finished bank kept after hard-loan filtering.
 
     Optional Pass-1 constraints (``εἰμί`` / ``ὅς``) must not drop a higher-scoring
-    hypothesis that already satisfies every hard loan. Legacy tracks keep the
-    full-bank requirement.
+    hypothesis that already satisfies every hard loan.
     """
     if has_full and has_repair and n_constraints > 6:
         min_keep = n_constraints - 1
@@ -1455,7 +1404,7 @@ def pass1_min_keep_bank(
         min_keep = n_constraints
     else:
         min_keep = 0
-    if not legacy_inference() and n_optional > 0:
+    if n_optional > 0:
         min_keep = max(0, min_keep - n_optional)
     return min_keep
 
@@ -2117,32 +2066,25 @@ def build_coptic_content_candidate_sets(
             continue
         cands: set[str] = set()
         if ccl_lexicon is not None:
-            gh = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy_inference())
+            gh = resolve_morpheme_loan_hint(m, ccl_lexicon)
             if gh:
                 cands.add(_strip_bare(gh))
         if native_gloss_hints:
-            if legacy_inference():
-                gloss_keys: tuple[str, ...] = (
-                    f"{key_lem}|{m.pos}",
-                    key_lem,
-                    norm_s,
-                )
-            else:
-                c_pos_key = (
-                    "VS"
-                    if m.pos == "VSTAT"
-                    else "N"
-                    if m.pos == "NPROP"
-                    else "V"
-                    if m.pos in {"VBD", "VIMP"}
-                    else m.pos
-                )
-                gloss_keys = (
-                    f"{key_lem}|{c_pos_key}",
-                    f"{key_lem}|{m.pos}",
-                    key_lem,
-                    norm_s,
-                )
+            c_pos_key = (
+                "VS"
+                if m.pos == "VSTAT"
+                else "N"
+                if m.pos == "NPROP"
+                else "V"
+                if m.pos in {"VBD", "VIMP"}
+                else m.pos
+            )
+            gloss_keys = (
+                f"{key_lem}|{c_pos_key}",
+                f"{key_lem}|{m.pos}",
+                key_lem,
+                norm_s,
+            )
             for k_try in gloss_keys:
                 gl = native_gloss_hints.get(k_try)
                 if gl:
@@ -2342,7 +2284,7 @@ def build_missing_content_constraints(
     )
     n_morphs = max(len(morphemes), 1)
     n_np = max(sum(1 for x in morphemes if x.pos != "PUNCT"), 1)
-    if est_tgt_len is not None and not legacy_inference():
+    if est_tgt_len is not None:
         est_tgt = max(int(est_tgt_len), 1)
     else:
         est_tgt = max(int(n_np * 0.85), 8)
@@ -2431,7 +2373,7 @@ def build_missing_content_constraints(
                         top_bare_oov = _strip_bare(gl_oov)
                         if per_lemma_added[top_bare_oov] < 2:
                             rel_p_oov = (m_idx + 0.5) / n_morphs
-                            short_chunk = not legacy_inference() and n_np <= 10
+                            short_chunk = n_np <= 10
                             min_st_oov = (
                                 0
                                 if cur_prec_content == 0 or short_chunk
@@ -2483,12 +2425,7 @@ def build_missing_content_constraints(
             for h in hits[:3]
         )
         gloss_vstat = False
-        if (
-            not legacy_inference()
-            and m.pos == "VSTAT"
-            and native_gloss_hints
-            and top_prob >= 0.25
-        ):
+        if m.pos == "VSTAT" and native_gloss_hints and top_prob >= 0.25:
             for gk in (f"{key_lem}|VS", f"{key_lem}|V", f"{norm_s}|VS"):
                 gl = native_gloss_hints.get(gk)
                 if gl and _strip_bare(gl) == _strip_bare(top_lem):
@@ -2501,12 +2438,7 @@ def build_missing_content_constraints(
                 # mappings never force spurious nouns while keeping hapax nouns.
                 if top_prob < 0.08 or tot_cnt < 1.0:
                     continue
-                if (
-                    not legacy_inference()
-                    and tot_cnt >= 8.0
-                    and top_prob < 0.20
-                    and top3_prob < 0.45
-                ):
+                if tot_cnt >= 8.0 and top_prob < 0.20 and top3_prob < 0.45:
                     continue
             elif is_ptc_interj:
                 if top_prob < 0.50 or tot_cnt < 3.0:
@@ -2580,7 +2512,7 @@ def build_missing_content_constraints(
         rel_p = (m_idx + 0.5) / n_morphs
         min_st = (
             0
-            if cur_prec_content == 0 or (not legacy_inference() and n_np <= 10)
+            if cur_prec_content == 0 or n_np <= 10
             else max(cur_prec_content, int((rel_p - 0.16) * est_tgt))
         )
         if rel_p >= 0.70:
