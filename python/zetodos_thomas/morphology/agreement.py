@@ -516,8 +516,8 @@ class KoineAgreementCritic:
 
             # 3c. Predicate `μακάριος`/`ταλαίπωρος` + copula + NP subject
             # (e.g. `μακαρία ἐστίν ὁ ἄνθρωπος`, `ταλαίπωρος ἐστίν τό σῶμα`).
-            # v5 also flags anarthrous nominatives (`μακαρία ἐστίν μοναχός`) and
-            # oblique article NPs (`μακαρία ἐστίν τοῖς πτωχοῖς`).
+            # v5 also flags an anarthrous nominative subject
+            # (`μακαρία ἐστίν μοναχός`). An oblique NP is not the subject.
             if (
                 i + 2 < n
                 and any(
@@ -542,40 +542,6 @@ class KoineAgreementCritic:
                         and m.number == ra_cng[1]
                         and m.gender == ra_cng[2]
                         for _, m in p0
-                    ):
-                        violations.append(
-                            AgreementViolation(
-                                kind="pred_gender",
-                                index=i + 3,
-                                target_index=i,
-                                detail=f"{w0} .. {words[i + 2]} {words[i + 3]}",
-                            )
-                        )
-                elif (
-                    self._extended_predicates
-                    and low2 in _ARTICLE_PARSES
-                    and i + 3 < n
-                    and words[i + 3] not in _INDECLINABLE
-                ):
-                    art_cngs = _ARTICLE_PARSES[low2]
-                    n3_all = [m for _, m in ps[i + 3] if m.pos == "N-"]
-                    non_n3 = [m for _, m in ps[i + 3] if m.pos != "N-"]
-                    matched_ng = {
-                        (num, gen)
-                        for m in n3_all
-                        for case, num, gen in art_cngs
-                        if m.case == case and m.number == num and m.gender == gen
-                    }
-                    if (
-                        n3_all
-                        and not non_n3
-                        and matched_ng
-                        and not any(
-                            m.pos == "A-"
-                            and m.case == "N"
-                            and (m.number, m.gender) in matched_ng
-                            for _, m in p0
-                        )
                     ):
                         violations.append(
                             AgreementViolation(
@@ -1443,9 +1409,43 @@ class KoineAgreementCritic:
                 elif s_low == "ὅστις":
                     s_num, s_gen = "S", "M"
                 elif s_low in _NOM_PERSONAL_PRONOUNS:
-                    s_num, s_gen = _NOM_PERSONAL_PRONOUNS[s_low]
-                    if s_gen is None:
-                        s_gen = "M"
+                    s_num, pronoun_gen = _NOM_PERSONAL_PRONOUNS[s_low]
+                    wt = words[t_idx]
+                    genders: list[str] = []
+                    if pronoun_gen:
+                        genders = [pronoun_gen]
+                    else:
+                        for _lt, mt in ps[t_idx]:
+                            if (
+                                mt.pos == "A-"
+                                and mt.gender
+                                and mt.gender not in genders
+                            ):
+                                genders.append(mt.gender)
+                    for gen in genders:
+                        for lt, mt in ps[t_idx][:3]:
+                            if mt.pos == "V-" and mt.mood == "P":
+                                t_fix = self._inflect_participle_simple(
+                                    wt, lt, mt, "N", s_num, gen
+                                )
+                            elif mt.pos == "A-":
+                                t_fix = self._safe_inflect(
+                                    lt,
+                                    mt.model_copy(
+                                        update={
+                                            "case": "N",
+                                            "number": s_num,
+                                            "gender": gen,
+                                        }
+                                    ),
+                                    wt,
+                                )
+                            else:
+                                continue
+                            if t_fix:
+                                edits.append({t_idx: t_fix})
+                                break
+                    s_num, s_gen = None, None
                 else:
                     s_hits = [
                         m for _, m in ps[s_idx] if m.pos == "N-" and m.case == "N"

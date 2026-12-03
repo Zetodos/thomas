@@ -12,6 +12,7 @@ from zetodos_thomas.morphology.greek_inflector import (
     _bare_greek_key,
 )
 from zetodos_thomas.neural.constrained_beam import (
+    ConstraintTrie,
     bind_legacy_inference,
     build_chunk_lexical_constraints,
     build_coptic_content_candidate_sets,
@@ -21,7 +22,9 @@ from zetodos_thomas.neural.constrained_beam import (
     finished_hypothesis_bpe_len,
     negation_count_penalty,
     pass1_min_keep_bank,
+    propose_polarity_repairs,
     reset_legacy_inference,
+    select_constrained_hypotheses,
 )
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, GreekMorphFeatures
 
@@ -88,7 +91,81 @@ def test_relative_hou_and_mepws_and_extra_negations() -> None:
         reset_legacy_inference(token)
 
 
-def test_fall_context_includes_hatn_on_v5_only() -> None:
+def test_optional_bank_returns_higher_scoring_lower_bank() -> None:
+    """Two optional constraints must not hide a better hard-loan hypothesis."""
+    hard = ConstraintTrie(
+        label="loan",
+        lemma_bare="loan",
+        edges={0: {}},
+        terminals=frozenset(),
+        token_tuples=frozenset({(1,)}),
+        bare_surfaces=frozenset({"loan"}),
+        source_seq=0,
+        is_hard_loan=True,
+    )
+    opt_a = ConstraintTrie(
+        label="εἰμί",
+        lemma_bare="ειμι",
+        edges={0: {}},
+        terminals=frozenset(),
+        token_tuples=frozenset({(2,)}),
+        bare_surfaces=frozenset({"ειμι"}),
+        source_seq=1,
+        is_optional=True,
+    )
+    opt_b = ConstraintTrie(
+        label="ὅς",
+        lemma_bare="ος",
+        edges={0: {}},
+        terminals=frozenset(),
+        token_tuples=frozenset({(3,)}),
+        bare_surfaces=frozenset({"ος"}),
+        source_seq=2,
+        is_optional=True,
+    )
+    constraints = [hard, opt_a, opt_b]
+    word_starts = [True] * 24
+    eos = 9
+
+    def _seq(*toks: int) -> list[int]:
+        return [0, *toks, eos]
+
+    full = [(_seq(1, 2, 3, 10 + i), -5.0) for i in range(8)]
+    mid = [(_seq(1, 2, 11, i), -4.0) for i in range(4)]
+    best = (_seq(1, 12), -0.05)
+    missing_loan = (_seq(2, 3, 13), 5.0)
+    picked = select_constrained_hypotheses(
+        {3: full, 2: mid, 1: [best, missing_loan]},
+        constraints,
+        word_starts,
+        beam_size=8,
+        eos_id=eos,
+        n_constraints=3,
+    )
+    seqs = [tuple(seq) for seq, _score in picked]
+    assert tuple(best[0]) in seqs
+    assert picked[0][0] == best[0]
+    assert all(1 in seq for seq, _score in picked)
+    assert tuple(missing_loan[0]) not in seqs
+
+
+def test_mepws_matches_faithful_lest_without_extra_repair() -> None:
+    ms = [_m(0, "ⲙⲏⲡⲱⲥ", "ⲙⲏⲡⲱⲥ", "CONJ"), _m(1, "ⲃⲱⲕ", "ⲃⲱⲕ", "V")]
+    assert count_greek_negations(["μήπως", "ἔλθωσιν"]) == 1
+    assert count_greek_negations(["εἰ", "μήποτε", "ἔλθῃ"]) == 1
+    assert count_greek_negations(["μήπως", "οὐ"]) == 2
+    inf = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={},
+        known_lemmas={},
+    )
+    assert propose_polarity_repairs(["μήπως", "ἔλθωσιν"], ms, inf) == []
+    assert propose_polarity_repairs(["ἵνα", "μήποτε", "ἔλθῃ"], ms, inf) == []
+
+
+def test_hatn_does_not_drop_find() -> None:
     from zetodos_thomas.align.lemma_aligner import (
         LexicalCandidate,
         LexicalTranslationModel,
@@ -121,16 +198,27 @@ def test_fall_context_includes_hatn_on_v5_only() -> None:
         },
         by_lemma={},
     )
-    ms = [_m(0, "ϩⲉ", "ϩⲉ", "V"), _m(1, "ϩⲁⲧⲛ", "ϩⲁⲧⲛ", "PREP")]
-    csets = dict(build_coptic_content_candidate_sets(ms, lexical_model=lex))
-    assert "ευρισκω" not in csets[0]
+    beside = [_m(0, "ϩⲉ", "ϩⲉ", "V"), _m(1, "ϩⲁⲧⲛ", "ϩⲁⲧⲛ", "PREP")]
+    csets = dict(build_coptic_content_candidate_sets(beside, lexical_model=lex))
+    assert "ευρισκω" in csets[0]
     assert "πιπτω" in csets[0]
-    token = bind_legacy_inference(True)
-    try:
-        legacy = dict(build_coptic_content_candidate_sets(ms, lexical_model=lex))
-    finally:
-        reset_legacy_inference(token)
-    assert "ευρισκω" in legacy[0]
+    # ϩⲁⲧⲛ in a later unrelated clause still leaves both senses of ϩⲉ.
+    split = [
+        _m(0, "ϩⲉ", "ϩⲉ", "V"),
+        _m(1, "ⲣⲱⲙⲉ", "ⲣⲱⲙⲉ", "N"),
+        _m(2, "ⲁⲩⲱ", "ⲁⲩⲱ", "CONJ"),
+        _m(3, "ϩⲁⲧⲛ", "ϩⲁⲧⲛ", "PREP"),
+        _m(4, "ⲏⲓ", "ⲏⲓ", "N"),
+    ]
+    far = dict(build_coptic_content_candidate_sets(split, lexical_model=lex))
+    assert "ευρισκω" in far[0]
+    pit = [
+        _m(0, "ϩⲉ", "ϩⲉ", "V"),
+        _m(1, "ϩⲓⲉⲓⲧ", "ϩⲓⲉⲓⲧ", "N"),
+    ]
+    down = dict(build_coptic_content_candidate_sets(pit, lexical_model=lex))
+    assert "ευρισκω" not in down[0]
+    assert "πιπτω" in down[0]
 
 
 def test_gloss_vstat_floor_and_pass1_bpe_anchor(tmp_path: Path) -> None:
@@ -328,6 +416,7 @@ def test_predicate_adjective_gaps_and_repairs() -> None:
             ("μακάριος", "A-:----NSM-"): "μακάριος",
             ("μακάριος", "A-:----NSF-"): "μακαρία",
             ("μακάριος", "A-:----NPM-"): "μακάριοι",
+            ("μακάριος", "A-:----NPF-"): "μακάριαι",
         },
         coarse_paradigms={},
         lemma_genders={"μοναχός": "M", "πτωχός": "M", "γυνή": "F"},
@@ -335,6 +424,7 @@ def test_predicate_adjective_gaps_and_repairs() -> None:
             "μακαρία": [("μακάριος", "A-:----NSF-", 0.0)],
             "μακάριος": [("μακάριος", "A-:----NSM-", 0.0)],
             "μακάριοι": [("μακάριος", "A-:----NPM-", 0.0)],
+            "μακάριαι": [("μακάριος", "A-:----NPF-", 0.0)],
             "ἐστίν": [("εἰμί", "V-:3PAI-S--", 0.0)],
             "μοναχός": [("μοναχός", "N-:----NSM-", 0.0)],
             "πτωχοῖς": [("πτωχός", "N-:----DPM-", 0.0)],
@@ -348,16 +438,19 @@ def test_predicate_adjective_gaps_and_repairs() -> None:
     dative = ["μακαρία", "ἐστίν", "τοῖς", "πτωχοῖς"]
     pronoun = ["ὑμεῖς", "μακαρία"]
     assert critic.detect_violations(anarthrous)
-    assert critic.detect_violations(dative)
+    assert critic.detect_violations(dative) == []
     assert critic.detect_violations(pronoun)
-    assert ["μακάριος", "ἐστίν", "μοναχός"] in critic.propose_repairs(anarthrous)
-    assert ["μακάριοι", "ἐστίν", "τοῖς", "πτωχοῖς"] in critic.propose_repairs(dative)
-    assert ["ὑμεῖς", "μακάριοι"] in critic.propose_repairs(pronoun)
-    assert not critic.detect_violations(["μακάριος", "ἐστίν", "μοναχός"])
+    fixed_noun = ["μακάριος", "ἐστίν", "μοναχός"]
+    assert fixed_noun in critic.propose_repairs(anarthrous)
+    assert critic.detect_violations(fixed_noun) == []
+    assert critic.propose_repairs(dative) == []
+    pronoun_fixes = critic.propose_repairs(pronoun)
+    assert ["ὑμεῖς", "μακάριαι"] in pronoun_fixes
+    assert ["ὑμεῖς", "μακάριοι"] not in pronoun_fixes
+    assert critic.detect_violations(["ὑμεῖς", "μακάριαι"]) == []
     assert not critic.detect_violations(["μακαρία", "ἐστίν", "ἡ", "γυνή"])
-    assert not critic.detect_violations(["ὑμεῖς", "μακάριοι"])
+    assert not critic.detect_violations(["μακάριος", "ἐστίν", "τοῖς", "πτωχοῖς"])
     assert not legacy.detect_violations(anarthrous)
-    assert not legacy.detect_violations(dative)
     assert not legacy.detect_violations(pronoun)
 
 
@@ -382,12 +475,27 @@ def test_osin_and_aino_future_passive_parses() -> None:
         known_lemmas=known,
     )
     legacy.engine_generation = "legacy"
-    aor = inf.analyze_surface("τρυγῶσιν")[0]
-    assert aor[0] == "τρυγάω"
-    assert aor[1].person == "3" and aor[1].number == "P" and aor[1].mood == "I"
-    sub = inf.analyze_surface("ποιῶσιν")[0]
-    assert sub[0] == "ποιέω"
-    assert sub[1].mood == "S" and sub[1].number == "P"
+    moods = {hit[1].mood for hit in inf.analyze_surface("τρυγῶσιν")}
+    lemmas = {hit[0] for hit in inf.analyze_surface("τρυγῶσιν")}
+    assert lemmas == {"τρυγάω"}
+    assert moods == {"I", "S"}
+    poieo = inf.analyze_surface("ποιῶσιν")
+    assert {hit[0] for hit in poieo} == {"ποιέω"}
+    assert {hit[1].mood for hit in poieo} == {"S"}
+    both = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={},
+        known_lemmas={
+            "τρυγαω": ("τρυγάω", "V-"),
+            "τρυγεω": ("τρυγέω", "V-"),
+        },
+    )
+    competing = both.analyze_surface("τρυγῶσιν")
+    assert {hit[0] for hit in competing} == {"τρυγάω", "τρυγέω"}
+    assert any(hit[0] == "τρυγάω" and hit[1].mood == "I" for hit in competing)
+    assert any(hit[0] == "τρυγέω" and hit[1].mood == "S" for hit in competing)
     fut = inf.analyze_surface("ξηρανθήσεται")[0]
     assert fut[0] == "ξηραίνω"
     assert fut[1].tense == "F" and fut[1].voice == "P" and fut[1].number == "S"
@@ -398,3 +506,25 @@ def test_osin_and_aino_future_passive_parses() -> None:
     assert _bare_greek_key(legacy.inflect("ξηραίνω", feat)) == "ξηραινθησεται"
     assert legacy.analyze_surface("τρυγῶσιν")[0][0] != "τρυγάω"
     assert legacy.analyze_surface("ξηρανθήσεται")[0][0] != "ξηραίνω"
+
+
+def test_attested_osin_keeps_tense_and_adds_only_present_ambiguity() -> None:
+    from zetodos_thomas.neural.decoder_v2 import load_analyzer_inflector
+
+    repo = Path(__file__).resolve().parents[1]
+    inf = load_analyzer_inflector(repo / "data/mappings/model-v5")
+    born = inf.analyze_surface("γεννῶσι")
+    born_moods = {h[1].mood for h in born if h[0] == "γεννάω" and h[1].tense == "P"}
+    assert born_moods >= {"I", "S"}
+    live = inf.analyze_surface("ζῶσιν")
+    live_moods = {h[1].mood for h in live if h[0] == "ζάω" and h[1].tense == "P"}
+    assert live_moods >= {"I", "S"}
+    aor = inf.analyze_surface("καταστρηνιάσωσιν")
+    assert aor[0][0] == "καταστρηνιάω"
+    assert aor[0][1].tense == "A" and aor[0][1].mood == "S"
+    assert not any(h[1].tense == "P" and h[1].mood == "I" for h in aor)
+    speak = inf.analyze_surface("λαλῶσιν")
+    assert any(h[0] == "λαλέω" and h[1].mood == "S" for h in speak)
+    assert not any(
+        h[0] == "λαλέω" and h[1].tense == "P" and h[1].mood == "I" for h in speak
+    )

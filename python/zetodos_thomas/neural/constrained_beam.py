@@ -121,14 +121,14 @@ def _is_sok_het(morphemes: Sequence[CopticMorpheme], idx: int) -> bool:
 
 
 def _chunk_has_fall_context(morphemes: Sequence[CopticMorpheme]) -> bool:
-    """Return True if chunk has pit/downward context disambiguating ``ϩⲉ``='fall'."""
-    fall_lems = {"ϩⲓⲉⲓⲧ", "ⲉⲥⲏⲧ"}
-    # ``ϩⲁⲧⲛ`` ("beside") marks the same fall-vs-find split (e.g. seed beside a path).
-    if not legacy_inference():
-        fall_lems = fall_lems | {"ϩⲁⲧⲛ"}
+    """Return True if chunk has pit/downward context disambiguating ``ϩⲉ``='fall'.
+
+    ``ϩⲁⲧⲛ`` means beside/near. It does not by itself remove ``εὑρίσκω``: finding
+    something beside a person or place is a real sense of ``ϩⲉ``.
+    """
     for m in morphemes:
         lem = normalize_coptic(m.lemma or m.norm).replace("\u2cff", "")
-        if lem in fall_lems:
+        if lem in {"ϩⲓⲉⲓⲧ", "ⲉⲥⲏⲧ"}:
             return True
     return False
 
@@ -362,6 +362,7 @@ _GREEK_NEG_BARE: frozenset[str] = frozenset(
         "μηκετι",
         "μηπω",
         "μηποτε",
+        "μηπωσ",
         "ουχι",
         "μητι",
     }
@@ -1418,6 +1419,86 @@ def finished_hypothesis_bpe_len(seq: Sequence[int]) -> int:
     return max(len(seq) - 2, 1)
 
 
+def select_constrained_hypotheses(
+    finished_by_bank: Mapping[int, Sequence[tuple[list[int], float]]],
+    constraints: Sequence[ConstraintTrie],
+    word_starts: list[bool],
+    *,
+    beam_size: int,
+    eos_id: int | None,
+    n_constraints: int,
+) -> list[tuple[list[int], float]]:
+    """Keep hard-loan-valid hypotheses from every eligible bank, then rank by score.
+
+    Walking banks from the top and stopping at ``beam_size + 4`` can fill the
+    budget with full-bank completions and drop a higher-scoring hypothesis that
+    missed only optional ``εἰμί`` / ``ὅς`` constraints. Reserve one hypothesis
+    from each eligible bank, then fill the rest by score.
+    """
+    has_hard_loans = any(ct.is_hard_loan for ct in constraints)
+    any_hard_loan_pass = has_hard_loans and any(
+        satisfies_hard_loans(seq, constraints, word_starts, eos_id=eos_id)
+        for hyps_bk in finished_by_bank.values()
+        for seq, _ in hyps_bk
+    )
+    filtered_by_bank: dict[int, list[tuple[list[int], float]]] = {}
+    for bk, hyps in finished_by_bank.items():
+        if any_hard_loan_pass:
+            kept = [
+                h
+                for h in hyps
+                if satisfies_hard_loans(h[0], constraints, word_starts, eos_id=eos_id)
+            ]
+            if kept:
+                filtered_by_bank[bk] = kept
+        elif hyps:
+            filtered_by_bank[bk] = list(hyps)
+
+    has_repair = any(ct.is_repair for ct in constraints)
+    has_full = bool(filtered_by_bank.get(n_constraints))
+    n_optional = sum(1 for ct in constraints if ct.is_optional)
+    min_keep_bk = pass1_min_keep_bank(
+        n_constraints=n_constraints,
+        has_full=has_full,
+        has_repair=has_repair,
+        n_optional=n_optional,
+    )
+    eligible = [
+        bk
+        for bk in range(n_constraints, min_keep_bk - 1, -1)
+        if filtered_by_bank.get(bk)
+    ]
+    pools = {
+        bk: sorted(filtered_by_bank[bk], key=lambda item: item[1], reverse=True)
+        for bk in eligible
+    }
+    budget = beam_size + 4
+    selected: list[tuple[list[int], float]] = []
+    seen: set[tuple[int, ...]] = set()
+
+    def _add(seq: list[int], score: float) -> None:
+        key = tuple(seq)
+        if key in seen or len(selected) >= budget:
+            return
+        seen.add(key)
+        selected.append((seq, score))
+
+    for bk in eligible:
+        top = pools[bk][0]
+        _add(top[0], top[1])
+    ranked = sorted(
+        (item for hyps in pools.values() for item in hyps),
+        key=lambda item: item[1],
+        reverse=True,
+    )
+    for seq, score in ranked:
+        if len(selected) >= budget:
+            break
+        _add(seq, score)
+    selected.sort(key=lambda item: item[1], reverse=True)
+    return selected
+
+
 def filter_hard_loan_hyps(
     hyps: Sequence[tuple[list[int], float]],
     constraints: Sequence[ConstraintTrie],
@@ -1865,66 +1946,14 @@ def constrained_ensemble_beam_search(
         fin_bk = _verified_bank(seq, end_mask, constraints, word_starts)
         finished_by_bank[fin_bk].append(([*seq, eos_id], _norm(sc, len(seq))))
 
-    # Enforce hard-loan integrity: never keep a beam that failed a hard-loan
-    # trie whenever at least one finished hypothesis satisfied all hard loans.
-    has_hard_loans = any(ct.is_hard_loan for ct in constraints)
-    any_hard_loan_pass = has_hard_loans and any(
-        satisfies_hard_loans(seq, constraints, word_starts, eos_id=eos_id)
-        for hyps_bk in finished_by_bank.values()
-        for seq, _ in hyps_bk
-    )
-
-    # Collect candidates from the full-constraint bank (n_c) when populated;
-    # only fall back to lower banks if no full-constraint hypothesis finished.
-    dedup: list[tuple[list[int], float]] = []
-    seen_seqs: set[tuple[int, ...]] = set()
-    filtered_by_bank: dict[int, list[tuple[list[int], float]]] = {}
-    for bk, hyps in finished_by_bank.items():
-        if any_hard_loan_pass:
-            kept = [
-                h
-                for h in hyps
-                if satisfies_hard_loans(h[0], constraints, word_starts, eos_id=eos_id)
-            ]
-            if kept:
-                filtered_by_bank[bk] = kept
-        elif hyps:
-            filtered_by_bank[bk] = list(hyps)
-
-    has_repair = any(ct.is_repair for ct in constraints)
-    has_full = bool(filtered_by_bank.get(n_c))
-    # For Pass-1 (no repair tries) or compact repair sets (n_c <= 6), require
-    # the full-constraint bank (n_c) when populated. For large Pass-2 repair
-    # sets (n_c > 6), keep the top two hard-loan-valid banks so reranking can
-    # prefer a fluent n_c-1 repair over a padded loop. Optional εἰμί / ὅς
-    # constraints relax that floor so a higher-scoring hard-loan hypothesis
-    # is not dropped.
-    n_optional = sum(1 for ct in constraints if ct.is_optional)
-    min_keep_bk = pass1_min_keep_bank(
+    return select_constrained_hypotheses(
+        finished_by_bank,
+        constraints,
+        word_starts,
+        beam_size=beam_size,
+        eos_id=eos_id,
         n_constraints=n_c,
-        has_full=has_full,
-        has_repair=has_repair,
-        n_optional=n_optional,
     )
-    for bk in range(n_c, -1, -1):
-        if bk < min_keep_bk:
-            break
-        hyps = filtered_by_bank.get(bk, [])
-        hyps.sort(key=lambda item: item[1], reverse=True)
-        bk_added = 0
-        bk_cap = beam_size if bk == n_c else max(2, beam_size // 2)
-        for seq, sc in hyps:
-            key = tuple(seq)
-            if key in seen_seqs:
-                continue
-            seen_seqs.add(key)
-            dedup.append((seq, sc))
-            bk_added += 1
-            if bk_added >= bk_cap or len(dedup) >= beam_size + 4:
-                break
-        if len(dedup) >= beam_size + 4:
-            break
-    return dedup
 
 
 def _clean_repair_hits(
