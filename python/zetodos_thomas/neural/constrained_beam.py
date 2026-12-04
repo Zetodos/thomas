@@ -137,18 +137,31 @@ def native_nprop_gloss_kind(coptic_form: str, greek_gloss: str) -> str:
     return "hard"
 
 
-def singular_name_surfaces(inflector: GreekInflector, lemma: str) -> list[str]:
+def singular_name_surfaces(
+    inflector: GreekInflector,
+    lemma: str,
+    *,
+    analyzer: GreekInflector | None = None,
+) -> list[str]:
     """Inflect a known individual in the singular only.
 
-    A matching lemma label is not retention: plural or unparseable lookalikes
-    such as a genitive plural are left out of the constraint.
+    Always retains the citation singular ``lemma`` itself (even if ``inflector``
+    was shard-loaded without ``_surface_analyses`` and would misparse ``-ους``
+    or ``-ων`` names like ``Ἰησοῦς`` / ``Σίμων`` as plural via suffix rules).
+    Plural lookalikes such as genitive plurals are filtered using ``analyzer``
+    (or ``inflector`` when no separate analyzer is passed).
     """
     forms = inflector.all_inflected_forms(lemma, pos="NPROP", max_forms=24)
+    bare_lemma = _strip_bare(lemma)
+    check_inf = analyzer if analyzer is not None else inflector
     kept: list[str] = []
     for form in forms:
+        if _strip_bare(form) == bare_lemma:
+            kept.append(form)
+            continue
         numbers = {
             mf.number
-            for _lem, mf, _lp in inflector.analyze_surface(form)
+            for _lem, mf, _lp in check_inf.analyze_surface(form)
             if mf.number in {"S", "P"}
         }
         if numbers == {"P"}:
@@ -406,20 +419,48 @@ _GREEK_NEG_BARE: frozenset[str] = frozenset(
 )
 _NEG_REPAIR_SURFACES: tuple[str, ...] = (
     "οὐ",
+    "οὐκ",
+    "οὐχ",
     "μή",
     "οὐδείς",
     "οὐδένα",
     "οὐδέν",
+    "οὐδενός",
+    "οὐδενί",
+    "οὐδεμία",
     "οὐδέ",
     "οὔτε",
     "οὐκέτι",
     "οὔπω",
     "οὐχί",
     "μηδείς",
+    "μηδένα",
     "μηδέν",
     "μηδέ",
     "μήτε",
 )
+
+
+def _ou_sandhi_variant(next_word: str) -> str:
+    """Return Koine sandhi form ``οὐ`` / ``οὐκ`` / ``οὐχ`` before ``next_word``."""
+    if not next_word:
+        return "οὐ"
+    nfd = unicodedata.normalize("NFD", next_word)
+    base_chars = [ch.lower() for ch in nfd if ch.isalpha()]
+    if not base_chars or base_chars[0] not in {"α", "ε", "η", "ι", "ο", "υ", "ω"}:
+        return "οὐ"
+    # Check rough breathing (U+0314) on the initial vowel/diphthong cluster
+    has_rough = False
+    alpha_seen = 0
+    for ch in nfd:
+        if ch.isalpha():
+            alpha_seen += 1
+            if alpha_seen > 2:
+                break
+        elif ch == "\u0314":
+            has_rough = True
+            break
+    return "οὐχ" if has_rough else "οὐκ"
 
 
 def extract_coptic_negation_events(
@@ -887,13 +928,20 @@ def propose_polarity_repairs(
     cands: list[list[str]] = []
     seen: set[tuple[str, ...]] = {tuple(words)}
     for _prio, _dist, idx, particle in proposals:
-        cand = [*words[:idx], particle, *words[idx:]]
-        key = tuple(cand)
-        if key not in seen:
-            seen.add(key)
-            cands.append(cand)
-            if len(cands) >= max_candidates:
-                break
+        variants: list[str] = []
+        if particle == "οὐ" and idx < n_w:
+            sandhi = _ou_sandhi_variant(words[idx])
+            if sandhi != "οὐ":
+                variants.append(sandhi)
+        variants.append(particle)
+        for p_surf in variants:
+            cand = [*words[:idx], p_surf, *words[idx:]]
+            key = tuple(cand)
+            if key not in seen:
+                seen.add(key)
+                cands.append(cand)
+                if len(cands) >= max_candidates:
+                    return cands
     return cands
 
 
@@ -1134,6 +1182,7 @@ def build_chunk_lexical_constraints(
     unaccented: bool = False,
     max_constraints: int | None = None,
     native_gloss_hints: Mapping[str, str] | None = None,
+    analyzer_inflector: GreekInflector | None = None,
 ) -> list[ConstraintTrie]:
     """Build BPE prefix tries for mandatory chunk loanwords, COP, & resumptive CREL.
 
@@ -1288,7 +1337,9 @@ def build_chunk_lexical_constraints(
         if gloss_nprop:
             # A corroborated proper name is one person: singular forms only.
             # Do not expand the lowercase common-noun paradigm into the plural.
-            surfaces = singular_name_surfaces(inflector, g_hint)
+            surfaces = singular_name_surfaces(
+                inflector, g_hint, analyzer=analyzer_inflector
+            )
         else:
             surfaces = inflector.all_inflected_forms(
                 g_hint, pos=g_pos, max_forms=96 if g_pos == "V-" else 48
@@ -1593,7 +1644,13 @@ def _apply_passive_match(
             best_dist = dist
             best_idx = c_idx
     if best_idx >= 0:
-        mask |= 1 << best_idx
+        ct_hit = constraints[best_idx]
+        if (
+            ct_hit.min_count <= 1
+            or _count_trie_words(seq, ct_hit.token_tuples, word_starts)
+            >= ct_hit.min_count
+        ):
+            mask |= 1 << best_idx
     return mask
 
 
@@ -1626,6 +1683,11 @@ def constrained_ensemble_beam_search(
 
     src_t = torch.tensor([src_ids], dtype=torch.long, device=device)
     encoded = [m.encode(src_t) for m in forward_models]
+    cross_kvs = [
+        m.precompute_cross_kv(mem)
+        for m, (mem, _spm) in zip(forward_models, encoded, strict=True)
+    ]
+    past_kvs: list[list[tuple[Tensor, Tensor]] | None] = [None for _ in forward_models]
     bos_id = tokenizer.bos_id
     eos_id = tokenizer.eos_id
     pad_id = tokenizer.pad_id
@@ -1647,7 +1709,7 @@ def constrained_ensemble_beam_search(
         """Allow forced injection near constraint source pos (passive always on)."""
         ct = constraints[c_idx]
         lo = ct.min_step
-        if lo == 0 and ct.rel_pos >= 0.08:
+        if legacy_inference() and lo == 0 and ct.rel_pos >= 0.08:
             lo = max(2, int((ct.rel_pos - 0.16) * tgt_len_est) - 1)
         if cur_step < lo:
             return False
@@ -1672,21 +1734,25 @@ def constrained_ensemble_beam_search(
     for step in range(max_new_tokens):
         if not active:
             break
-        cur_bsz = len(active)
         seq_len = len(active[0][0])
-        tgt_t = torch.tensor(
-            [item[0] for item in active], dtype=torch.long, device=device
+        last_toks = torch.tensor(
+            [item[0][-1] for item in active], dtype=torch.long, device=device
         )
 
         lp_list: list[Tensor] = []
-        for m, (mem, spm_mask) in zip(forward_models, encoded, strict=True):
-            logits, _ = m.decode(
-                tgt_t,
-                mem.expand(cur_bsz, -1, -1),
-                spm_mask.expand(cur_bsz, -1),
-                return_cross_attn=False,
+        step_kvs: list[list[tuple[Tensor, Tensor]]] = []
+        for m_idx, (m, (_mem, spm_mask), ckv) in enumerate(
+            zip(forward_models, encoded, cross_kvs, strict=True)
+        ):
+            logits, _hidden, new_pkv = m.decode_step(
+                last_toks,
+                step_idx=step,
+                cross_kv=ckv,
+                src_pad_mask=spm_mask,
+                past_self_kv=past_kvs[m_idx],
             )
-            lp_list.append(F.log_softmax(logits[:, -1, :], dim=-1))
+            step_kvs.append(new_pkv)
+            lp_list.append(F.log_softmax(logits, dim=-1))
 
         if n_models == 1:
             step_lp = lp_list[0]
@@ -1703,10 +1769,11 @@ def constrained_ensemble_beam_search(
         step_lp_cpu = step_lp.cpu()
 
         # Bucket candidate continuations by bank = popcount(mask) + (0.5 if active_c>=0)
-        next_free: dict[int, list[tuple[list[int], float, int, int, int]]] = (
+        # Item: (seq, raw_score, satisfied_mask, active_c, active_node, parent_b_i)
+        next_free: dict[int, list[tuple[list[int], float, int, int, int, int]]] = (
             defaultdict(list)
         )
-        next_inprog: dict[int, list[tuple[list[int], float, int, int, int]]] = (
+        next_inprog: dict[int, list[tuple[list[int], float, int, int, int, int]]] = (
             defaultdict(list)
         )
 
@@ -1719,7 +1786,14 @@ def constrained_ensemble_beam_search(
                 ct = constraints[act_c]
                 # 1. If at terminal node, complete word on word_start or EOS
                 if act_node in ct.terminals:
-                    done_mask = mask | (1 << act_c)
+                    if (
+                        ct.min_count <= 1
+                        or _count_trie_words(seq, ct.token_tuples, word_starts)
+                        >= ct.min_count
+                    ):
+                        done_mask = mask | (1 << act_c)
+                    else:
+                        done_mask = mask
                     done_bank = done_mask.bit_count()
                     for val, tid in zip(
                         top_vals_cpu[b_i], top_idx_cpu[b_i], strict=True
@@ -1741,7 +1815,7 @@ def constrained_ensemble_beam_search(
                         if _has_trigram_repeat(seq, itid):
                             continue
                         next_free[done_bank].append(
-                            ([*seq, itid], score + float(val), done_mask, -1, 0)
+                            ([*seq, itid], score + float(val), done_mask, -1, 0, b_i)
                         )
                     # Also allow immediately starting another unsatisfied constraint
                     if done_mask != full_mask and rem_steps >= 2:
@@ -1762,7 +1836,14 @@ def constrained_ensemble_beam_search(
                                 if _has_trigram_repeat(seq, rt):
                                     continue
                                 next_inprog[done_bank].append(
-                                    ([*seq, rt], score + r_lp, done_mask, c_j, nxt_n)
+                                    (
+                                        [*seq, rt],
+                                        score + r_lp,
+                                        done_mask,
+                                        c_j,
+                                        nxt_n,
+                                        b_i,
+                                    )
                                 )
 
                 # 2. Continue deeper inside the current constraint trie
@@ -1777,7 +1858,7 @@ def constrained_ensemble_beam_search(
                         if _has_trigram_repeat(seq, tid):
                             continue
                         next_inprog[bank_k].append(
-                            ([*seq, tid], score + c_lp, mask, act_c, nxt_n)
+                            ([*seq, tid], score + c_lp, mask, act_c, nxt_n, b_i)
                         )
                 continue
 
@@ -1839,7 +1920,7 @@ def constrained_ensemble_beam_search(
                     else mask
                 )
                 next_free[new_mask.bit_count()].append(
-                    ([*seq, itid], score + w_pen + float(val), new_mask, -1, 0)
+                    ([*seq, itid], score + w_pen + float(val), new_mask, -1, 0, b_i)
                 )
 
             # 2. Forced constraint injection (entering unsatisfied constraint trie
@@ -1867,19 +1948,20 @@ def constrained_ensemble_beam_search(
                                 closed_mask,
                                 c_j,
                                 nxt_n,
+                                b_i,
                             )
                         )
 
         # Balanced per-bank pruning (Post & Vilar DBA): EVERY populated bank 0..n_c
         # keeps guaranteed beam slots so early free decoding in bank 0 is NEVER
         # evicted by premature constraint injection!
-        new_active: list[tuple[list[int], float, int, int, int]] = []
+        new_active_p: list[tuple[list[int], float, int, int, int, int]] = []
         seen_states: set[tuple[tuple[int, ...], int, int, int]] = set()
 
         def _push(
-            cands: list[tuple[list[int], float, int, int, int]],
+            cands: list[tuple[list[int], float, int, int, int, int]],
             limit: int,
-            dest: list[tuple[list[int], float, int, int, int]],
+            dest: list[tuple[list[int], float, int, int, int, int]],
             seen: set[tuple[tuple[int, ...], int, int, int]],
             *,
             max_per_parent: int = 2,
@@ -1887,7 +1969,7 @@ def constrained_ensemble_beam_search(
             cands.sort(key=lambda item: _norm(item[1], len(item[0]) - 1), reverse=True)
             parent_counts: dict[tuple[int, ...], int] = defaultdict(int)
             added = 0
-            overflow: list[tuple[list[int], float, int, int, int]] = []
+            overflow: list[tuple[list[int], float, int, int, int, int]] = []
             for item in cands:
                 st_key = (tuple(item[0]), item[2], item[3], item[4])
                 if st_key in seen:
@@ -1915,7 +1997,7 @@ def constrained_ensemble_beam_search(
         # Constant-budget balanced per-bank pruning (Post & Vilar DBA):
         # keep total active beams bounded regardless of n_c while ALWAYS
         # keeping inprog_quota >= 2 so multi-constraint chunks never starve.
-        eff_max_beams = max(max_total_beams, 36)
+        eff_max_beams = max(max_total_beams, beam_size * 4, 36)
         populated_bks = sorted(
             {bk for bk, v in next_free.items() if v}
             | {bk for bk, v in next_inprog.items() if v},
@@ -1926,26 +2008,39 @@ def constrained_ensemble_beam_search(
         free_quota = max(2, min(base_quota, eff_max_beams // max(min(n_pop, 8) + 1, 2)))
         inprog_quota = 2
         for bk in populated_bks:
-            if len(new_active) >= eff_max_beams and bk not in {0, n_c}:
+            if len(new_active_p) >= eff_max_beams and bk not in {0, n_c}:
                 continue
-            rem_budget = max(2, eff_max_beams - len(new_active))
+            rem_budget = max(2, eff_max_beams - len(new_active_p))
             lim = min(
                 rem_budget,
                 max(free_quota, beam_size // 2) if bk in {0, n_c} else free_quota,
             )
             if next_free.get(bk):
-                _push(next_free[bk], lim, new_active, seen_states, max_per_parent=2)
+                _push(next_free[bk], lim, new_active_p, seen_states, max_per_parent=2)
             if bk < n_c and next_inprog.get(bk):
-                ip_lim = min(inprog_quota, max(2, eff_max_beams - len(new_active)))
+                ip_lim = min(inprog_quota, max(2, eff_max_beams - len(new_active_p)))
                 _push(
                     next_inprog[bk],
                     ip_lim,
-                    new_active,
+                    new_active_p,
                     seen_states,
                     max_per_parent=2,
                 )
 
-        active = new_active
+        if new_active_p:
+            parent_idx_t = torch.tensor(
+                [item[5] for item in new_active_p], dtype=torch.long, device=device
+            )
+            past_kvs = [
+                [
+                    (k.index_select(0, parent_idx_t), v.index_select(0, parent_idx_t))
+                    for k, v in pkv
+                ]
+                for pkv in step_kvs
+            ]
+        else:
+            past_kvs = [None for _ in forward_models]
+        active = [(s, sc, mk, ac, an) for s, sc, mk, ac, an, _ in new_active_p]
         # Early exit once full-constraint bank has ample high-scoring finished hyps
         full_fin = finished_by_bank.get(n_c, [])
         if len(full_fin) >= beam_size * 2:

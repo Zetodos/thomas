@@ -10,6 +10,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import torch
 import torch.nn.functional as F
@@ -26,6 +27,7 @@ from zetodos_thomas.neural.accent_restorer import (
     _bare_key,
 )
 from zetodos_thomas.neural.constrained_beam import (
+    _DEMOTIC_CHARS,
     CONTENT_COPTIC_POS,
     assign_bound_group_coptic_seqs,
     bind_legacy_inference,
@@ -65,8 +67,10 @@ from zetodos_thomas.neural.transformer import (
     KoineCausalLMConfig,
     KoineSeq2SeqTransformer,
     Seq2SeqConfig,
+    resolve_torch_device,
 )
 from zetodos_thomas.reconstruct.decoder import KoineBeamDecoder
+from zetodos_thomas.schemas.candidate_trace import ChunkTrace, ScoredCandidate
 from zetodos_thomas.schemas.generated import (
     GeneratedCorpus,
     GeneratedToken,
@@ -79,6 +83,9 @@ from zetodos_thomas.schemas.linguistic import (
     GreekMorphFeatures,
     GreekUnit,
 )
+
+if TYPE_CHECKING:
+    from zetodos_thomas.neural.s4_selector import S4CandidateSelector
 
 
 class RerankWeights(BaseModel):
@@ -271,6 +278,7 @@ class NeuralKoineDecoder:
         decompose_compounds: bool = False,
         reverse_pure_coptic: bool = False,
         inference_generation: str = "v5",
+        s4_selector: S4CandidateSelector | None = None,
     ) -> None:
         self.tokenizer = tokenizer
         self.forward_models = forward_models
@@ -286,7 +294,7 @@ class NeuralKoineDecoder:
         self.koine_lm = koine_lm
         self.v1_decoder = v1_decoder
         self.weights = weights or RerankWeights()
-        self.device = torch.device(device)
+        self.device = resolve_torch_device(device)
         self.accent_restorer = accent_restorer
         self.native_gloss_hints = native_gloss_hints
         self._greekify = greekify_source
@@ -297,6 +305,7 @@ class NeuralKoineDecoder:
         self._decompose_compounds = decompose_compounds
         self._reverse_pure_coptic = reverse_pure_coptic
         self._inference_generation = inference_generation
+        self.s4_selector = s4_selector
         self.inflector.engine_generation = inference_generation
         self.paradigm_inflector.engine_generation = inference_generation
         self._known_coptic_lemmas: frozenset[str] = (
@@ -350,8 +359,11 @@ class NeuralKoineDecoder:
         *,
         v1_model_dir: Path | None = None,
         device: str = "cpu",
+        enable_s4: bool = True,
+        exclude_synoptic_thomas: bool = False,
     ) -> NeuralKoineDecoder:
         """Load frozen model-v2 or model-v3 weights and offline analyzer tables."""
+        resolved_device = resolve_torch_device(device)
         tokenizer = BilingualTokenizer.load(model_dir / "tokenizer.model")
         cfg = Seq2SeqConfig.model_validate(
             json.loads((model_dir / "seq2seq-config.json").read_text(encoding="utf-8"))
@@ -361,13 +373,15 @@ class NeuralKoineDecoder:
             msg = f"No forward-*.safetensors weights found in {model_dir}"
             raise FileNotFoundError(msg)
         forward_models = [
-            KoineSeq2SeqTransformer.load_safetensors(p, cfg, device=device)
+            KoineSeq2SeqTransformer.load_safetensors(p, cfg, device=resolved_device)
             for p in fwd_paths
         ]
 
         rev_path = model_dir / "reverse.safetensors"
         reverse_model = (
-            KoineSeq2SeqTransformer.load_safetensors(rev_path, cfg, device=device)
+            KoineSeq2SeqTransformer.load_safetensors(
+                rev_path, cfg, device=resolved_device
+            )
             if rev_path.is_file()
             else None
         )
@@ -380,7 +394,7 @@ class NeuralKoineDecoder:
                 KoineCausalLMConfig.model_validate(
                     json.loads(lm_cfg_path.read_text(encoding="utf-8"))
                 ),
-                device=device,
+                device=resolved_device,
             )
             if lm_path.is_file() and lm_cfg_path.is_file()
             else None
@@ -447,7 +461,8 @@ class NeuralKoineDecoder:
                 model_dir.glob("greek-paradigms-*.json")
             ):
                 v1_dec.inflector = paradigm_inf
-        return cls(
+        inf_gen = resolve_inference_generation(model_dir)
+        decoder = cls(
             tokenizer=tokenizer,
             forward_models=forward_models,
             ccl_lexicon=ccl_lexicon,
@@ -456,7 +471,7 @@ class NeuralKoineDecoder:
             koine_lm=koine_lm,
             v1_decoder=v1_dec,
             weights=weights,
-            device=device,
+            device=resolved_device,
             accent_restorer=accent_restorer,
             native_gloss_hints=native_gloss_hints,
             greekify_source=cfg.greekify_source,
@@ -468,8 +483,19 @@ class NeuralKoineDecoder:
             explicit_morph_cues=getattr(cfg, "explicit_morph_cues", False),
             decompose_compounds=getattr(cfg, "decompose_compounds", False),
             reverse_pure_coptic=getattr(cfg, "reverse_pure_coptic", False),
-            inference_generation=resolve_inference_generation(model_dir),
+            inference_generation=inf_gen,
         )
+        if enable_s4 and inf_gen == "v5" and (model_dir / "s4-selector.json").is_file():
+            from zetodos_thomas.neural.s4_selector import S4CandidateSelector
+
+            decoder.s4_selector = S4CandidateSelector.from_model_dir(
+                model_dir,
+                v5_decoder=decoder,
+                v1_model_dir=resolved_v1_dir or v1_model_dir,
+                device=str(resolved_device),
+                exclude_synoptic_thomas=exclude_synoptic_thomas,
+            )
+        return decoder
 
     @torch.no_grad()
     def _score_seq2seq(
@@ -517,6 +543,96 @@ class NeuralKoineDecoder:
         return [float(x) for x in totals.cpu().tolist()]
 
     @torch.no_grad()
+    def _score_reverse_batch(
+        self,
+        cands_txt: Sequence[str],
+        c_tgt_ids: list[int],
+    ) -> list[float]:
+        """Batched reverse noisy-channel log-likelihood `log P_rev(Coptic | Greek)`."""
+        if self.reverse_model is None or not cands_txt:
+            return [0.0 for _ in cands_txt]
+        pad_id = self.tokenizer.pad_id
+        c_len_norm = max(len(c_tgt_ids) - 1, 1) ** self.weights.len_alpha
+        scores = [-20.0 for _ in cands_txt]
+        valid_idxs: list[int] = []
+        src_seqs: list[list[int]] = []
+        for idx, g_txt in enumerate(cands_txt):
+            if not g_txt:
+                continue
+            valid_idxs.append(idx)
+            src_seqs.append(self.tokenizer.encode(f"<REV_COPTIC> {g_txt}"))
+        if not valid_idxs:
+            return scores
+        bsz = len(src_seqs)
+        max_s = max(len(s) for s in src_seqs)
+        src_batch = torch.full(
+            (bsz, max_s), pad_id, dtype=torch.long, device=self.device
+        )
+        for row_i, seq in enumerate(src_seqs):
+            src_batch[row_i, : len(seq)] = torch.tensor(
+                seq, dtype=torch.long, device=self.device
+            )
+        tgt_in = torch.tensor(
+            [c_tgt_ids[:-1]], dtype=torch.long, device=self.device
+        ).expand(bsz, -1)
+        tgt_out = torch.tensor(
+            [c_tgt_ids[1:]], dtype=torch.long, device=self.device
+        ).expand(bsz, -1)
+        mem, src_pad_mask = self.reverse_model.encode(src_batch)
+        logits, _ = self.reverse_model.decode(
+            tgt_in, mem, src_pad_mask, return_cross_attn=False
+        )
+        lp = F.log_softmax(logits, dim=-1)
+        tok_lp = lp.gather(2, tgt_out.unsqueeze(-1)).squeeze(-1)
+        mask = tgt_out.ne(pad_id).float()
+        totals = (tok_lp * mask).sum(dim=1).cpu().tolist()
+        for row_i, orig_idx in enumerate(valid_idxs):
+            scores[orig_idx] = float(totals[row_i]) / c_len_norm
+        return scores
+
+    @torch.no_grad()
+    def _extract_cross_attention_batch(
+        self, src_ids: list[int], tgt_seqs: Sequence[list[int]]
+    ) -> list[list[list[float]]]:
+        """Batched encoder-decoder cross-attention `[N][T_tgt][T_src]`."""
+        if not tgt_seqs:
+            return []
+        pad_id = self.tokenizer.pad_id
+        out: list[list[list[float]]] = [[] for _ in tgt_seqs]
+        valid_idxs = [i for i, seq in enumerate(tgt_seqs) if len(seq) >= 2]
+        if not valid_idxs:
+            return out
+        in_seqs = [tgt_seqs[i][:-1] for i in valid_idxs]
+        bsz = len(in_seqs)
+        max_t = max(len(s) for s in in_seqs)
+        src_t = torch.tensor([src_ids], dtype=torch.long, device=self.device)
+        tgt_batch = torch.full(
+            (bsz, max_t), pad_id, dtype=torch.long, device=self.device
+        )
+        for row_i, seq in enumerate(in_seqs):
+            tgt_batch[row_i, : len(seq)] = torch.tensor(
+                seq, dtype=torch.long, device=self.device
+            )
+        attns: list[Tensor] = []
+        for m in self.forward_models:
+            mem, spm_mask = m.encode(src_t)
+            _, ca = m.decode(
+                tgt_batch,
+                mem.expand(bsz, -1, -1),
+                spm_mask.expand(bsz, -1),
+                return_cross_attn=True,
+            )
+            if ca is not None:
+                attns.append(ca)
+        if not attns:
+            return out
+        avg = torch.stack(attns, dim=0).mean(dim=0).cpu().tolist()
+        for row_i, orig_idx in enumerate(valid_idxs):
+            t_len = len(in_seqs[row_i])
+            out[orig_idx] = [[float(v) for v in row] for row in avg[row_i][:t_len]]
+        return out
+
+    @torch.no_grad()
     def _ensemble_beam_search(
         self,
         src_ids: list[int],
@@ -527,14 +643,37 @@ class NeuralKoineDecoder:
         len_alpha: float,
         word_penalty_fn: Callable[[tuple[int, ...]], float] | None = None,
         prefix_penalty_fn: Callable[[tuple[int, ...]], float] | None = None,
+        models: Sequence[KoineSeq2SeqTransformer] | None = None,
     ) -> list[tuple[list[int], float]]:
-        """Deterministic probability-mixture ensemble beam search."""
+        """Deterministic KV-cached probability-mixture ensemble beam search."""
+        use_models = list(models) if models is not None else self.forward_models
         src_t = torch.tensor([src_ids], dtype=torch.long, device=self.device)
-        encoded = [m.encode(src_t) for m in self.forward_models]
+        encoded = [m.encode(src_t) for m in use_models]
+        cross_kvs = [
+            m.precompute_cross_kv(mem)
+            for m, (mem, _spm) in zip(use_models, encoded, strict=True)
+        ]
+        past_kvs: list[list[tuple[Tensor, Tensor]] | None] = [None for _ in use_models]
         bos_id = self.tokenizer.bos_id
         eos_id = self.tokenizer.eos_id
-        n_models = len(self.forward_models)
+        pad_id = self.tokenizer.pad_id
+        n_models = len(use_models)
         word_starts = self.tokenizer.word_start_flags()
+
+        banned_set: set[int] = {pad_id, bos_id}
+        if self.tokenizer.unk_id >= 0:
+            banned_set.add(self.tokenizer.unk_id)
+        for tid in range(self.tokenizer.vocab_size):
+            if tid in {pad_id, bos_id, eos_id, self.tokenizer.unk_id}:
+                continue
+            p_str = self.tokenizer.id_to_piece(tid)
+            if (p_str.startswith("<") and not p_str.startswith("<0x")) or any(
+                ch in _DEMOTIC_CHARS for ch in p_str
+            ):
+                banned_set.add(tid)
+        banned_t = torch.tensor(
+            sorted(banned_set), dtype=torch.long, device=self.device
+        )
 
         active: list[tuple[list[int], float]] = [([bos_id], 0.0)]
         finished: list[tuple[list[int], float]] = []
@@ -548,23 +687,27 @@ class NeuralKoineDecoder:
                 idx -= 1
             return tuple(s[idx:])
 
-        for _ in range(max_new_tokens):
+        for step in range(max_new_tokens):
             if not active:
                 break
-            cur_bsz = len(active)
             seq_len = len(active[0][0])
-            tgt_t = torch.tensor(
-                [seq for seq, _ in active], dtype=torch.long, device=self.device
+            last_toks = torch.tensor(
+                [seq[-1] for seq, _ in active], dtype=torch.long, device=self.device
             )
             lp_list: list[Tensor] = []
-            for m, (mem, spm_mask) in zip(self.forward_models, encoded, strict=True):
-                logits, _ = m.decode(
-                    tgt_t,
-                    mem.expand(cur_bsz, -1, -1),
-                    spm_mask.expand(cur_bsz, -1),
-                    return_cross_attn=False,
+            step_kvs: list[list[tuple[Tensor, Tensor]]] = []
+            for m_idx, (m, (_mem, spm_mask), ckv) in enumerate(
+                zip(use_models, encoded, cross_kvs, strict=True)
+            ):
+                logits, _hidden, new_pkv = m.decode_step(
+                    last_toks,
+                    step_idx=step,
+                    cross_kv=ckv,
+                    src_pad_mask=spm_mask,
+                    past_self_kv=past_kvs[m_idx],
                 )
-                lp_list.append(F.log_softmax(logits[:, -1, :], dim=-1))
+                step_kvs.append(new_pkv)
+                lp_list.append(F.log_softmax(logits, dim=-1))
 
             if n_models == 1:
                 step_lp = lp_list[0]
@@ -572,6 +715,7 @@ class NeuralKoineDecoder:
                 step_lp = torch.logsumexp(
                     torch.stack(lp_list, dim=0), dim=0
                 ) - math.log(n_models)
+            step_lp[:, banned_t] = -1e9
 
             top_vals, top_idx = torch.topk(
                 step_lp, k=min(beam_size * 2, step_lp.size(-1)), dim=-1
@@ -579,7 +723,7 @@ class NeuralKoineDecoder:
             top_vals_cpu = top_vals.cpu().tolist()
             top_idx_cpu = top_idx.cpu().tolist()
 
-            next_cands: list[tuple[list[int], float]] = []
+            next_cands: list[tuple[list[int], float, int]] = []
             for b_i, (seq, score) in enumerate(active):
                 cur_w = (
                     _last_wtup(seq)
@@ -594,7 +738,7 @@ class NeuralKoineDecoder:
                 )
                 for val, tid in zip(top_vals_cpu[b_i], top_idx_cpu[b_i], strict=True):
                     itid = int(tid)
-                    if itid == self.tokenizer.pad_id or itid == bos_id:
+                    if itid in banned_set:
                         continue
                     if itid != eos_id and _has_trigram_repeat(seq, itid):
                         continue
@@ -625,13 +769,30 @@ class NeuralKoineDecoder:
                                 if prefix_penalty_fn is not None
                                 else 0.0
                             )
-                        next_cands.append((new_seq, score + w_pen + float(val)))
+                        next_cands.append((new_seq, score + w_pen + float(val), b_i))
 
             next_cands.sort(
                 key=lambda item: item[1] / (max(len(item[0]) - 1, 1) ** len_alpha),
                 reverse=True,
             )
-            active = next_cands[:beam_size]
+            kept = next_cands[:beam_size]
+            if kept:
+                parent_idx_t = torch.tensor(
+                    [item[2] for item in kept], dtype=torch.long, device=self.device
+                )
+                past_kvs = [
+                    [
+                        (
+                            k.index_select(0, parent_idx_t),
+                            v.index_select(0, parent_idx_t),
+                        )
+                        for k, v in pkv
+                    ]
+                    for pkv in step_kvs
+                ]
+            else:
+                past_kvs = [None for _ in use_models]
+            active = [(s, sc) for s, sc, _ in kept]
             if len(finished) >= beam_size * 2:
                 best_fin = max(sc for _, sc in finished)
                 best_act = (
@@ -686,6 +847,9 @@ class NeuralKoineDecoder:
         v1_candidate_text: str | None = None,
         tok_to_seq: Sequence[int | None] | None = None,
         strict_polarity: bool = False,
+        stage_records: list[ScoredCandidate] | None = None,
+        stage_name: str = "pass1",
+        source_generator: str = "v5_beam",
     ) -> list[tuple[list[int], str, float]]:
         """Score & sort candidate hypotheses with noisy-channel + coverage reranking."""
         w = self.weights
@@ -702,22 +866,19 @@ class NeuralKoineDecoder:
         # Forward score under ensemble
         fwd_raw = self._score_seq2seq(self.forward_models, src_ids, cands_ids)
 
-        # Reverse noisy-channel score: log P_rev(pure Coptic | Greek)
+        # Reverse noisy-channel score (batched): log P_rev(pure Coptic | Greek)
         rev_scores = [0.0 for _ in cands_ids]
-        if self.reverse_model is not None and abs(w.w_rev) > 1e-6:
+        if self.reverse_model is not None and (
+            abs(w.w_rev) > 1e-6 or stage_records is not None
+        ):
             c_tgt_ids = self.tokenizer.encode(coptic_only_text)
-            c_len_norm = max(len(c_tgt_ids) - 1, 1) ** w.len_alpha
-            for idx, g_txt in enumerate(cands_txt):
-                if not g_txt:
-                    rev_scores[idx] = -20.0
-                    continue
-                g_src = self.tokenizer.encode(f"<REV_COPTIC> {g_txt}")
-                rv = self._score_seq2seq([self.reverse_model], g_src, [c_tgt_ids])[0]
-                rev_scores[idx] = rv / c_len_norm
+            rev_scores = self._score_reverse_batch(cands_txt, c_tgt_ids)
 
         # Standalone Koine Greek Neural LM score
         lm_scores = [0.0 for _ in cands_ids]
-        if self.koine_lm is not None and abs(w.w_lm) > 1e-6:
+        if self.koine_lm is not None and (
+            abs(w.w_lm) > 1e-6 or stage_records is not None
+        ):
             raw_lm = self.koine_lm.score_token_seqs(cands_ids, device=self.device)
             for idx, (seq, val) in enumerate(zip(cands_ids, raw_lm, strict=True)):
                 lm_scores[idx] = val / (max(len(seq) - 1, 1) ** w.len_alpha)
@@ -805,7 +966,14 @@ class NeuralKoineDecoder:
         content_seqs = [m.seq for m in morphemes if m.pos in CONTENT_COPTIC_POS]
         n_cop_content = len(content_seqs)
         need_attn_cov = (
-            abs(w.w_attn_cov) > 1e-6 and tok_to_seq is not None and bool(content_seqs)
+            (abs(w.w_attn_cov) > 1e-6 or stage_records is not None)
+            and tok_to_seq is not None
+            and bool(content_seqs)
+        )
+        batched_attns: list[list[list[float]]] = (
+            self._extract_cross_attention_batch(src_ids, cands_ids)
+            if need_attn_cov
+            else [[] for _ in cands_ids]
         )
 
         coptic_lem_support: Counter[str] = Counter()
@@ -823,6 +991,18 @@ class NeuralKoineDecoder:
             attn_cov = 0.0
             bare_copy_pen = 0.0
             agree_pen = 0.0
+            adj_rep_pen = 0.0
+            phrase_rep_pen = 0.0
+            neg_pen = 0.0
+            unaccented_copy_pen = 0.0
+            single_glyph_pen = 0.0
+            adj_same_lem_pen = 0.0
+            homograph_pen = 0.0
+            unk_pen = 0.0
+            g_negs = 0
+            n_words_cand = 0
+            n_content_cand = 0
+            restored_for_trace = g_txt
             if g_txt and (
                 expected_loans
                 or draft_content_lems
@@ -830,25 +1010,29 @@ class NeuralKoineDecoder:
                 or abs(w.w_under_len) > 1e-6
                 or abs(w.w_agree) > 1e-6
                 or w.use_constrained_beam
+                or stage_records is not None
             ):
                 g_lems: set[str] = set()
                 g_lem_counts: Counter[str] = Counter()
                 g_content_seq: list[str] = []
                 restored_cand = self._restore_surface_sentence(g_txt)
+                restored_for_trace = restored_cand
                 cand_words = restored_cand.split()
-                if abs(w.w_agree) > 1e-6 and cand_words:
+                n_words_cand = len(cand_words)
+                if (abs(w.w_agree) > 1e-6 or stage_records is not None) and cand_words:
                     agree_pen = self.agreement_critic.agreement_penalty(cand_words)
                 if w.use_constrained_beam:
-                    bare_copy_pen += 0.8 * count_spurious_adjacent_word_repeats(
+                    adj_rep_pen = 0.8 * count_spurious_adjacent_word_repeats(
                         cand_words, morphemes
                     )
-                    bare_copy_pen += 0.9 * count_spurious_phrase_repeats(
+                    phrase_rep_pen = 0.9 * count_spurious_phrase_repeats(
                         cand_words, morphemes
                     )
                     g_negs = count_greek_negations(cand_words)
-                    bare_copy_pen += negation_count_penalty(
+                    neg_pen = negation_count_penalty(
                         n_cop_negs, g_negs, strict=strict_polarity
                     )
+                    bare_copy_pen += adj_rep_pen + phrase_rep_pen + neg_pen
                 prev_c_lem = ""
                 gw_prev = ""
                 for gw in cand_words:
@@ -858,12 +1042,14 @@ class NeuralKoineDecoder:
                         and is_bare_coptic_copy_word(gw)
                     )
                     if is_bare_copy:
+                        unaccented_copy_pen += 1.5
                         bare_copy_pen += 1.5
                     if w.use_constrained_beam and v5_single_glyph(
                         gw,
                         inference_generation=self._inference_generation,
                         unaccented=self._unaccented,
                     ):
+                        single_glyph_pen += 1.5
                         bare_copy_pen += 1.5
                     p0 = self.inflector.analyze_surface(gw)[0]
                     b_lem = _strip_bare(p0[0])
@@ -877,12 +1063,15 @@ class NeuralKoineDecoder:
                         and b_surf != _strip_bare(gw_prev)
                         and coptic_lem_support[b_lem] < 2
                     ):
+                        adj_same_lem_pen += 0.75
                         bare_copy_pen += 0.75
                     prev_c_lem = b_lem if p0[1].pos in {"N-", "A-"} else ""
                     gw_prev = gw
                     if w.use_constrained_beam and forbid_hemera and b_lem == "ημερα":
+                        homograph_pen += 2.0
                         bare_copy_pen += 2.0
                     elif w.use_constrained_beam and b_lem in cross_pos_bans:
+                        homograph_pen += 2.0
                         bare_copy_pen += 2.0
                     elif (
                         w.use_constrained_beam
@@ -893,6 +1082,7 @@ class NeuralKoineDecoder:
                         and not (gw[0].isupper() and chunk_has_nprop)
                     ):
                         # Penalize Greek surfaces that GreekInflector cannot parse.
+                        unk_pen += 0.80
                         bare_copy_pen += 0.80
                     if not is_bare_copy:
                         g_lems.add(b_lem)
@@ -902,6 +1092,7 @@ class NeuralKoineDecoder:
                             g_lem_counts[b_surf] += 1
                     if p0[1].pos in content_pos:
                         g_content_seq.append(b_lem)
+                n_content_cand = len(g_content_seq)
                 if n_exp_loans:
                     hit_n = sum(
                         min(cnt, g_lem_counts[el]) for el, cnt in expected_loans.items()
@@ -914,7 +1105,9 @@ class NeuralKoineDecoder:
                     bip_bonus = bipartite_lexicon_coverage(
                         coptic_cand_sets, g_content_seq
                     )
-                if abs(w.w_under_len) > 1e-6 and n_cop_content > 0:
+                if (abs(w.w_under_len) > 1e-6 or stage_records is not None) and (
+                    n_cop_content > 0
+                ):
                     # Penalize dropping below 0.85x or hallucinating >1.30x
                     # Coptic content count (prevents Pass-2 padding loops).
                     min_exp = max(1.0, 0.85 * n_cop_content)
@@ -924,7 +1117,7 @@ class NeuralKoineDecoder:
                     elif len(g_content_seq) > max_exp:
                         under_pen = (len(g_content_seq) - max_exp) / n_cop_content
             if need_attn_cov and len(seq) >= 2 and tok_to_seq is not None:
-                c_attn = self._extract_cross_attention(src_ids, seq)
+                c_attn = batched_attns[idx]
                 attn_cov = wu_attention_coverage_penalty(
                     c_attn, tok_to_seq, content_seqs, tau=0.45
                 )
@@ -942,6 +1135,44 @@ class NeuralKoineDecoder:
                 - bare_copy_pen
             )
             ranked.append((seq, g_txt, total))
+            if stage_records is not None:
+                stage_records.append(
+                    ScoredCandidate(
+                        text=restored_for_trace,
+                        token_ids=list(seq),
+                        source_generator=source_generator,
+                        stage=stage_name,
+                        total_score=round(total, 6),
+                        features={
+                            "fwd_raw": round(fwd_raw[idx], 6),
+                            "fwd_n": round(fwd_n, 6),
+                            "rev_n": round(rev_scores[idx], 6),
+                            "lm_n": round(lm_scores[idx], 6),
+                            "loan_bonus": round(loan_bonus, 6),
+                            "cov_bonus": round(cov_bonus, 6),
+                            "bip_bonus": round(bip_bonus, 6),
+                            "attn_cov": round(attn_cov, 6),
+                            "under_pen": round(under_pen, 6),
+                            "agree_pen": round(agree_pen, 6),
+                            "bare_copy_pen": round(bare_copy_pen, 6),
+                            "adj_rep_pen": round(adj_rep_pen, 6),
+                            "phrase_rep_pen": round(phrase_rep_pen, 6),
+                            "neg_pen": round(neg_pen, 6),
+                            "unaccented_copy_pen": round(unaccented_copy_pen, 6),
+                            "single_glyph_pen": round(single_glyph_pen, 6),
+                            "adj_same_lem_pen": round(adj_same_lem_pen, 6),
+                            "homograph_pen": round(homograph_pen, 6),
+                            "unk_pen": round(unk_pen, 6),
+                            "bpe_len": float(max(len(seq) - 1, 0)),
+                            "word_count": float(n_words_cand),
+                            "content_count": float(n_content_cand),
+                            "coptic_content_count": float(n_cop_content),
+                            "coptic_neg_count": float(n_cop_negs),
+                            "greek_neg_count": float(g_negs),
+                            "strict_polarity": 1.0 if strict_polarity else 0.0,
+                        },
+                    )
+                )
 
         ranked.sort(key=lambda item: item[2], reverse=True)
         return ranked
@@ -1111,8 +1342,30 @@ class NeuralKoineDecoder:
         *,
         domain_tag: str = "<DOM_NT>",
         v1_chunk_greek: str | None = None,
+        trace_out: list[ChunkTrace] | None = None,
+        unit: CopticUnit | None = None,
+        unit_id: str = "",
+        chunk_idx: int = 0,
     ) -> tuple[list[GeneratedToken], list[str]]:
         """Decode one Coptic morpheme chunk into aligned ``GeneratedToken``s."""
+        trace_records: list[ScoredCandidate] | None = (
+            [] if trace_out is not None else None
+        )
+        s4_v5_pool: list[tuple[str, str]] | None = (
+            [] if self.s4_selector is not None else None
+        )
+
+        def _collect_v5_stage(
+            items: Sequence[tuple[list[int], str, float]], stage: str
+        ) -> None:
+            if s4_v5_pool is None:
+                return
+            for _s, txt, _sc in items:
+                if txt:
+                    s4_v5_pool.append((self._restore_surface_sentence(txt), stage))
+
+        stage_winners: dict[str, str] = {}
+        selected_stage = "pass1"
         coptic_only_text, _ = serialize_coptic_morphemes(
             morphemes,
             ccl_lexicon=None if self._reverse_pure_coptic else self.ccl_lexicon,
@@ -1160,6 +1413,7 @@ class NeuralKoineDecoder:
                 lexical_model=self.lexical_model,
                 unaccented=self._unaccented,
                 native_gloss_hints=self.native_gloss_hints,
+                analyzer_inflector=self.inflector,
             )
         else:
             constraints = []
@@ -1198,7 +1452,12 @@ class NeuralKoineDecoder:
             beam_hyps=beam_hyps,
             v1_candidate_text=v1_chunk_greek,
             tok_to_seq=tok_to_seq,
+            stage_records=trace_records,
+            stage_name="pass1",
         )
+        _collect_v5_stage(ranked, "pass1")
+        if trace_records is not None and ranked and ranked[0][1]:
+            stage_winners["pass1"] = self._restore_surface_sentence(ranked[0][1])
         est_tgt_repair = est_tgt
         if self._inference_generation == "v5" and ranked and ranked[0][0]:
             est_tgt_repair = finished_hypothesis_bpe_len(ranked[0][0])
@@ -1279,7 +1538,15 @@ class NeuralKoineDecoder:
                     beam_hyps=merged_hyps,
                     v1_candidate_text=v1_chunk_greek,
                     tok_to_seq=tok_to_seq,
+                    stage_records=trace_records,
+                    stage_name="pass2",
                 )
+                _collect_v5_stage(ranked, "pass2")
+                if trace_records is not None and ranked and ranked[0][1]:
+                    w_txt = self._restore_surface_sentence(ranked[0][1])
+                    stage_winners["pass2"] = w_txt
+                    if w_txt != stage_winners.get("pass1"):
+                        selected_stage = "pass2"
                 # Follow-up repair pass ONLY if Pass-2 newly dropped a target
                 # that Pass-1 originally translated (e.g. tail verb `ⲕⲱ`).
                 if ranked and ranked[0][1] and len(all_p2_c) <= 8:
@@ -1340,7 +1607,15 @@ class NeuralKoineDecoder:
                             beam_hyps=merged_hyps,
                             v1_candidate_text=v1_chunk_greek,
                             tok_to_seq=tok_to_seq,
+                            stage_records=trace_records,
+                            stage_name="pass2b",
                         )
+                        _collect_v5_stage(ranked, "pass2b")
+                        if trace_records is not None and ranked and ranked[0][1]:
+                            w_txt = self._restore_surface_sentence(ranked[0][1])
+                            stage_winners["pass2b"] = w_txt
+                            if w_txt != stage_winners.get("pass2"):
+                                selected_stage = "pass2b"
         # Safe targeted polarity repair: when a chunk still has fewer Greek
         # negation units than Coptic negation events, propose syntactically
         # valid 1-token Koine negation insertions (e.g. `ὁ μή μισῶν`,
@@ -1396,10 +1671,18 @@ class NeuralKoineDecoder:
                         v1_candidate_text=v1_chunk_greek,
                         tok_to_seq=tok_to_seq,
                         strict_polarity=True,
+                        stage_records=trace_records,
+                        stage_name="pass3_pol",
                     )
+                    _collect_v5_stage(new_ranked, "pass3_pol")
                     if not new_ranked or new_ranked[0][1] == ranked[0][1]:
                         break
                     ranked = new_ranked
+                    if trace_records is not None and ranked and ranked[0][1]:
+                        stage_winners["pass3_pol"] = self._restore_surface_sentence(
+                            ranked[0][1]
+                        )
+                        selected_stage = "pass3_pol"
         # Safe targeted morphological agreement repair: propose verified 1-edit
         # inflected candidates from the top-4 hypotheses and re-score jointly
         # with the full noisy-channel ensemble + Koine LM + agreement critic.
@@ -1435,6 +1718,7 @@ class NeuralKoineDecoder:
                     rep_pool.append((fixed_ids, r_sc))
                     added_any = True
             if added_any:
+                prev_winner_txt = ranked[0][1]
                 ranked = self._rerank_candidates(
                     src_ids=src_ids,
                     coptic_only_text=coptic_only_text,
@@ -1443,7 +1727,57 @@ class NeuralKoineDecoder:
                     v1_candidate_text=v1_chunk_greek,
                     tok_to_seq=tok_to_seq,
                     strict_polarity=True,
+                    stage_records=trace_records,
+                    stage_name="pass3_agree",
                 )
+                _collect_v5_stage(ranked, "pass3_agree")
+                if trace_records is not None and ranked and ranked[0][1]:
+                    stage_winners["pass3_agree"] = self._restore_surface_sentence(
+                        ranked[0][1]
+                    )
+                    if ranked[0][1] != prev_winner_txt:
+                        selected_stage = "pass3_agree"
+        if self.s4_selector is not None and ranked and ranked[0][1]:
+            v5_sel_txt = self._restore_surface_sentence(ranked[0][1])
+            s4_ranked, s4_records = self.s4_selector.rerank_chunk(
+                morphemes,
+                v5_beam8_hyps=s4_v5_pool or [],
+                v5_selected_text=v5_sel_txt,
+                constraints=constraints,
+                domain_tag=domain_tag,
+                unit=unit,
+                unit_id=unit_id,
+                chunk_idx=chunk_idx,
+            )
+            if s4_ranked:
+                ranked = s4_ranked
+                if trace_records is not None:
+                    trace_records.extend(s4_records)
+                    stage_winners["s4_selector"] = self._restore_surface_sentence(
+                        ranked[0][1]
+                    )
+                    selected_stage = "s4_selector"
+        if trace_out is not None and trace_records is not None:
+            sel_txt = (
+                self._restore_surface_sentence(ranked[0][1])
+                if ranked and ranked[0][1]
+                else ""
+            )
+            trace_out.append(
+                ChunkTrace(
+                    unit_id=unit_id,
+                    chunk_idx=chunk_idx,
+                    coptic_seqs=[m.seq for m in morphemes],
+                    coptic_text=" ".join(m.norm for m in morphemes if m.norm),
+                    selected_text=sel_txt,
+                    selected_stage=selected_stage,
+                    stage_winners=stage_winners,
+                    hard_loan_labels=[
+                        ct.label for ct in constraints if ct.is_hard_loan
+                    ],
+                    candidates=trace_records,
+                )
+            )
         if not ranked or not ranked[0][1]:
             # Zero-null guarantee fallback
             fallback_seqs = [m.seq for m in morphemes[:1]] or [0]
@@ -1679,16 +2013,26 @@ class NeuralKoineDecoder:
         )
         return normalize_greek_target(self.v1_decoder.decode_unit(sub_unit).greek_text)
 
-    def decode_unit(self, unit: CopticUnit) -> GeneratedUnit:
+    def decode_unit(
+        self,
+        unit: CopticUnit,
+        *,
+        trace_out: list[ChunkTrace] | None = None,
+    ) -> GeneratedUnit:
         """Deterministically reconstruct Koine Greek for one Coptic unit."""
         legacy_engine = self._inference_generation != "v5"
         engine_token = bind_legacy_inference(legacy_engine)
         try:
-            return self._decode_unit_body(unit)
+            return self._decode_unit_body(unit, trace_out=trace_out)
         finally:
             reset_legacy_inference(engine_token)
 
-    def _decode_unit_body(self, unit: CopticUnit) -> GeneratedUnit:
+    def _decode_unit_body(
+        self,
+        unit: CopticUnit,
+        *,
+        trace_out: list[ChunkTrace] | None = None,
+    ) -> GeneratedUnit:
         """Decode one unit under the engine selected by ``decode_unit``."""
         chunks = split_coptic_unit_for_neural(
             unit,
@@ -1698,12 +2042,16 @@ class NeuralKoineDecoder:
         )
         all_tokens: list[GeneratedToken] = []
         all_alts: list[str] = []
-        for ch_ms in chunks:
+        for ch_idx, ch_ms in enumerate(chunks):
             v1_greek = self._v1_draft_for_chunk(unit, ch_ms)
             ch_toks, ch_alts = self._decode_chunk(
                 ch_ms,
                 domain_tag="<DOM_NT>",
                 v1_chunk_greek=v1_greek,
+                trace_out=trace_out,
+                unit=unit,
+                unit_id=unit.unit_id,
+                chunk_idx=ch_idx,
             )
             for tok in ch_toks:
                 all_tokens.append(tok.model_copy(update={"seq": len(all_tokens)}))
@@ -1855,6 +2203,7 @@ def _tune_rerank_weights_on_dev_body(
                 lexical_model=decoder.lexical_model,
                 unaccented=decoder._unaccented,
                 native_gloss_hints=decoder.native_gloss_hints,
+                analyzer_inflector=decoder.inflector,
             )
         else:
             c_tries = []
