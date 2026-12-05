@@ -307,9 +307,11 @@ def build_promotion_provenance(repo_root: Path) -> dict[str, Any]:
                 "per_probe_pass_vector": None,
                 "per_probe_note": (
                     "The promotion recorded 43 passes out of 46. The three "
-                    "failing probe ids were not written to git, so this record "
-                    "does not guess them. The probe id list is the diagnostic "
-                    "set."
+                    "failing probe ids are absent from the branch and from "
+                    "local experiment caches (data/experiments/bakeoff/"
+                    "winning_predictions_challenge.json, bakeoff_summary.json, "
+                    "bakeoff_report.md). This record does not guess them. "
+                    "The probe id list is the diagnostic set."
                 ),
             },
             "tier1": {

@@ -961,7 +961,7 @@
       ],
       "probe_ids_sha256": "3046c0615ab04448afcda530c6e97ac3ce4a1b478e72aa05b9a11911626d34d2",
       "per_probe_pass_vector": null,
-      "per_probe_note": "The promotion recorded 43 passes out of 46. The three failing probe ids were not written to git, so this record does not guess them. The probe id list is the diagnostic set."
+      "per_probe_note": "The promotion recorded 43 passes out of 46. The three failing probe ids are absent from the branch and from local experiment caches (data/experiments/bakeoff/winning_predictions_challenge.json, bakeoff_summary.json, bakeoff_report.md). This record does not guess them. The probe id list is the diagnostic set."
     },
     "tier1": {
       "scope": "46-verse parallel-row-excluded, potentially monolingually exposed diagnostic. Swete monolingual overlap is an exclusion only for Tier 2. This is not a verified unseen end-to-end test.",
