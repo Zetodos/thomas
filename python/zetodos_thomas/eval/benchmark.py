@@ -1268,13 +1268,25 @@ def format_benchmark_markdown(report: EvalReport) -> str:
         else "full canonical NT TRAIN (7,782 verses) included; zero Gospel of "
         "Thomas or P.Oxy. material in training"
     )
+    if report.model_id == "model-v5":
+        intro = (
+            "Exposed development comparison of this model-v5 decode on 41 NT "
+            "holdout verses and span-aligned P.Oxy. 1/654/655 papyri. "
+            f"{nt_policy_note}. The evaluator loads no CCL XML, no curated "
+            "Thomas idiom list, and no P.Oxy. eval stem crib. NT holdout and "
+            "Thomas were already inspected. These scores are this decode."
+        )
+    else:
+        intro = (
+            "Offline, zero-leakage evaluation across 41 NT holdout verses "
+            f"and span-aligned P.Oxy. 1/654/655 papyri ({nt_policy_note}; "
+            "zero curated Thomas idioms, zero CCL manual fallbacks, zero P.Oxy. "
+            "eval stem cribs, and zero CCL XML loaded by the evaluator)."
+        )
     lines = [
         f"# Benchmark Evaluation Report (`{report.model_id}`)",
         "",
-        "Offline, zero-leakage evaluation across 41 NT holdout verses "
-        f"and span-aligned P.Oxy. 1/654/655 papyri ({nt_policy_note}; "
-        "zero curated Thomas idioms, zero CCL manual fallbacks, zero P.Oxy. "
-        "eval stem cribs, and zero CCL XML loaded by the evaluator).",
+        intro,
         "",
         "## 1. Intact NT Gospel Holdout Split (`41 verses`)",
         "",

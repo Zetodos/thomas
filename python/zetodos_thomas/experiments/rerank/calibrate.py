@@ -2,15 +2,15 @@
 # ruff: noqa: RUF001
 """Wave 2D: Reranker Ablation & CV-Regularized Discriminative Calibration.
 
-Performs strictly zero-leakage feature engineering, leave-one-feature-out (LOFO)
-and single-feature ablation, and 5-fold passage-grouped cross-validation
-calibration on NT Dev (51 verses) ONLY, followed by strictly out-of-sample
-evaluation across:
+Performs feature engineering, leave-one-feature-out (LOFO) and single-feature
+ablation, and 5-fold contiguous-block cross-validation on NT Dev (51 verses)
+ONLY, followed by out-of-sample evaluation across:
   - NT Dev (51 verses, honest 5-fold out-of-fold CV),
   - NT Holdout (41 verses, v5-only pool AND 3-way v5+kNN-MT+PBSMT pool),
   - P.Oxy. 1 / 654 / 655 (20 units / 29 spans: Convergent, Non-Synoptic,
     Synoptic, Divergent, Overall — v5-only AND 3-way pool),
-  - Fresh Blind Corpus (115 verses, Tier 1 n=46 & Overall n=115 over
+  - Fresh Blind Corpus (115 verses, Tier 1 n=46 parallel-row-excluded
+    diagnostic & Overall n=115 over
     ``data/experiments/knn_mt/candidates_blind.jsonl``),
   - Post-Wave-0 proper-name audit across all 115 Thomas sayings & the 6
     documented model-v5 residual failures (thomas.49, 54, 75, 77, 96, 111).
@@ -643,13 +643,19 @@ def build_passage_grouped_folds(
     *,
     n_folds: int = 5,
 ) -> list[PassageFold]:
-    """Build deterministic contiguous passage-grouped CV folds.
+    """Build deterministic contiguous-block CV folds.
 
-    Groups verses by ``(book, chapter)`` and allocates ``n_folds`` across
-    book-chapters proportionally (Hamilton apportionment), then splits each
-    book-chapter's numerically sorted verses into contiguous blocks so:
-      - No fold ever mixes verses from different Gospel books/chapters;
-      - Adjacent verses within a passage block stay together in the same fold;
+    Groups verses by ``(book, chapter)``. When there are more passages than
+    folds, whole passages are packed into folds. When there are fewer passages
+    than folds — the NT dev case is John 3 and Luke 6 — each passage is split
+    into contiguous verse blocks. Those blocks are not independent passages:
+    verses on either side of a cut stay in the same chapter and share local
+    context. Use :func:`build_whole_passage_holdouts` for the sensitivity
+    check that keeps each passage intact.
+
+    The split still guarantees:
+      - No fold mixes verses from different book-chapters;
+      - Adjacent verses inside a block stay in the same fold;
       - Every unit appears in exactly one validation fold.
     """
     if n_folds < 2:
@@ -743,6 +749,44 @@ def build_passage_grouped_folds(
                 fold_idx=f_idx,
                 book_chapter=bc_label,
                 verse_range=vrange,
+                train_unit_ids=train_ids,
+                val_unit_ids=val_ids,
+            )
+        )
+    return folds
+
+
+def build_whole_passage_holdouts(unit_ids: Sequence[str]) -> list[PassageFold]:
+    """Hold out each whole book-chapter once.
+
+    NT dev is two passages. The five contiguous-block folds split both of
+    them. These two holdouts keep every verse of a passage on the same side
+    of the split. They are a sensitivity design, not a replacement for the
+    five-block fit, and they do not by themselves produce a metric: that
+    still needs the NT-dev candidate pool.
+    """
+    unique_ids = list(dict.fromkeys(unit_ids))
+    by_bc: dict[tuple[str, int], list[tuple[int, str]]] = {}
+    order: list[tuple[str, int]] = []
+    for uid in unique_ids:
+        book, ch, vs = parse_unit_book_chapter_verse(uid)
+        key = (book, ch)
+        if key not in by_bc:
+            by_bc[key] = []
+            order.append(key)
+        by_bc[key].append((vs, uid))
+    for key in order:
+        by_bc[key].sort(key=lambda item: (item[0], item[1]))
+    folds: list[PassageFold] = []
+    for f_idx, key in enumerate(order):
+        val_ids = [uid for _, uid in by_bc[key]]
+        val_set = set(val_ids)
+        train_ids = [uid for uid in unique_ids if uid not in val_set]
+        folds.append(
+            PassageFold(
+                fold_idx=f_idx,
+                book_chapter=f"{key[0]}.{key[1]}",
+                verse_range=f"{val_ids[0]}..{val_ids[-1]}",
                 train_unit_ids=train_ids,
                 val_unit_ids=val_ids,
             )

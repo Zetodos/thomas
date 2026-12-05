@@ -1556,16 +1556,35 @@ class BilingualRetrievalIndex:
         model_dir: Path,
         *,
         prefix: str = "retrieval-tm",
+        shard_paths: Sequence[Path] | None = None,
     ) -> BilingualRetrievalIndex:
-        """Load a sharded BilingualRetrievalIndex written by save_shards."""
+        """Load a sharded BilingualRetrievalIndex written by save_shards.
+
+        ``shard_paths`` is the committed manifest of non-meta shards. When it
+        is set, only those files are read, and a path that matches no layer
+        raises instead of being ignored.
+        """
         meta_path = model_dir / f"{prefix}-meta.json.gz"
         with gzip.open(meta_path, "rb") as fh:
             meta_raw = json.loads(fh.read().decode("utf-8"))
         compact = bool(meta_raw.get("compact_for_runtime", False))
+        used_shard_names: set[str] = set()
+
+        def _layer_paths(stem: str) -> list[Path]:
+            if shard_paths is None:
+                return sorted(model_dir.glob(f"{prefix}-{stem}-*.json.gz"))
+            stem_prefix = f"{prefix}-{stem}-"
+            chosen = [
+                p
+                for p in shard_paths
+                if p.name.startswith(stem_prefix) and p.name.endswith(".json.gz")
+            ]
+            used_shard_names.update(p.name for p in chosen)
+            return chosen
 
         phrases: dict[str, Any] = {}
         phrase_src_totals: dict[str, Any] = {}
-        for p in sorted(model_dir.glob(f"{prefix}-phrases-*.json.gz")):
+        for p in _layer_paths("phrases"):
             with gzip.open(p, "rb") as fh:
                 chunk = json.loads(fh.read().decode("utf-8"))
             for k, pair in chunk.items():
@@ -1577,7 +1596,7 @@ class BilingualRetrievalIndex:
 
         dep_triples: dict[str, Any] = {}
         dep_triple_totals: dict[str, Any] = {}
-        for p in sorted(model_dir.glob(f"{prefix}-deps-*.json.gz")):
+        for p in _layer_paths("deps"):
             with gzip.open(p, "rb") as fh:
                 chunk = json.loads(fh.read().decode("utf-8"))
             for k, pair in chunk.items():
@@ -1585,23 +1604,23 @@ class BilingualRetrievalIndex:
                 dep_triples[k] = pair[1]
 
         unigram_lex: dict[str, Any] = {}
-        for p in sorted(model_dir.glob(f"{prefix}-unigram-*.json.gz")):
+        for p in _layer_paths("unigram"):
             with gzip.open(p, "rb") as fh:
                 unigram_lex.update(json.loads(fh.read().decode("utf-8")))
 
         sense_ctx_counts: dict[str, Any] = {}
-        for p in sorted(model_dir.glob(f"{prefix}-ctx-*.json.gz")):
+        for p in _layer_paths("ctx"):
             with gzip.open(p, "rb") as fh:
                 sense_ctx_counts.update(json.loads(fh.read().decode("utf-8")))
 
         greek_cooc: dict[str, Any] = {}
-        for p in sorted(model_dir.glob(f"{prefix}-cooc-*.json.gz")):
+        for p in _layer_paths("cooc"):
             with gzip.open(p, "rb") as fh:
                 greek_cooc.update(json.loads(fh.read().decode("utf-8")))
 
         morph_patterns: dict[str, Any] = {}
         morph_src_totals: dict[str, Any] = {}
-        for p in sorted(model_dir.glob(f"{prefix}-morph-*.json.gz")):
+        for p in _layer_paths("morph"):
             with gzip.open(p, "rb") as fh:
                 chunk = json.loads(fh.read().decode("utf-8"))
             for k, pair in chunk.items():
@@ -1610,7 +1629,7 @@ class BilingualRetrievalIndex:
 
         dep_pos_triples: dict[str, Any] = {}
         dep_pos_totals: dict[str, Any] = {}
-        for p in sorted(model_dir.glob(f"{prefix}-deppos-*.json.gz")):
+        for p in _layer_paths("deppos"):
             with gzip.open(p, "rb") as fh:
                 chunk = json.loads(fh.read().decode("utf-8"))
             for k, pair in chunk.items():
@@ -1633,6 +1652,13 @@ class BilingualRetrievalIndex:
             "greek_lemma_df": meta_raw.get("greek_lemma_df", {}),
             "greek_cooc": greek_cooc,
         }
+        if shard_paths is not None:
+            unused = sorted(
+                p.name for p in shard_paths if p.name not in used_shard_names
+            )
+            if unused:
+                msg = f"retrieval-tm manifest has files outside known layers: {unused}"
+                raise ValueError(msg)
         return cls.from_dict(merged)
 
 

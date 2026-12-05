@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -52,6 +52,16 @@ from zetodos_thomas.neural.mbr_utility import (
     CandidateAnalysis,
     analyze_greek_candidate,
     koine_mbr_utility,
+)
+from zetodos_thomas.neural.s4_runtime import (
+    S4Ablation,
+    S4RuntimeIncomplete,
+    S4RuntimeReport,
+    imputed_feature_means,
+    load_bundle,
+    model_roots,
+    selector_matches_bundle,
+    verify_s4_bundle,
 )
 from zetodos_thomas.schemas.candidate_trace import ScoredCandidate
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit
@@ -255,6 +265,79 @@ def select_s4_support_and_shortlist(
     return short_list, supp_list
 
 
+def apply_exported_s4_selector(
+    candidates: Sequence[ScoredCandidate],
+    config: S4SelectorConfig,
+    *,
+    has_v4: bool,
+    v5_selected_text: str = "",
+    imputed: Mapping[str, float] | None = None,
+    enforce_hard_loans: bool = False,
+) -> list[ScoredCandidate]:
+    """Rank a shortlist with the exported selector weights.
+
+    This is the production scoring path. A trained feature that is absent, and
+    not named in ``imputed``, raises. Training means are not a silent default.
+    """
+    filled = dict(imputed or {})
+    short_idxs, _supp = select_s4_support_and_shortlist(
+        candidates,
+        generators=config.generators,
+        v5_selected_text=v5_selected_text,
+        shortlist_k=config.shortlist_k,
+        support_k=config.support_k,
+        has_v4=has_v4,
+    )
+    scored_rows: list[tuple[int, float, float, ScoredCandidate]] = []
+    for s_idx in short_idxs:
+        cand = candidates[s_idx]
+        feats = dict(cand.features)
+        missing: list[str] = []
+        total = 0.0
+        for fn, w in config.raw_weights.items():
+            if abs(w) < 1e-12:
+                continue
+            if fn in feats:
+                val = float(feats[fn])
+            elif fn in filled:
+                val = float(filled[fn])
+                feats[fn] = val
+            else:
+                missing.append(fn)
+                continue
+            total += w * val
+        if missing:
+            msg = (
+                "trained S4 features missing from candidate "
+                f"{cand.text!r}: {', '.join(missing)}. Refusing to substitute "
+                "training means. Name the dropped component in an S4Ablation."
+            )
+            raise S4RuntimeIncomplete(msg)
+        hl_ok = float(feats.get("hard_loan_ok", 1.0))
+        rec = cand.model_copy(
+            update={
+                "stage": "s4_selector",
+                "features": feats,
+                "total_score": round(total, 6),
+            }
+        )
+        scored_rows.append((s_idx, hl_ok, total, rec))
+
+    enforce_hl = bool(config.enforce_hard_loan_guard and enforce_hard_loans)
+    has_any_hl_ok = any(hl_ok >= 0.5 for _, hl_ok, _, _ in scored_rows)
+
+    def _sort_key(
+        item: tuple[int, float, float, ScoredCandidate],
+    ) -> tuple[int, float, float, str]:
+        _idx, hl_ok, total, rec = item
+        hl_tier = 1 if (not enforce_hl or not has_any_hl_ok or hl_ok >= 0.5) else 0
+        v5_g = float(rec.features.get("v5_fwd_geom_n", -1e9))
+        return (hl_tier, total, v5_g, rec.text)
+
+    scored_rows.sort(key=_sort_key, reverse=True)
+    return [rec for _idx, _hl, _total, rec in scored_rows]
+
+
 class S4CandidateSelector:
     """Offline production S4 diverse pooler + multi-signal Bradley-Terry reranker."""
 
@@ -269,6 +352,7 @@ class S4CandidateSelector:
         sense_scorer: RetrievalSenseScorer | None = None,
         exclude_synoptic_thomas: bool = False,
         max_analysis_cache: int = 16_384,
+        runtime_report: S4RuntimeReport | None = None,
     ) -> None:
         self.config = config
         self.v5 = v5_decoder
@@ -277,14 +361,34 @@ class S4CandidateSelector:
         self.verifier = verifier
         self.sense_scorer = sense_scorer
         self.exclude_synoptic_thomas = exclude_synoptic_thomas
+        self.runtime_report = runtime_report or S4RuntimeReport.unverified()
+        self.imputed_features = imputed_feature_means(
+            config.feature_means,
+            self.runtime_report.dropped_roles,
+        )
 
         gen_set = set(config.generators)
+        wants_v4 = "v4_beam" in gen_set
+        if wants_v4 and v4_decoder is None and self.runtime_report.mode == "complete":
+            msg = "complete S4 runtime includes v4_beam but no v4 decoder was loaded"
+            raise S4RuntimeIncomplete(msg)
+        if (
+            wants_v4
+            and v4_decoder is None
+            and self.runtime_report.mode == "ablation"
+            and "v4_generator" not in self.runtime_report.dropped_roles
+        ):
+            msg = (
+                f"S4 ablation {self.runtime_report.ablation_name!r} left v4_beam "
+                "enabled and did not load a v4 decoder"
+            )
+            raise S4RuntimeIncomplete(msg)
         pool_cfg = DiversePoolConfig(
             enable_wide_beam="v5_wide_beam" in gen_set,
             enable_per_seed="v5_per_seed" in gen_set,
             enable_eps_sample="v5_eps_sample" in gen_set,
             enable_sense_branch="v5_sense_branch" in gen_set,
-            enable_v4_cross_gen=("v4_beam" in gen_set and v4_decoder is not None),
+            enable_v4_cross_gen=wants_v4 and v4_decoder is not None,
         )
         self.pooler = DiverseCandidatePooler(
             v5_decoder=v5_decoder,
@@ -304,34 +408,69 @@ class S4CandidateSelector:
         v4_model_dir: Path | None = None,
         device: str = "cpu",
         exclude_synoptic_thomas: bool = False,
-    ) -> S4CandidateSelector | None:
-        """Load S4 selector sidecar artifacts from ``model_dir`` if present."""
-        cfg_path = model_dir / "s4-selector.json"
-        if not cfg_path.is_file():
-            return None
-        config = S4SelectorConfig.load_json(cfg_path)
+        ablation: S4Ablation | None = None,
+    ) -> S4CandidateSelector:
+        """Load the named S4 bundle. Incomplete runs raise.
 
-        # 1. Contextual Greek morphological tagger (sharded sidecar in model_dir)
+        A missing bundle, selector, tagger, TM, v1 idiom/parser/draft, or v4
+        weight (including a Git LFS pointer) does not disable S4 and does not
+        substitute training means. Pass ``ablation`` to drop a named component
+        and record that drop on the runtime report.
+        """
+        bundle_path = model_dir / "s4-runtime-bundle.json"
+        selector_path = model_dir / "s4-selector.json"
+        if not bundle_path.is_file() and selector_path.is_file():
+            msg = (
+                f"{selector_path.name} is present but {bundle_path.name} is "
+                "missing. Refusing to run S4 without the runtime bundle."
+            )
+            raise S4RuntimeIncomplete(msg)
+        if bundle_path.is_file() and not selector_path.is_file():
+            msg = (
+                f"{bundle_path.name} requires {selector_path.name}, which is "
+                "missing. Refusing to disable S4."
+            )
+            raise S4RuntimeIncomplete(msg)
+        if not bundle_path.is_file():
+            msg = (
+                "S4 load was requested but neither s4-runtime-bundle.json nor "
+                f"s4-selector.json is in {model_dir}"
+            )
+            raise S4RuntimeIncomplete(msg)
+
+        bundle = load_bundle(bundle_path)
+        roots = model_roots(
+            model_dir,
+            v1_model_dir=v1_model_dir,
+            v4_model_dir=v4_model_dir,
+        )
+        report = verify_s4_bundle(bundle, roots, ablation=ablation)
+        config = S4SelectorConfig.load_json(selector_path)
+        selector_matches_bundle(config.model_dump(), bundle)
+        dropped = set(report.dropped_roles)
+        v1_root = roots["model-v1"]
+        v4_root = roots["model-v4"]
+
         tagger: KoineMorphTagger | None = None
-        if (model_dir / "morph-tagger-meta.json.gz").is_file():
-            tagger = KoineMorphTagger.load_shards(model_dir, prefix="morph-tagger")
+        if "tagger" not in dropped:
+            weight_paths = [
+                roots["model-v5"] / art.path
+                for art in bundle.artifacts
+                if art.role == "tagger" and "-w-" in art.path
+            ]
+            tagger = KoineMorphTagger.load_shards(
+                model_dir,
+                prefix="morph-tagger",
+                weight_paths=weight_paths,
+            )
 
-        # Resolve sibling v1 dir for idiom-valency & UD parser tables
-        resolved_v1 = v1_model_dir
-        if resolved_v1 is None:
-            sib_v1 = model_dir.parent / "model-v1"
-            if sib_v1.is_dir():
-                resolved_v1 = sib_v1
+        idiom_table: IdiomAndValencyTable | None = None
+        if "v1_idiom" not in dropped and "tagger" not in dropped:
+            idiom_path = v1_root / "idiom-valency.json"
+            idiom_table = IdiomAndValencyTable.load_json(idiom_path)
 
-        # 2. Bidirectional Semantic Verifier (shares tagger + v5 lexical/CCL/gloss)
         verifier: BidirectionalSemanticVerifier | None = None
         if tagger is not None:
-            idiom_table: IdiomAndValencyTable | None = None
-            idiom_p = model_dir / "idiom-valency.json"
-            if not idiom_p.is_file() and resolved_v1 is not None:
-                idiom_p = resolved_v1 / "idiom-valency.json"
-            if idiom_p.is_file():
-                idiom_table = IdiomAndValencyTable.load_json(idiom_p)
             verifier = BidirectionalSemanticVerifier(
                 tagger=tagger,
                 lexical_model=v5_decoder.lexical_model,
@@ -340,15 +479,28 @@ class S4CandidateSelector:
                 native_gloss_hints=v5_decoder.native_gloss_hints,
             )
 
-        # 3. Multi-granularity Retrieval TM & Contextual Sense Scorer
         sense_scorer: RetrievalSenseScorer | None = None
-        if (model_dir / "retrieval-tm-meta.json.gz").is_file():
+        if "retrieval_tm" not in dropped and "v1_parser" not in dropped:
+            shard_paths = [
+                roots["model-v5"] / art.path
+                for art in bundle.artifacts
+                if art.role == "retrieval_tm"
+                and art.path != "retrieval-tm-meta.json.gz"
+            ]
             tm_index = BilingualRetrievalIndex.load_shards(
-                model_dir, prefix="retrieval-tm"
+                model_dir,
+                prefix="retrieval-tm",
+                shard_paths=shard_paths,
             )
-            ud_parser: CopticDependencyParser | None = None
-            if resolved_v1 is not None:
-                ud_parser = CopticDependencyParser.load_shards(resolved_v1)
+            parser_paths = [
+                v1_root / art.path
+                for art in bundle.artifacts
+                if art.role == "v1_parser"
+            ]
+            ud_parser = CopticDependencyParser.load_shards(v1_root, paths=parser_paths)
+            if ud_parser is None:
+                msg = f"v1 dependency parser shards missing under {v1_root}"
+                raise S4RuntimeIncomplete(msg)
             sense_scorer = RetrievalSenseScorer(
                 tm_index,
                 morph_tagger=tagger,
@@ -356,34 +508,21 @@ class S4CandidateSelector:
                 ud_parser=ud_parser,
             )
 
-        # 4. Sibling frozen model-v4 cross-generator (gracefully skipped if LFS/absent)
         v4_decoder: NeuralKoineDecoder | None = None
-        if "v4_beam" in set(config.generators):
-            resolved_v4 = (
-                v4_model_dir
-                if v4_model_dir is not None
-                else (model_dir.parent / "model-v4")
+        if "v4_beam" in set(config.generators) and "v4_generator" not in dropped:
+            from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
+
+            v1_for_v4: Path | None = v1_root
+            if "v1_draft" in dropped:
+                v1_for_v4 = model_dir / ".s4-ablation-no-v1-draft"
+            v4_decoder = NeuralKoineDecoder.from_model_dir(
+                v4_root,
+                v1_model_dir=v1_for_v4,
+                device=device,
+                enable_s4=False,
             )
-            v4_tok = resolved_v4 / "tokenizer.model"
-            v4_fwds = sorted(resolved_v4.glob("forward-*.safetensors"))
-            if (
-                resolved_v4.is_dir()
-                and (resolved_v4 / "seq2seq-config.json").is_file()
-                and v4_tok.is_file()
-                and not _is_lfs_pointer(v4_tok)
-                and v4_fwds
-                and not any(_is_lfs_pointer(p) for p in v4_fwds)
-            ):
-                from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
 
-                v4_decoder = NeuralKoineDecoder.from_model_dir(
-                    resolved_v4,
-                    v1_model_dir=resolved_v1,
-                    device=device,
-                    enable_s4=False,
-                )
-
-        return cls(
+        loaded = cls(
             config=config,
             v5_decoder=v5_decoder,
             v4_decoder=v4_decoder,
@@ -391,7 +530,13 @@ class S4CandidateSelector:
             verifier=verifier,
             sense_scorer=sense_scorer,
             exclude_synoptic_thomas=exclude_synoptic_thomas,
+            runtime_report=report,
         )
+        loaded.imputed_features = imputed_feature_means(
+            config.feature_means,
+            report.dropped_roles,
+        )
+        return loaded
 
     def _get_analysis(self, text: str) -> CandidateAnalysis:
         norm = normalize_greek_target(text)
@@ -503,13 +648,8 @@ class S4CandidateSelector:
         word_starts = self.v5.tokenizer.word_start_flags()
         eos_id = self.v5.tokenizer.eos_id
         has_v4 = self.v4 is not None
-        mean_v4_fwd = float(self.config.feature_means.get("v4_fwd_n", -0.712074))
-        mean_v4_lm = float(self.config.feature_means.get("v4_lm_n", -3.81326))
 
         for cand in candidates:
-            if not has_v4:
-                cand.features["v4_fwd_n"] = mean_v4_fwd
-                cand.features["v4_lm_n"] = mean_v4_lm
             if not hard_loans:
                 cand.features["hard_loan_ok"] = 1.0
             else:
@@ -535,20 +675,13 @@ class S4CandidateSelector:
         # Unified multi-generator Koine MBR utility
         mbr_map = self._compute_unified_mbr(candidates, short_idxs, supp_idxs)
 
-        # Score top-32 shortlist with semantic verifier & retrieval sense scorer
-        scored_rows: list[tuple[int, float, float, ScoredCandidate]] = []
-        raw_weights = self.config.raw_weights
-        feat_means = self.config.feature_means
         for s_idx in short_idxs:
             cand = candidates[s_idx]
-            feats = dict(cand.features)
-            feats["unified_mbr_utility"] = round(mbr_map.get(s_idx, 0.0), 6)
-
+            cand.features["unified_mbr_utility"] = round(mbr_map.get(s_idx, 0.0), 6)
             if self.verifier is not None:
                 sem_f = self.verifier.verify(morphemes, cand.text).to_features()
                 for fk, fv in sem_f.items():
-                    feats[fk] = float(fv)
-
+                    cand.features[fk] = float(fv)
             if self.sense_scorer is not None:
                 sense_f = self.sense_scorer.score_candidate(
                     morphemes,
@@ -556,42 +689,25 @@ class S4CandidateSelector:
                     exclude_synoptic_thomas=self.exclude_synoptic_thomas,
                 ).to_feature_dict()
                 for fk, fv in sense_f.items():
-                    feats[fk] = float(fv)
+                    cand.features[fk] = float(fv)
 
-            total = 0.0
-            for fn, w in raw_weights.items():
-                if abs(w) < 1e-12:
-                    continue
-                val = float(feats.get(fn, feat_means.get(fn, 0.0)))
-                total += w * val
-
-            hl_ok = float(feats.get("hard_loan_ok", 1.0))
-            rec = cand.model_copy(
-                update={
-                    "stage": "s4_selector",
-                    "features": feats,
-                    "total_score": round(total, 6),
-                }
-            )
-            scored_rows.append((s_idx, hl_ok, total, rec))
-
-        # Enforce hard-loan integrity guard (rank compliant hypotheses strictly first)
-        enforce_hl = bool(self.config.enforce_hard_loan_guard and hard_loans)
-        has_any_hl_ok = any(hl_ok >= 0.5 for _, hl_ok, _, _ in scored_rows)
-
-        def _sort_key(
-            item: tuple[int, float, float, ScoredCandidate],
-        ) -> tuple[int, float, float, str]:
-            _idx, hl_ok, total, rec = item
-            hl_tier = 1 if (not enforce_hl or not has_any_hl_ok or hl_ok >= 0.5) else 0
-            v5_g = float(rec.features.get("v5_fwd_geom_n", -1e9))
-            return (hl_tier, total, v5_g, rec.text)
-
-        scored_rows.sort(key=_sort_key, reverse=True)
+        imputed = dict(self.imputed_features)
+        if self.runtime_report.mode == "unverified":
+            for fn, mean in self.config.feature_means.items():
+                imputed.setdefault(fn, float(mean))
+        records_out_ranked = apply_exported_s4_selector(
+            candidates,
+            self.config,
+            has_v4=has_v4,
+            v5_selected_text=sel_norm,
+            imputed=imputed,
+            enforce_hard_loans=bool(hard_loans),
+        )
 
         ranked_beams: list[tuple[list[int], str, float]] = []
         records_out: list[ScoredCandidate] = []
-        for _idx, _hl_ok, total, rec in scored_rows:
+        for rec in records_out_ranked:
+            total = float(rec.total_score or 0.0)
             model_txt = self.v5._norm_model_greek(rec.text)
             if not model_txt:
                 continue

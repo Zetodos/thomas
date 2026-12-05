@@ -445,9 +445,21 @@ class CopticDependencyParser:
         return files
 
     @classmethod
-    def load_shards(cls, out_dir: Path) -> CopticDependencyParser | None:
-        """Load ``coptic-ud-*.json`` shards if present in ``out_dir``."""
-        paths = sorted(out_dir.glob("coptic-ud-*.json"))
+    def load_shards(
+        cls,
+        out_dir: Path,
+        *,
+        paths: Sequence[Path] | None = None,
+    ) -> CopticDependencyParser | None:
+        """Load ``coptic-ud-*.json`` shards if present in ``out_dir``.
+
+        ``paths`` is the committed manifest. When it is set, only those files
+        are read.
+        """
+        if paths is None:
+            paths = sorted(out_dir.glob("coptic-ud-*.json"))
+        else:
+            paths = list(paths)
         if not paths:
             return None
         merged: dict[str, object] = {}

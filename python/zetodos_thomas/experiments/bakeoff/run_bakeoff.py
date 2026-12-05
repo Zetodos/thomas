@@ -17,14 +17,17 @@ top-32 shortlist with:
 STRICT ANTI-OVERFITTING & ZERO-LEAKAGE DISCIPLINE:
   - ALL selector weights, MBR temperatures (`tau`), L2 regularization (`C`),
     and blend weights (`alpha`) are fit/tuned EXCLUSIVELY on NT Dev (51 verses)
-    via 5-fold passage-grouped cross-validation (`build_passage_grouped_folds`).
+    via 5-fold contiguous-block cross-validation (`build_passage_grouped_folds`).
+    NT dev is two passages, so those folds are contiguous verse blocks, not
+    independent held-out passages.
   - NT Holdout (41), P.Oxy. (20 units / 29 spans, both default & strict
-    `exclude_synoptic_thomas=True`), Challenge Suite (46 probes), and Strict
-    Blind Tier 1 (46 verses) are strictly held out from all fitting/tuning.
+    `exclude_synoptic_thomas=True`), the 46-probe challenge suite, and the
+    Tier 1 46-verse parallel-row-excluded diagnostic are held out from fitting.
 
 Outcome: The pruned winner (``S4`` over 5 pure-neural generators without
-PBSMT/splicing/wide-beam/round-trip/kNN-MT) has been promoted into production
-``zetodos_thomas.neural.s4_selector`` and activates automatically on ``model-v5``.
+PBSMT/splicing/wide-beam/round-trip/kNN-MT) is the production selector in
+``zetodos_thomas.neural.s4_selector``. It loads from ``s4-runtime-bundle.json``
+and fails if that bundle is incomplete.
 
 Runnable via::
 
@@ -405,7 +408,7 @@ class WinningSelectorConfig(BaseModel):
     schema_version: str = "wave3-bakeoff-v1"
     winning_system_id: str
     selection_criterion: str = (
-        "Strictly selected on NT Dev (51 verses) 5-fold passage-grouped CV "
+        "Selected on NT Dev (51 verses) 5-fold contiguous-block CV "
         "objective J = 0.45*ord_lem_f1 + 0.30*ord_surf_f1 + 0.25*chrf_pp"
     )
     nt_dev_unit_ids: list[str]

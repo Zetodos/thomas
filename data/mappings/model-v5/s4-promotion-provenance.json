@@ -1,0 +1,1002 @@
+{
+  "schema_version": "s4-promotion-provenance-v1",
+  "bundle_name": "s4-promoted-v5",
+  "neural_rerun": false,
+  "commands": [
+    {
+      "component": "morph_tagger",
+      "command": "KoineMorphTagger.train_from_morphgnt(morphgnt_dir=<MorphGNT SBLGNT>, split_path=data/training/splits/nt-split-v1.json, epochs=10, jackknife_folds=5, seed=42, min_weight=0.1).save_shards(model_v5_dir, prefix='morph-tagger')",
+      "note": "Hyperparameters are the values stored in morph-tagger-meta.json.gz. The method defaults are epochs=8 and min_weight=0.01; the committed tagger used the values above. MorphGNT itself is a download and is not in git. This change does not retrain the tagger."
+    },
+    {
+      "component": "retrieval_tm",
+      "command": "uv run python -m zetodos_thomas.experiments.retrieval_tm.run_eval --rebuild-index",
+      "note": "The runner writes data/experiments/retrieval_tm (gitignored). The committed files are the compact runtime shards from BilingualRetrievalIndex.save_shards(compact_for_runtime=True). This change does not rebuild the index. Input identity is the NT and OT id hashes stored in retrieval-tm-meta.json.gz."
+    },
+    {
+      "component": "s4_selector",
+      "command": "uv run python -m zetodos_thomas.experiments.bakeoff.run_bakeoff",
+      "note": "Fits the 26-feature pairwise Bradley-Terry model on the NT dev candidate pool only, with 5-fold contiguous-block CV. The runner exports winning_selector_config.json under data/experiments (gitignored). The promoted copy is data/mappings/model-v5/s4-selector.json. This change does not rerun the bake-off or require it in CI."
+    }
+  ],
+  "inputs": {
+    "nt_split_path": "data/training/splits/nt-split-v1.json",
+    "nt_split_sha256": "dd1d054607181bedb1eb5c435707b1147b22fe9c5dee1c8df0678533494eef74",
+    "nt_dev_unit_count": 51,
+    "nt_dev_unit_ids_sha256": "644d0540cc24284194ba91a9885be6fc04329ee3b044dc3f71b9cf744f45fa01",
+    "tagger_metadata": {
+      "schema_version": "1",
+      "epochs": 10,
+      "jackknife_folds": 5,
+      "seed": 42,
+      "min_weight": 0.1,
+      "train_unit_count": 7782,
+      "train_token_count": 134828,
+      "weight_count": 137670
+    },
+    "tagger_meta_sha256": "30a8a127477c0fc7cdd10f67e7f42498fa45b644fcc118031bf73318bf04e2e9",
+    "retrieval_tm_metadata": {
+      "nt_unit_count": 7782,
+      "nt_clean_unit_count": 7719,
+      "ot_unit_count": 17592,
+      "nt_weight": 3.0,
+      "nt_train_unit_ids_sha256": "a888f35785016846f027a602249f12ae2bc578b22d77be1496975115f45adf39",
+      "ot_train_unit_ids_sha256": "774971926a1d0051140f5824bc833b000049077d335991a57b46dfa7a1c5cee6",
+      "exclude_synoptic_at_build": false
+    },
+    "retrieval_tm_compact_for_runtime": true,
+    "retrieval_tm_meta_sha256": "61e284234319a94aa5f6b6b17d28e11394ff7b197bdb9288cbb3577cd014ca78",
+    "v5_seq2seq_config_sha256": "d165d0e717b4d3eebd8974fbfeefa5adabb774cfd55137a536f8fca36ce1b618",
+    "v5_rerank_weights_sha256": "6e4e6aea7e6d19bfcd8336bbda186d090959181fe95e7f03b4a6ab6a51ff42e3"
+  },
+  "content_hashes": {
+    "s4_selector_sha256": "268abdea1a7ba581f13393fd9677c3c2b9753ccd8f4fb9d907a37f41f5760839",
+    "bundle_artifacts": [
+      {
+        "root": "model-v1",
+        "path": "ccl-loanwords.json",
+        "role": "v1_draft",
+        "sha256": "f9a33933e812e274cdd740c331f7b2ebaf656cd3b1f387d95a42d533c9422589",
+        "size": 600356,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "decoder-weights.json",
+        "role": "v1_draft",
+        "sha256": "8cbabe23958ae5fd916d111579703d313d39c5ba5ab69be93588bbb22b08fa72",
+        "size": 113,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "greek-meta.json",
+        "role": "v1_draft",
+        "sha256": "cb1c195ef2735a6cb73653511f6fc37ba7b5adc2ae641582a24cc4287d83b9f1",
+        "size": 51648,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "greek-paradigms-0.json",
+        "role": "v1_draft",
+        "sha256": "abec1c39ecdd7a2405115501195180ea0b9c4813195584c75334f2dd255e13e8",
+        "size": 634870,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "greek-paradigms-1.json",
+        "role": "v1_draft",
+        "sha256": "fd7f94169dc6cfaf63e1225ba0a521ba7868154c0a370833c0230a8fd288291e",
+        "size": 140025,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-bi-0.json",
+        "role": "v1_draft",
+        "sha256": "614079ba59e5ad9557adb808cdcf4440b5e64323ff56f6082c95c0a36aafb313",
+        "size": 666567,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-bi-1.json",
+        "role": "v1_draft",
+        "sha256": "32b3c7df34650fed1c6cb7c82eb87adf4649255ace935cca3d9fee89b5bf0c63",
+        "size": 666802,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-bi-2.json",
+        "role": "v1_draft",
+        "sha256": "0e79b9d6f0b8eeb2df810c40895fbdb3e5c2215e23353c9237c945fb02cb02a1",
+        "size": 666755,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-bi-3.json",
+        "role": "v1_draft",
+        "sha256": "b04fbf0d37bd5bf41186877d22e4d9bf51da026116786e19744430d1a647a45a",
+        "size": 666739,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-bi-4.json",
+        "role": "v1_draft",
+        "sha256": "a7c6cced7f9e983ab0df8f78c18251229bd051fef3a23664c87da1759b8f493a",
+        "size": 667080,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-bi-5.json",
+        "role": "v1_draft",
+        "sha256": "db6c980daab7a96299d34dc774f73f7d41aeb3747df01ef76bdb7c4197962991",
+        "size": 666243,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-bi-6.json",
+        "role": "v1_draft",
+        "sha256": "9c40a8a3666469b556799e6eaff24ccc2b78e82d3e1250408d26cfd31c800a76",
+        "size": 16828,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-colloc-0.json",
+        "role": "v1_draft",
+        "sha256": "aa25d71cd7cd148468baf2917141d5ea5b6f5c9ea1f981491c1f0aa524bdca35",
+        "size": 172663,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-sbi-0.json",
+        "role": "v1_draft",
+        "sha256": "2df67627fa944255f2270f1d0f4a3bf0ace8bc916bb5269d5fa128c59c57b976",
+        "size": 661632,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-sbi-1.json",
+        "role": "v1_draft",
+        "sha256": "ab60f40ded816645e464fad1ac988bc69228aaa22bb5a0072305cc8884e3de32",
+        "size": 391589,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-tri-0.json",
+        "role": "v1_draft",
+        "sha256": "57576ab8ee1408091935b5de11777851cbc45d6a180cc23a2576ebfb14ada0d5",
+        "size": 669163,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-tri-1.json",
+        "role": "v1_draft",
+        "sha256": "db987ede90ad15eae81a01bd60a20fd1b5841f4d7dee5942f452bfedbe36be69",
+        "size": 669512,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-tri-2.json",
+        "role": "v1_draft",
+        "sha256": "06b1b93b102f6d8dbc818cc9c0e579b13ffadf1f9d612a6fba1023642a5a9cdd",
+        "size": 186429,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-uni-0.json",
+        "role": "v1_draft",
+        "sha256": "cec4588f10f53287c70af29dda91ef049299b20792df586a0eb0208f9bb5d2d9",
+        "size": 642396,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "koine-lm-uni-1.json",
+        "role": "v1_draft",
+        "sha256": "8292cfaf5e1dac2903f0cfa074a4c0f3574190e3233724d1d70a1155fc6d942d",
+        "size": 112890,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "lemma-align-0.json",
+        "role": "v1_draft",
+        "sha256": "8865a55deefd0c9e04a91968ac553930e804ce5d1053d1d72084c137b71a6fed",
+        "size": 670817,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "lemma-align-1.json",
+        "role": "v1_draft",
+        "sha256": "2f606cab7d15f7fd7326c3cc8796ae98522e0ba56092133308f17d601ba17f04",
+        "size": 282839,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "lemma-ctx-0.json",
+        "role": "v1_draft",
+        "sha256": "19bce6d0bc71a336a6879977b3962ca1c48927a9c1c88ae37b7674af2c723e58",
+        "size": 668457,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "lemma-ctx-1.json",
+        "role": "v1_draft",
+        "sha256": "c03558a3f638be14f08edbbe04834c6e4d552c227fce375b9c2200e3b1c91264",
+        "size": 601124,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "idiom-valency.json",
+        "role": "v1_idiom",
+        "sha256": "ed5a52aaf504fe259840afd5e3897b793f71153911244c9d99be810e413fc23c",
+        "size": 7571,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "coptic-ud-0.json",
+        "role": "v1_parser",
+        "sha256": "332059f487a2a09c22306203963abaa09dbbea432175987cc61121cfea2965ac",
+        "size": 678730,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v1",
+        "path": "coptic-ud-1.json",
+        "role": "v1_parser",
+        "sha256": "ca6e399103ede3771d0d71774e59994dd890d39b8a84b144375ef39c64ded8fd",
+        "size": 285575,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "ccl-loanwords.json",
+        "role": "v4_aux",
+        "sha256": "f9a33933e812e274cdd740c331f7b2ebaf656cd3b1f387d95a42d533c9422589",
+        "size": 600356,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "greek-analyzer-0.json",
+        "role": "v4_aux",
+        "sha256": "8be2caf3b8328e9b954ab3d484799582aec8b205b8509b18e27d5529b92f7b9b",
+        "size": 609459,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "greek-analyzer-1.json",
+        "role": "v4_aux",
+        "sha256": "739c6b80345f169f6ef140a626b7302878586425793fa738f0619428de59d2db",
+        "size": 610059,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "greek-analyzer-2.json",
+        "role": "v4_aux",
+        "sha256": "ad73258cfe5f3772ae785542d794a186a011a485b0bb9bbbd8d4d00ebd2b311a",
+        "size": 49848,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "greek-known-lemmas.json",
+        "role": "v4_aux",
+        "sha256": "f634d17ac02a8fa055f3e8f617ad908e252bc69998523c921047fb07b7d61b63",
+        "size": 335821,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "greek-meta.json",
+        "role": "v4_aux",
+        "sha256": "c7525e022e574ffafa7f4c12b111756ef70f76eceee800351e3f77d84c84b261",
+        "size": 51810,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "greek-paradigms-0.json",
+        "role": "v4_aux",
+        "sha256": "fb3242e7e358fcc14eefc397257933e6618dd54c4c301c3733b351aab33d3646",
+        "size": 634887,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "greek-paradigms-1.json",
+        "role": "v4_aux",
+        "sha256": "785339b07f4e1c2cee683268c8b932723d5b0b85bd4788cc7daced4f7ff42dd7",
+        "size": 143041,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "koine-lm-config.json",
+        "role": "v4_aux",
+        "sha256": "033f1276da09876320d6ac8e295a3f308038e60d0e1b0568a1d31aea9c2fea68",
+        "size": 230,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "lemma-align-0.json",
+        "role": "v4_aux",
+        "sha256": "8111eb5dbf609c97255c37bd55e24e092bbf3bfeb58b113cac1341ef4976e7fe",
+        "size": 671372,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "lemma-align-1.json",
+        "role": "v4_aux",
+        "sha256": "c7955d112d77667599d2155ce3b5423be6bd5cee7f0dfef7baea090bbf3fd45b",
+        "size": 282509,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "lemma-ctx-0.json",
+        "role": "v4_aux",
+        "sha256": "76db0c42e28134a8beca1c995aa86a27d636d1b9e9aec3e3c942192c07d90f70",
+        "size": 668392,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "lemma-ctx-1.json",
+        "role": "v4_aux",
+        "sha256": "8233c18033548a834fe7918acd2c0a669062fd91c1db94ff819ad8f71c18f722",
+        "size": 614878,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "native-gloss-hints.json",
+        "role": "v4_aux",
+        "sha256": "ffa542f1c3b8089e97e03a711f8230e3d7e88d74a84a7ad6dd883450d7ab395b",
+        "size": 384182,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "rerank-weights.json",
+        "role": "v4_aux",
+        "sha256": "d2b1d22eeaf7e3e0916ef2ee834d521854eebc3db551a5eaa2393f041e1cec7b",
+        "size": 415,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "seq2seq-config.json",
+        "role": "v4_aux",
+        "sha256": "89b150c9e4e7d8dc28a1d47c29a03631613d49940642f205b35273b581384901",
+        "size": 372,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "training-provenance.json",
+        "role": "v4_aux",
+        "sha256": "8f492170fb8bc4d8f3e342bcde01ebd76892d47928d696f24dbabbe0ca3df13f",
+        "size": 5414,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v4",
+        "path": "forward-0.safetensors",
+        "role": "v4_weight",
+        "sha256": "9a2bb23eaab7453c408e5663f56082fb0b98733f29be47203660ab5024d1b30c",
+        "size": 47573376,
+        "storage": "git-lfs"
+      },
+      {
+        "root": "model-v4",
+        "path": "forward-1.safetensors",
+        "role": "v4_weight",
+        "sha256": "6d9150d50719d8c81cb77740fac264a79b3f23110588f0d0cb6e29c8efeada51",
+        "size": 47573376,
+        "storage": "git-lfs"
+      },
+      {
+        "root": "model-v4",
+        "path": "forward-2.safetensors",
+        "role": "v4_weight",
+        "sha256": "647b1b93c2d7d7a318e00b216ecf478fe3bc95837a4e7859e0c598f7c5d45284",
+        "size": 47573376,
+        "storage": "git-lfs"
+      },
+      {
+        "root": "model-v4",
+        "path": "koine-lm.safetensors",
+        "role": "v4_weight",
+        "sha256": "4966908e3c854fa46be14844540147b3d3a27e74ac09b388d791180a8e0a8b7e",
+        "size": 20345976,
+        "storage": "git-lfs"
+      },
+      {
+        "root": "model-v4",
+        "path": "reverse.safetensors",
+        "role": "v4_weight",
+        "sha256": "9bdede3cc46f77966abcf1d12b74bdc415163c8d7491ad7ebf3e304ea1b60f24",
+        "size": 47573376,
+        "storage": "git-lfs"
+      },
+      {
+        "root": "model-v4",
+        "path": "tokenizer.model",
+        "role": "v4_weight",
+        "sha256": "9efb29f771cfc9d0d83497227965b90164170ca31252ad15cc184229fde5a003",
+        "size": 157093,
+        "storage": "git-lfs"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-cooc-0.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "d9714c3f60a499b6667602e4f03f5978e2a6af226e65e906feec8d97fdf107d1",
+        "size": 508192,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-cooc-1.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "586de60626f46d09f8c41b897f25d80f6a36db2a910f8d7610b7847728f2bd40",
+        "size": 504869,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-cooc-2.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "76f0a07312a6f0aa94b395bffc1c8fb808dc7551cc88cdd35d0cc0ad84ee39a7",
+        "size": 560120,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-cooc-3.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "df034053be1f977f116d7459fc0c43d3f6de83a49af9b5117b7b584d6cc235f8",
+        "size": 538251,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-cooc-4.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "adabf2ee03e4020ba4e0402348b9754ab6962a4186f19c1de324f731b24042fb",
+        "size": 554272,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-cooc-5.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "bca5bb2949d2c6cd54c7a56daf38e41850295bdb3272eb30c109948b6169fb3f",
+        "size": 489557,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-ctx-0.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "1c1368bfa641136dcf95f115cc702e759958824e31467b529cc5a3778650c85b",
+        "size": 539156,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-ctx-1.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "1b18d74fabd6ad34ee95ce5723e195232a07a525c4bf9f149b7554b747893821",
+        "size": 379976,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-ctx-2.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "f6c2e46c2e0a216e23c64043e775eb1dea2b12b0951fd8f9604778d75e4e543e",
+        "size": 419513,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-ctx-3.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "01b9ff65e834c80e87ace701ffd4e128ba696adcc792a241f80cc67e429f4bd9",
+        "size": 456484,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-ctx-4.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "7fc649bedbbfd5fb6c6d281eb37784225582e6897ca789ec934c995eaacc5d48",
+        "size": 379885,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-ctx-5.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "38210c7e30f82d5b389da434ae5e7ad5ed09af3dd1b7fe26ba109f31933c7ad3",
+        "size": 463934,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-deps-0.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "4d3ab46d314515ba602e64e989c5a28de4e0bcd3f85777bd6aeb4ba9ee08390d",
+        "size": 246619,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-meta.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "61e284234319a94aa5f6b6b17d28e11394ff7b197bdb9288cbb3577cd014ca78",
+        "size": 250663,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-phrases-0.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "7be68b084ca2851ed7d3796bad392c14f8607e6462227c342047999203e54eba",
+        "size": 430218,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-phrases-1.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "b2dd1185fb44dce4bd659cfd2437d49521acf0aa9b5e219221857093e4500ea4",
+        "size": 436437,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "retrieval-tm-unigram-0.json.gz",
+        "role": "retrieval_tm",
+        "sha256": "f065d3a6a56218e73a2f123e8d3972686174e2f89c9b2776e872a23d38aa8f2c",
+        "size": 456931,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "s4-selector.json",
+        "role": "selector",
+        "sha256": "268abdea1a7ba581f13393fd9677c3c2b9753ccd8f4fb9d907a37f41f5760839",
+        "size": 5948,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "morph-tagger-meta.json.gz",
+        "role": "tagger",
+        "sha256": "30a8a127477c0fc7cdd10f67e7f42498fa45b644fcc118031bf73318bf04e2e9",
+        "size": 349253,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "morph-tagger-w-0.json.gz",
+        "role": "tagger",
+        "sha256": "65fcaeff09292d576c4faf4f05c8cb0b3ca7ed32e6dc88bb21b9ac7ecb04d8cc",
+        "size": 505539,
+        "storage": "blob"
+      },
+      {
+        "root": "model-v5",
+        "path": "morph-tagger-w-1.json.gz",
+        "role": "tagger",
+        "sha256": "ed73aa7ec6c8694c874c9a6743fcafd35eba4eca356b8ffdf328687ba8749108",
+        "size": 505108,
+        "storage": "blob"
+      }
+    ]
+  },
+  "selector": {
+    "schema_version": "s4-selector-v1",
+    "name": "S4_promoted_v5_bt",
+    "generators": [
+      "v5_beam8",
+      "v4_beam",
+      "v5_sense_branch",
+      "v5_per_seed",
+      "v5_eps_sample"
+    ],
+    "feature_count": 26,
+    "feature_names": [
+      "v5_fwd_geom_n",
+      "v5_fwd_arith_n",
+      "v5_seed_std",
+      "v5_rev_n",
+      "v5_lm_n",
+      "v4_fwd_n",
+      "v4_lm_n",
+      "n_generators_agree",
+      "hard_loan_ok",
+      "unified_mbr_utility",
+      "bidir_lex_f1",
+      "tgt_lex_precision",
+      "min_clause_recall",
+      "neg_error_rate",
+      "neg_mood_error_rate",
+      "morph_person_num_match",
+      "quantifier_parity",
+      "nprop_subject_nom_ok",
+      "role_match_rate",
+      "tagged_agree_error_rate",
+      "content_len_ratio_err",
+      "repetition_error_rate",
+      "tm_phrase_hit_rate",
+      "tm_dep_hit_rate",
+      "ctx_sense_log_odds",
+      "ctx_sense_clash_pen"
+    ],
+    "reg_c": 0.003,
+    "mbr_tau": 0.1,
+    "pair_count": 25172,
+    "cv_objective": 0.633806,
+    "cv_metrics": {
+      "ord_lem_f1": 0.6828,
+      "bag_lem_f1": 0.7576,
+      "ord_surf_f1": 0.6339,
+      "morph_acc": 0.8,
+      "chrf_pp": 0.5455,
+      "bleu_4": 0.3383,
+      "len_ratio": 0.9075,
+      "objective": 0.633806
+    },
+    "candidate_pool": "NT dev only"
+  },
+  "cross_validation": {
+    "name": "contiguous-block",
+    "fold_count": 5,
+    "limitation": "NT dev is two passages, john.3 (21 verses) and luke.6 (30 verses). Five folds split each passage into contiguous verse blocks. A block is not a held-out passage: neighboring verses in the same chapter can train the fold that evaluates the adjacent block.",
+    "folds": [
+      {
+        "fold_idx": 0,
+        "book_chapter": "john.3",
+        "verse_range": "john.3.1..john.3.10",
+        "val_count": 10,
+        "train_count": 41,
+        "val_unit_ids": [
+          "john.3.1",
+          "john.3.2",
+          "john.3.3",
+          "john.3.4",
+          "john.3.5",
+          "john.3.6",
+          "john.3.7",
+          "john.3.8",
+          "john.3.9",
+          "john.3.10"
+        ]
+      },
+      {
+        "fold_idx": 1,
+        "book_chapter": "john.3",
+        "verse_range": "john.3.11..john.3.21",
+        "val_count": 11,
+        "train_count": 40,
+        "val_unit_ids": [
+          "john.3.11",
+          "john.3.12",
+          "john.3.13",
+          "john.3.14",
+          "john.3.15",
+          "john.3.16",
+          "john.3.17",
+          "john.3.18",
+          "john.3.19",
+          "john.3.20",
+          "john.3.21"
+        ]
+      },
+      {
+        "fold_idx": 2,
+        "book_chapter": "luke.6",
+        "verse_range": "luke.6.20..luke.6.29",
+        "val_count": 10,
+        "train_count": 41,
+        "val_unit_ids": [
+          "luke.6.20",
+          "luke.6.21",
+          "luke.6.22",
+          "luke.6.23",
+          "luke.6.24",
+          "luke.6.25",
+          "luke.6.26",
+          "luke.6.27",
+          "luke.6.28",
+          "luke.6.29"
+        ]
+      },
+      {
+        "fold_idx": 3,
+        "book_chapter": "luke.6",
+        "verse_range": "luke.6.30..luke.6.39",
+        "val_count": 10,
+        "train_count": 41,
+        "val_unit_ids": [
+          "luke.6.30",
+          "luke.6.31",
+          "luke.6.32",
+          "luke.6.33",
+          "luke.6.34",
+          "luke.6.35",
+          "luke.6.36",
+          "luke.6.37",
+          "luke.6.38",
+          "luke.6.39"
+        ]
+      },
+      {
+        "fold_idx": 4,
+        "book_chapter": "luke.6",
+        "verse_range": "luke.6.40..luke.6.49",
+        "val_count": 10,
+        "train_count": 41,
+        "val_unit_ids": [
+          "luke.6.40",
+          "luke.6.41",
+          "luke.6.42",
+          "luke.6.43",
+          "luke.6.44",
+          "luke.6.45",
+          "luke.6.46",
+          "luke.6.47",
+          "luke.6.48",
+          "luke.6.49"
+        ]
+      }
+    ],
+    "whole_passage_holdouts": {
+      "holdouts": [
+        {
+          "fold_idx": 0,
+          "book_chapter": "john.3",
+          "verse_range": "john.3.1..john.3.21",
+          "val_count": 21,
+          "train_count": 30,
+          "val_unit_ids": [
+            "john.3.1",
+            "john.3.2",
+            "john.3.3",
+            "john.3.4",
+            "john.3.5",
+            "john.3.6",
+            "john.3.7",
+            "john.3.8",
+            "john.3.9",
+            "john.3.10",
+            "john.3.11",
+            "john.3.12",
+            "john.3.13",
+            "john.3.14",
+            "john.3.15",
+            "john.3.16",
+            "john.3.17",
+            "john.3.18",
+            "john.3.19",
+            "john.3.20",
+            "john.3.21"
+          ]
+        },
+        {
+          "fold_idx": 1,
+          "book_chapter": "luke.6",
+          "verse_range": "luke.6.20..luke.6.49",
+          "val_count": 30,
+          "train_count": 21,
+          "val_unit_ids": [
+            "luke.6.20",
+            "luke.6.21",
+            "luke.6.22",
+            "luke.6.23",
+            "luke.6.24",
+            "luke.6.25",
+            "luke.6.26",
+            "luke.6.27",
+            "luke.6.28",
+            "luke.6.29",
+            "luke.6.30",
+            "luke.6.31",
+            "luke.6.32",
+            "luke.6.33",
+            "luke.6.34",
+            "luke.6.35",
+            "luke.6.36",
+            "luke.6.37",
+            "luke.6.38",
+            "luke.6.39",
+            "luke.6.40",
+            "luke.6.41",
+            "luke.6.42",
+            "luke.6.43",
+            "luke.6.44",
+            "luke.6.45",
+            "luke.6.46",
+            "luke.6.47",
+            "luke.6.48",
+            "luke.6.49"
+          ]
+        }
+      ],
+      "metrics": null,
+      "reason": "The NT-dev candidate pool lives under data/experiments and is gitignored. This change does not rerun neural decoding, so whole-passage held-out J is not invented. The two holdouts are the sensitivity design: all of john.3 against luke.6, and all of luke.6 against john.3."
+    }
+  },
+  "ablation_table": [
+    {
+      "component": "factored_pbsmt_and_clause_splice",
+      "decision": "pruned",
+      "recorded_effect": "+0.0000 top-1 gain"
+    },
+    {
+      "component": "v5_wide_beam",
+      "decision": "pruned",
+      "recorded_effect": "slower and worse on P.Oxy. and the Tier 1 diagnostic"
+    },
+    {
+      "component": "decoded_round_trip",
+      "decision": "pruned",
+      "recorded_effect": "dropping it improved dev CV, P.Oxy., and Tier 1"
+    },
+    {
+      "component": "knn_mt_datastore",
+      "decision": "pruned",
+      "recorded_effect": "533 MB experimental cache, not part of the runtime bundle"
+    },
+    {
+      "component": "five_generator_s4",
+      "decision": "kept",
+      "recorded_effect": "26-feature pairwise Bradley-Terry, C=0.003, mbr_tau=0.10, contiguous-block CV J=0.633806, pair_count=25172"
+    }
+  ],
+  "ablation_table_note": "Recorded at promotion from the bake-off. Not re-fit in this change. Large candidate caches stay gitignored.",
+  "live_s4": {
+    "source": "Committed decode in data/generated/eval-report-v5.json and data/generated/thomas-generated-v5.json. Not recomputed here.",
+    "eval_report_sha256": "2b7930c1469d87b88a1966806adb809462f2472f3e778674bd0a8eca127ca02c",
+    "thomas_generated_sha256": "186273e98348ad58f037e7225ffe8a67c8ecbae57991c64dab26ac02aa0b2b81",
+    "thomas_unit_count": 115,
+    "nt_holdout": {
+      "unit_count": 41,
+      "ordered_content_lemma_f1": 0.6741,
+      "ordered_inflected_surface_f1": 0.5762,
+      "morph_accuracy_on_matched_lemmas": 0.7787,
+      "chrf_pp": 0.5094,
+      "bleu_4": 0.2963
+    },
+    "poxy_convergent_surviving_only_ordered_lemma_f1": 0.4811,
+    "pr50_baseline": {
+      "commit": "f740a415041e2e48c856e09ba09a6e982863bc82",
+      "nt_ordered_inflected_surface_f1": 0.5663,
+      "nt_morph_accuracy_on_matched_lemmas": 0.7743,
+      "nt_chrf_pp": 0.4976,
+      "nt_bleu_4": 0.2863,
+      "nt_ordered_content_lemma_f1": 0.656,
+      "poxy_convergent_surviving_only_ordered_content_lemma_f1": 0.4706
+    },
+    "challenge": {
+      "scope": "Development diagnostic. The 43/46 figure does not prove semantic correctness.",
+      "recorded_passed": 43,
+      "probe_count": 46,
+      "recorded_probe_count": 46,
+      "probe_ids": [
+        "pn_jesus_nom",
+        "pn_jesus_dat",
+        "pn_jesus_acc",
+        "pn_simon_peter_nom",
+        "pn_simon_peter_obl",
+        "pn_salome_nom",
+        "pn_adam_nom",
+        "pn_james_mary_parity",
+        "swap_lion_eats_man",
+        "swap_man_eats_lion",
+        "swap_disciple_sees_teacher",
+        "swap_teacher_sees_disciple",
+        "swap_father_loves_son",
+        "swap_son_loves_father",
+        "swap_king_calls_servant",
+        "swap_servant_calls_king",
+        "pol_aff_know",
+        "pol_neg_an_know",
+        "pol_aff_find",
+        "pol_neg_mpe_find",
+        "pol_prohib_mpr",
+        "pol_neg_exist_mn",
+        "pol_conj_mepos",
+        "pol_double_neg",
+        "morph_1sg_verb",
+        "morph_2pl_verb",
+        "morph_3pl_verb",
+        "morph_1pl_verb",
+        "morph_pred_masc",
+        "morph_pred_fem",
+        "morph_imp_and_fut",
+        "morph_cond_eshope",
+        "sense_he_find",
+        "sense_he_fall_pit",
+        "sense_noeik_loaves",
+        "sense_noeik_adulterer",
+        "sense_poh_split",
+        "sense_poh_reach",
+        "sense_mou_noun",
+        "sense_mou_verb",
+        "ho_short_god_light",
+        "ho_short_son_heard",
+        "ho_short_house_mountain",
+        "ho_multiclause_3_city_bread",
+        "ho_multiclause_3_wisdom",
+        "ho_multiclause_4_priest"
+      ],
+      "probe_ids_sha256": "3046c0615ab04448afcda530c6e97ac3ce4a1b478e72aa05b9a11911626d34d2",
+      "per_probe_pass_vector": null,
+      "per_probe_note": "The promotion recorded 43 passes out of 46. The three failing probe ids were not written to git, so this record does not guess them. The probe id list is the diagnostic set."
+    },
+    "tier1": {
+      "scope": "46-verse parallel-row-excluded, potentially monolingually exposed diagnostic. Swete monolingual overlap is an exclusion only for Tier 2. This is not a verified unseen end-to-end test.",
+      "recorded_ordered_content_lemma_f1": 0.4525,
+      "unit_ids": null,
+      "unit_id_note": "Realized Tier 1 ids are built by eval.challenge_suite.build_fresh_blind_corpus from the Sahidic OT zip and Swete files, which are not in this checkout. They were not re-enumerated here."
+    },
+    "residual_diagnostics": [
+      {
+        "unit_id": "thomas.0",
+        "greek_text": "ταῦτα τά ῥήματα τά κρυπτά ἅ ἐλάλησεν Ἰησοῦς ὁ ζῶντος καί ἔγραψεν αὐτά Δίδυμος Ἰούδας Θωμᾶς",
+        "note": "Case disagreement on ὁ ζῶντος. Kept as a residual."
+      },
+      {
+        "unit_id": "thomas.7",
+        "greek_text": "καί εἶπεν ὁ Ἰησοῦς μακάριος ὁ λέων ὅς φάγεται ἄνθρωπος καί ἔσται ὁ λέων ἄνθρωπος καί ἀνάθεμα ὁ ἄνθρωπος ὅς φάγεται καί ὁ λέων ἔσται τοῖς ἀνθρώποις",
+        "note": "Role assignment residual. Lion and man are swapped relative to the saying."
+      },
+      {
+        "unit_id": "thomas.96",
+        "greek_text": "καί εἶπεν ὁ Ἰησοῦς ὁμοία ἐστίν ἡ βασιλεία τοῦ πατρός τούτου εἰς γυναῖκα καί λαβοῦσα ὀλίγον ἐκρύβη ἀπό τοῦ φρέατος καί ἐποίησεν αὐτόν μοιχούς μεγάλους ὁ ἔχων ὦτα ἀκουέτω",
+        "note": "Adultery/loaves sense residual."
+      },
+      {
+        "unit_id": "thomas.111",
+        "greek_text": "εἶπεν δέ ὁ Ἰησοῦς ὅτι οἱ οὐρανοί περιποιήσονται καί ἡ γῆ ἐνώπιον ὑμῶν ἐστίν καί ὁ ζῶν ἐκ τοῦ ζῶντος οὐ ὄψεται πρόσωπον ὁ Ἰησοῦς λέγων ὅς εὑρήσει αὐτόν εἷς τόν κόσμον οὐ ἐστίν αὐτοῦ ἄξιος",
+        "note": "Face/death residual."
+      }
+    ],
+    "name_count_note": "Jesus-form counts in the committed generation are a morphology audit of Ἰησοῦς / Ἰησοῦ / Ἰησοῦν. They are not full source parity and they do not show the sayings are semantically right."
+  },
+  "pr51_reconciliation": {
+    "pr": 51,
+    "head": "21a6c45327217274ee9877bd1c282a52e7ce764f",
+    "decision": "superseded for the S4 runtime",
+    "reason": "PR 51 deletes the legacy inference gate, including bind_legacy_inference and legacy_engine. S4 now turns on from s4-runtime-bundle.json, not from inference_generation == v5. v4_beam remains an ensemble component. Its source serialization still passes legacy_engine=True and its beam and cross-score still bind legacy inference (V4_GENERATOR_BINDS_LEGACY_INFERENCE). Merging PR 51 unchanged would change that generator. This branch does not vendor PR 51's deletions."
+  }
+}

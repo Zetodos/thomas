@@ -1,6 +1,51 @@
 # Benchmark Evaluation Report (`model-v5`)
 
-Offline, zero-leakage evaluation across 41 NT holdout verses and span-aligned P.Oxy. 1/654/655 papyri (full canonical NT TRAIN (7,782 verses) included; zero Gospel of Thomas or P.Oxy. material in training; zero curated Thomas idioms, zero CCL manual fallbacks, zero P.Oxy. eval stem cribs, and zero CCL XML loaded by the evaluator).
+Exposed development comparison of the published `model-v5` weights after the S4 inference promotion. The scores below are this decode. They are not an untouched final test.
+
+## What downstream should read
+
+This decode is the current `model-v5` engine. These are the files to consume:
+
+- `data/generated/thomas-generated-v5.json`
+- `data/generated/eval-report-v5.json`
+- `docs/benchmark-report-v5.md`
+- `data/mappings/model-v5/s4-promotion-provenance.json`
+
+The #49 outputs remain in git history at `5a757ba`. The #50 outputs remain at `f740a41`.
+
+## Exclusion policy and what was already inspected
+
+Training rows exclude the 41 NT holdout verses and the 51 NT dev verses. Dev verses are not gradient-training rows. They are used for validation, checkpoint selection, and selector fitting. Gospel of Thomas and P.Oxy. rows are not training rows. The evaluator does not load CCL XML. There is no curated Thomas idiom list and no CCL manual fallback in the frozen lexicon.
+
+That row exclusion is not blind evaluation. The v5 analyzer, lexicon, gloss, decoder, and S4 selector were chosen after reading NT dev, NT holdout, P.Oxy., and all 115 Thomas outputs. Full canonical NT train (7,782 verses) still contains Thomas parallels. The patristic filter drops Greek sentences that share an excluded-NT 5-gram. It does not prove that every auxiliary corpus is free of overlap.
+
+No later model may treat this holdout, these P.Oxy. spans, or these Thomas outputs as unseen. A genuinely untouched evaluation set for later model selection does not exist yet.
+
+Tier 1 in the challenge-suite corpus is a separate 46-verse parallel-row-excluded diagnostic. Swete monolingual overlap is excluded only for Tier 2. Tier 1 can still be monolingually exposed. The recorded Tier 1 ordered lemma F1 is 0.4525. The 43/46 challenge score is a development diagnostic. It does not prove semantic correctness. The three failing probe ids were not stored in git.
+
+Jesus-form counts (`Ἰησοῦς` 99 / `Ἰησοῦ` 4 / `Ἰησοῦν` 2) are a name-form audit of the committed generation. They are not full source parity.
+
+### #50 baseline at `f740a41`
+
+The #50 column below is the committed `eval-report-v5.json` at `f740a41`, not a mixed Wave 0 rerun.
+
+| Metric | #50 `f740a41` | S4 (this decode) |
+| --- | ---: | ---: |
+| NT ordered surface F1 | 0.5663 | 0.5762 |
+| NT morph accuracy | 0.7743 | 0.7787 |
+| NT chrF++ | 0.4976 | 0.5094 |
+| NT BLEU-4 | 0.2863 | 0.2963 |
+| NT ordered content lemma F1 | 0.6560 | 0.6741 |
+| P.Oxy. convergent surviving-only ordered lemma F1 | 0.4706 | 0.4811 |
+
+### Residual diagnostics
+
+These committed outputs are left as residuals. This promotion does not treat them as fixed:
+
+- `thomas.0`: case disagreement on `ὁ ζῶντος` in the incipit.
+- `thomas.7`: role assignment of the lion and the man.
+- `thomas.96`: adultery / loaves.
+- `thomas.111`: face / death.
 
 ## 1. Intact NT Gospel Holdout Split (`41 verses`)
 

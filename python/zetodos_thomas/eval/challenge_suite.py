@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Fresh unseen blind OT x LXX corpus audit & linguistic minimal-pair challenge suite.
+"""Sahidic OT x Swete LXX diagnostic corpus and linguistic challenge suite.
 
 Strictly evaluation-only (`eval/` package):
-1. Cryptographically verifies zero-overlap Sahidic OT x Swete LXX verses absent
-   from `model-v5` training provenance (`ot_train_unit_ids_sha256`,
-   `nt_train_unit_ids_sha256`, and back-translation cache
-   `.cache-bt-v5-clean-pat1-b3-ex0.json`), plus audits Apophthegmata Patrum
-   Greek parallel metadata.
-2. Runs a deterministic 46-probe Linguistic Minimal-Pair & Diagnostic Challenge
-   Suite across 6 linguistic categories with automatic morphological, syntactic,
-   polarity, word-sense, and hallucination/omission scoring.
+1. Builds a fresh Sahidic OT x Swete LXX comparison. Tier 1
+   (``strict_unseen_bitext``, 46 verses) excludes parallel rows: exact unit ids
+   and normalized full Greek strings in the v5/v4 OT train rows, the eflomal
+   OT pairs, the NT split, and the v5 back-translation cache. Swete monolingual
+   overlap is excluded only for Tier 2. Tier 1 can still be monolingually
+   exposed through ``all_clean_greek``, the Coptic analyzer's Sahidic OT, v4
+   monolingual or back-translation material, or duplicate subspans. It is a
+   parallel-row-excluded diagnostic, not a verified unseen end-to-end test.
+2. Runs a deterministic 46-probe development diagnostic across 6 linguistic
+   categories. A pass count on that suite does not prove semantic correctness.
 
 Runnable via::
 
@@ -283,7 +285,7 @@ class ApophthegmataParallelAudit(BaseModel):
 
 
 class BlindCorpusItem(BaseModel):
-    """One verified unseen Sahidic Coptic <-> Swete LXX Greek parallel verse."""
+    """One Sahidic Coptic <-> Swete LXX verse in the diagnostic corpus."""
 
     unit_id: str
     book: str
@@ -750,7 +752,7 @@ def verify_blind_corpus_zero_overlap(
     eflomal_ot_ids: set[str],
     nt_all_ids: set[str],
 ) -> None:
-    """Assert cryptographic zero-overlap invariants on every blind corpus item."""
+    """Assert the parallel-row exclusions recorded for each tier."""
     seen_ids: set[str] = set()
     for item in dataset.items:
         assert_clean_training_unit(item.unit_id, source_id=item.coptic_unit.source_id)
@@ -786,7 +788,7 @@ def build_fresh_blind_corpus(
     model_v5_dir: Path | None = None,
     max_daniel3_litany: int = 3,
 ) -> BlindCorpusDataset:
-    """Audit and build the cryptographically verified Fresh Blind OT x LXX Corpus."""
+    """Audit and build the fresh OT x LXX diagnostic corpus."""
     root = require_repo_root(repo_root)
     v5_dir = model_v5_dir or (root / MODEL_V5_REL)
     downloads = root / "data" / "downloads"
@@ -2749,12 +2751,15 @@ def format_challenge_report_markdown(report: ChallengeReport) -> str:
         f"- **Back-translation exclusion (`{proof.bt_cache_path}`):** "
         f"Swete BT={proof.swete_bt_count}, Patristic BT={proof.patristic_bt_count}, "
         f"zero Greek overlap=`{proof.zero_overlap_with_v5_bt_greek}`",
-        f"- **Tier 1 (`{TIER_STRICT_BITEXT}`):** zero overlap with v5 `ot_train`, "
-        f"v4 `ot_train` ({proof.v4_ot_train_unit_count} units, "
+        f"- **Tier 1 (`{TIER_STRICT_BITEXT}`):** parallel-row exclusion against "
+        f"v5 `ot_train`, v4 `ot_train` ({proof.v4_ot_train_unit_count} units, "
         f"verified=`{proof.v4_ot_train_sha256_verified}`), "
-        f"eflomal (`{proof.eflomal_ot_pair_count}` pairs), and v5 BT cache.",
-        f"- **Tier 2 (`{TIER_V5_SEQ2SEQ_LM_BT}`):** zero overlap with v5 `ot_train`, "
-        f"v5 Swete clean pool (6L LM / tokenizer / denoising), and v5 BT cache.",
+        f"eflomal (`{proof.eflomal_ot_pair_count}` pairs), and the v5 BT cache. "
+        f"Swete monolingual overlap is not an exclusion at this tier. The "
+        f"verses can still be monolingually exposed.",
+        f"- **Tier 2 (`{TIER_V5_SEQ2SEQ_LM_BT}`):** excludes v5 `ot_train`, "
+        f"the v5 Swete clean pool (6L LM / tokenizer / denoising), and the "
+        f"v5 BT cache.",
         "",
         "### Swete LXX Versification Audit Findings",
     ]
@@ -2960,7 +2965,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point for ``python -m zetodos_thomas.eval.challenge_suite``."""
     parser = argparse.ArgumentParser(
         description=(
-            "Build cryptographically verified Fresh Blind OT x LXX Corpus and run "
+            "Build the fresh OT x LXX diagnostic corpus and run "
             "the 46-probe Linguistic Minimal-Pair Challenge Suite."
         )
     )

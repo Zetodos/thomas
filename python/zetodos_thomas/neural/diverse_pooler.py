@@ -159,6 +159,14 @@ class DiversePoolConfig(BaseModel):
     enable_v4_cross_gen: bool = True
 
 
+# Ensemble component, not a product-level engine gate. PR 51
+# (21a6c45327217274ee9877bd1c282a52e7ce764f) deletes bind_legacy_inference
+# and the legacy_engine argument. S4's v4_beam generator still needs both:
+# source serialization passes legacy_engine, and beam search plus v4
+# cross-scoring bind this context. Do not drop v4_beam or these calls.
+V4_GENERATOR_BINDS_LEGACY_INFERENCE = True
+
+
 @dataclass(frozen=True)
 class AmbiguousMorphemeSpec:
     """Data-driven ambiguity record for one content morpheme in a chunk."""
@@ -1726,7 +1734,7 @@ class DiverseCandidatePooler:
             explicit_morph_cues=self.v4._explicit_morph_cues,
             decompose_compounds=self.v4._decompose_compounds,
             known_coptic_lemmas=self.v4._known_coptic_lemmas or None,
-            legacy_engine=True,
+            legacy_engine=V4_GENERATOR_BINDS_LEGACY_INFERENCE,
         )
         v4_src_ids = self.v4.tokenizer.encode(v4_src_text)
         v4_cache = _precompute_encoder_cache(
@@ -1746,7 +1754,7 @@ class DiverseCandidatePooler:
             return [], None, None
         cfg = self.config
         v4 = self.v4
-        tok_ctx = bind_legacy_inference(True)
+        tok_ctx = bind_legacy_inference(V4_GENERATOR_BINDS_LEGACY_INFERENCE)
         try:
             v4_src_ids, v4_cache = self._prepare_v4_chunk_src(
                 morphemes, unit=unit, domain_tag=domain_tag
@@ -2054,7 +2062,7 @@ class DiverseCandidatePooler:
         v4_fwd = [0.0 for _ in candidates]
         v4_lm = [0.0 for _ in candidates]
         if self.v4 is not None:
-            tok_ctx = bind_legacy_inference(True)
+            tok_ctx = bind_legacy_inference(V4_GENERATOR_BINDS_LEGACY_INFERENCE)
             try:
                 if v4_src_ids is None or v4_encoded_cache is None:
                     v4_src_ids, v4_encoded_cache = self._prepare_v4_chunk_src(

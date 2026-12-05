@@ -85,6 +85,7 @@ from zetodos_thomas.schemas.linguistic import (
 )
 
 if TYPE_CHECKING:
+    from zetodos_thomas.neural.s4_runtime import S4Ablation
     from zetodos_thomas.neural.s4_selector import S4CandidateSelector
 
 
@@ -361,8 +362,15 @@ class NeuralKoineDecoder:
         device: str = "cpu",
         enable_s4: bool = True,
         exclude_synoptic_thomas: bool = False,
+        s4_ablation: S4Ablation | None = None,
     ) -> NeuralKoineDecoder:
-        """Load frozen neural weights (v2-v5), analyzers, and optional S4 selector."""
+        """Load frozen neural weights (v2-v5), analyzers, and the S4 bundle.
+
+        S4 loads when ``enable_s4`` is true and the directory contains
+        ``s4-runtime-bundle.json`` or ``s4-selector.json``. That load verifies
+        the bundle and raises if it is incomplete. ``s4_ablation`` is the only
+        way to drop a component, and the drop is recorded on the selector.
+        """
         resolved_device = resolve_torch_device(device)
         tokenizer = BilingualTokenizer.load(model_dir / "tokenizer.model")
         cfg = Seq2SeqConfig.model_validate(
@@ -485,7 +493,9 @@ class NeuralKoineDecoder:
             reverse_pure_coptic=getattr(cfg, "reverse_pure_coptic", False),
             inference_generation=inf_gen,
         )
-        if enable_s4 and inf_gen == "v5" and (model_dir / "s4-selector.json").is_file():
+        bundle_marker = (model_dir / "s4-runtime-bundle.json").is_file()
+        selector_marker = (model_dir / "s4-selector.json").is_file()
+        if enable_s4 and (bundle_marker or selector_marker):
             from zetodos_thomas.neural.s4_selector import S4CandidateSelector
 
             decoder.s4_selector = S4CandidateSelector.from_model_dir(
@@ -494,6 +504,7 @@ class NeuralKoineDecoder:
                 v1_model_dir=resolved_v1_dir or v1_model_dir,
                 device=str(resolved_device),
                 exclude_synoptic_thomas=exclude_synoptic_thomas,
+                ablation=s4_ablation,
             )
         return decoder
 
@@ -1755,6 +1766,9 @@ class NeuralKoineDecoder:
                     trace_records.extend(s4_records)
                     stage_winners["s4_selector"] = self._restore_surface_sentence(
                         ranked[0][1]
+                    )
+                    stage_winners["s4_runtime"] = (
+                        self.s4_selector.runtime_report.one_line()
                     )
                     selected_stage = "s4_selector"
         if trace_out is not None and trace_records is not None:

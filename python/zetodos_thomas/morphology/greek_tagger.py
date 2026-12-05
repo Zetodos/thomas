@@ -2113,14 +2113,23 @@ class KoineMorphTagger:
         *,
         prefix: str = "morph-tagger",
         inflector: GreekInflector | None = None,
+        weight_paths: Sequence[Path] | None = None,
     ) -> KoineMorphTagger:
-        """Load a sharded ``KoineMorphTagger`` written by ``save_shards``."""
+        """Load a sharded ``KoineMorphTagger`` written by ``save_shards``.
+
+        ``weight_paths`` is the committed manifest. When it is set, only those
+        files are read. The directory is not scanned for extra shards.
+        """
         meta_path = model_dir / f"{prefix}-meta.json.gz"
         with gzip.open(meta_path, "rb") as fh:
             raw_meta = json.loads(fh.read().decode("utf-8"))
 
         weights: dict[str, float] = {}
-        for wp in sorted(model_dir.glob(f"{prefix}-w-*.json.gz")):
+        if weight_paths is None:
+            weight_files = sorted(model_dir.glob(f"{prefix}-w-*.json.gz"))
+        else:
+            weight_files = list(weight_paths)
+        for wp in weight_files:
             with gzip.open(wp, "rb") as fh:
                 chunk = json.loads(fh.read().decode("utf-8"))
             for k, v in chunk.items():
