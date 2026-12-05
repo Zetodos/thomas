@@ -1,7 +1,7 @@
 # Zetodos Thomas — Implementation Plan
 
 **Repository:** <https://github.com/Zetodos/thomas>
-**Status:** Original proposal. The checkout has moved past this plan. Current commands, models, and paths are in [`README.md`](README.md). Section 7's `web/` tree is not in the repository. Section 8's command names are not the CLI. Unchecked boxes below are not an open pull-request list: Phase 0–2 landed in merged pull requests `#1` and `#7`–`#20`, and `model-v1` through `model-v4` are published (`#25`, `#30`, `#36`). The static site, critical edition, and English downloads in later phases are not in the tree.
+**Status:** Original proposal. The checkout has moved past this plan. Current commands, models, and paths are in [`README.md`](README.md). Section 7's `web/` tree is not in the repository. Section 8's command names are not the CLI. Unchecked boxes below are not an open pull-request list: Phase 0–2 landed in merged pull requests `#1` and `#7`–`#20`, and `model-v1` through `model-v5` (including the zero-retrain S4 offline selector) are published (`#25`, `#30`, `#36`, `#49`, `#50`, `#52`). The static site, critical edition, and English downloads in later phases are not in the tree.
 **Target:** Version 0.1, an open-source, offline-capable, evidence-based reconstruction and reader for the *Gospel of Thomas*
 
 ## 1. Objective
@@ -225,7 +225,7 @@ uv run ruff format --check .
 uv run ty check
 ```
 
-These are **planned command names**, not the CLI in this checkout. The implemented commands are `thomas setup`, `thomas sources validate`, `thomas sources build`, `thomas model build`, `thomas model build-v2`, `thomas model build-v3`, `thomas model build-v4`, `thomas reconstruct run`, `thomas reconstruct inspect`, and `thomas eval run`. There is no `corpus`, `mappings`, `critical`, `export`, or `verify-offline` command, and no `--logion` or `--with-models` flag. `reconstruct run` takes `--saying` and `--all`.
+These are **planned command names**, not the CLI in this checkout. The implemented commands are `thomas setup`, `thomas sources validate`, `thomas sources build`, `thomas model build`, `thomas model build-v2`, `thomas model build-v3`, `thomas model build-v4`, `thomas model build-v5`, `thomas reconstruct run`, `thomas reconstruct inspect`, and `thomas eval run`. There is no `corpus`, `mappings`, `critical`, `export`, or `verify-offline` command, and no `--logion` or `--with-models` flag. `reconstruct run` takes `--saying` and `--all`.
 
 ## 9. Implementation sequence for Cursor
 

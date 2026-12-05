@@ -13,6 +13,20 @@ from safetensors.torch import load_file, save_file
 from torch import Tensor, nn
 
 
+def resolve_torch_device(device: torch.device | str = "cpu") -> torch.device:
+    """Resolve ``auto`` to MPS/CUDA when available, otherwise use requested device."""
+    if isinstance(device, torch.device):
+        return device
+    req = str(device).strip().lower()
+    if req == "auto":
+        if torch.backends.mps.is_available():
+            return torch.device("mps")
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        return torch.device("cpu")
+    return torch.device(req)
+
+
 class Seq2SeqConfig(BaseModel):
     """Serializable architecture configuration for ``KoineSeq2SeqTransformer``."""
 
@@ -36,9 +50,6 @@ class Seq2SeqConfig(BaseModel):
     explicit_morph_cues: bool = False
     decompose_compounds: bool = False
     reverse_pure_coptic: bool = False
-    # Absent on v1–v4 configs. None means "not declared"; the loader then
-    # reads provenance and otherwise stays on the legacy engine.
-    inference_generation: str | None = None
 
 
 class KoineCausalLMConfig(BaseModel):
@@ -71,9 +82,9 @@ class _SinusoidalPositionalEncoding(nn.Module):
         pe[:, 1::2] = torch.cos(position * div_term)
         self.register_buffer("pe", pe.unsqueeze(0), persistent=False)
 
-    def forward(self, x: Tensor) -> Tensor:
+    def forward(self, x: Tensor, *, offset: int = 0) -> Tensor:
         pe_buf = self.get_buffer("pe")
-        return x + pe_buf[:, : x.size(1), :].to(dtype=x.dtype)
+        return x + pe_buf[:, offset : offset + x.size(1), :].to(dtype=x.dtype)
 
 
 class _PreLNEncoderLayer(nn.Module):
@@ -132,6 +143,81 @@ class _PreLNDecoderLayer(nn.Module):
             nn.Linear(d_ff, d_model),
             nn.Dropout(dropout),
         )
+
+    def precompute_cross_kv(self, memory: Tensor) -> tuple[Tensor, Tensor]:
+        """Project encoder memory once into `[B, H, S, d_h]` cross-attention K/V."""
+        bsz, s_len, d_model = memory.shape
+        n_heads = self.cross_attn.num_heads
+        d_head = d_model // n_heads
+        w = self.cross_attn.in_proj_weight
+        b = self.cross_attn.in_proj_bias
+        kv = F.linear(
+            memory,
+            w[d_model:, :],
+            b[d_model:] if b is not None else None,
+        )
+        k, v = kv.chunk(2, dim=-1)
+        k = k.view(bsz, s_len, n_heads, d_head).transpose(1, 2).contiguous()
+        v = v.view(bsz, s_len, n_heads, d_head).transpose(1, 2).contiguous()
+        return k, v
+
+    def forward_step(
+        self,
+        x_step: Tensor,
+        *,
+        past_self_kv: tuple[Tensor, Tensor] | None,
+        cross_kv: tuple[Tensor, Tensor],
+        memory_key_padding_mask: Tensor | None,
+    ) -> tuple[Tensor, tuple[Tensor, Tensor]]:
+        """Single-token incremental decode step with KV-caching (eval mode)."""
+        bsz, _, d_model = x_step.shape
+        n_heads = self.self_attn.num_heads
+        d_head = d_model // n_heads
+
+        # 1. Incremental self-attention using cached past K/V
+        h = self.norm1(x_step)
+        qkv = F.linear(h, self.self_attn.in_proj_weight, self.self_attn.in_proj_bias)
+        q, k_new, v_new = qkv.chunk(3, dim=-1)
+        q = q.view(bsz, 1, n_heads, d_head).transpose(1, 2)
+        k_new = k_new.view(bsz, 1, n_heads, d_head).transpose(1, 2)
+        v_new = v_new.view(bsz, 1, n_heads, d_head).transpose(1, 2)
+        if past_self_kv is not None:
+            k_all = torch.cat([past_self_kv[0], k_new], dim=2)
+            v_all = torch.cat([past_self_kv[1], v_new], dim=2)
+        else:
+            k_all = k_new
+            v_all = v_new
+        sa_ctx = F.scaled_dot_product_attention(q, k_all, v_all, is_causal=False)
+        sa_ctx = sa_ctx.transpose(1, 2).contiguous().view(bsz, 1, d_model)
+        sa_out = self.self_attn.out_proj(sa_ctx)
+        x = x_step + self.drop1(sa_out)
+
+        # 2. Cross-attention using precomputed encoder K/V
+        h2 = self.norm2(x)
+        cw = self.cross_attn.in_proj_weight
+        cb = self.cross_attn.in_proj_bias
+        cq = F.linear(h2, cw[:d_model, :], cb[:d_model] if cb is not None else None)
+        cq = cq.view(bsz, 1, n_heads, d_head).transpose(1, 2)
+        ck, cv = cross_kv
+        if ck.size(0) == 1 and bsz > 1:
+            ck = ck.expand(bsz, -1, -1, -1)
+            cv = cv.expand(bsz, -1, -1, -1)
+        ca_mask: Tensor | None = None
+        if memory_key_padding_mask is not None and bool(memory_key_padding_mask.any()):
+            mask_b = (
+                memory_key_padding_mask.expand(bsz, -1)
+                if memory_key_padding_mask.size(0) == 1 and bsz > 1
+                else memory_key_padding_mask
+            )
+            ca_mask = (~mask_b).unsqueeze(1).unsqueeze(2)
+        ca_ctx = F.scaled_dot_product_attention(
+            cq, ck, cv, attn_mask=ca_mask, is_causal=False
+        )
+        ca_ctx = ca_ctx.transpose(1, 2).contiguous().view(bsz, 1, d_model)
+        ca_out = self.cross_attn.out_proj(ca_ctx)
+        x = x + self.drop2(ca_out)
+        x = x + self.ffn(self.norm3(x))
+        return x, (k_all, v_all)
 
     def forward(
         self,
@@ -231,6 +317,70 @@ class KoineSeq2SeqTransformer(nn.Module):
         for layer in self.encoder_layers:
             x = layer(x, src_pad_mask)
         return self.enc_norm(x), src_pad_mask
+
+    def precompute_cross_kv(self, memory: Tensor) -> list[tuple[Tensor, Tensor]]:
+        """Precompute per-layer cross-attention K/V tensors from encoder memory."""
+        out: list[tuple[Tensor, Tensor]] = []
+        for layer in self.decoder_layers:
+            assert isinstance(layer, _PreLNDecoderLayer)
+            out.append(layer.precompute_cross_kv(memory))
+        return out
+
+    def decode_step(
+        self,
+        next_tok_ids: Tensor,
+        *,
+        step_idx: int,
+        cross_kv: list[tuple[Tensor, Tensor]],
+        src_pad_mask: Tensor | None,
+        past_self_kv: list[tuple[Tensor, Tensor]] | None = None,
+    ) -> tuple[Tensor, Tensor, list[tuple[Tensor, Tensor]]]:
+        """Incremental 1-token decode returning `(logits, dec_hidden, new_past_kv)`."""
+        if next_tok_ids.dim() == 1:
+            next_tok_ids = next_tok_ids.unsqueeze(1)
+        x = self.embed_drop(
+            self.pos_enc(self.embed(next_tok_ids) * self.scale, offset=step_idx)
+        )
+        new_past: list[tuple[Tensor, Tensor]] = []
+        for idx, layer in enumerate(self.decoder_layers):
+            assert isinstance(layer, _PreLNDecoderLayer)
+            layer_past = past_self_kv[idx] if past_self_kv is not None else None
+            x, updated_kv = layer.forward_step(
+                x,
+                past_self_kv=layer_past,
+                cross_kv=cross_kv[idx],
+                memory_key_padding_mask=src_pad_mask,
+            )
+            new_past.append(updated_kv)
+        hidden = self.dec_norm(x).squeeze(1)
+        logits = self.lm_head(hidden)
+        return logits, hidden, new_past
+
+    def decode_with_hidden(
+        self,
+        tgt_ids: Tensor,
+        memory: Tensor,
+        src_pad_mask: Tensor,
+    ) -> tuple[Tensor, Tensor]:
+        """Full teacher-forced decode returning `(logits, pre_lm_hidden [B, T, d])`."""
+        t_len = tgt_ids.size(1)
+        tgt_pad_mask = tgt_ids.eq(self.config.pad_id)
+        causal_mask = torch.triu(
+            torch.ones((t_len, t_len), device=tgt_ids.device, dtype=torch.bool),
+            diagonal=1,
+        )
+        x = self.embed_drop(self.pos_enc(self.embed(tgt_ids) * self.scale))
+        for layer in self.decoder_layers:
+            x, _ = layer(
+                x,
+                memory,
+                tgt_causal_mask=causal_mask,
+                tgt_key_padding_mask=tgt_pad_mask,
+                memory_key_padding_mask=src_pad_mask,
+                need_cross_weights=False,
+            )
+        hidden = self.dec_norm(x)
+        return self.lm_head(hidden), hidden
 
     def decode(
         self,
