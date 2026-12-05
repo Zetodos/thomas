@@ -1773,7 +1773,7 @@ class SenseDiagnostic:
 
 @dataclass(frozen=True)
 class RetrievalSenseScore:
-    """Bounded, length-normalized Wave 2E retrieval & sense features."""
+    """Bounded, length-normalized retrieval TM & contextual sense features."""
 
     tm_phrase_hit_rate: float
     tm_dep_hit_rate: float
@@ -1788,7 +1788,7 @@ class RetrievalSenseScore:
     sense_diagnostics: tuple[SenseDiagnostic, ...] = field(default_factory=tuple)
 
     def to_feature_dict(self) -> dict[str, float]:
-        """Return compact numeric feature mapping for Wave 3 reranking & export."""
+        """Return compact numeric feature mapping for S4 reranking & export."""
         return {
             "tm_phrase_hit_rate": round(self.tm_phrase_hit_rate, 4),
             "tm_dep_hit_rate": round(self.tm_dep_hit_rate, 4),
@@ -2320,7 +2320,7 @@ class RetrievalSenseScorer:
         """Return top-k contextually ranked Greek senses for polysemous morphemes.
 
         Uses Coptic-side Naive Bayes + projected Greek co-occurrence PMI purely
-        from the Coptic input (ready for Wave 2A/3 counterfactual ``<GLOSS>``).
+        from the Coptic input (ready for counterfactual ``<GLOSS>`` branching).
         """
         ms, arcs = self._prepare_morphemes(morphemes)
         c_toks = coptic_retrieval_tokens(ms)
@@ -2366,7 +2366,7 @@ class RetrievalSenseScorer:
         *,
         exclude_synoptic_thomas: bool = False,
     ) -> RetrievalSenseScore:
-        """Compute bounded Wave 2E features for ``(morphemes, greek_candidate)``."""
+        """Compute bounded retrieval TM & sense features for one candidate."""
         ms, arcs = self._prepare_morphemes(morphemes)
         cand_tokens = self._tag_greek(greek_candidate)
         cand_bares = [t.lemma_bare for t in cand_tokens]

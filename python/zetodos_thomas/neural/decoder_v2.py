@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Deterministic neural ensemble beam decoder with noisy-channel reranking."""
+"""Deterministic neural ensemble beam decoder with noisy-channel & S4 reranking."""
 
 from __future__ import annotations
 
@@ -362,7 +362,7 @@ class NeuralKoineDecoder:
         enable_s4: bool = True,
         exclude_synoptic_thomas: bool = False,
     ) -> NeuralKoineDecoder:
-        """Load frozen model-v2 or model-v3 weights and offline analyzer tables."""
+        """Load frozen neural weights (v2-v5), analyzers, and optional S4 selector."""
         resolved_device = resolve_torch_device(device)
         tokenizer = BilingualTokenizer.load(model_dir / "tokenizer.model")
         cfg = Seq2SeqConfig.model_validate(

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""``thomas model`` Typer subcommands: build & inspect offline model-v1."""
+"""``thomas model`` Typer subcommands: build & inspect offline models (v1-v5)."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ CCL_MANIFEST_REL = Path("data/manifests/ccl-ddglc-tei.json")
 
 model_app = typer.Typer(
     name="model",
-    help="Build and validate the frozen Coptic->Koine alignment & LM model.",
+    help="Build and validate offline Coptic->Koine alignment, LM, and neural models.",
     no_args_is_help=True,
 )
 

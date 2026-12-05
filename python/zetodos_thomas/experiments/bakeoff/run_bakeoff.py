@@ -22,6 +22,10 @@ STRICT ANTI-OVERFITTING & ZERO-LEAKAGE DISCIPLINE:
     `exclude_synoptic_thomas=True`), Challenge Suite (46 probes), and Strict
     Blind Tier 1 (46 verses) are strictly held out from all fitting/tuning.
 
+Outcome: The pruned winner (``S4`` over 5 pure-neural generators without
+PBSMT/splicing/wide-beam/round-trip/kNN-MT) has been promoted into production
+``zetodos_thomas.neural.s4_selector`` and activates automatically on ``model-v5``.
+
 Runnable via::
 
     uv run python -m zetodos_thomas.experiments.bakeoff.run_bakeoff

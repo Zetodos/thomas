@@ -3,7 +3,7 @@
 Offline, deterministic, auditable **Koine Greek reconstruction (`Generated Greek`, Category C)** and witness-separated evidence benchmark for the *Gospel of Thomas*.
 
 **Repository:** <https://github.com/Zetodos/thomas>
-**Architecture:** The default track is the deterministic two-stage bilingual Coptic→Koine clause-transfer and beam-search pipeline (`model-v1`), offline after setup. Published beside it: from-scratch neural `model-v2`, Greekified + Patristic neural `model-v3`, faithfulness-first coverage + constrained-beam neural `model-v4`, and the 6-layer ensemble `model-v5`. `thomas reconstruct run` and `thomas eval run` default to `model-v1`.
+**Architecture:** The default track is the deterministic two-stage bilingual Coptic→Koine clause-transfer and beam-search pipeline (`model-v1`), offline after setup. Published beside it: from-scratch neural `model-v2`, Greekified + Patristic neural `model-v3`, faithfulness-first coverage + constrained-beam neural `model-v4`, and the 6-layer ensemble `model-v5` (upgraded without retraining via the promoted **S4** offline selector). `thomas reconstruct run` and `thomas eval run` default to `model-v1`.
 
 ## Objective
 
@@ -28,29 +28,33 @@ Project-owned Python code under `python/` and tests under `tests/` are licensed 
 | **LXX secondary bitext** | **Swete LXX** (`lxx-swete`) | Public Domain / MIT |
 | **Loanwords & compounds** | **Comprehensive Coptic Lexicon v1.2 / DDGLC** | CC BY-SA 4.0 |
 | **Strong's Greek** | **morphgnt/strongs-dictionary-xml** (`strongs-greek`) | CC0 1.0 |
-| **Apostolic Fathers** | **Open Apostolic Fathers** (`apostolic-fathers`; CC BY-SA text already inside `model-v3` weights) | CC BY-SA 4.0 |
-| **First1K Koine prose** | **First1KGreek** Epictetus and Philo (`first1k-koine-prose`; CC BY-SA text already inside `model-v3` weights) | CC BY-SA 4.0 |
+| **Apostolic Fathers** | **Open Apostolic Fathers** (`apostolic-fathers`; CC BY-SA text inside `model-v3`–`model-v5` weights and `model-v5` retrieval sidecar) | CC BY-SA 4.0 |
+| **First1K Koine prose** | **First1KGreek** Epictetus and Philo (`first1k-koine-prose`; CC BY-SA text inside `model-v3`/`model-v4` weights and `model-v5` retrieval sidecar) | CC BY-SA 4.0 |
 | **Apophthegmata Patrum** | **Coptic SCRIPTORIUM** (`scriptorium-apophthegmata`) | CC BY 4.0 |
 | **Greek Thomas fragments** | **DCLP P.Oxy. 1 / 654 / 655** (`dclp-poxy-*.json` TEI and derived `greek-thomas-fragments.json`, `evaluation-witness`) | CC BY 3.0 |
 
 The DCLP transcriptions (`data/manifests/dclp-poxy-1.json`, `dclp-poxy-654.json`, `dclp-poxy-655.json`) are CC BY 3.0. The derived layered corpus `data/sources/fragments/greek-thomas-fragments.json` is built from those TEI files and stays under the same CC BY 3.0 terms. It does not carry a separate license. CC BY 4.0 / CC BY-SA 3.0 on the row above is the MorphGNT / SBLGNT spine, not these fragments.
 
-Gated corpora (Wells **Sahidica**, **NTAEG**, **Bohairica**, `UD_Coptic`) are **never** fetched, read, or bundled. Ordinary tracked and generated files stay strictly `< 1024 KiB` (`--maxkb=1024`). Neural weights for `model-v2`, `model-v3`, `model-v4`, and `model-v5` (`data/mappings/model-v[2345]/` `*.safetensors` and `*.model`) are Git LFS and sit outside that cap (`.gitattributes`, `.pre-commit-config.yaml`). Published `model-v5` weights are an adaptation of CC BY-SA sources (CCL/DDGLC, Sahidic OT, Swete LXX, MorphGNT SBLGNT, and Apostolic Fathers) and are shared under **CC BY-SA 4.0**. SCRIPTORIUM Apophthegmata (CC BY 4.0) is also inside those weights. Code stays Apache-2.0.
+Gated corpora (Wells **Sahidica**, **NTAEG**, **Bohairica**, `UD_Coptic`) and contaminated external checkpoints (e.g. `UBC-NLP/CopticMT`) are **never** fetched, read, or bundled. Ordinary tracked and generated files stay strictly `< 1024 KiB` (`--maxkb=1024`). Neural weights for `model-v2`, `model-v3`, `model-v4`, and `model-v5` (`data/mappings/model-v[2345]/` `*.safetensors` and `*.model`) are Git LFS and sit outside that cap (`.gitattributes`, `.pre-commit-config.yaml`). Published `model-v5` weights are an adaptation of CC BY-SA sources (CCL/DDGLC, Sahidic OT, Swete LXX, MorphGNT SBLGNT, and Apostolic Fathers) and are shared under **CC BY-SA 4.0**; SCRIPTORIUM Apophthegmata (CC BY 4.0) is also inside those weights. The `< 600 KiB` sharded S4 sidecars under `data/mappings/model-v5/` (`morph-tagger-*.json.gz` from MorphGNT SBLGNT `train`, and `retrieval-tm-*.json.gz` from clean NT, Sahidic OT, Swete LXX, CCL/DDGLC, Strong's Greek, Apostolic Fathers, and First1K Koine prose) are also licensed **CC BY-SA 4.0**; `s4-selector.json` stores weights fit strictly on the 51-verse NT `dev` split. Code stays Apache-2.0.
 
 ## Pipeline Overview
 
-1. **Bidirectional Morphology (`python/zetodos_thomas/morphology/`):**
+1. **Bidirectional Morphology & Verification (`python/zetodos_thomas/morphology/`):**
    - `CopticAnalyzer`: Finite-state + lexicon + trigram POS Viterbi bound-group segmenter & lemmatizer trained strictly on `sahidic.ot_TT.zip` + `CCL v1.2` (zero Thomas).
    - `GreekInflector`: Empirical MorphGNT paradigms + pure-Python regular Koine declensions/conjugations + MIT `greek-accentuation` + Koine phonological sandhi.
-2. **Loanwords, Idioms & Alignment (`lexicon/`, `align/`):**
+   - `KoineMorphTagger`: Fast offline Averaged Structured Perceptron + Viterbi contextual morphological disambiguator trained strictly on MorphGNT `train` (`7,782` verses, 5-fold jackknifed).
+   - `BidirectionalSemanticVerifier`: Sealed 7-axis bidirectional Coptic↔Greek semantic and morphological verifier (lexical recall/precision, clause coverage, polarity/mood, quantifiers/proper names, subject/object roles, contextual agreement, length/repetition).
+2. **Loanwords, Retrieval TM, Idioms & Alignment (`lexicon/`, `align/`):**
    - `CclLexicon`: Full DDGLC Greek loanword & light-verb compound (`ⲣ-`/`ϯ-`/`ϫⲓ-`) index (`363/363` Dilley `<lang="Greek">` coverage).
+   - `BilingualRetrievalIndex` & `RetrievalSenseScorer` (`bilingual_tm.py`): Sealed 4-layer offline retrieval memory (phrase TM, morph patterns, UD dependency triples, and contextual Naive Bayes + Koine PMI word-sense disambiguator with exact runtime `exclude_synoptic_thomas` masking).
    - `LexicalTranslationModel`: Seeded bidirectional `eflomal` (3× NT domain weight over OT/Swete, excluding holdout, dev & Synoptic 5-grams) with count-smoothed bidirectional association and Sahidic vocalic fallback.
    - `IdiomAndValencyTable`: Multiword Sahidic phrasal patterns and MorphGNT verb/preposition case frames.
 3. **Clause Transfer, LM & Beam Search (`reconstruct/`):**
    - Clause chunker + Coptic→Koine morphosyntactic transfer grammar (VBD speech formulas, `ⲛϭⲓ` postposed subjects, `οὐ μή` + subjunctive, attributive/articular participles, conditionals, modal infinitives, copular agreement).
    - Smoothed 3-gram Koine LM (`train` split + Swete LXX) + deterministic log-linear beam search (`beam_size=8`, weights tuned strictly on 51-verse NT `dev`).
-
-`model-v2`, `model-v3`, and `model-v4` are separate neural decoders. `model-v3` and `model-v4` can condition on a leak-free `model-v1` draft. Their weights are the Git LFS files named above. The commands below still build and run `model-v1`.
+4. **Offline Neural Decoders & S4 Selector (`neural/`):**
+   - `model-v2`, `model-v3`, `model-v4`, and `model-v5` are separate from-scratch neural tracks whose weights are tracked in Git LFS. `model-v3` and `model-v4` can condition on a leak-free `model-v1` draft; legacy `model-v1`–`model-v4` stay isolated behind the `legacy_inference` gate.
+   - On `model-v5`, `NeuralKoineDecoder` automatically activates `S4CandidateSelector` (`diverse_pooler.py`, `mbr_utility.py`, `s4_selector.py`) when `data/mappings/model-v5/s4-selector.json` is present. The quickstart commands below still build and run `model-v1` by default.
 
 ## Verified Benchmark Results (`model-v1`)
 
@@ -95,7 +99,7 @@ uv run thomas reconstruct run --saying thomas.2
 uv run thomas eval run
 ```
 
-`thomas reconstruct run`, `thomas reconstruct inspect`, and `thomas eval run` default to `--model v1`. `--model v2`, `--model v3`, `--model v4`, and `--model v5` select the neural tracks (`thomas reconstruct inspect --saying thomas.7 --model v4` displays per-morpheme alignments). `thomas model build-v2`, `thomas model build-v3`, `thomas model build-v4`, and `thomas model build-v5` train them. The committed neural weights remain Git LFS. `thomas model build-v5 --reuse-aux` and `--reuse-seeds` are disabled for this release and exit before writing any file.
+`thomas reconstruct run`, `thomas reconstruct inspect`, and `thomas eval run` default to `--model v1`. `--model v2`, `--model v3`, `--model v4`, and `--model v5` select the neural tracks (`thomas reconstruct inspect --saying thomas.7 --model v5` displays per-morpheme alignments; `--model v5` automatically enables the promoted S4 selector when `s4-selector.json` is present). `thomas model build-v2`, `thomas model build-v3`, `thomas model build-v4`, and `thomas model build-v5` train them. The committed neural weights remain Git LFS. `thomas model build-v5 --reuse-aux` and `--reuse-seeds` are disabled for this release and exit before writing any file. Offline diagnostic suites are runnable via `uv run python -m zetodos_thomas.eval.oracle` and `uv run python -m zetodos_thomas.eval.challenge_suite`.
 
 Quality & zero-leakage checks:
 
@@ -104,5 +108,5 @@ uv run ruff check .
 uv run ruff format --check .
 uv run ty check
 uv run pytest
-uv run python scripts/check_spdx_headers.py python/zetodos_thomas/*.py
+find python tests -name '*.py' -exec uv run python scripts/check_spdx_headers.py {} +
 ```

@@ -11,7 +11,7 @@ Thomas-specific evidence inventories and policy catalogs (PLAN.md `data/evidence
 | [`divergences/greek-thomas-fragment-divergences-v1.json`](divergences/greek-thomas-fragment-divergences-v1.json) | Greek fragment vs Coptic sequence/edition divergences | JAK-33 |
 | [`fragment-clause-map.json`](fragment-clause-map.json) | Evaluation-only Dilley morpheme to P.Oxy. word spans | — |
 
-`data/evidence/eval/thomas-7-blinded-v1.json` is not in the repository. Published scores are [`data/generated/eval-report-v1.json`](../generated/eval-report-v1.json) through `eval-report-v4.json`.
+`data/evidence/eval/thomas-7-blinded-v1.json` is not in the repository. Published scores are [`data/generated/eval-report-v1.json`](../generated/eval-report-v1.json) through [`eval-report-v5.json`](../generated/eval-report-v5.json).
 
 Schema (pilot): `zetodos_thomas.schemas.evidence.PilotEvidenceSet`.
 

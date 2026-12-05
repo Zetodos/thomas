@@ -36,19 +36,23 @@ Setup-downloaded corpora and lexicons (data/manifests/):
     (morphgnt/strongs-dictionary-xml, CC0 1.0)
   - Apostolic Fathers: James Tauber and Seumas Macdonald (eds.), Open
     Apostolic Fathers (CC BY-SA 4.0). This CC BY-SA text is already
-    incorporated in the published model-v3 weights.
+    incorporated in the published model-v3 through model-v5 weights and
+    model-v5 retrieval-tm sidecar shards.
   - First1K Koine prose: Open Greek and Latin Project (First1KGreek),
     University of Leipzig / Tufts University; Epictetus and Philo of
     Alexandria (CC BY-SA 4.0). This CC BY-SA text is already incorporated
-    in the published model-v3 weights.
+    in the published model-v3 and model-v4 weights and the model-v5
+    retrieval-tm sidecar shards.
   - Apophthegmata Patrum: Coptic SCRIPTORIUM (Caroline T. Schroeder,
     Amir Zeldes, Elizabeth Davidson, Christine Luckritz Marquis,
     Elizabeth Platte, Nicholas Wagner, et al.), v6.2.0 (CC BY 4.0)
 
-Derived mapping models and lexical tables under data/mappings/ incorporate
-CC BY-SA 4.0 / CC BY-SA 3.0 adaptations and are licensed CC BY-SA 4.0.
-Published model-v3 weights (data/mappings/model-v3/, Git LFS) already
-include adaptations of the CC BY-SA 4.0 Apostolic Fathers and First1K
-Koine prose corpora named above.
+Derived mapping models, lexical tables, and S4 sidecar shards under
+data/mappings/ incorporate CC BY-SA 4.0 / CC BY-SA 3.0 adaptations and are
+licensed CC BY-SA 4.0. Published model-v3 through model-v5 weights
+(data/mappings/model-v[345]/, Git LFS) and model-v5 S4 sidecars
+(morph-tagger-*.json.gz adapting MorphGNT SBLGNT train; retrieval-tm-*.json.gz
+adapting clean NT/OT/Swete/CCL/Strong's/Apostolic Fathers/First1K Koine prose)
+already include adaptations of the CC BY-SA 4.0 corpora named above.
 Generated Greek reconstructions for Thomas carry no copied copyrighted editions
 and are licensed CC BY 4.0.

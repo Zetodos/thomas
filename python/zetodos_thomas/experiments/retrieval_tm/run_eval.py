@@ -5,7 +5,7 @@
 Builds (or loads) the zero-leakage 4-layer ``BilingualRetrievalIndex``,
 benchmarks contextual sense discrimination on Wave 1B's Polysemy Minimal-Pair
 Suite (+ ``ϣⲓⲛⲉ`` seek vs greet), scores every candidate across Wave 1A
-(``traces_*.jsonl``), Wave 1D (PBSMT), and Wave 1E (kNN-MT) pools, exports
+(``traces_*.jsonl``), Wave 1D (kNN-MT), and Wave 1E (PBSMT) pools, exports
 feature JSONLs under ``data/experiments/retrieval_tm/``, computes exact
 ``(oracle - selected)`` deltas and correlations, and measures standalone
 reranking deltas (strictly tuned on NT Dev 51 only).

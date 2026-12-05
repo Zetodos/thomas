@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Wave 2A: Diverse zero-retrain candidate generation and cross-generation pooling.
+"""Diverse zero-retrain candidate generation and cross-generation pooling.
 
 Implements 5 composable zero-retrain candidate generators over frozen ``model-v5``
 and ``model-v4`` weights, plus unified batched cross-scoring:
@@ -132,7 +132,7 @@ def resolve_safe_torch_device(requested: str | torch.device = "auto") -> torch.d
 
 
 class DiversePoolConfig(BaseModel):
-    """Configuration for the 5 composable Wave 2A candidate generators."""
+    """Configuration for the 5 composable diverse candidate generators."""
 
     wide_beam_size: int = 16
     wide_max_total_beams: int = 64

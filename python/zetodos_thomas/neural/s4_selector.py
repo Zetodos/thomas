@@ -10,7 +10,8 @@ Zero-retrain production inference upgrade for ``model-v5``:
   3. Builds a diverse top-32 shortlist & top-64 MBR support and scores the
      shortlist with:
        - Unified multi-generator Koine MBR utility (``tau=0.10``),
-       - Sealed ``BidirectionalSemanticVerifier`` (12 orthogonal linguistic axes),
+       - Sealed ``BidirectionalSemanticVerifier`` (7 orthogonal linguistic axes,
+         12 bounded features),
        - Sealed ``RetrievalSenseScorer`` (phrase TM, UD dep TM, contextual sense),
        - Hard-loanword integrity check.
   4. Selects the winning translation via the strictly NT-Dev-51 5-fold CV
@@ -534,7 +535,7 @@ class S4CandidateSelector:
         # Unified multi-generator Koine MBR utility
         mbr_map = self._compute_unified_mbr(candidates, short_idxs, supp_idxs)
 
-        # Score top-32 shortlist with Wave 2C verifier & Wave 2E retrieval sense
+        # Score top-32 shortlist with semantic verifier & retrieval sense scorer
         scored_rows: list[tuple[int, float, float, ScoredCandidate]] = []
         raw_weights = self.config.raw_weights
         feat_means = self.config.feature_means

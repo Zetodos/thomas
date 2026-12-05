@@ -15,23 +15,28 @@
 | [`data/evidence/fragment-clause-map.json`](../data/evidence/fragment-clause-map.json) | Evaluation-only span alignments (`FragmentClauseMap`) mapping Dilley Coptic morphemes to DCLP P.Oxy. 1/654/655 `FragmentWord` ranges (29 spans across 20 overlapping units; convergent vs `divergent_witness: true`) |
 | [`data/evidence/divergences/greek-thomas-fragment-divergences-v1.json`](../data/evidence/divergences/greek-thomas-fragment-divergences-v1.json) | Documented structural/redactional divergences in P.Oxy. vs NHC II |
 | [`data/evidence/omissions/john-8-pa-omission-fixture-v3.json`](../data/evidence/omissions/john-8-pa-omission-fixture-v3.json) | John 8:1–11 empty-Coptic omission fixture catalog |
-| [`data/generated/eval-report-v1.json`](../data/generated/eval-report-v1.json) | Machine-readable NT holdout + lacuna-aware P.Oxy. evaluation report |
-| [`docs/benchmark-report.md`](benchmark-report.md) | Human-readable benchmark tables and side-by-side P.Oxy. comparisons |
+| [`data/generated/eval-report-v1.json`](../data/generated/eval-report-v1.json) – `eval-report-v5.json` | Machine-readable NT holdout + lacuna-aware P.Oxy. evaluation reports across model tracks `v1`–`v5` |
+| [`docs/benchmark-report.md`](benchmark-report.md) – [`benchmark-report-v5.md`](benchmark-report-v5.md) | Human-readable benchmark tables and side-by-side P.Oxy. comparisons across model tracks `v1`–`v5` |
+| `zetodos_thomas.eval.oracle` / `eval.challenge_suite` / `eval.semantic_verifier` | Evaluation-only diagnostic suites: candidate oracle & 5-bucket error attribution, 46-probe minimal-pair challenge suite, cryptographically verified unseen Blind OT × LXX corpus (`Tier 1`, `n=46`), and 21-pair adversarial semantic-verifier audit (local outputs stay under gitignored `data/experiments/**`) |
+
+## Exposed Comparisons vs. Blind Evaluation
+
+The 41-verse NT holdout and 20-unit / 29-span P.Oxy. benchmark are **tracked exposed comparisons** across model iterations, not untouched blind tests. For genuinely unseen out-of-domain verification, `zetodos_thomas.eval.challenge_suite` constructs and cryptographically verifies a **Strict Blind Tier 1** set (`46` Sahidic OT × Swete LXX verses across Proverbs 30–31, Prayer of Manasses, and Sirach 3:24 with verified zero SHA-256 / bare-Greek overlap against `model-v4`, `model-v5`, `eflomal`, back-translation caches, and `retrieval-tm`) alongside a 46-probe linguistic minimal-pair challenge suite.
 
 ## Strict Zero-Leakage Enforcements
 
-Enforced automatically in code and CI (`tests/test_leakage_boundaries.py`, `tests/test_holdouts.py`):
+Enforced automatically in code and CI (`tests/test_leakage_boundaries.py`, `tests/test_holdouts.py`, `tests/test_s4_promotion.py`):
 
-1. **Fragment Blindness:** Packages `morphology`, `lexicon`, `align`, and `reconstruct` may never import `eval` or `fragments`, and may never reference `greek-thomas-fragments`, `fragment-clause-map`, or `dclp/`.
-2. **NT Split & Synoptic Scrub:** All 41 `holdout` verses, 51 `dev` verses, AND any `train` verse sharing a Greek 5-gram with `holdout` or `dev` Synoptic passages are excluded from alignment, inflection table building, idiom/valency extraction, and Koine LM training (`model build`).
-3. **Morphology Holdout:** `CopticAnalyzer` trains strictly on `sahidic.ot_TT.zip` + `CCL v1.2` (zero Thomas, holding out `Ruth` and `Jonah` for intrinsic segmentation/lemmatization scoring).
-4. **Decoder Tuning:** `tune_weights_on_dev` tunes log-linear weights exclusively on the 51-verse `dev` partition.
+1. **Fragment Blindness:** Sealed runtime packages `morphology`, `lexicon`, `align`, `reconstruct`, and `neural` may never import `eval` or `fragments`, and may never reference `greek-thomas-fragments`, `fragment-clause-map`, `dclp/`, or any gated corpus literal (`sahidica`, `ntaeg`, `bohairica`, `ud_coptic`, `coptic_scriptorium_mark`).
+2. **NT Split & Synoptic Controls:** All 41 `holdout` verses and 51 `dev` verses are excluded from all training, alignment, tagger, retrieval-TM, and LM artifacts (`assert_clean_training_unit`). `model-v1` additionally scrubs `train` verses sharing a Greek 5-gram with `holdout`/`dev` Synoptic passages; neural `model-v3`–`model-v5` train on the canonical 7,782-verse NT `train` split with an opt-in `exclude_synoptic_thomas=True` ablation (`63` Synoptic Thomas parallels) and exact runtime masking inside `BilingualRetrievalIndex` (`retrieval-tm-*.json.gz`).
+3. **Morphology & Tagger Holdouts:** `CopticAnalyzer` trains strictly on `sahidic.ot_TT.zip` + `CCL v1.2` (zero Thomas, holding out `Ruth` and `Jonah`). `KoineMorphTagger` (`morph-tagger-*.json.gz`) trains strictly on MorphGNT SBLGNT `train` (`7,782` verses) with 5-fold jackknifing.
+4. **Decoder & S4 Selector Tuning:** `tune_weights_on_dev` (`model-v1`) and `S4CandidateSelector` (`data/mappings/model-v5/s4-selector.json`, 26-feature L2-regularized Pairwise Bradley-Terry fit via 5-fold contiguous passage-grouped CV) tune exclusively on the 51-verse NT `dev` partition — with zero access to NT holdout, P.Oxy., Thomas, or the blind corpus.
 5. **Lacuna Honesty:** Purely editorial `[lacuna]` restorations (`surviving_text == ""`) contribute zero gold lemma or character counts in `eval/benchmark.py`; truncated words (`is_truncated=True`) score only surviving letters.
 
 Validation commands:
 
 ```bash
 uv run thomas sources validate
-uv run thomas eval run
-uv run pytest tests/test_leakage_boundaries.py tests/test_holdouts.py tests/test_eval_lacuna.py
+uv run thomas eval run --model v5
+uv run pytest tests/test_leakage_boundaries.py tests/test_holdouts.py tests/test_eval_lacuna.py tests/test_s4_promotion.py
 ```

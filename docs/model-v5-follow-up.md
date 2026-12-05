@@ -16,11 +16,26 @@ Implemented for v5 decode, rerank, agreement, and the inflector. The sayings bel
 4. Three predicate-adjective gaps in `KoineAgreementCritic`: anarthrous `μακαρία ἐστίν μοναχός` (`thomas.49`), dative plural `μακαρία ἐστίν τοῖς πτωχοῖς` (`thomas.54`), and `ὑμεῖς μακαρία` (`thomas.68`).
 5. A `|NPROP` gloss is a hard Pass-1 loan only when it transliterates that Coptic form, and then only in the singular. A capitalized gloss that does not transliterate stays soft. Add productive parses for `-ῶσιν` (`thomas.68`) and `-αίνω` → `-ανθήσεται` (`thomas.14`).
 
-## B. Next retrain only
+## Zero-Retrain S4 Promotion & Pre-Retrain Audit Summary
 
-1. `CopticAnalyzer` tagging of `ⲛⲛⲉ` (`PREP+ART` vs `ANEGOPT`) and coordinated numerals.
+Before investing in a new training run (`model-v6`), a multi-track diagnostic investigation established:
+
+1. **PR #50 Proper-Name Regression Root Cause & Fix:** In `#50`, `paradigm_inflector` was initialized with empty `_surface_analyses`, causing `singular_name_surfaces` to drop nominative `Ἰησοῦς` and `Σίμων` (degrading `Ἰησοῦς` from `98` to `30` and inflating oblique `Ἰησοῦ` to `89`, total `135`). Fixing `GreekInflector.all_inflected_forms(..., pos="NPROP")` to filter plural signatures directly, preserving the citation singular in `singular_name_surfaces`, and passing `analyzer_inflector=self.inflector` restored exact source parity across all 115 Thomas sayings (`Ἰησοῦς=99`, `Ἰησοῦ=4`, `Ἰησοῦν=2`, total `105`; `94/94` nominative on `ⲡⲉϫⲉ ⲓⲥ`; `Σίμων=2`; `Σαλώμη=1`).
+2. **Oracle & Selection-Gap Diagnosis:** Candidate-oracle tracing (`eval/oracle.py`) showed frozen `model-v5` (`beam=8`) already generated substantially better candidates (`+6.33` NT Holdout F1, `+3.02` Non-Synoptic P.Oxy. F1), while the hand-weighted reranker (`len_alpha=0.95`, `w_under=1.2`, `w_agree=0.55`, `w_rev=0.65`, `w_bip=1.2`, and false `ANEGOPT` penalties on Horner `ⲛⲛⲉ+noun`) suppressed them. Pass-2b added `+0.0000` across all splits.
+3. **Promoted Production S4 Selector (`neural/s4_selector.py`):**
+   - **Kept (ablation-verified):** 5 pure-neural KV-cached generators (`v5_beam8`, sibling `v4_beam`, data-driven `v5_sense_branch`, `v5_per_seed`, `v5_eps_sample`), batched cross-generation neural scoring (`v5` arith/geom/seed_std/rev/6L-LM + `v4` fwd/4L-LM), unified Koine MBR (`tau=0.10`), sealed `KoineMorphTagger` + 7-axis `BidirectionalSemanticVerifier` (`21/21` adversarial probes, `0/51` Gold NT Dev FPs), sealed 4-layer `BilingualRetrievalIndex` + `RetrievalSenseScorer`, and a 26-feature L2-regularized Pairwise Bradley-Terry model (`s4-selector.json`, `C=0.003`, `CV J=0.633806`) fit strictly on NT `dev` (`51` verses, 5-fold passage-grouped CV).
+   - **Pruned (ablation-verified):** Factored PBSMT and clause splicing (`+0.0000` top-1 gain), `v5_wide_beam` (slower and worse on P.Oxy. & Blind Tier 1), decoded round-trip Coptic verification (dropping improved Dev CV, P.Oxy., and Blind Tier 1), and the 533 MB `knn_mt` datastore (kept only under `experiments/`).
+   - **Verified Live S4 Results (`model-v5`):** NT Holdout Ord Lemma F1 **`0.6741`** (`+1.56` vs `#49`), Ord Surface F1 **`0.5762`**, Morph **`0.7787`**, chrF++ **`0.5094`**, BLEU-4 **`0.2963`**; P.Oxy. Convergent **`0.4811`** (Non-Synoptic **`0.5873`**, `+3.61` vs `#49`, Loanwords **`0.9091`**); Challenge Suite **`43/46`** (`93.48%`); cryptographically unseen **Blind Tier 1 (`n=46`)** Ord Lemma F1 **`0.4525`** (`+2.26` vs post-fix v5 `0.4299`).
+4. **External Model Policy:** `experiments/external_models/audit.py` permanently disqualified `UBC-NLP/CopticMT` (scraped Wells Sahidica NT + Dilley Thomas + `UD_Coptic` on `mT5`/`mC4`) and GPL/NC/web-crawl checkpoints. Only audited permissive Thomas-blind classical checkpoints (e.g. `bowphs/PhilTa`, 298M Apache-2.0, noting NT/LXX exposure) remain eligible if ever evaluated as a separate auxiliary experiment.
+
+## B. Next retrain only (`model-v6` roadmap)
+
+A `+11.7` to `+15.3` F1 unified oracle ceiling gap remains because frozen `model-v5` weights still exhibit static-gloss overconfidence (e.g. `thomas.96` `ⲛⲟⲉⲓⲕ`) and training-corpus noise. Items requiring a clean zero-leakage `model-v6` retrain:
+
+1. `CopticAnalyzer` tagging of `ⲛⲛⲉ` (`PREP+ART` vs `ANEGOPT` — false-positive penalty already mitigated at inference in `BidirectionalSemanticVerifier`, still needs upstream analyzer fix) and coordinated numerals (`ⲥⲉ`).
 2. Canonicalize the three unattested CCL `-εύω` etyma that have an attested Koine `-έω` sibling.
 3. Light-verb compound cutoff for 3-character roots (`ⲣ-` / `ϯ-`).
-4. Homograph guard on `native_gloss_hints` (`ⲛⲟⲉⲓⲕ`).
+4. Homograph guard on `native_gloss_hints` (`ⲛⲟⲉⲓⲕ` — partially mitigated at inference by `v5_sense_branch` + `RetrievalSenseScorer`, which fixed the challenge probe `sense_noeik_loaves`, while frozen v5 weights remain overconfident on `thomas.96`), paired with higher `<GLOSS>` dropout and multi-sense contextual hints during training.
 5. Short multi-sense verb calibration and an explicit plural-article cue.
 6. Unpunctuated clause-boundary splitting and CCL inflectional sub-form lookup (`thomas.77`, `thomas.93`, `thomas.101`).
+7. **Swete LXX alignment hygiene (newly uncovered during blind-corpus audit):** Fix `33.Sapientia_Salomonis.txt` chapter-15 skip (shifts ch. 15–19 → 16–20 and misaligns ~95 Wisdom 16–19 pairs in `model-v5`), handle LXX Proverbs transposition in ch. 24/30–31 cleanly, and clean Swete apparatus-digit verses excluded from `v5`.

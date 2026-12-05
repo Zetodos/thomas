@@ -1408,7 +1408,7 @@ def run_full_evaluation(
     repo_root: Path,
     model_dir: Path | None = None,
 ) -> EvalReport:
-    """Run complete NT holdout + P.Oxy. evaluation offline (model-v1 or model-v2)."""
+    """Run complete NT holdout + P.Oxy. evaluation offline (model-v1..model-v5)."""
     v1_dir = repo_root / "data" / "mappings" / "model-v1"
     mdir = model_dir or v1_dir
     is_v2 = (mdir / "seq2seq-config.json").is_file()
