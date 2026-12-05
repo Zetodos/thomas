@@ -38,7 +38,6 @@ from zetodos_thomas.neural.constrained_beam import (
     _last_word_tuple,
     _verified_bank,
     assign_bound_group_coptic_seqs,
-    bind_legacy_inference,
     build_chunk_lexical_constraints,
     build_missing_content_constraints,
     build_missing_negation_constraints,
@@ -47,9 +46,7 @@ from zetodos_thomas.neural.constrained_beam import (
     filter_hard_loan_hyps,
     finished_hypothesis_bpe_len,
     has_local_loop_repeat,
-    legacy_inference,
     propose_polarity_repairs,
-    reset_legacy_inference,
     satisfies_hard_loans,
     select_constrained_hypotheses,
 )
@@ -504,8 +501,6 @@ def knn_constrained_ensemble_beam_search(
     def _in_force_window(c_idx: int, cur_step: int) -> bool:
         ct = constraints[c_idx]
         lo = ct.min_step
-        if legacy_inference() and lo == 0 and ct.rel_pos >= 0.08:
-            lo = max(2, int((ct.rel_pos - 0.16) * tgt_len_est) - 1)
         if cur_step < lo:
             return False
         if ct.max_step is not None and cur_step > ct.max_step:
@@ -1109,7 +1104,6 @@ class KnnKoineDecoder:
             explicit_morph_cues=base._explicit_morph_cues,
             decompose_compounds=base._decompose_compounds,
             known_coptic_lemmas=base._known_coptic_lemmas or None,
-            legacy_engine=base._inference_generation != "v5",
         )
         draft_arg = v1_chunk_greek if base.weights.use_v1_draft else None
         src_text, char_spans = serialize_coptic_morphemes(
@@ -1125,7 +1119,6 @@ class KnnKoineDecoder:
             explicit_morph_cues=base._explicit_morph_cues,
             decompose_compounds=base._decompose_compounds,
             known_coptic_lemmas=base._known_coptic_lemmas or None,
-            legacy_engine=base._inference_generation != "v5",
         )
         src_ids, tok_to_seq = base.tokenizer.encode_with_coptic_seq_map(
             src_text, char_spans
@@ -1207,7 +1200,7 @@ class KnnKoineDecoder:
                 stage_winners["pass1"] = base._restore_surface_sentence(ranked[0][1])
 
             est_tgt_repair = est_tgt
-            if base._inference_generation == "v5" and ranked and ranked[0][0]:
+            if ranked and ranked[0][0]:
                 est_tgt_repair = finished_hypothesis_bpe_len(ranked[0][0])
 
             # Pass-2 Coverage Repair (identical logic to NeuralKoineDecoder)
@@ -1573,11 +1566,7 @@ class KnnKoineDecoder:
         loan_bare_set: set[str] = set()
         loan_surface_to_meta: dict[str, tuple[str, str]] = {}
         for m in morphemes:
-            g_hint = resolve_morpheme_loan_hint(
-                m,
-                base.ccl_lexicon,
-                legacy=base._inference_generation != "v5",
-            )
+            g_hint = resolve_morpheme_loan_hint(m, base.ccl_lexicon)
             if g_hint:
                 loan_bare_set.add(_strip_bare(g_hint))
                 g_pos_h = (
@@ -1750,43 +1739,37 @@ class KnnKoineDecoder:
     ) -> GeneratedUnit:
         """Deterministically decode one Coptic unit using kNN-MT beam search."""
         base = self.base_decoder
-        legacy_engine = base._inference_generation != "v5"
-        engine_token = bind_legacy_inference(legacy_engine)
-        try:
-            chunks = split_coptic_unit_for_neural(
-                unit,
-                max_morphemes=base.weights.max_morphemes,
-                min_tail_morphemes=base.weights.min_tail_morphemes,
-                legacy_clause_split=legacy_engine,
-            )
-            all_tokens: list[GeneratedToken] = []
-            all_alts: list[str] = []
-            for ch_idx, ch_ms in enumerate(chunks):
-                v1_greek = base._v1_draft_for_chunk(unit, ch_ms)
-                ch_toks, ch_alts = self._decode_chunk(
-                    ch_ms,
-                    domain_tag="<DOM_NT>",
-                    v1_chunk_greek=v1_greek,
-                    trace_out=trace_out,
-                    unit_id=unit.unit_id,
-                    chunk_idx=ch_idx,
-                )
-                for tok in ch_toks:
-                    all_tokens.append(tok.model_copy(update={"seq": len(all_tokens)}))
-                if ch_alts:
-                    all_alts.append(ch_alts[0])
-
-            greek_text = " ".join(t.surface for t in all_tokens)
-            return GeneratedUnit(
+        chunks = split_coptic_unit_for_neural(
+            unit,
+            max_morphemes=base.weights.max_morphemes,
+            min_tail_morphemes=base.weights.min_tail_morphemes,
+        )
+        all_tokens: list[GeneratedToken] = []
+        all_alts: list[str] = []
+        for ch_idx, ch_ms in enumerate(chunks):
+            v1_greek = base._v1_draft_for_chunk(unit, ch_ms)
+            ch_toks, ch_alts = self._decode_chunk(
+                ch_ms,
+                domain_tag="<DOM_NT>",
+                v1_chunk_greek=v1_greek,
+                trace_out=trace_out,
                 unit_id=unit.unit_id,
-                coptic_source_id=unit.source_id,
-                coptic_text=unit.normalized_text,
-                greek_text=greek_text,
-                tokens=all_tokens,
-                clause_alternatives=all_alts[:4],
+                chunk_idx=ch_idx,
             )
-        finally:
-            reset_legacy_inference(engine_token)
+            for tok in ch_toks:
+                all_tokens.append(tok.model_copy(update={"seq": len(all_tokens)}))
+            if ch_alts:
+                all_alts.append(ch_alts[0])
+
+        greek_text = " ".join(t.surface for t in all_tokens)
+        return GeneratedUnit(
+            unit_id=unit.unit_id,
+            coptic_source_id=unit.source_id,
+            coptic_text=unit.normalized_text,
+            greek_text=greek_text,
+            tokens=all_tokens,
+            clause_alternatives=all_alts[:4],
+        )
 
     def decode_unit_with_trace(
         self, unit: CopticUnit

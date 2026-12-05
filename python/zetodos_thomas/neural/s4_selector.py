@@ -22,11 +22,13 @@ Strictly offline and sealed from ``eval`` and ``fragments``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 
@@ -53,16 +55,6 @@ from zetodos_thomas.neural.mbr_utility import (
     analyze_greek_candidate,
     koine_mbr_utility,
 )
-from zetodos_thomas.neural.s4_runtime import (
-    S4Ablation,
-    S4RuntimeIncomplete,
-    S4RuntimeReport,
-    imputed_feature_means,
-    load_bundle,
-    model_roots,
-    selector_matches_bundle,
-    verify_s4_bundle,
-)
 from zetodos_thomas.schemas.candidate_trace import ScoredCandidate
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit
 
@@ -77,19 +69,355 @@ _DEFAULT_S4_GENERATORS: tuple[str, ...] = (
     "v5_per_seed",
     "v5_eps_sample",
 )
+S4_MANIFEST_FILENAME = "s4-runtime-manifest.json"
+S4_SELECTOR_FILENAME = "s4-selector.json"
+S4_DEFAULT_BUNDLE_ID = "model-v5-s4-v1"
+S4Mode = Literal["strict", "degraded", "off"]
+S4ComponentKind = Literal[
+    "selector",
+    "morph_tagger",
+    "retrieval_tm",
+    "v5_base",
+    "v1_aux",
+    "v4_aux",
+]
+
+
+class S4BundleError(FileNotFoundError):
+    """Raised when a strict or requested S4 runtime bundle is incomplete or invalid."""
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def parse_lfs_pointer(path: Path) -> tuple[str, int] | None:
+    """Return ``(sha256, size_bytes)`` if ``path`` is a Git LFS pointer, else None."""
+    if not path.is_file():
+        return None
+    try:
+        if path.stat().st_size > 1024:
+            return None
+        raw = path.read_bytes()
+        if not raw.startswith(_LFS_POINTER_PREFIX):
+            return None
+        oid_sha = ""
+        size_b = -1
+        for line in raw.decode("utf-8", errors="replace").splitlines():
+            s = line.strip()
+            if s.startswith("oid sha256:"):
+                oid_sha = s.removeprefix("oid sha256:").strip()
+            elif s.startswith("size "):
+                try:
+                    size_b = int(s.removeprefix("size ").strip())
+                except ValueError:
+                    size_b = -1
+        if len(oid_sha) == 64 and size_b >= 0:
+            return oid_sha, size_b
+        return ("", -1)
+    except OSError:
+        return None
 
 
 def _is_lfs_pointer(path: Path) -> bool:
     """Return True if ``path`` is an unmaterialized Git LFS pointer file."""
-    if not path.is_file():
-        return False
-    try:
-        if path.stat().st_size > 1024:
-            return False
-        with path.open("rb") as fh:
-            return fh.read(len(_LFS_POINTER_PREFIX)) == _LFS_POINTER_PREFIX
-    except OSError:
-        return False
+    return parse_lfs_pointer(path) is not None
+
+
+class S4ArtifactEntry(BaseModel):
+    """One required file inside a named S4 runtime bundle."""
+
+    path: str
+    sha256: str
+    size_bytes: int
+    component: S4ComponentKind
+    is_lfs: bool = False
+
+
+class S4RuntimeStatus(BaseModel):
+    """Explicit runtime status of S4 selection on a loaded neural decoder."""
+
+    bundle_id: str = ""
+    mode: S4Mode = "off"
+    active: bool = False
+    verified_complete: bool = False
+    degraded: bool = False
+    missing_or_disabled_components: list[str] = Field(default_factory=list)
+    active_generators: list[str] = Field(default_factory=list)
+    manifest_sha256: str | None = None
+
+
+class S4RuntimeManifest(BaseModel):
+    """Complete, hash-verified artifact manifest for a named S4 runtime bundle."""
+
+    schema_version: str = "s4-runtime-manifest-v1"
+    bundle_id: str = S4_DEFAULT_BUNDLE_ID
+    selector_file: str = S4_SELECTOR_FILENAME
+    morph_tagger_prefix: str = "morph-tagger"
+    retrieval_tm_prefix: str = "retrieval-tm"
+    v1_aux_dir: str = "../model-v1"
+    v4_aux_dir: str = "../model-v4"
+    artifacts: list[S4ArtifactEntry] = Field(default_factory=list)
+
+    def save_json(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(self.model_dump(mode="json"), ensure_ascii=False, indent=2)
+            + "\n",
+            encoding="utf-8",
+        )
+
+    @classmethod
+    def load_json(cls, path: Path) -> S4RuntimeManifest:
+        return cls.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+    def expected_shards_for(self, component: S4ComponentKind) -> dict[str, str]:
+        """Return ``{filename: sha256}`` for all artifacts of ``component``."""
+        return {
+            Path(a.path).name: a.sha256
+            for a in self.artifacts
+            if a.component == component
+        }
+
+    def resolve_artifact_path(
+        self,
+        entry: S4ArtifactEntry,
+        model_dir: Path,
+        *,
+        v1_model_dir: Path | None = None,
+        v4_model_dir: Path | None = None,
+    ) -> Path:
+        if entry.component == "v1_aux" and v1_model_dir is not None:
+            return v1_model_dir / Path(entry.path).name
+        if entry.component == "v4_aux" and v4_model_dir is not None:
+            return v4_model_dir / Path(entry.path).name
+        return (model_dir / entry.path).resolve()
+
+    def verify_bundle(
+        self,
+        model_dir: Path,
+        *,
+        v1_model_dir: Path | None = None,
+        v4_model_dir: Path | None = None,
+        verify_hashes: bool = True,
+        allow_lfs_pointers: bool = False,
+    ) -> list[str]:
+        """Verify every declared artifact exists, is materialized, and matches SHA-256.
+
+        Returns a list of human-readable error strings (empty iff complete and valid).
+        When ``allow_lfs_pointers=True`` (for non-LFS CI validation), LFS pointer files
+        have their declared ``oid sha256`` and ``size`` checked against the manifest.
+        """
+        errors: list[str] = []
+        if not self.artifacts:
+            errors.append(f"S4 manifest '{self.bundle_id}' declares zero artifacts")
+            return errors
+        for entry in self.artifacts:
+            p = self.resolve_artifact_path(
+                entry,
+                model_dir,
+                v1_model_dir=v1_model_dir,
+                v4_model_dir=v4_model_dir,
+            )
+            if not p.is_file():
+                errors.append(
+                    f"[{entry.component}] missing required artifact: {entry.path} "
+                    f"(resolved: {p})"
+                )
+                continue
+            ptr = parse_lfs_pointer(p)
+            if ptr is not None:
+                if not allow_lfs_pointers:
+                    errors.append(
+                        f"[{entry.component}] unmaterialized Git LFS pointer: "
+                        f"{entry.path} (run `git lfs pull`)"
+                    )
+                    continue
+                if verify_hashes:
+                    oid_sha, ptr_size = ptr
+                    if oid_sha != entry.sha256 or ptr_size != entry.size_bytes:
+                        errors.append(
+                            f"[{entry.component}] Git LFS pointer mismatch for "
+                            f"{entry.path}: expected ({entry.sha256}, "
+                            f"{entry.size_bytes}), got ({oid_sha}, {ptr_size})"
+                        )
+                continue
+            if verify_hashes:
+                got_size = p.stat().st_size
+                if got_size != entry.size_bytes:
+                    errors.append(
+                        f"[{entry.component}] size mismatch for {entry.path}: "
+                        f"expected {entry.size_bytes} bytes, got {got_size}"
+                    )
+                    continue
+                got_sha = _sha256_file(p)
+                if got_sha != entry.sha256:
+                    errors.append(
+                        f"[{entry.component}] SHA-256 mismatch for {entry.path}: "
+                        f"expected {entry.sha256}, got {got_sha}"
+                    )
+        return errors
+
+    @classmethod
+    def build_for_dirs(
+        cls,
+        model_dir: Path,
+        *,
+        v1_model_dir: Path,
+        v4_model_dir: Path,
+        bundle_id: str = S4_DEFAULT_BUNDLE_ID,
+        selector_file: str = S4_SELECTOR_FILENAME,
+        morph_tagger_prefix: str = "morph-tagger",
+        retrieval_tm_prefix: str = "retrieval-tm",
+    ) -> S4RuntimeManifest:
+        """Build a complete hash-verified manifest from materialized model dirs."""
+        entries: list[S4ArtifactEntry] = []
+
+        def _add(
+            file_path: Path,
+            rel_str: str,
+            component: S4ComponentKind,
+        ) -> None:
+            if not file_path.is_file():
+                raise S4BundleError(
+                    f"Cannot build S4 manifest: missing [{component}] {file_path}"
+                )
+            if _is_lfs_pointer(file_path):
+                raise S4BundleError(
+                    f"Cannot build S4 manifest from unmaterialized Git LFS pointer: "
+                    f"[{component}] {file_path}"
+                )
+            entries.append(
+                S4ArtifactEntry(
+                    path=rel_str,
+                    sha256=_sha256_file(file_path),
+                    size_bytes=file_path.stat().st_size,
+                    component=component,
+                    is_lfs=file_path.suffix in {".safetensors", ".model"},
+                )
+            )
+
+        # 1. Selector config
+        _add(model_dir / selector_file, selector_file, "selector")
+
+        # 2. Morph tagger shards
+        mt_paths = sorted(model_dir.glob(f"{morph_tagger_prefix}-*.json.gz"))
+        if not mt_paths:
+            raise S4BundleError(
+                f"No morph-tagger shards ({morph_tagger_prefix}-*.json.gz) in "
+                f"{model_dir}"
+            )
+        for p in mt_paths:
+            _add(p, p.name, "morph_tagger")
+
+        # 3. Retrieval TM shards
+        tm_paths = sorted(model_dir.glob(f"{retrieval_tm_prefix}-*.json.gz"))
+        if not tm_paths:
+            raise S4BundleError(
+                f"No retrieval-tm shards ({retrieval_tm_prefix}-*.json.gz) in "
+                f"{model_dir}"
+            )
+        for p in tm_paths:
+            _add(p, p.name, "retrieval_tm")
+
+        # 4. Core model-v5 runtime artifacts
+        v5_patterns = (
+            "training-provenance.json",
+            "seq2seq-config.json",
+            "koine-lm-config.json",
+            "rerank-weights.json",
+            "ccl-loanwords.json",
+            "native-gloss-hints.json",
+            "tokenizer.model",
+            "tokenizer.vocab",
+            "forward-*.safetensors",
+            "reverse.safetensors",
+            "koine-lm.safetensors",
+            "coptic-ud-*.json",
+            "greek-*.json",
+            "lemma-*.json",
+        )
+        seen_v5: set[str] = set()
+        for pat in v5_patterns:
+            matched = sorted(model_dir.glob(pat))
+            if not matched:
+                raise S4BundleError(
+                    f"Missing required model-v5 artifact matching {pat!r} in "
+                    f"{model_dir}"
+                )
+            for p in matched:
+                if p.name not in seen_v5:
+                    seen_v5.add(p.name)
+                    _add(p, p.name, "v5_base")
+
+        # 5. Auxiliary model-v1 runtime artifacts (idiom-valency + v4 <V1_DRAFT>)
+        v1_rel = Path("..") / v1_model_dir.name
+        v1_patterns = (
+            "training-provenance.json",
+            "decoder-weights.json",
+            "idiom-valency.json",
+            "ccl-loanwords.json",
+            "coptic-ud-*.json",
+            "greek-*.json",
+            "lemma-*.json",
+            "koine-lm-*.json",
+        )
+        seen_v1: set[str] = set()
+        for pat in v1_patterns:
+            matched = sorted(v1_model_dir.glob(pat))
+            if not matched:
+                raise S4BundleError(
+                    f"Missing required model-v1 aux artifact matching {pat!r} in "
+                    f"{v1_model_dir}"
+                )
+            for p in matched:
+                if p.name not in seen_v1:
+                    seen_v1.add(p.name)
+                    _add(p, (v1_rel / p.name).as_posix(), "v1_aux")
+
+        # 6. Auxiliary model-v4 neural cross-generator & cross-scorer artifacts
+        v4_rel = Path("..") / v4_model_dir.name
+        v4_patterns = (
+            "training-provenance.json",
+            "seq2seq-config.json",
+            "koine-lm-config.json",
+            "rerank-weights.json",
+            "ccl-loanwords.json",
+            "native-gloss-hints.json",
+            "tokenizer.model",
+            "tokenizer.vocab",
+            "forward-*.safetensors",
+            "koine-lm.safetensors",
+            "greek-*.json",
+            "lemma-*.json",
+        )
+        seen_v4: set[str] = set()
+        for pat in v4_patterns:
+            matched = sorted(v4_model_dir.glob(pat))
+            if not matched:
+                raise S4BundleError(
+                    f"Missing required model-v4 aux artifact matching {pat!r} in "
+                    f"{v4_model_dir}"
+                )
+            for p in matched:
+                if p.name not in seen_v4:
+                    seen_v4.add(p.name)
+                    _add(p, (v4_rel / p.name).as_posix(), "v4_aux")
+
+        entries.sort(key=lambda e: (e.component, e.path))
+        return cls(
+            bundle_id=bundle_id,
+            selector_file=selector_file,
+            morph_tagger_prefix=morph_tagger_prefix,
+            retrieval_tm_prefix=retrieval_tm_prefix,
+            v1_aux_dir=v1_rel.as_posix(),
+            v4_aux_dir=v4_rel.as_posix(),
+            artifacts=entries,
+        )
 
 
 def _softmax(scores: Sequence[float], tau: float) -> list[float]:
@@ -265,79 +593,6 @@ def select_s4_support_and_shortlist(
     return short_list, supp_list
 
 
-def apply_exported_s4_selector(
-    candidates: Sequence[ScoredCandidate],
-    config: S4SelectorConfig,
-    *,
-    has_v4: bool,
-    v5_selected_text: str = "",
-    imputed: Mapping[str, float] | None = None,
-    enforce_hard_loans: bool = False,
-) -> list[ScoredCandidate]:
-    """Rank a shortlist with the exported selector weights.
-
-    This is the production scoring path. A trained feature that is absent, and
-    not named in ``imputed``, raises. Training means are not a silent default.
-    """
-    filled = dict(imputed or {})
-    short_idxs, _supp = select_s4_support_and_shortlist(
-        candidates,
-        generators=config.generators,
-        v5_selected_text=v5_selected_text,
-        shortlist_k=config.shortlist_k,
-        support_k=config.support_k,
-        has_v4=has_v4,
-    )
-    scored_rows: list[tuple[int, float, float, ScoredCandidate]] = []
-    for s_idx in short_idxs:
-        cand = candidates[s_idx]
-        feats = dict(cand.features)
-        missing: list[str] = []
-        total = 0.0
-        for fn, w in config.raw_weights.items():
-            if abs(w) < 1e-12:
-                continue
-            if fn in feats:
-                val = float(feats[fn])
-            elif fn in filled:
-                val = float(filled[fn])
-                feats[fn] = val
-            else:
-                missing.append(fn)
-                continue
-            total += w * val
-        if missing:
-            msg = (
-                "trained S4 features missing from candidate "
-                f"{cand.text!r}: {', '.join(missing)}. Refusing to substitute "
-                "training means. Name the dropped component in an S4Ablation."
-            )
-            raise S4RuntimeIncomplete(msg)
-        hl_ok = float(feats.get("hard_loan_ok", 1.0))
-        rec = cand.model_copy(
-            update={
-                "stage": "s4_selector",
-                "features": feats,
-                "total_score": round(total, 6),
-            }
-        )
-        scored_rows.append((s_idx, hl_ok, total, rec))
-
-    enforce_hl = bool(config.enforce_hard_loan_guard and enforce_hard_loans)
-    has_any_hl_ok = any(hl_ok >= 0.5 for _, hl_ok, _, _ in scored_rows)
-
-    def _sort_key(
-        item: tuple[int, float, float, ScoredCandidate],
-    ) -> tuple[int, float, float, str]:
-        _idx, hl_ok, total, rec = item
-        hl_tier = 1 if (not enforce_hl or not has_any_hl_ok or hl_ok >= 0.5) else 0
-        v5_g = float(rec.features.get("v5_fwd_geom_n", -1e9))
-        return (hl_tier, total, v5_g, rec.text)
-
-    scored_rows.sort(key=_sort_key, reverse=True)
-    return [rec for _idx, _hl, _total, rec in scored_rows]
-
-
 class S4CandidateSelector:
     """Offline production S4 diverse pooler + multi-signal Bradley-Terry reranker."""
 
@@ -352,7 +607,8 @@ class S4CandidateSelector:
         sense_scorer: RetrievalSenseScorer | None = None,
         exclude_synoptic_thomas: bool = False,
         max_analysis_cache: int = 16_384,
-        runtime_report: S4RuntimeReport | None = None,
+        s4_mode: S4Mode = "strict",
+        status: S4RuntimeStatus | None = None,
     ) -> None:
         self.config = config
         self.v5 = v5_decoder
@@ -361,34 +617,23 @@ class S4CandidateSelector:
         self.verifier = verifier
         self.sense_scorer = sense_scorer
         self.exclude_synoptic_thomas = exclude_synoptic_thomas
-        self.runtime_report = runtime_report or S4RuntimeReport.unverified()
-        self.imputed_features = imputed_feature_means(
-            config.feature_means,
-            self.runtime_report.dropped_roles,
+        self.s4_mode: S4Mode = s4_mode
+        self.status: S4RuntimeStatus = status or S4RuntimeStatus(
+            bundle_id=config.name,
+            mode=s4_mode,
+            active=True,
+            verified_complete=False,
+            degraded=s4_mode == "degraded",
+            active_generators=list(config.generators),
         )
 
         gen_set = set(config.generators)
-        wants_v4 = "v4_beam" in gen_set
-        if wants_v4 and v4_decoder is None and self.runtime_report.mode == "complete":
-            msg = "complete S4 runtime includes v4_beam but no v4 decoder was loaded"
-            raise S4RuntimeIncomplete(msg)
-        if (
-            wants_v4
-            and v4_decoder is None
-            and self.runtime_report.mode == "ablation"
-            and "v4_generator" not in self.runtime_report.dropped_roles
-        ):
-            msg = (
-                f"S4 ablation {self.runtime_report.ablation_name!r} left v4_beam "
-                "enabled and did not load a v4 decoder"
-            )
-            raise S4RuntimeIncomplete(msg)
         pool_cfg = DiversePoolConfig(
             enable_wide_beam="v5_wide_beam" in gen_set,
             enable_per_seed="v5_per_seed" in gen_set,
             enable_eps_sample="v5_eps_sample" in gen_set,
             enable_sense_branch="v5_sense_branch" in gen_set,
-            enable_v4_cross_gen=wants_v4 and v4_decoder is not None,
+            enable_v4_cross_gen=("v4_beam" in gen_set and v4_decoder is not None),
         )
         self.pooler = DiverseCandidatePooler(
             v5_decoder=v5_decoder,
@@ -408,69 +653,148 @@ class S4CandidateSelector:
         v4_model_dir: Path | None = None,
         device: str = "cpu",
         exclude_synoptic_thomas: bool = False,
-        ablation: S4Ablation | None = None,
+        s4_mode: S4Mode = "strict",
+        verify_hashes: bool = True,
     ) -> S4CandidateSelector:
-        """Load the named S4 bundle. Incomplete runs raise.
+        """Load S4 selector runtime bundle from ``model_dir``.
 
-        A missing bundle, selector, tagger, TM, v1 idiom/parser/draft, or v4
-        weight (including a Git LFS pointer) does not disable S4 and does not
-        substitute training means. Pass ``ablation`` to drop a named component
-        and record that drop on the runtime report.
+        In ``s4_mode="strict"`` (default), requires a complete, hash-verified
+        ``s4-runtime-manifest.json`` covering selector weights, all morph-tagger
+        and retrieval-TM shards, ``model-v5`` core files, and required ``model-v1``
+        / ``model-v4`` auxiliary dependencies. Any missing file, SHA-256 mismatch,
+        or unmaterialized Git LFS pointer raises :class:`S4BundleError`.
+
+        In ``s4_mode="degraded"``, loads available components, records every
+        missing/disabled dependency in ``status.missing_or_disabled_components``,
+        and emits an explicit runtime warning.
         """
-        bundle_path = model_dir / "s4-runtime-bundle.json"
-        selector_path = model_dir / "s4-selector.json"
-        if not bundle_path.is_file() and selector_path.is_file():
-            msg = (
-                f"{selector_path.name} is present but {bundle_path.name} is "
-                "missing. Refusing to run S4 without the runtime bundle."
-            )
-            raise S4RuntimeIncomplete(msg)
-        if bundle_path.is_file() and not selector_path.is_file():
-            msg = (
-                f"{bundle_path.name} requires {selector_path.name}, which is "
-                "missing. Refusing to disable S4."
-            )
-            raise S4RuntimeIncomplete(msg)
-        if not bundle_path.is_file():
-            msg = (
-                "S4 load was requested but neither s4-runtime-bundle.json nor "
-                f"s4-selector.json is in {model_dir}"
-            )
-            raise S4RuntimeIncomplete(msg)
+        if s4_mode == "off":
+            raise ValueError("S4CandidateSelector.from_model_dir cannot run with off")
 
-        bundle = load_bundle(bundle_path)
-        roots = model_roots(
-            model_dir,
-            v1_model_dir=v1_model_dir,
-            v4_model_dir=v4_model_dir,
-        )
-        report = verify_s4_bundle(bundle, roots, ablation=ablation)
-        config = S4SelectorConfig.load_json(selector_path)
-        selector_matches_bundle(config.model_dump(), bundle)
-        dropped = set(report.dropped_roles)
-        v1_root = roots["model-v1"]
-        v4_root = roots["model-v4"]
+        manifest_path = model_dir / S4_MANIFEST_FILENAME
+        cfg_path = model_dir / S4_SELECTOR_FILENAME
+        missing_notes: list[str] = []
+        manifest: S4RuntimeManifest | None = None
+        manifest_sha: str | None = None
 
-        tagger: KoineMorphTagger | None = None
-        if "tagger" not in dropped:
-            weight_paths = [
-                roots["model-v5"] / art.path
-                for art in bundle.artifacts
-                if art.role == "tagger" and "-w-" in art.path
-            ]
-            tagger = KoineMorphTagger.load_shards(
+        if manifest_path.is_file():
+            manifest = S4RuntimeManifest.load_json(manifest_path)
+            manifest_sha = _sha256_file(manifest_path)
+            cfg_path = model_dir / manifest.selector_file
+        elif s4_mode == "strict":
+            raise S4BundleError(
+                f"Strict S4 mode requires {manifest_path}, which is missing. "
+                "Run `uv run python -m zetodos_thomas.experiments.bakeoff.promote_s4` "
+                "to package the bundle, or pass `--s4-mode degraded` / `--s4-mode off` "
+                "explicitly."
+            )
+        else:
+            missing_notes.append(f"missing manifest: {S4_MANIFEST_FILENAME}")
+
+        if not cfg_path.is_file():
+            raise S4BundleError(
+                f"Missing S4 selector config: {cfg_path}. Pass `--s4-mode off` to "
+                "run base model-v5 beam decoding without S4."
+            )
+
+        # Resolve auxiliary directories from explicit args or manifest defaults
+        resolved_v1 = v1_model_dir
+        if resolved_v1 is None:
+            cand_v1 = (
+                (model_dir / manifest.v1_aux_dir).resolve()
+                if manifest is not None
+                else (model_dir.parent / "model-v1")
+            )
+            if cand_v1.is_dir():
+                resolved_v1 = cand_v1
+
+        resolved_v4 = v4_model_dir
+        if resolved_v4 is None:
+            cand_v4 = (
+                (model_dir / manifest.v4_aux_dir).resolve()
+                if manifest is not None
+                else (model_dir.parent / "model-v4")
+            )
+            if cand_v4.is_dir():
+                resolved_v4 = cand_v4
+
+        if manifest is not None:
+            bundle_errors = manifest.verify_bundle(
                 model_dir,
-                prefix="morph-tagger",
-                weight_paths=weight_paths,
+                v1_model_dir=resolved_v1,
+                v4_model_dir=resolved_v4,
+                verify_hashes=verify_hashes,
+                allow_lfs_pointers=False,
             )
+            if bundle_errors:
+                if s4_mode == "strict":
+                    joined = "\n  - ".join(bundle_errors)
+                    raise S4BundleError(
+                        f"Incomplete or invalid S4 runtime bundle "
+                        f"'{manifest.bundle_id}' in {model_dir}:\n  - {joined}\n"
+                        "Materialize missing Git LFS weights (`git lfs pull`) or "
+                        "restore missing artifacts, or opt in explicitly with "
+                        "`--s4-mode degraded` or `--s4-mode off`."
+                    )
+                missing_notes.extend(bundle_errors)
 
-        idiom_table: IdiomAndValencyTable | None = None
-        if "v1_idiom" not in dropped and "tagger" not in dropped:
-            idiom_path = v1_root / "idiom-valency.json"
-            idiom_table = IdiomAndValencyTable.load_json(idiom_path)
+        config = S4SelectorConfig.load_json(cfg_path)
+        mt_prefix = (
+            manifest.morph_tagger_prefix if manifest is not None else "morph-tagger"
+        )
+        tm_prefix = (
+            manifest.retrieval_tm_prefix if manifest is not None else "retrieval-tm"
+        )
+        mt_expected: Mapping[str, str] | None = (
+            manifest.expected_shards_for("morph_tagger")
+            if (manifest is not None and s4_mode == "strict")
+            else None
+        )
+        tm_expected: Mapping[str, str] | None = (
+            manifest.expected_shards_for("retrieval_tm")
+            if (manifest is not None and s4_mode == "strict")
+            else None
+        )
 
+        # 1. Contextual Greek morphological tagger
+        tagger: KoineMorphTagger | None = None
+        if (model_dir / f"{mt_prefix}-meta.json.gz").is_file():
+            try:
+                tagger = KoineMorphTagger.load_shards(
+                    model_dir,
+                    prefix=mt_prefix,
+                    expected_shards=mt_expected,
+                    verify_hashes=verify_hashes and s4_mode == "strict",
+                )
+            except (FileNotFoundError, ValueError, OSError) as exc:
+                if s4_mode == "strict":
+                    raise S4BundleError(
+                        f"Failed to load morph tagger shards from {model_dir}: {exc}"
+                    ) from exc
+                missing_notes.append(f"morph_tagger load error: {exc}")
+        elif s4_mode == "strict":
+            raise S4BundleError(
+                f"Missing required morph tagger metadata in {model_dir}"
+            )
+        else:
+            missing_notes.append("morph_tagger disabled (missing metadata shard)")
+
+        # 2. Bidirectional Semantic Verifier (requires tagger + idiom-valency)
         verifier: BidirectionalSemanticVerifier | None = None
         if tagger is not None:
+            idiom_table: IdiomAndValencyTable | None = None
+            idiom_p = model_dir / "idiom-valency.json"
+            if not idiom_p.is_file() and resolved_v1 is not None:
+                idiom_p = resolved_v1 / "idiom-valency.json"
+            if idiom_p.is_file():
+                idiom_table = IdiomAndValencyTable.load_json(idiom_p)
+            elif s4_mode == "strict":
+                raise S4BundleError(
+                    f"Strict S4 mode requires idiom-valency.json (checked {model_dir} "
+                    f"and {resolved_v1})"
+                )
+            else:
+                missing_notes.append("idiom_valency disabled (missing file)")
             verifier = BidirectionalSemanticVerifier(
                 tagger=tagger,
                 lexical_model=v5_decoder.lexical_model,
@@ -478,51 +802,135 @@ class S4CandidateSelector:
                 idiom_table=idiom_table,
                 native_gloss_hints=v5_decoder.native_gloss_hints,
             )
+        elif s4_mode == "strict":
+            raise S4BundleError("Strict S4 mode requires BidirectionalSemanticVerifier")
+        else:
+            missing_notes.append("semantic_verifier disabled (no morph_tagger)")
 
+        # 3. Multi-granularity Retrieval TM & Contextual Sense Scorer
         sense_scorer: RetrievalSenseScorer | None = None
-        if "retrieval_tm" not in dropped and "v1_parser" not in dropped:
-            shard_paths = [
-                roots["model-v5"] / art.path
-                for art in bundle.artifacts
-                if art.role == "retrieval_tm"
-                and art.path != "retrieval-tm-meta.json.gz"
-            ]
-            tm_index = BilingualRetrievalIndex.load_shards(
-                model_dir,
-                prefix="retrieval-tm",
-                shard_paths=shard_paths,
+        if (model_dir / f"{tm_prefix}-meta.json.gz").is_file():
+            try:
+                tm_index = BilingualRetrievalIndex.load_shards(
+                    model_dir,
+                    prefix=tm_prefix,
+                    expected_shards=tm_expected,
+                    verify_hashes=verify_hashes and s4_mode == "strict",
+                )
+                ud_parser: CopticDependencyParser | None = None
+                if any(model_dir.glob("coptic-ud-*.json")):
+                    ud_parser = CopticDependencyParser.load_shards(model_dir)
+                elif resolved_v1 is not None and any(
+                    resolved_v1.glob("coptic-ud-*.json")
+                ):
+                    ud_parser = CopticDependencyParser.load_shards(resolved_v1)
+                if ud_parser is None:
+                    if s4_mode == "strict":
+                        raise S4BundleError(
+                            f"Strict S4 mode requires coptic-ud-*.json shards "
+                            f"(checked {model_dir} and {resolved_v1})"
+                        )
+                    missing_notes.append(
+                        "ud_parser disabled (missing coptic-ud shards)"
+                    )
+                sense_scorer = RetrievalSenseScorer(
+                    tm_index,
+                    morph_tagger=tagger,
+                    analyzer_inflector=v5_decoder.inflector,
+                    ud_parser=ud_parser,
+                )
+            except (FileNotFoundError, ValueError, OSError) as exc:
+                if s4_mode == "strict":
+                    raise S4BundleError(
+                        f"Failed to load retrieval TM shards from {model_dir}: {exc}"
+                    ) from exc
+                missing_notes.append(f"retrieval_tm load error: {exc}")
+        elif s4_mode == "strict":
+            raise S4BundleError(
+                f"Missing required retrieval TM metadata in {model_dir}"
             )
-            parser_paths = [
-                v1_root / art.path
-                for art in bundle.artifacts
-                if art.role == "v1_parser"
-            ]
-            ud_parser = CopticDependencyParser.load_shards(v1_root, paths=parser_paths)
-            if ud_parser is None:
-                msg = f"v1 dependency parser shards missing under {v1_root}"
-                raise S4RuntimeIncomplete(msg)
-            sense_scorer = RetrievalSenseScorer(
-                tm_index,
-                morph_tagger=tagger,
-                analyzer_inflector=v5_decoder.inflector,
-                ud_parser=ud_parser,
-            )
+        else:
+            missing_notes.append("retrieval_tm disabled (missing metadata shard)")
 
+        # 4. Auxiliary model-v4 cross-generator & cross-scorer (required in strict mode)
         v4_decoder: NeuralKoineDecoder | None = None
-        if "v4_beam" in set(config.generators) and "v4_generator" not in dropped:
-            from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
+        v4_needed = "v4_beam" in set(config.generators) or any(
+            abs(config.raw_weights.get(k, 0.0)) > 1e-12 for k in ("v4_fwd_n", "v4_lm_n")
+        )
+        if v4_needed:
+            v4_tok = (resolved_v4 / "tokenizer.model") if resolved_v4 else None
+            v4_fwds = (
+                sorted(resolved_v4.glob("forward-*.safetensors"))
+                if resolved_v4 is not None
+                else []
+            )
+            v4_lm_p = (resolved_v4 / "koine-lm.safetensors") if resolved_v4 else None
+            v4_ready = (
+                resolved_v4 is not None
+                and resolved_v4.is_dir()
+                and (resolved_v4 / "seq2seq-config.json").is_file()
+                and v4_tok is not None
+                and v4_tok.is_file()
+                and not _is_lfs_pointer(v4_tok)
+                and bool(v4_fwds)
+                and not any(_is_lfs_pointer(p) for p in v4_fwds)
+                and v4_lm_p is not None
+                and v4_lm_p.is_file()
+                and not _is_lfs_pointer(v4_lm_p)
+            )
+            if v4_ready and resolved_v4 is not None:
+                from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
 
-            v1_for_v4: Path | None = v1_root
-            if "v1_draft" in dropped:
-                v1_for_v4 = model_dir / ".s4-ablation-no-v1-draft"
-            v4_decoder = NeuralKoineDecoder.from_model_dir(
-                v4_root,
-                v1_model_dir=v1_for_v4,
-                device=device,
-                enable_s4=False,
+                v4_decoder = NeuralKoineDecoder.from_model_dir(
+                    resolved_v4,
+                    v1_model_dir=resolved_v1,
+                    device=device,
+                    s4_mode="off",
+                    require_v1_draft=s4_mode == "strict",
+                )
+            elif s4_mode == "strict":
+                raise S4BundleError(
+                    f"Strict S4 mode requires materialized auxiliary model-v4 weights "
+                    f"(resolved: {resolved_v4}). Run `git lfs pull` or pass "
+                    "`--s4-mode degraded` explicitly."
+                )
+            else:
+                missing_notes.append(
+                    "v4_beam & v4_fwd_n/v4_lm_n disabled "
+                    f"(unavailable at {resolved_v4})"
+                )
+
+        active_gens = [
+            g for g in config.generators if (g != "v4_beam" or v4_decoder is not None)
+        ]
+        dedup_notes = list(dict.fromkeys(missing_notes))
+        is_degraded = s4_mode == "degraded" and (
+            bool(dedup_notes)
+            or manifest is None
+            or len(active_gens) < len(config.generators)
+        )
+        status = S4RuntimeStatus(
+            bundle_id=(manifest.bundle_id if manifest is not None else config.name),
+            mode=s4_mode,
+            active=True,
+            verified_complete=(
+                s4_mode == "strict" and manifest is not None and not dedup_notes
+            ),
+            degraded=is_degraded,
+            missing_or_disabled_components=dedup_notes,
+            active_generators=active_gens,
+            manifest_sha256=manifest_sha,
+        )
+        if is_degraded:
+            warnings.warn(
+                f"Running S4 selector in EXPLICIT DEGRADED mode "
+                f"(active_generators={active_gens}; missing={dedup_notes}). "
+                "Outputs are NOT comparable to canonical strict model-v5-s4-v1.",
+                RuntimeWarning,
+                stacklevel=2,
             )
 
-        loaded = cls(
+        return cls(
             config=config,
             v5_decoder=v5_decoder,
             v4_decoder=v4_decoder,
@@ -530,13 +938,9 @@ class S4CandidateSelector:
             verifier=verifier,
             sense_scorer=sense_scorer,
             exclude_synoptic_thomas=exclude_synoptic_thomas,
-            runtime_report=report,
+            s4_mode=s4_mode,
+            status=status,
         )
-        loaded.imputed_features = imputed_feature_means(
-            config.feature_means,
-            report.dropped_roles,
-        )
-        return loaded
 
     def _get_analysis(self, text: str) -> CandidateAnalysis:
         norm = normalize_greek_target(text)
@@ -648,8 +1052,21 @@ class S4CandidateSelector:
         word_starts = self.v5.tokenizer.word_start_flags()
         eos_id = self.v5.tokenizer.eos_id
         has_v4 = self.v4 is not None
+        mean_v4_fwd = float(self.config.feature_means.get("v4_fwd_n", -0.712074))
+        mean_v4_lm = float(self.config.feature_means.get("v4_lm_n", -3.81326))
 
         for cand in candidates:
+            if not has_v4:
+                if self.s4_mode == "strict" and any(
+                    abs(self.config.raw_weights.get(k, 0.0)) > 1e-12
+                    for k in ("v4_fwd_n", "v4_lm_n")
+                ):
+                    raise S4BundleError(
+                        "Strict S4 mode cannot substitute training means for missing "
+                        "v4_fwd_n/v4_lm_n features."
+                    )
+                cand.features["v4_fwd_n"] = mean_v4_fwd
+                cand.features["v4_lm_n"] = mean_v4_lm
             if not hard_loans:
                 cand.features["hard_loan_ok"] = 1.0
             else:
@@ -675,13 +1092,20 @@ class S4CandidateSelector:
         # Unified multi-generator Koine MBR utility
         mbr_map = self._compute_unified_mbr(candidates, short_idxs, supp_idxs)
 
+        # Score top-32 shortlist with semantic verifier & retrieval sense scorer
+        scored_rows: list[tuple[int, float, float, ScoredCandidate]] = []
+        raw_weights = self.config.raw_weights
+        feat_means = self.config.feature_means
         for s_idx in short_idxs:
             cand = candidates[s_idx]
-            cand.features["unified_mbr_utility"] = round(mbr_map.get(s_idx, 0.0), 6)
+            feats = dict(cand.features)
+            feats["unified_mbr_utility"] = round(mbr_map.get(s_idx, 0.0), 6)
+
             if self.verifier is not None:
                 sem_f = self.verifier.verify(morphemes, cand.text).to_features()
                 for fk, fv in sem_f.items():
-                    cand.features[fk] = float(fv)
+                    feats[fk] = float(fv)
+
             if self.sense_scorer is not None:
                 sense_f = self.sense_scorer.score_candidate(
                     morphemes,
@@ -689,25 +1113,51 @@ class S4CandidateSelector:
                     exclude_synoptic_thomas=self.exclude_synoptic_thomas,
                 ).to_feature_dict()
                 for fk, fv in sense_f.items():
-                    cand.features[fk] = float(fv)
+                    feats[fk] = float(fv)
 
-        imputed = dict(self.imputed_features)
-        if self.runtime_report.mode == "unverified":
-            for fn, mean in self.config.feature_means.items():
-                imputed.setdefault(fn, float(mean))
-        records_out_ranked = apply_exported_s4_selector(
-            candidates,
-            self.config,
-            has_v4=has_v4,
-            v5_selected_text=sel_norm,
-            imputed=imputed,
-            enforce_hard_loans=bool(hard_loans),
-        )
+            total = 0.0
+            for fn, w in raw_weights.items():
+                if abs(w) < 1e-12:
+                    continue
+                if fn not in feats:
+                    if self.s4_mode == "strict":
+                        raise S4BundleError(
+                            f"Strict S4 mode missing required feature {fn!r} "
+                            f"on candidate {cand.text!r}; refusing silent mean "
+                            "substitution."
+                        )
+                    val = float(feat_means.get(fn, 0.0))
+                else:
+                    val = float(feats[fn])
+                total += w * val
+
+            hl_ok = float(feats.get("hard_loan_ok", 1.0))
+            rec = cand.model_copy(
+                update={
+                    "stage": "s4_selector",
+                    "features": feats,
+                    "total_score": round(total, 6),
+                }
+            )
+            scored_rows.append((s_idx, hl_ok, total, rec))
+
+        # Enforce hard-loan integrity guard (rank compliant hypotheses strictly first)
+        enforce_hl = bool(self.config.enforce_hard_loan_guard and hard_loans)
+        has_any_hl_ok = any(hl_ok >= 0.5 for _, hl_ok, _, _ in scored_rows)
+
+        def _sort_key(
+            item: tuple[int, float, float, ScoredCandidate],
+        ) -> tuple[int, float, float, str]:
+            _idx, hl_ok, total, rec = item
+            hl_tier = 1 if (not enforce_hl or not has_any_hl_ok or hl_ok >= 0.5) else 0
+            v5_g = float(rec.features.get("v5_fwd_geom_n", -1e9))
+            return (hl_tier, total, v5_g, rec.text)
+
+        scored_rows.sort(key=_sort_key, reverse=True)
 
         ranked_beams: list[tuple[list[int], str, float]] = []
         records_out: list[ScoredCandidate] = []
-        for rec in records_out_ranked:
-            total = float(rec.total_score or 0.0)
+        for _idx, _hl_ok, total, rec in scored_rows:
             model_txt = self.v5._norm_model_greek(rec.text)
             if not model_txt:
                 continue

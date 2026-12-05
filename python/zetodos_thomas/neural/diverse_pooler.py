@@ -53,7 +53,6 @@ from zetodos_thomas.neural.constrained_beam import (
     _count_trie_words,
     _last_word_tuple,
     _verified_bank,
-    bind_legacy_inference,
     build_chunk_lexical_constraints,
     build_missing_content_constraints,
     build_missing_negation_constraints,
@@ -62,8 +61,6 @@ from zetodos_thomas.neural.constrained_beam import (
     finished_hypothesis_bpe_len,
     has_local_loop_repeat,
     is_grammaticalized_prep_noun,
-    legacy_inference,
-    reset_legacy_inference,
     satisfies_hard_loans,
     select_constrained_hypotheses,
 )
@@ -157,14 +154,6 @@ class DiversePoolConfig(BaseModel):
     enable_eps_sample: bool = True
     enable_sense_branch: bool = True
     enable_v4_cross_gen: bool = True
-
-
-# Ensemble component, not a product-level engine gate. PR 51
-# (21a6c45327217274ee9877bd1c282a52e7ce764f) deletes bind_legacy_inference
-# and the legacy_engine argument. S4's v4_beam generator still needs both:
-# source serialization passes legacy_engine, and beam search plus v4
-# cross-scoring bind this context. Do not drop v4_beam or these calls.
-V4_GENERATOR_BINDS_LEGACY_INFERENCE = True
 
 
 @dataclass(frozen=True)
@@ -523,8 +512,6 @@ def kv_constrained_beam_search(
     def _in_force_window(c_idx: int, cur_step: int) -> bool:
         ct = constraints[c_idx]
         lo = ct.min_step
-        if legacy_inference() and lo == 0 and ct.rel_pos >= 0.08:
-            lo = max(2, int((ct.rel_pos - 0.16) * tgt_len_est) - 1)
         if cur_step < lo:
             return False
         if ct.max_step is not None and cur_step > ct.max_step:
@@ -1082,7 +1069,7 @@ def detect_ambiguous_morphemes(
             continue
         if is_grammaticalized_prep_noun(morphemes, m_idx):
             continue
-        if resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=False):
+        if resolve_morpheme_loan_hint(m, ccl_lexicon):
             continue
         norm_s = normalize_coptic(m.norm).replace("\u2cff", "")
         lem_s = normalize_coptic(m.lemma).replace("\u2cff", "")
@@ -1277,7 +1264,6 @@ class DiverseCandidatePooler:
             explicit_morph_cues=self.v5._explicit_morph_cues,
             decompose_compounds=self.v5._decompose_compounds,
             known_coptic_lemmas=self.v5._known_coptic_lemmas or None,
-            legacy_engine=False,
         )
 
     def _serialize_v5_coptic_only(
@@ -1299,7 +1285,6 @@ class DiverseCandidatePooler:
             explicit_morph_cues=self.v5._explicit_morph_cues,
             decompose_compounds=self.v5._decompose_compounds,
             known_coptic_lemmas=self.v5._known_coptic_lemmas or None,
-            legacy_engine=False,
         )
         return coptic_only
 
@@ -1734,7 +1719,6 @@ class DiverseCandidatePooler:
             explicit_morph_cues=self.v4._explicit_morph_cues,
             decompose_compounds=self.v4._decompose_compounds,
             known_coptic_lemmas=self.v4._known_coptic_lemmas or None,
-            legacy_engine=V4_GENERATOR_BINDS_LEGACY_INFERENCE,
         )
         v4_src_ids = self.v4.tokenizer.encode(v4_src_text)
         v4_cache = _precompute_encoder_cache(
@@ -1754,137 +1738,129 @@ class DiverseCandidatePooler:
             return [], None, None
         cfg = self.config
         v4 = self.v4
-        tok_ctx = bind_legacy_inference(V4_GENERATOR_BINDS_LEGACY_INFERENCE)
-        try:
-            v4_src_ids, v4_cache = self._prepare_v4_chunk_src(
-                morphemes, unit=unit, domain_tag=domain_tag
-            )
-            min_new, max_new, est_tgt = self._chunk_len_bounds(morphemes)
-            if v4.weights.use_constrained_beam:
-                constraints = build_chunk_lexical_constraints(
-                    morphemes,
-                    ccl_lexicon=v4.ccl_lexicon,
-                    inflector=v4.paradigm_inflector,
-                    tokenizer=v4.tokenizer,
-                    lexical_model=v4.lexical_model,
-                    unaccented=v4._unaccented,
-                    native_gloss_hints=v4.native_gloss_hints,
-                    analyzer_inflector=v4.inflector,
-                )
-            else:
-                constraints = []
-            wp, pp = v4._build_beam_penalty_fns(morphemes, constraints)
-            p1_hyps = kv_constrained_beam_search(
-                forward_models=v4.forward_models,
+        v4_src_ids, v4_cache = self._prepare_v4_chunk_src(
+            morphemes, unit=unit, domain_tag=domain_tag
+        )
+        min_new, max_new, est_tgt = self._chunk_len_bounds(morphemes)
+        if v4.weights.use_constrained_beam:
+            constraints = build_chunk_lexical_constraints(
+                morphemes,
+                ccl_lexicon=v4.ccl_lexicon,
+                inflector=v4.paradigm_inflector,
                 tokenizer=v4.tokenizer,
-                src_ids=v4_src_ids,
-                constraints=constraints,
-                beam_size=cfg.v4_beam_size,
-                max_new_tokens=max_new,
-                min_new_tokens=min_new,
-                len_alpha=v4.weights.len_alpha,
-                device=v4.device,
-                max_total_beams=max(24, cfg.v4_beam_size * 3),
-                est_tgt_len=est_tgt,
-                ensemble_mode="arith",
-                word_penalty_fn=wp,
-                prefix_penalty_fn=pp,
-                encoded_cache=v4_cache,
-                banned_cache=self._v4_banned,
+                lexical_model=v4.lexical_model,
+                unaccented=v4._unaccented,
+                native_gloss_hints=v4.native_gloss_hints,
+                analyzer_inflector=v4.inflector,
             )
-            out: list[RawHypothesis] = []
-            for seq, sc in p1_hyps:
-                txt = self._decode_seq_to_clean_greek(v4, seq)
-                if txt:
-                    out.append(
-                        RawHypothesis(
-                            text=txt,
-                            token_ids=None,
-                            source_generator="v4_beam",
-                            stage="v4_pass1",
-                            raw_score=float(sc),
-                        )
+        else:
+            constraints = []
+        wp, pp = v4._build_beam_penalty_fns(morphemes, constraints)
+        p1_hyps = kv_constrained_beam_search(
+            forward_models=v4.forward_models,
+            tokenizer=v4.tokenizer,
+            src_ids=v4_src_ids,
+            constraints=constraints,
+            beam_size=cfg.v4_beam_size,
+            max_new_tokens=max_new,
+            min_new_tokens=min_new,
+            len_alpha=v4.weights.len_alpha,
+            device=v4.device,
+            max_total_beams=max(24, cfg.v4_beam_size * 3),
+            est_tgt_len=est_tgt,
+            ensemble_mode="arith",
+            word_penalty_fn=wp,
+            prefix_penalty_fn=pp,
+            encoded_cache=v4_cache,
+            banned_cache=self._v4_banned,
+        )
+        out: list[RawHypothesis] = []
+        for seq, sc in p1_hyps:
+            txt = self._decode_seq_to_clean_greek(v4, seq)
+            if txt:
+                out.append(
+                    RawHypothesis(
+                        text=txt,
+                        token_ids=None,
+                        source_generator="v4_beam",
+                        stage="v4_pass1",
+                        raw_score=float(sc),
                     )
+                )
 
-            # Pass-2 coverage + negation repair matching model-v4
-            if (
-                v4.weights.use_coverage_repair
-                and v4.lexical_model is not None
-                and p1_hyps
-            ):
-                p1_top_txt = self._decode_seq_to_clean_greek(v4, p1_hyps[0][0])
-                p1_words = p1_top_txt.split()
-                p1_content_lems: list[str] = []
-                for gw in p1_words:
-                    lem, mf, _ = v4.inflector.analyze_surface(gw)[0]
-                    if mf.pos in {"N-", "V-", "A-", "D-", "X-"}:
-                        p1_content_lems.append(_strip_bare(lem))
-                est_repair = finished_hypothesis_bpe_len(p1_hyps[0][0])
-                miss_c = build_missing_content_constraints(
-                    morphemes,
-                    existing_constraints=constraints,
-                    predicted_greek_lemmas=p1_content_lems,
-                    ccl_lexicon=v4.ccl_lexicon,
-                    lexical_model=v4.lexical_model,
-                    inflector=v4.paradigm_inflector,
+        # Pass-2 coverage + negation repair matching model-v4
+        if v4.weights.use_coverage_repair and v4.lexical_model is not None and p1_hyps:
+            p1_top_txt = self._decode_seq_to_clean_greek(v4, p1_hyps[0][0])
+            p1_words = p1_top_txt.split()
+            p1_content_lems: list[str] = []
+            for gw in p1_words:
+                lem, mf, _ = v4.inflector.analyze_surface(gw)[0]
+                if mf.pos in {"N-", "V-", "A-", "D-", "X-"}:
+                    p1_content_lems.append(_strip_bare(lem))
+            est_repair = finished_hypothesis_bpe_len(p1_hyps[0][0])
+            miss_c = build_missing_content_constraints(
+                morphemes,
+                existing_constraints=constraints,
+                predicted_greek_lemmas=p1_content_lems,
+                ccl_lexicon=v4.ccl_lexicon,
+                lexical_model=v4.lexical_model,
+                inflector=v4.paradigm_inflector,
+                tokenizer=v4.tokenizer,
+                native_gloss_hints=v4.native_gloss_hints,
+                unaccented=v4._unaccented,
+                min_prob=0.50,
+                max_added=None,
+                est_tgt_len=est_repair,
+            )
+            miss_neg = build_missing_negation_constraints(
+                morphemes,
+                predicted_greek_words=p1_words,
+                tokenizer=v4.tokenizer,
+                unaccented=v4._unaccented,
+                max_added=3,
+                est_tgt_len=est_repair,
+            )
+            miss_all = [*miss_c, *miss_neg]
+            if miss_all:
+                all_p2_c = [*constraints, *miss_all]
+                wp2, pp2 = v4._build_beam_penalty_fns(morphemes, all_p2_c)
+                p2_hyps = kv_constrained_beam_search(
+                    forward_models=v4.forward_models,
                     tokenizer=v4.tokenizer,
-                    native_gloss_hints=v4.native_gloss_hints,
-                    unaccented=v4._unaccented,
-                    min_prob=0.50,
-                    max_added=None,
+                    src_ids=v4_src_ids,
+                    constraints=all_p2_c,
+                    beam_size=cfg.v4_beam_size,
+                    max_new_tokens=max_new,
+                    min_new_tokens=min_new,
+                    len_alpha=v4.weights.len_alpha,
+                    device=v4.device,
+                    max_total_beams=max(24, cfg.v4_beam_size * 3),
                     est_tgt_len=est_repair,
+                    ensemble_mode="arith",
+                    word_penalty_fn=wp2,
+                    prefix_penalty_fn=pp2,
+                    encoded_cache=v4_cache,
+                    banned_cache=self._v4_banned,
                 )
-                miss_neg = build_missing_negation_constraints(
-                    morphemes,
-                    predicted_greek_words=p1_words,
-                    tokenizer=v4.tokenizer,
-                    unaccented=v4._unaccented,
-                    max_added=3,
-                    est_tgt_len=est_repair,
+                p2_hyps = filter_hard_loan_hyps(
+                    p2_hyps,
+                    constraints,
+                    v4.tokenizer.word_start_flags(),
+                    eos_id=v4.tokenizer.eos_id,
                 )
-                miss_all = [*miss_c, *miss_neg]
-                if miss_all:
-                    all_p2_c = [*constraints, *miss_all]
-                    wp2, pp2 = v4._build_beam_penalty_fns(morphemes, all_p2_c)
-                    p2_hyps = kv_constrained_beam_search(
-                        forward_models=v4.forward_models,
-                        tokenizer=v4.tokenizer,
-                        src_ids=v4_src_ids,
-                        constraints=all_p2_c,
-                        beam_size=cfg.v4_beam_size,
-                        max_new_tokens=max_new,
-                        min_new_tokens=min_new,
-                        len_alpha=v4.weights.len_alpha,
-                        device=v4.device,
-                        max_total_beams=max(24, cfg.v4_beam_size * 3),
-                        est_tgt_len=est_repair,
-                        ensemble_mode="arith",
-                        word_penalty_fn=wp2,
-                        prefix_penalty_fn=pp2,
-                        encoded_cache=v4_cache,
-                        banned_cache=self._v4_banned,
-                    )
-                    p2_hyps = filter_hard_loan_hyps(
-                        p2_hyps,
-                        constraints,
-                        v4.tokenizer.word_start_flags(),
-                        eos_id=v4.tokenizer.eos_id,
-                    )
-                    for seq, sc in p2_hyps:
-                        txt = self._decode_seq_to_clean_greek(v4, seq)
-                        if txt:
-                            out.append(
-                                RawHypothesis(
-                                    text=txt,
-                                    token_ids=None,
-                                    source_generator="v4_beam",
-                                    stage="v4_pass2",
-                                    raw_score=float(sc),
-                                )
+                for seq, sc in p2_hyps:
+                    txt = self._decode_seq_to_clean_greek(v4, seq)
+                    if txt:
+                        out.append(
+                            RawHypothesis(
+                                text=txt,
+                                token_ids=None,
+                                source_generator="v4_beam",
+                                stage="v4_pass2",
+                                raw_score=float(sc),
                             )
-            return out, v4_src_ids, v4_cache
-        finally:
-            reset_legacy_inference(tok_ctx)
+                        )
+        return out, v4_src_ids, v4_cache
 
     # ------------------------------------------------------------------
     # Unified Batched Cross-Scoring (`enrich_pool_features`)
@@ -2062,40 +2038,36 @@ class DiverseCandidatePooler:
         v4_fwd = [0.0 for _ in candidates]
         v4_lm = [0.0 for _ in candidates]
         if self.v4 is not None:
-            tok_ctx = bind_legacy_inference(V4_GENERATOR_BINDS_LEGACY_INFERENCE)
-            try:
-                if v4_src_ids is None or v4_encoded_cache is None:
-                    v4_src_ids, v4_encoded_cache = self._prepare_v4_chunk_src(
-                        morphemes, unit=unit, domain_tag=domain_tag
-                    )
-                v4_seqs = [
-                    self.v4.tokenizer.encode(self.v4._norm_model_greek(c.text))
-                    for c in candidates
-                ]
-                v4_fwd, _v4_geom, _v4_std = self._score_seq2seq_detailed(
-                    models=self.v4.forward_models,
-                    tokenizer=self.v4.tokenizer,
-                    src_ids=v4_src_ids,
-                    tgt_seqs=v4_seqs,
-                    len_alpha=self.v4.weights.len_alpha,
-                    device=self.v4.device,
-                    encoded_cache=v4_encoded_cache,
-                    batch_size=bsz,
+            if v4_src_ids is None or v4_encoded_cache is None:
+                v4_src_ids, v4_encoded_cache = self._prepare_v4_chunk_src(
+                    morphemes, unit=unit, domain_tag=domain_tag
                 )
-                if self.v4.koine_lm is not None:
-                    for start in range(0, len(v4_seqs), bsz):
-                        chunk_seqs = v4_seqs[start : start + bsz]
-                        raw_lm4 = self.v4.koine_lm.score_token_seqs(
-                            chunk_seqs, device=self.v4.device
+            v4_seqs = [
+                self.v4.tokenizer.encode(self.v4._norm_model_greek(c.text))
+                for c in candidates
+            ]
+            v4_fwd, _v4_geom, _v4_std = self._score_seq2seq_detailed(
+                models=self.v4.forward_models,
+                tokenizer=self.v4.tokenizer,
+                src_ids=v4_src_ids,
+                tgt_seqs=v4_seqs,
+                len_alpha=self.v4.weights.len_alpha,
+                device=self.v4.device,
+                encoded_cache=v4_encoded_cache,
+                batch_size=bsz,
+            )
+            if self.v4.koine_lm is not None:
+                for start in range(0, len(v4_seqs), bsz):
+                    chunk_seqs = v4_seqs[start : start + bsz]
+                    raw_lm4 = self.v4.koine_lm.score_token_seqs(
+                        chunk_seqs, device=self.v4.device
+                    )
+                    for offset, (seq, val) in enumerate(
+                        zip(chunk_seqs, raw_lm4, strict=True)
+                    ):
+                        v4_lm[start + offset] = val / (
+                            max(len(seq) - 1, 1) ** self.v4.weights.len_alpha
                         )
-                        for offset, (seq, val) in enumerate(
-                            zip(chunk_seqs, raw_lm4, strict=True)
-                        ):
-                            v4_lm[start + offset] = val / (
-                                max(len(seq) - 1, 1) ** self.v4.weights.len_alpha
-                            )
-            finally:
-                reset_legacy_inference(tok_ctx)
 
         enriched: list[ScoredCandidate] = []
         for idx, cand in enumerate(candidates):
@@ -2144,107 +2116,103 @@ class DiverseCandidatePooler:
         """Run all enabled generators on one chunk, merge uniquely, and cross-score."""
         cfg = self.config
         timings: dict[str, float] = {}
-        tok_ctx = bind_legacy_inference(False)
-        try:
-            base_src, char_spans = self._serialize_v5_chunk(
-                morphemes, domain_tag=domain_tag, drop_glosses=False
+        base_src, char_spans = self._serialize_v5_chunk(
+            morphemes, domain_tag=domain_tag, drop_glosses=False
+        )
+        v5_src_ids = self.v5.tokenizer.encode(base_src)
+        v5_cache = _precompute_encoder_cache(
+            self.v5.forward_models, v5_src_ids, self.v5.device
+        )
+        if self.v5.weights.use_constrained_beam:
+            constraints = build_chunk_lexical_constraints(
+                morphemes,
+                ccl_lexicon=self.v5.ccl_lexicon,
+                inflector=self.v5.paradigm_inflector,
+                tokenizer=self.v5.tokenizer,
+                lexical_model=self.v5.lexical_model,
+                unaccented=self.v5._unaccented,
+                native_gloss_hints=self.v5.native_gloss_hints,
+                analyzer_inflector=self.v5.inflector,
             )
-            v5_src_ids = self.v5.tokenizer.encode(base_src)
-            v5_cache = _precompute_encoder_cache(
-                self.v5.forward_models, v5_src_ids, self.v5.device
+        else:
+            constraints = []
+        wp, pp = self.v5._build_beam_penalty_fns(morphemes, constraints)
+
+        raw_all: list[RawHypothesis] = list(extra_hyps)
+        stage_winners: dict[str, str] = {}
+        eps_freqs: dict[str, float] = {}
+        ambiguous: list[AmbiguousMorphemeSpec] = []
+
+        # 1. v5_wide_beam
+        baseline_top1 = baseline_top1_hint
+        if cfg.enable_wide_beam:
+            t0 = time.perf_counter()
+            wide_hyps = self.generate_v5_wide_beam(
+                morphemes,
+                src_ids=v5_src_ids,
+                constraints=constraints,
+                word_pen_fn=wp,
+                prefix_pen_fn=pp,
+                encoded_cache=v5_cache,
             )
-            if self.v5.weights.use_constrained_beam:
-                constraints = build_chunk_lexical_constraints(
-                    morphemes,
-                    ccl_lexicon=self.v5.ccl_lexicon,
-                    inflector=self.v5.paradigm_inflector,
-                    tokenizer=self.v5.tokenizer,
-                    lexical_model=self.v5.lexical_model,
-                    unaccented=self.v5._unaccented,
-                    native_gloss_hints=self.v5.native_gloss_hints,
-                    analyzer_inflector=self.v5.inflector,
-                )
-            else:
-                constraints = []
-            wp, pp = self.v5._build_beam_penalty_fns(morphemes, constraints)
+            timings["v5_wide_beam"] = round(time.perf_counter() - t0, 4)
+            raw_all.extend(wide_hyps)
+            for h in wide_hyps:
+                if h.stage == "wide_arith" and "wide_arith" not in stage_winners:
+                    stage_winners["wide_arith"] = h.text
+                    baseline_top1 = h.text
+                elif h.stage == "wide_geom" and "wide_geom" not in stage_winners:
+                    stage_winners["wide_geom"] = h.text
 
-            raw_all: list[RawHypothesis] = list(extra_hyps)
-            stage_winners: dict[str, str] = {}
-            eps_freqs: dict[str, float] = {}
-            ambiguous: list[AmbiguousMorphemeSpec] = []
+        # 2. v5_per_seed
+        if cfg.enable_per_seed:
+            t0 = time.perf_counter()
+            seed_hyps = self.generate_v5_per_seed(
+                morphemes,
+                src_ids=v5_src_ids,
+                constraints=constraints,
+                word_pen_fn=wp,
+                prefix_pen_fn=pp,
+                encoded_cache=v5_cache,
+            )
+            timings["v5_per_seed"] = round(time.perf_counter() - t0, 4)
+            raw_all.extend(seed_hyps)
+            if seed_hyps:
+                stage_winners["v5_per_seed"] = max(
+                    seed_hyps, key=lambda h: h.raw_score
+                ).text
 
-            # 1. v5_wide_beam
-            baseline_top1 = baseline_top1_hint
-            if cfg.enable_wide_beam:
-                t0 = time.perf_counter()
-                wide_hyps = self.generate_v5_wide_beam(
-                    morphemes,
-                    src_ids=v5_src_ids,
-                    constraints=constraints,
-                    word_pen_fn=wp,
-                    prefix_pen_fn=pp,
-                    encoded_cache=v5_cache,
-                )
-                timings["v5_wide_beam"] = round(time.perf_counter() - t0, 4)
-                raw_all.extend(wide_hyps)
-                for h in wide_hyps:
-                    if h.stage == "wide_arith" and "wide_arith" not in stage_winners:
-                        stage_winners["wide_arith"] = h.text
-                        baseline_top1 = h.text
-                    elif h.stage == "wide_geom" and "wide_geom" not in stage_winners:
-                        stage_winners["wide_geom"] = h.text
+        # 3. v5_eps_sample
+        if cfg.enable_eps_sample:
+            t0 = time.perf_counter()
+            eps_hyps, eps_freqs = self.generate_v5_eps_sample(
+                morphemes,
+                src_ids=v5_src_ids,
+                encoded_cache=v5_cache,
+            )
+            timings["v5_eps_sample"] = round(time.perf_counter() - t0, 4)
+            raw_all.extend(eps_hyps)
+            if eps_hyps:
+                stage_winners["v5_eps_sample"] = eps_hyps[0].text
 
-            # 2. v5_per_seed
-            if cfg.enable_per_seed:
-                t0 = time.perf_counter()
-                seed_hyps = self.generate_v5_per_seed(
-                    morphemes,
-                    src_ids=v5_src_ids,
-                    constraints=constraints,
-                    word_pen_fn=wp,
-                    prefix_pen_fn=pp,
-                    encoded_cache=v5_cache,
-                )
-                timings["v5_per_seed"] = round(time.perf_counter() - t0, 4)
-                raw_all.extend(seed_hyps)
-                if seed_hyps:
-                    stage_winners["v5_per_seed"] = max(
-                        seed_hyps, key=lambda h: h.raw_score
-                    ).text
-
-            # 3. v5_eps_sample
-            if cfg.enable_eps_sample:
-                t0 = time.perf_counter()
-                eps_hyps, eps_freqs = self.generate_v5_eps_sample(
-                    morphemes,
-                    src_ids=v5_src_ids,
-                    encoded_cache=v5_cache,
-                )
-                timings["v5_eps_sample"] = round(time.perf_counter() - t0, 4)
-                raw_all.extend(eps_hyps)
-                if eps_hyps:
-                    stage_winners["v5_eps_sample"] = eps_hyps[0].text
-
-            # 4. v5_sense_branch
-            if cfg.enable_sense_branch:
-                t0 = time.perf_counter()
-                sense_hyps, ambiguous = self.generate_v5_sense_branch(
-                    morphemes,
-                    base_src_text=base_src,
-                    char_spans=char_spans,
-                    constraints=constraints,
-                    word_pen_fn=wp,
-                    prefix_pen_fn=pp,
-                    baseline_top1_text=baseline_top1,
-                    domain_tag=domain_tag,
-                )
-                timings["v5_sense_branch"] = round(time.perf_counter() - t0, 4)
-                raw_all.extend(sense_hyps)
-                for h in sense_hyps:
-                    if h.stage not in stage_winners:
-                        stage_winners[h.stage] = h.text
-        finally:
-            reset_legacy_inference(tok_ctx)
+        # 4. v5_sense_branch
+        if cfg.enable_sense_branch:
+            t0 = time.perf_counter()
+            sense_hyps, ambiguous = self.generate_v5_sense_branch(
+                morphemes,
+                base_src_text=base_src,
+                char_spans=char_spans,
+                constraints=constraints,
+                word_pen_fn=wp,
+                prefix_pen_fn=pp,
+                baseline_top1_text=baseline_top1,
+                domain_tag=domain_tag,
+            )
+            timings["v5_sense_branch"] = round(time.perf_counter() - t0, 4)
+            raw_all.extend(sense_hyps)
+            for h in sense_hyps:
+                if h.stage not in stage_winners:
+                    stage_winners[h.stage] = h.text
 
         # 5. v4_cross_gen
         v4_src_ids: list[int] | None = None
@@ -2376,7 +2344,6 @@ class DiverseCandidatePooler:
             unit,
             max_morphemes=self.v5.weights.max_morphemes,
             min_tail_morphemes=self.v5.weights.min_tail_morphemes,
-            legacy_clause_split=False,
         )
         return [
             self.pool_chunk(

@@ -344,7 +344,7 @@ def _build_loan_surface_to_meta(
         return {}
     out: dict[str, tuple[str, str]] = {}
     for m in morphemes:
-        g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy)
+        g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon)
         if not g_hint:
             continue
         g_pos_h = (
@@ -1064,7 +1064,6 @@ def _align_chunk_candidates_with_decoder(
         explicit_morph_cues=decoder._explicit_morph_cues,
         decompose_compounds=decoder._decompose_compounds,
         known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-        legacy_engine=decoder._inference_generation != "v5",
     )
     src_ids, tok_to_seq = decoder.tokenizer.encode_with_coptic_seq_map(
         src_text, char_spans
@@ -1170,7 +1169,7 @@ def _build_poxy_chunk_cand_tokens(
     p_inf = paradigm_inflector or (
         decoder.paradigm_inflector if decoder is not None else None
     )
-    legacy = decoder._inference_generation != "v5" if decoder is not None else False
+    legacy = False
 
     partial_chunks: set[tuple[str, int]] = set()
     for span in clause_map.spans:
@@ -1643,7 +1642,7 @@ def _morpheme_lexical_candidates(
     is_content_like = m.pos in _LEXICAL_CONTENT_AND_PRED_POS
 
     if ccl_lexicon is not None and is_content_like:
-        gh = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy)
+        gh = resolve_morpheme_loan_hint(m, ccl_lexicon)
         if gh:
             cands.add(_norm_lemma(gh))
         for entry in ccl_lexicon.resolve(
@@ -2982,7 +2981,7 @@ def _reconstruct_generated_from_traces(
 ) -> dict[str, GeneratedUnit]:
     """Reconstruct ``GeneratedUnit``s with cross-attention seqs from saved traces."""
     out: dict[str, GeneratedUnit] = {}
-    legacy = decoder._inference_generation != "v5"
+    legacy = False
     for tr in traces:
         c_unit = coptic_units[tr.unit_id]
         seq_to_m = {m.seq: m for m in c_unit.morphemes}
@@ -3036,7 +3035,7 @@ def run_oracle_analysis(
         model_dir, v1_model_dir=v1_dir, device=resolved_dev, enable_s4=False
     )
     model_id = model_dir.name
-    legacy = decoder._inference_generation != "v5"
+    legacy = False
 
     # Load NT dev (51) and holdout (41) separately to match benchmark.py
     downloads = repo_root / "data" / "downloads"

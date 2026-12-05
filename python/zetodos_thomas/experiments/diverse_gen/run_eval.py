@@ -954,7 +954,6 @@ def _decode_pbsmt_chunks(
             u,
             max_morphemes=v5_decoder.weights.max_morphemes,
             min_tail_morphemes=v5_decoder.weights.min_tail_morphemes,
-            legacy_clause_split=False,
         )
         for ch_idx, ch_ms in enumerate(chunks):
             hyps = pbsmt_dec.decode_chunk_nbest(ch_ms, nbest_size=20)

@@ -304,7 +304,6 @@ def _decode_split_cache(
             u,
             max_morphemes=decoder.max_morphemes,
             min_tail_morphemes=decoder.min_tail_morphemes,
-            legacy_clause_split=False,
         )
         ch_rows: list[tuple[list[Any], list[PbsmtHypothesis]]] = []
         for ch_ms in chunks:
@@ -477,7 +476,7 @@ def _apply_weights_to_scored(
     for u in units:
         ch_winners: list[PbsmtHypothesis] = []
         chunks_orig = split_coptic_unit_for_neural(
-            u, max_morphemes=72, min_tail_morphemes=10, legacy_clause_split=False
+            u, max_morphemes=72, min_tail_morphemes=10
         )
         for ch_idx, (ch_ms, ch_rows) in enumerate(
             zip(chunks_orig, scored_by_uid[u.unit_id], strict=True)
@@ -1131,8 +1130,6 @@ def run_pbsmt_experiment(
     coptic_analyzer = CopticAnalyzer.load_shards(v5_dir)
     analyzer_inf = load_analyzer_inflector(v5_dir)
     paradigm_inf = GreekInflector.load_shards(v5_dir)
-    analyzer_inf.engine_generation = "v5"
-    paradigm_inf.engine_generation = "v5"
     ccl_lex = CclLexicon.load_json(v5_dir / "ccl-loanwords.json")
 
     table_path = out_dir / (

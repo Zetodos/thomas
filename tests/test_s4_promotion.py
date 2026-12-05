@@ -7,13 +7,37 @@ blobs required (safe for CI ``ubuntu-latest``).
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import pytest
 import torch
 
+from zetodos_thomas.align.lemma_aligner import (
+    LexicalCandidate,
+    LexicalTranslationModel,
+)
+from zetodos_thomas.experiments.bakeoff.promote_s4 import (
+    PROMOTED_S4_FEATURES,
+    PROMOTED_S4_GENERATORS,
+    PROMOTION_PROVENANCE_FILENAME,
+    export_s4_selector_config,
+)
+from zetodos_thomas.experiments.bakeoff.run_bakeoff import (
+    BakeoffCandidate,
+    FittedLinearSelector,
+    UnifiedChunkPool,
+    _hard_loan_effective_indices,
+    compute_mbr_utility_from_matrix,
+    score_linear_selector,
+    select_support_and_shortlist,
+)
+from zetodos_thomas.experiments.rerank.calibrate import (
+    build_passage_grouped_folds,
+    build_whole_passage_folds,
+)
 from zetodos_thomas.ingest.holdouts import load_nt_split
 from zetodos_thomas.ingest.paths import resolve_nt_split_path
 from zetodos_thomas.lexicon.bilingual_tm import (
@@ -25,19 +49,27 @@ from zetodos_thomas.lexicon.bilingual_tm import (
     SenseEntry,
 )
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
+from zetodos_thomas.lexicon.idioms import IdiomAndValencyTable
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.morphology.greek_tagger import KoineMorphTagger
+from zetodos_thomas.morphology.semantic_verifier import BidirectionalSemanticVerifier
+from zetodos_thomas.neural.constrained_beam import ConstraintTrie
 from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder, RerankWeights
+from zetodos_thomas.neural.diverse_pooler import ChunkPoolResult
 from zetodos_thomas.neural.mbr_utility import analyze_greek_candidate, koine_mbr_utility
 from zetodos_thomas.neural.s4_selector import (
+    S4_MANIFEST_FILENAME,
+    S4_SELECTOR_FILENAME,
+    S4BundleError,
     S4CandidateSelector,
+    S4RuntimeManifest,
     S4SelectorConfig,
     _is_lfs_pointer,
     select_s4_support_and_shortlist,
 )
 from zetodos_thomas.neural.tokenizer import BilingualTokenizer
 from zetodos_thomas.neural.transformer import KoineSeq2SeqTransformer, Seq2SeqConfig
-from zetodos_thomas.schemas.candidate_trace import ScoredCandidate
+from zetodos_thomas.schemas.candidate_trace import ChunkTrace, ScoredCandidate
 from zetodos_thomas.schemas.holdout import PassageRole
 from zetodos_thomas.schemas.linguistic import (
     CopticMorpheme,
@@ -356,11 +388,14 @@ class _TinyMockTokenizer:
     def word_start_flags(self) -> list[bool]:
         return [p.startswith("▁") for p in self._pieces]
 
-    def encode(self, text: str) -> list[int]:
-        ids = [self.bos_id]
+    def encode(
+        self, text: str, *, add_bos: bool = True, add_eos: bool = True
+    ) -> list[int]:
+        ids: list[int] = [self.bos_id] if add_bos else []
         for w in text.split():
             ids.append(self._to_id.get(f"▁{w}", self.unk_id))
-        ids.append(self.eos_id)
+        if add_eos:
+            ids.append(self.eos_id)
         return ids
 
     def encode_with_coptic_seq_map(
@@ -432,7 +467,6 @@ def test_neural_decoder_with_s4_selector_end_to_end_tiny_model() -> None:
         analyzer_inflector=inf,
         weights=RerankWeights(beam_size=2, use_constrained_beam=False),
         device="cpu",
-        inference_generation="v5",
     )
     s4_cfg = S4SelectorConfig(
         generators=["v5_beam8", "v5_eps_sample"],
@@ -500,3 +534,776 @@ def test_real_s4_sharded_loaders_smoke() -> None:
     assert tm.metadata.nt_unit_count > 7000
     assert tm.metadata.verified_zero_overlap_blind is True
     assert json.loads((MODEL_V5_DIR / "s4-selector.json").read_text(encoding="utf-8"))
+
+
+def _build_mini_tagger_and_tm() -> tuple[
+    KoineMorphTagger,
+    BilingualRetrievalIndex,
+    GreekInflector,
+    BidirectionalSemanticVerifier,
+    RetrievalSenseScorer,
+]:
+    units = [
+        _mini_greek_unit(
+            "john.1.1",
+            [
+                ("εἶπεν", "λέγω", "V-", "3AAI-S--"),
+                ("ὁ", "ὁ", "RA", "----NSM-"),
+                ("Ἰησοῦς", "Ἰησοῦς", "N-", "----NSM-"),
+            ],
+        ),
+        _mini_greek_unit(
+            "john.1.2",
+            [
+                ("ζητεῖτε", "ζητέω", "V-", "2PAM-P--"),
+                ("καί", "καί", "C-", "--------"),
+                ("εὑρήσετε", "εὑρίσκω", "V-", "2FAI-P--"),
+            ],
+        ),
+        _mini_greek_unit(
+            "john.1.3",
+            [
+                ("τόν", "ὁ", "RA", "----ASM-"),
+                ("λόγον", "λόγος", "N-", "----ASM-"),
+                ("ἔχει", "ἔχω", "V-", "3PAI-S--"),
+            ],
+        ),
+    ]
+    tagger = KoineMorphTagger.train(units, epochs=2, jackknife_folds=2, seed=7)
+    tm = BilingualRetrievalIndex(
+        phrases={
+            "ϣⲓⲛⲉ|V ϭⲓⲛⲉ|V": [
+                PhraseTarget(
+                    greek_lemmas=("ζητεω", "ευρισκω"),
+                    key_lemmas=("ζητεω", "ευρισκω"),
+                    best_surface="ζητεῖτε εὑρήσετε",
+                    nt_clean=12.0,
+                    nt_syn=0.0,
+                    ot=2.0,
+                )
+            ]
+        },
+        phrase_src_totals={"ϣⲓⲛⲉ|V ϭⲓⲛⲉ|V": (12.0, 0.0, 2.0)},
+        morph_patterns={},
+        morph_src_totals={},
+        dep_triples={},
+        dep_triple_totals={},
+        dep_pos_triples={},
+        dep_pos_totals={},
+        unigram_lex={
+            "ϣⲓⲛⲉ|V": [
+                SenseEntry("ζητεω", "ζητέω", "V-", 8.0, 0.0, 4.0, 0.5),
+                SenseEntry("ασπαζομαι", "ἀσπάζομαι", "V-", 5.0, 0.0, 1.0, 0.2),
+            ]
+        },
+        polysemous_senses={
+            "ϣⲓⲛⲉ": [
+                SenseEntry("ζητεω", "ζητέω", "V-", 8.0, 0.0, 4.0, 0.5),
+                SenseEntry("ασπαζομαι", "ἀσπάζομαι", "V-", 5.0, 0.0, 1.0, 0.2),
+            ]
+        },
+        sense_ctx_counts={
+            "ϣⲓⲛⲉ": {
+                "ζητεω": {"pos:V": (8.0, 0.0, 4.0), "bow:ϭⲓⲛⲉ": (5.0, 0.0, 1.0)},
+                "ασπαζομαι": {"pos:V": (5.0, 0.0, 1.0), "bow:ⲥⲟⲛ": (5.0, 0.0, 1.0)},
+            }
+        },
+        greek_lemma_df={"ζητεω": (20, 0), "ασπαζομαι": (15, 0), "ευρισκω": (25, 0)},
+        greek_cooc={"ζητεω": {"ευρισκω": (10, 0)}, "ασπαζομαι": {"ευρισκω": (0, 0)}},
+        metadata=RetrievalIndexMetadata(
+            nt_unit_count=10,
+            ot_unit_count=10,
+            greek_cooc_total_sents_clean=100,
+        ),
+    )
+    inf = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={
+            "εἶπεν": [("λέγω", "V-:3AAI-S--", -0.1)],
+            "Ἰησοῦς": [("Ἰησοῦς", "N-:----NSM-", -0.1)],
+            "ζητεῖτε": [("ζητέω", "V-:2PAM-P--", -0.1)],
+            "ἀσπάζεσθε": [("ἀσπάζομαι", "V-:2PMM-P--", -0.1)],
+            "εὑρήσετε": [("εὑρίσκω", "V-:2FAI-P--", -0.1)],
+            "λόγος": [("λόγος", "N-:----NSM-", -0.1)],
+            "θεός": [("θεός", "N-:----NSM-", -0.1)],
+        },
+    )
+    lex_sh = [
+        LexicalCandidate("ζητέω", "V-", 0.75, 0.7, 0.8, "N", 10.0, 4.0),
+        LexicalCandidate("ἀσπάζομαι", "V-", 0.45, 0.3, 0.7, "N", 5.0, 1.0),
+    ]
+    lex_ch = [LexicalCandidate("εὑρίσκω", "V-", 0.90, 0.9, 0.9, "N", 15.0, 5.0)]
+    lex_model = LexicalTranslationModel(
+        by_lemma_pos={("ϣⲓⲛⲉ", "V"): lex_sh, ("ϭⲓⲛⲉ", "V"): lex_ch},
+        by_lemma={"ϣⲓⲛⲉ": lex_sh, "ϭⲓⲛⲉ": lex_ch},
+    )
+    ccl = CclLexicon(loanwords={}, itacism_index={}, greek_genders={})
+    verifier = BidirectionalSemanticVerifier(
+        tagger=tagger,
+        lexical_model=lex_model,
+        ccl_lexicon=ccl,
+        idiom_table=IdiomAndValencyTable(),
+        native_gloss_hints={},
+    )
+    sense_scorer = RetrievalSenseScorer(tm, morph_tagger=tagger, analyzer_inflector=inf)
+    return tagger, tm, inf, verifier, sense_scorer
+
+
+def test_morph_tagger_load_shards_rejects_missing_or_tampered_shard(
+    tmp_path: Path,
+) -> None:
+    """Missing or tampered tagger shards fail loudly instead of silently degrading."""
+    tagger, _, _, _, _ = _build_mini_tagger_and_tm()
+    shards = tagger.save_shards(tmp_path, max_bytes=1500)
+    weight_shards = [p for p in shards if "-w-" in p.name]
+    assert weight_shards
+
+    # Tamper 1 byte -> hash mismatch raises ValueError
+    target = weight_shards[0]
+    orig_bytes = target.read_bytes()
+    tampered = bytearray(orig_bytes)
+    tampered[-1] ^= 0xFF
+    target.write_bytes(bytes(tampered))
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        KoineMorphTagger.load_shards(tmp_path, verify_hashes=True)
+
+    # Delete a required shard -> raises FileNotFoundError
+    target.unlink()
+    with pytest.raises(FileNotFoundError, match="Missing morph tagger shard"):
+        KoineMorphTagger.load_shards(tmp_path, verify_hashes=True)
+
+    # Restore -> loads cleanly again
+    target.write_bytes(orig_bytes)
+    reloaded = KoineMorphTagger.load_shards(tmp_path, verify_hashes=True)
+    assert reloaded._weights == tagger._weights
+
+
+def test_retrieval_tm_load_shards_rejects_missing_or_tampered_shard(
+    tmp_path: Path,
+) -> None:
+    """Missing or tampered retrieval TM shards fail loudly instead of truncating."""
+    _, tm, _, _, _ = _build_mini_tagger_and_tm()
+    shards = tm.save_shards(tmp_path, max_bytes=4096, compact_for_runtime=True)
+    data_shards = [p for p in shards if p.name != "retrieval-tm-meta.json.gz"]
+    assert data_shards
+
+    target = data_shards[0]
+    orig_bytes = target.read_bytes()
+    tampered = bytearray(orig_bytes)
+    tampered[-1] ^= 0xFF
+    target.write_bytes(bytes(tampered))
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        BilingualRetrievalIndex.load_shards(tmp_path, verify_hashes=True)
+
+    target.unlink()
+    with pytest.raises(FileNotFoundError, match="Missing retrieval TM shard"):
+        BilingualRetrievalIndex.load_shards(tmp_path, verify_hashes=True)
+
+    target.write_bytes(orig_bytes)
+    reloaded = BilingualRetrievalIndex.load_shards(tmp_path, verify_hashes=True)
+    assert reloaded.metadata.nt_unit_count == tm.metadata.nt_unit_count
+
+
+def test_s4_production_vs_experimental_parity() -> None:
+    """Production ``S4CandidateSelector`` must match ``run_bakeoff`` scoring/ranking."""
+    tagger, _tm, inf, verifier, sense_scorer = _build_mini_tagger_and_tm()
+    tok = _TinyMockTokenizer()
+    torch.manual_seed(0)
+    cfg = Seq2SeqConfig(
+        vocab_size=tok.vocab_size,
+        d_model=16,
+        n_heads=2,
+        d_ff=32,
+        num_enc_layers=1,
+        num_dec_layers=1,
+        dropout=0.0,
+        attn_dropout=0.0,
+        pad_id=tok.pad_id,
+        bos_id=tok.bos_id,
+        eos_id=tok.eos_id,
+    )
+    fwd = KoineSeq2SeqTransformer(cfg).eval()
+    dec = NeuralKoineDecoder(
+        tokenizer=cast(BilingualTokenizer, tok),
+        forward_models=[fwd],
+        ccl_lexicon=CclLexicon(loanwords={}, itacism_index={}, greek_genders={}),
+        analyzer_inflector=inf,
+        weights=RerankWeights(beam_size=2, use_constrained_beam=False),
+        device="cpu",
+    )
+
+    morphemes = [
+        CopticMorpheme(seq=0, group_seq=0, norm="ϣⲓⲛⲉ", lemma="ϣⲓⲛⲉ", pos="V"),
+        CopticMorpheme(seq=1, group_seq=1, norm="ϭⲓⲛⲉ", lemma="ϭⲓⲛⲉ", pos="V"),
+    ]
+    raw_cands = [
+        ScoredCandidate(
+            text="ἀσπάζεσθε εὑρήσετε",
+            source_generator="v5_beam8",
+            stage="pass1_beam",
+            features={
+                "v5_fwd_geom_n": -0.35,
+                "v5_fwd_arith_n": -0.34,
+                "v5_seed_std": 0.08,
+                "v5_rev_n": -0.75,
+                "v5_lm_n": -3.10,
+                "v4_fwd_n": -0.45,
+                "v4_lm_n": -3.20,
+                "n_generators_agree": 1.0,
+                "hard_loan_ok": 1.0,
+                "gen_v5_beam8": 1.0,
+            },
+        ),
+        ScoredCandidate(
+            text="ζητεῖτε εὑρήσετε",
+            source_generator="v5_sense_branch",
+            stage="sense_alt",
+            features={
+                "v5_fwd_geom_n": -0.42,
+                "v5_fwd_arith_n": -0.40,
+                "v5_seed_std": 0.04,
+                "v5_rev_n": -0.68,
+                "v5_lm_n": -2.85,
+                "v4_fwd_n": -0.32,
+                "v4_lm_n": -2.90,
+                "n_generators_agree": 3.0,
+                "hard_loan_ok": 1.0,
+                "gen_v5_sense_branch": 1.0,
+                "gen_v4_beam": 1.0,
+                "gen_v5_per_seed": 1.0,
+                "gen_sense_alt": 1.0,
+            },
+        ),
+        ScoredCandidate(
+            text="εἶπεν Ἰησοῦς",
+            source_generator="v5_eps_sample",
+            stage="eps_sample",
+            features={
+                "v5_fwd_geom_n": -0.90,
+                "v5_fwd_arith_n": -0.88,
+                "v5_seed_std": 0.15,
+                "v5_rev_n": -1.20,
+                "v5_lm_n": -3.60,
+                "v4_fwd_n": -0.95,
+                "v4_lm_n": -3.50,
+                "n_generators_agree": 1.0,
+                "hard_loan_ok": 0.0,
+                "gen_v5_eps_sample": 1.0,
+            },
+        ),
+    ]
+
+    # Build experimental UnifiedChunkPool directly from the shared fixture
+    bake_cands: list[BakeoffCandidate] = []
+    for c in raw_cands:
+        feats = dict(c.features)
+        for fk, fv in verifier.verify(morphemes, c.text).to_features().items():
+            feats[fk] = float(fv)
+        for fk, fv in (
+            sense_scorer.score_candidate(morphemes, c.text).to_feature_dict().items()
+        ):
+            feats[fk] = float(fv)
+        gens = [
+            g
+            for g in PROMOTED_S4_GENERATORS
+            if float(c.features.get(f"gen_{g}", 0.0)) > 0.5 or c.source_generator == g
+        ]
+        stages = [c.stage]
+        if float(c.features.get("gen_sense_alt", 0.0)) > 0.5:
+            stages.append("sense_alt")
+        bake_cands.append(
+            BakeoffCandidate(
+                text=c.text,
+                generators=sorted(set(gens)),
+                stages=sorted(set(stages)),
+                features=feats,
+            )
+        )
+
+    exp_short, exp_supp = select_support_and_shortlist(
+        bake_cands, v5_selected_text=raw_cands[0].text, shortlist_k=32, support_k=64
+    )
+    prod_short, prod_supp = select_s4_support_and_shortlist(
+        raw_cands,
+        generators=PROMOTED_S4_GENERATORS,
+        v5_selected_text=raw_cands[0].text,
+        shortlist_k=32,
+        support_k=64,
+        has_v4=True,
+    )
+    assert prod_short == exp_short
+    assert prod_supp == exp_supp
+
+    analyses = [
+        analyze_greek_candidate(c.text, tagger=tagger, inflector=inf) for c in raw_cands
+    ]
+    mbr_mat = [
+        [
+            1.0
+            if s_i == j_i
+            else round(koine_mbr_utility(analyses[s_i], analyses[j_i]), 6)
+            for j_i in exp_supp
+        ]
+        for s_i in exp_short
+    ]
+    pool = UnifiedChunkPool(
+        unit_id="parity.1",
+        chunk_idx=0,
+        v5_selected_text=raw_cands[0].text,
+        hard_loan_labels=["loan:test"],
+        total_pool_size=len(bake_cands),
+        shortlist_indices=exp_short,
+        support_indices=exp_supp,
+        mbr_utility_matrix=mbr_mat,
+        candidates=bake_cands,
+    )
+
+    # Non-trivial weights spanning every promoted S4 feature group
+    raw_w = {fn: 0.0 for fn in PROMOTED_S4_FEATURES}
+    raw_w.update(
+        {
+            "v5_fwd_geom_n": 0.45,
+            "v4_fwd_n": 0.35,
+            "v5_lm_n": 0.12,
+            "n_generators_agree": 0.18,
+            "unified_mbr_utility": 0.60,
+            "bidir_lex_f1": 0.55,
+            "ctx_sense_log_odds": 0.40,
+            "tm_phrase_hit_rate": 0.25,
+            "tagged_agree_error_rate": -0.30,
+            "hard_loan_ok": 0.15,
+        }
+    )
+    fitted = FittedLinearSelector(
+        name="S4_parity_test",
+        feature_names=list(PROMOTED_S4_FEATURES),
+        feature_means={fn: 0.0 for fn in PROMOTED_S4_FEATURES},
+        feature_stds={fn: 1.0 for fn in PROMOTED_S4_FEATURES},
+        std_weights=dict(raw_w),
+        raw_weights=dict(raw_w),
+        mbr_tau=0.10,
+        reg_c=0.003,
+        cv_objective=0.63,
+        enforce_hard_loan_guard=True,
+    )
+    exp_mbr = compute_mbr_utility_from_matrix(pool, tau=0.10)
+
+    # Export identically via promote_s4.export_s4_selector_config -> production selector
+    prod_cfg = export_s4_selector_config(fitted, nt_dev_unit_ids=["luke.6.1"])
+    selector = S4CandidateSelector(
+        config=prod_cfg,
+        v5_decoder=dec,
+        v4_decoder=dec,  # activates v4_fwd_n + v4 MBR posterior identically
+        tagger=tagger,
+        verifier=verifier,
+        sense_scorer=sense_scorer,
+        s4_mode="strict",
+    )
+
+    class _StubPooler:
+        def pool_chunk(self, *_args: Any, **_kwargs: Any) -> ChunkPoolResult:
+            return ChunkPoolResult(
+                trace=ChunkTrace(
+                    unit_id="parity.1",
+                    chunk_idx=0,
+                    candidates=[c.model_copy(deep=True) for c in raw_cands],
+                )
+            )
+
+    selector.pooler = cast(Any, _StubPooler())
+    # Hard loan trie requiring "εὑρήσετε" so candidate 2 fails hard_loan_ok (0.0)
+    # while candidates 0 & 1 satisfy it — matching raw_cands' hard_loan_ok flags.
+    # Instead test with empty constraints first (all hard_loan_ok=1.0), then guarded.
+    for c in bake_cands:
+        c.features["hard_loan_ok"] = 1.0
+    pool_unconstrained = pool.model_copy(
+        update={"hard_loan_labels": [], "candidates": bake_cands}
+    )
+    exp_scores_u = score_linear_selector(pool_unconstrained, fitted)
+    exp_order_u = sorted(
+        exp_short,
+        key=lambda i: (
+            exp_scores_u[i],
+            float(pool_unconstrained.candidates[i].features.get("v5_fwd_geom_n", -1e9)),
+            pool_unconstrained.candidates[i].text,
+        ),
+        reverse=True,
+    )
+
+    ranked_beams, prod_recs = selector.rerank_chunk(
+        morphemes,
+        v5_beam8_hyps=[(raw_cands[0].text, "pass1_beam")],
+        v5_selected_text=raw_cands[0].text,
+        constraints=[],
+    )
+    assert len(ranked_beams) == len(prod_recs) == len(exp_short)
+    assert [r.text for r in prod_recs] == [raw_cands[i].text for i in exp_order_u]
+
+    by_text_idx = {raw_cands[i].text: i for i in range(len(raw_cands))}
+    for rec in prod_recs:
+        idx = by_text_idx[rec.text]
+        assert rec.features["unified_mbr_utility"] == pytest.approx(
+            exp_mbr[idx], abs=1e-5
+        )
+        assert rec.total_score == pytest.approx(exp_scores_u[idx], abs=1e-5)
+        for fk in PROMOTED_S4_FEATURES:
+            if fk == "unified_mbr_utility":
+                continue
+            assert rec.features[fk] == pytest.approx(
+                bake_cands[idx].features[fk], abs=1e-6
+            )
+
+    # Verify hard-loan guard parity when a hard loan trie forces candidate 2
+    # ("εἶπεν Ἰησοῦς") over higher-scoring candidates 0 and 1
+    hl_trie = ConstraintTrie.from_surfaces(
+        label="loan:ιησουσ",
+        lemma="Ἰησοῦς",
+        surfaces=["Ἰησοῦς"],
+        tokenizer=cast(BilingualTokenizer, tok),
+        source_seq=0,
+        is_hard_loan=True,
+    )
+    assert hl_trie is not None
+    hl_bake = [c.model_copy(deep=True) for c in bake_cands]
+    hl_bake[0].features["hard_loan_ok"] = 0.0
+    hl_bake[1].features["hard_loan_ok"] = 0.0
+    hl_bake[2].features["hard_loan_ok"] = 1.0
+    pool_hl = pool.model_copy(
+        update={"hard_loan_labels": ["loan:ιησουσ"], "candidates": hl_bake}
+    )
+    exp_hl_scores = score_linear_selector(pool_hl, fitted)
+    eff_hl = _hard_loan_effective_indices(
+        pool_hl, exp_short, enforce_hard_loan_guard=True
+    )
+    exp_hl_best = max(eff_hl, key=lambda i: exp_hl_scores[i])
+    assert exp_hl_best == 2
+
+    ranked_hl, prod_hl_recs = selector.rerank_chunk(
+        morphemes,
+        v5_beam8_hyps=[(raw_cands[0].text, "pass1_beam")],
+        v5_selected_text=raw_cands[0].text,
+        constraints=[hl_trie],
+    )
+    assert ranked_hl[0][1] == raw_cands[exp_hl_best].text == "εἶπεν Ἰησοῦς"
+    assert prod_hl_recs[0].features["hard_loan_ok"] == 1.0
+
+
+def test_s4_strict_bundle_failures_and_explicit_degraded_off_modes(
+    tmp_path: Path,
+) -> None:
+    """Strict S4 refuses incomplete/tampered/LFS bundles; degraded/off are explicit."""
+    tagger, tm, inf, _verifier, _sense_scorer = _build_mini_tagger_and_tm()
+    tok = _TinyMockTokenizer()
+    torch.manual_seed(0)
+    cfg = Seq2SeqConfig(
+        vocab_size=tok.vocab_size,
+        d_model=16,
+        n_heads=2,
+        d_ff=32,
+        num_enc_layers=1,
+        num_dec_layers=1,
+        dropout=0.0,
+        attn_dropout=0.0,
+        pad_id=tok.pad_id,
+        bos_id=tok.bos_id,
+        eos_id=tok.eos_id,
+    )
+    fwd = KoineSeq2SeqTransformer(cfg).eval()
+    dec = NeuralKoineDecoder(
+        tokenizer=cast(BilingualTokenizer, tok),
+        forward_models=[fwd],
+        ccl_lexicon=CclLexicon(loanwords={}, itacism_index={}, greek_genders={}),
+        analyzer_inflector=inf,
+        weights=RerankWeights(beam_size=2, use_constrained_beam=False),
+        device="cpu",
+    )
+
+    v1_dir = tmp_path / "model-v1"
+    v4_dir = tmp_path / "model-v4"
+    v5_dir = tmp_path / "model-v5"
+    for d in (v1_dir, v4_dir, v5_dir):
+        d.mkdir(parents=True)
+
+    # Minimal valid files for manifest construction
+    IdiomAndValencyTable().save_json(v1_dir / "idiom-valency.json")
+    for fname in (
+        "training-provenance.json",
+        "decoder-weights.json",
+        "ccl-loanwords.json",
+        "coptic-ud-0.json",
+        "greek-0.json",
+        "lemma-0.json",
+        "koine-lm-0.json",
+    ):
+        (v1_dir / fname).write_text("{}", encoding="utf-8")
+
+    for fname in (
+        "training-provenance.json",
+        "seq2seq-config.json",
+        "koine-lm-config.json",
+        "ccl-loanwords.json",
+        "native-gloss-hints.json",
+        "greek-0.json",
+        "lemma-0.json",
+    ):
+        (v4_dir / fname).write_text("{}", encoding="utf-8")
+    (v4_dir / "rerank-weights.json").write_text(
+        json.dumps({"use_v1_draft": True}), encoding="utf-8"
+    )
+    (v4_dir / "tokenizer.model").write_bytes(b"fake-spm-v4")
+    (v4_dir / "tokenizer.vocab").write_text("", encoding="utf-8")
+    (v4_dir / "forward-0.safetensors").write_bytes(b"fake-weights-v4")
+    (v4_dir / "koine-lm.safetensors").write_bytes(b"fake-lm-v4")
+
+    for fname in (
+        "training-provenance.json",
+        "seq2seq-config.json",
+        "koine-lm-config.json",
+        "rerank-weights.json",
+        "ccl-loanwords.json",
+        "native-gloss-hints.json",
+        "coptic-ud-0.json",
+        "greek-0.json",
+        "lemma-0.json",
+    ):
+        (v5_dir / fname).write_text("{}", encoding="utf-8")
+    (v5_dir / "tokenizer.model").write_bytes(b"fake-spm-v5")
+    (v5_dir / "tokenizer.vocab").write_text("", encoding="utf-8")
+    (v5_dir / "forward-0.safetensors").write_bytes(b"fake-weights-v5")
+    (v5_dir / "reverse.safetensors").write_bytes(b"fake-rev-v5")
+    (v5_dir / "koine-lm.safetensors").write_bytes(b"fake-lm-v5")
+
+    tagger.save_shards(v5_dir, prefix="morph-tagger", max_bytes=1500)
+    tm.save_shards(
+        v5_dir, prefix="retrieval-tm", max_bytes=4096, compact_for_runtime=True
+    )
+    s4_cfg = S4SelectorConfig(
+        generators=["v5_beam8", "v4_beam"],
+        feature_names=["v5_fwd_geom_n", "v4_fwd_n", "unified_mbr_utility"],
+        feature_means={
+            "v5_fwd_geom_n": -0.5,
+            "v4_fwd_n": -0.6,
+            "unified_mbr_utility": 0.5,
+        },
+        feature_stds={
+            "v5_fwd_geom_n": 0.5,
+            "v4_fwd_n": 0.5,
+            "unified_mbr_utility": 0.2,
+        },
+        raw_weights={"v5_fwd_geom_n": 0.5, "v4_fwd_n": 0.3, "unified_mbr_utility": 0.2},
+    )
+    s4_cfg.save_json(v5_dir / S4_SELECTOR_FILENAME)
+
+    # 1. Missing s4-runtime-manifest.json fails in strict mode
+    with pytest.raises(S4BundleError, match=r"s4-runtime-manifest\.json"):
+        S4CandidateSelector.from_model_dir(
+            v5_dir,
+            v5_decoder=dec,
+            v1_model_dir=v1_dir,
+            v4_model_dir=v4_dir,
+            s4_mode="strict",
+        )
+
+    # Build real manifest
+    manifest = S4RuntimeManifest.build_for_dirs(
+        v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir
+    )
+    manifest.save_json(v5_dir / S4_MANIFEST_FILENAME)
+    assert (
+        manifest.verify_bundle(
+            v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
+        )
+        == []
+    )
+
+    # 2. Tampering any manifest artifact fails verify_bundle AND strict loader
+    orig_idiom = (v1_dir / "idiom-valency.json").read_bytes()
+    (v1_dir / "idiom-valency.json").write_bytes(orig_idiom + b" ")
+    errs = manifest.verify_bundle(
+        v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
+    )
+    assert any("idiom-valency.json" in e for e in errs)
+    with pytest.raises(S4BundleError, match="Incomplete or invalid S4 runtime bundle"):
+        S4CandidateSelector.from_model_dir(
+            v5_dir,
+            v5_decoder=dec,
+            v1_model_dir=v1_dir,
+            v4_model_dir=v4_dir,
+            s4_mode="strict",
+        )
+    (v1_dir / "idiom-valency.json").write_bytes(orig_idiom)
+
+    # 3. Git LFS pointer in model-v4 fails strict verify, passes CI verify_bundle
+    v4_fwd_p = v4_dir / "forward-0.safetensors"
+    v4_fwd_bytes = v4_fwd_p.read_bytes()
+    v4_fwd_sha = hashlib.sha256(v4_fwd_bytes).hexdigest()
+    v4_fwd_p.write_text(
+        "version https://git-lfs.github.com/spec/v1\n"
+        f"oid sha256:{v4_fwd_sha}\n"
+        f"size {len(v4_fwd_bytes)}\n",
+        encoding="utf-8",
+    )
+    # CI mode (allow_lfs_pointers=True) validates pointer oid + size cleanly
+    assert (
+        manifest.verify_bundle(
+            v5_dir,
+            v1_model_dir=v1_dir,
+            v4_model_dir=v4_dir,
+            verify_hashes=True,
+            allow_lfs_pointers=True,
+        )
+        == []
+    )
+    # Runtime mode (allow_lfs_pointers=False) strictly rejects the LFS pointer
+    with pytest.raises(S4BundleError, match="unmaterialized Git LFS pointer"):
+        S4CandidateSelector.from_model_dir(
+            v5_dir,
+            v5_decoder=dec,
+            v1_model_dir=v1_dir,
+            v4_model_dir=v4_dir,
+            s4_mode="strict",
+        )
+
+    # 4. Explicit degraded mode succeeds with RuntimeWarning and reports missing v4
+    with pytest.warns(RuntimeWarning, match="EXPLICIT DEGRADED mode"):
+        degraded_sel = S4CandidateSelector.from_model_dir(
+            v5_dir,
+            v5_decoder=dec,
+            v1_model_dir=v1_dir,
+            v4_model_dir=v4_dir,
+            s4_mode="degraded",
+        )
+    assert degraded_sel.status.degraded is True
+    assert degraded_sel.status.verified_complete is False
+    assert "v4_beam" not in degraded_sel.status.active_generators
+    assert any(
+        "v4_beam" in note or "LFS" in note
+        for note in degraded_sel.status.missing_or_disabled_components
+    )
+
+    # 5. Strict rerank_chunk refuses silent mean substitution for missing feature
+    strict_sel = S4CandidateSelector(
+        config=s4_cfg,
+        v5_decoder=dec,
+        v4_decoder=None,
+        tagger=None,
+        verifier=None,
+        sense_scorer=None,
+        s4_mode="strict",
+    )
+    with pytest.raises(S4BundleError, match="cannot substitute training means"):
+        strict_sel.rerank_chunk(
+            [CopticMorpheme(seq=0, group_seq=0, norm="ⲡⲉϫⲉ", lemma="ⲡⲉϫⲉ", pos="VBD")],
+            v5_beam8_hyps=[("εἶπεν Ἰησοῦς", "pass1_beam")],
+            v5_selected_text="εἶπεν Ἰησοῦς",
+            constraints=[],
+        )
+
+    # 6. s4_mode="off" is rejected by S4CandidateSelector.from_model_dir
+    with pytest.raises(ValueError, match="off"):
+        S4CandidateSelector.from_model_dir(
+            v5_dir,
+            v5_decoder=dec,
+            v1_model_dir=v1_dir,
+            v4_model_dir=v4_dir,
+            s4_mode="off",
+        )
+
+
+def test_committed_s4_manifest_and_provenance_integrity() -> None:
+    """CI-safe verification of committed S4 bundle manifest & promotion provenance."""
+    manifest_p = MODEL_V5_DIR / S4_MANIFEST_FILENAME
+    prov_p = MODEL_V5_DIR / PROMOTION_PROVENANCE_FILENAME
+    if not manifest_p.is_file() or not prov_p.is_file():
+        pytest.skip("S4 bundle manifest / provenance not yet generated")
+
+    manifest = S4RuntimeManifest.load_json(manifest_p)
+    assert manifest.schema_version == "s4-runtime-manifest-v1"
+    assert manifest.bundle_id == "model-v5-s4-v1"
+    components = {a.component for a in manifest.artifacts}
+    assert components == {
+        "v5_base",
+        "selector",
+        "morph_tagger",
+        "retrieval_tm",
+        "v1_aux",
+        "v4_aux",
+    }
+    v1_paths = {a.path for a in manifest.artifacts if a.component == "v1_aux"}
+    assert any(p.endswith("idiom-valency.json") for p in v1_paths)
+    assert any(p.endswith("decoder-weights.json") for p in v1_paths)
+
+    # Must pass both locally (materialized LFS) and on CI (Git LFS pointer oid+size)
+    errors = manifest.verify_bundle(
+        MODEL_V5_DIR, verify_hashes=True, allow_lfs_pointers=True
+    )
+    assert errors == [], f"Committed S4 manifest errors: {errors}"
+
+    # Verify provenance JSON matches committed hashes and carries honest disclosures
+    prov = json.loads(prov_p.read_text(encoding="utf-8"))
+    assert prov["schema_version"] == "s4-promotion-provenance-v1"
+    assert prov["unified_single_engine"] is True
+    assert prov["supersedes_pr"] == 51
+
+    def _sha(p: Path) -> str:
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+
+    shipped = prov["shipped_artifact_hashes_sha256"]
+    assert shipped["s4_selector_json"] == _sha(MODEL_V5_DIR / S4_SELECTOR_FILENAME)
+    assert shipped["s4_runtime_manifest_json"] == _sha(manifest_p)
+    for fname, expected_sha in shipped["morph_tagger_shards"].items():
+        assert _sha(MODEL_V5_DIR / fname) == expected_sha
+    for fname, expected_sha in shipped["retrieval_tm_shards"].items():
+        assert _sha(MODEL_V5_DIR / fname) == expected_sha
+
+    cal = prov["calibration"]
+    assert cal["nt_dev_unit_count"] == 51
+    assert len(cal["cv_5fold_contiguous_block"]["folds"]) == 5
+    assert len(cal["sensitivity_2fold_whole_passage"]["folds"]) == 2
+    assert set(cal["nt_dev_passages"].keys()) == {"luke.6", "john.3"}
+
+    live = prov["live_production_results"]
+    assert live["thomas_115"]["output_sha256"] == _sha(
+        REPO_ROOT / "data/generated/thomas-generated-v5.json"
+    )
+    assert live["eval_report_sha256"] == _sha(
+        REPO_ROOT / "data/generated/eval-report-v5.json"
+    )
+    assert "residual_failures" in live["challenge_suite_46_diagnostic"]
+    t1 = live["tier1_ot_lxx_46_diagnostic"]
+    assert t1["unit_count"] == 46
+    assert len(t1["unit_ids"]) == 46
+    assert t1["swete_monolingual_greek_overlap_count"] == 44
+    assert len(t1["predictions_sha256"]) == 64
+
+
+def test_nt_dev_5block_and_2passage_folds_cover_both_passages() -> None:
+    """Verify NT Dev's 5 contiguous-block folds and 2 whole-passage folds."""
+    split = load_nt_split(resolve_nt_split_path(REPO_ROOT))
+    dev_ids = [
+        uid for p in split.passages if p.role is PassageRole.DEV for uid in p.unit_ids
+    ]
+    assert len(dev_ids) == 51
+
+    folds_5 = build_passage_grouped_folds(dev_ids, n_folds=5)
+    assert len(folds_5) == 5
+    seen_5 = [uid for f in folds_5 for uid in f.val_unit_ids]
+    assert len(seen_5) == 51
+    assert set(seen_5) == set(dev_ids)
+    for f in folds_5:
+        assert not (set(f.train_unit_ids) & set(f.val_unit_ids))
+        assert set(f.train_unit_ids) | set(f.val_unit_ids) == set(dev_ids)
+
+    folds_2 = build_whole_passage_folds(dev_ids)
+    assert len(folds_2) == 2
+    by_ch = {f.book_chapter: f for f in folds_2}
+    assert set(by_ch.keys()) == {"luke.6", "john.3"}
+    assert len(by_ch["luke.6"].val_unit_ids) == 30
+    assert len(by_ch["luke.6"].train_unit_ids) == 21
+    assert len(by_ch["john.3"].val_unit_ids) == 21
+    assert len(by_ch["john.3"].train_unit_ids) == 30
+    for f in folds_2:
+        assert all(u.startswith(f"{f.book_chapter}.") for u in f.val_unit_ids)
+        assert all(not u.startswith(f"{f.book_chapter}.") for u in f.train_unit_ids)

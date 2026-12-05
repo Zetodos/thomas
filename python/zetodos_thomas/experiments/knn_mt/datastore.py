@@ -589,7 +589,6 @@ def extract_datastore_from_examples(
             explicit_morph_cues=cfg.explicit_morph_cues,
             decompose_compounds=cfg.decompose_compounds,
             known_coptic_lemmas=known_coptic_lemmas,
-            legacy_engine=False,
         )
         src_ids = tokenizer.encode(src_text)
         tgt_ids = tokenizer.encode(tgt_norm)

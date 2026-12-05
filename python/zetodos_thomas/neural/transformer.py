@@ -50,9 +50,6 @@ class Seq2SeqConfig(BaseModel):
     explicit_morph_cues: bool = False
     decompose_compounds: bool = False
     reverse_pure_coptic: bool = False
-    # Absent on v1–v4 configs. None means "not declared"; the loader then
-    # reads provenance and otherwise stays on the legacy engine.
-    inference_generation: str | None = None
 
 
 class KoineCausalLMConfig(BaseModel):

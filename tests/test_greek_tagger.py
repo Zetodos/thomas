@@ -79,14 +79,6 @@ def test_upgraded_oov_verb_suffixes_and_temporal_deaugmentation() -> None:
         surface_analyses={},
         known_lemmas=known,
     )
-    legacy = GreekInflector(
-        paradigms={},
-        coarse_paradigms={},
-        lemma_genders={},
-        surface_analyses={},
-        known_lemmas=known,
-    )
-    legacy.engine_generation = "legacy"
 
     # 1sg/2sg/1pl/2pl/3pl aorist active indicative
     for form, exp_sig in (
@@ -184,10 +176,6 @@ def test_upgraded_oov_verb_suffixes_and_temporal_deaugmentation() -> None:
             f"Temporal de-aug failed for {form}: "
             f"expected ({exp_lem}, {exp_sig}), got {parses}"
         )
-
-    # Legacy gating keeps pre-v5 behavior frozen
-    assert legacy.analyze_surface("ἤκουσα")[0][0] != "ἀκούω"
-    assert legacy.analyze_surface("λελυκώς")[0][0] != "λύω"
 
 
 def test_upgraded_oov_nouns_third_decl_iota_sub_and_multiparse_syncretism() -> None:

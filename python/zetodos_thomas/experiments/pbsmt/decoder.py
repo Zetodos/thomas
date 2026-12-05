@@ -530,8 +530,6 @@ class CpuNeuralRescorer:
 
         analyzer_inf = load_analyzer_inflector(model_v5_dir)
         paradigm_inf = GreekInflector.load_shards(model_v5_dir)
-        analyzer_inf.engine_generation = "v5"
-        paradigm_inf.engine_generation = "v5"
         ccl_lex = CclLexicon.load_json(model_v5_dir / "ccl-loanwords.json")
         lex_model = (
             LexicalTranslationModel.load_shards(model_v5_dir)
@@ -548,8 +546,6 @@ class CpuNeuralRescorer:
         critic = KoineAgreementCritic(
             analyzer_inf,
             paradigm_inf,
-            contract_participles=True,
-            extended_predicates=True,
         )
         return cls(
             tokenizer=tokenizer,
@@ -654,7 +650,6 @@ class CpuNeuralRescorer:
                 explicit_morph_cues=self._explicit_morph_cues,
                 decompose_compounds=self._decompose_compounds,
                 known_coptic_lemmas=self._known_coptic_lemmas or None,
-                legacy_engine=False,
             )
             c_tgt_ids = self.tokenizer.encode(coptic_only)
             rev_scores = self._score_reverse_batch(cands_txt, c_tgt_ids)
@@ -662,7 +657,7 @@ class CpuNeuralRescorer:
         # 3. Expected CCL loanwords & bilingual lexicon coverage
         expected_loans: Counter[str] = Counter()
         for m in morphemes:
-            g_hint = resolve_morpheme_loan_hint(m, self.ccl_lexicon, legacy=False)
+            g_hint = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
             if g_hint:
                 expected_loans[_strip_bare(g_hint)] += 1
         n_exp_loans = sum(expected_loans.values())
@@ -798,11 +793,9 @@ class FactoredPbsmtDecoder:
         """Load offline PBSMT decoder with v1 n-gram LM and optional v5 CPU rescorer."""
         ngram_lm = KoineNgramLM.load_shards(model_v1_dir)
         paradigm_inf = GreekInflector.load_shards(model_v5_dir)
-        paradigm_inf.engine_generation = "v5"
         from zetodos_thomas.neural.decoder_v2 import load_analyzer_inflector
 
         analyzer_inf = load_analyzer_inflector(model_v5_dir)
-        analyzer_inf.engine_generation = "v5"
         ccl_lex = CclLexicon.load_json(model_v5_dir / "ccl-loanwords.json")
         lex_model = LexicalTranslationModel.load_shards(model_v5_dir)
 
@@ -913,7 +906,7 @@ class FactoredPbsmtDecoder:
         # 1. CCL/DDGLC loanword resolution
         m_orig = morphemes[tok.orig_idx]
         if self.ccl_lexicon is not None:
-            g_hint = resolve_morpheme_loan_hint(m_orig, self.ccl_lexicon, legacy=False)
+            g_hint = resolve_morpheme_loan_hint(m_orig, self.ccl_lexicon)
             if g_hint:
                 g_pos = (
                     "V-"
@@ -1107,7 +1100,7 @@ class FactoredPbsmtDecoder:
         for tok in src_tokens:
             if self.ccl_lexicon is not None:
                 gh = resolve_morpheme_loan_hint(
-                    morphemes[tok.orig_idx], self.ccl_lexicon, legacy=False
+                    morphemes[tok.orig_idx], self.ccl_lexicon
                 )
                 loan_bare_at.append(_strip_bare(gh) if gh else None)
             else:
@@ -1868,7 +1861,7 @@ class FactoredPbsmtDecoder:
         if self.ccl_lexicon is not None:
             for tok in src_tokens:
                 gh = resolve_morpheme_loan_hint(
-                    morphemes[tok.orig_idx], self.ccl_lexicon, legacy=False
+                    morphemes[tok.orig_idx], self.ccl_lexicon
                 )
                 if gh:
                     loan_bare_set.add(_strip_bare(gh))
@@ -1994,7 +1987,7 @@ class FactoredPbsmtDecoder:
             hard_loans: list[str] = []
             if self.ccl_lexicon is not None:
                 for m in morphemes:
-                    gh = resolve_morpheme_loan_hint(m, self.ccl_lexicon, legacy=False)
+                    gh = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
                     if gh:
                         hard_loans.append(gh)
             trace_out.append(
@@ -2091,7 +2084,6 @@ class FactoredPbsmtDecoder:
             unit,
             max_morphemes=self.max_morphemes,
             min_tail_morphemes=self.min_tail_morphemes,
-            legacy_clause_split=False,
         )
         all_tokens: list[GeneratedToken] = []
         all_alts: list[str] = []

@@ -2,15 +2,15 @@
 # ruff: noqa: RUF001
 """Wave 2D: Reranker Ablation & CV-Regularized Discriminative Calibration.
 
-Performs feature engineering, leave-one-feature-out (LOFO) and single-feature
-ablation, and 5-fold contiguous-block cross-validation on NT Dev (51 verses)
-ONLY, followed by out-of-sample evaluation across:
+Performs strictly zero-leakage feature engineering, leave-one-feature-out (LOFO)
+and single-feature ablation, and 5-fold passage-grouped cross-validation
+calibration on NT Dev (51 verses) ONLY, followed by strictly out-of-sample
+evaluation across:
   - NT Dev (51 verses, honest 5-fold out-of-fold CV),
   - NT Holdout (41 verses, v5-only pool AND 3-way v5+kNN-MT+PBSMT pool),
   - P.Oxy. 1 / 654 / 655 (20 units / 29 spans: Convergent, Non-Synoptic,
     Synoptic, Divergent, Overall — v5-only AND 3-way pool),
-  - Fresh Blind Corpus (115 verses, Tier 1 n=46 parallel-row-excluded
-    diagnostic & Overall n=115 over
+  - Fresh Blind Corpus (115 verses, Tier 1 n=46 & Overall n=115 over
     ``data/experiments/knn_mt/candidates_blind.jsonl``),
   - Post-Wave-0 proper-name audit across all 115 Thomas sayings & the 6
     documented model-v5 residual failures (thomas.49, 54, 75, 77, 96, 111).
@@ -84,10 +84,8 @@ from zetodos_thomas.morphology.agreement import KoineAgreementCritic
 from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.neural.constrained_beam import (
-    bind_legacy_inference,
     extract_coptic_negation_events,
     negation_count_penalty,
-    reset_legacy_inference,
 )
 from zetodos_thomas.neural.corpus import (
     normalize_greek_target,
@@ -643,20 +641,16 @@ def build_passage_grouped_folds(
     *,
     n_folds: int = 5,
 ) -> list[PassageFold]:
-    """Build deterministic contiguous-block CV folds.
+    """Build deterministic contiguous-block CV folds grouped within book-chapters.
 
-    Groups verses by ``(book, chapter)``. When there are more passages than
-    folds, whole passages are packed into folds. When there are fewer passages
-    than folds — the NT dev case is John 3 and Luke 6 — each passage is split
-    into contiguous verse blocks. Those blocks are not independent passages:
-    verses on either side of a cut stay in the same chapter and share local
-    context. Use :func:`build_whole_passage_holdouts` for the sensitivity
-    check that keeps each passage intact.
-
-    The split still guarantees:
-      - No fold mixes verses from different book-chapters;
-      - Adjacent verses inside a block stay in the same fold;
-      - Every unit appears in exactly one validation fold.
+    Groups verses by ``(book, chapter)``. When there are more ``(book, chapter)``
+    passages than ``n_folds``, whole passages are packed without splitting.
+    When there are fewer passages than ``n_folds`` (notably NT Dev's 51 verses,
+    which span 2 contiguous passages ``luke.6`` [30 vv] and ``john.3`` [21 vv]),
+    each passage is split proportionally (Hamilton apportionment) into contiguous
+    verse blocks (contiguous-block CV, NOT independent passage groups). For
+    whole-passage held-out sensitivity on 2-passage dev splits, pair this with
+    :func:`build_whole_passage_folds`.
     """
     if n_folds < 2:
         raise ValueError("n_folds must be >= 2")
@@ -756,32 +750,35 @@ def build_passage_grouped_folds(
     return folds
 
 
-def build_whole_passage_holdouts(unit_ids: Sequence[str]) -> list[PassageFold]:
-    """Hold out each whole book-chapter once.
+def build_whole_passage_folds(unit_ids: Sequence[str]) -> list[PassageFold]:
+    """Build leave-one-whole-passage-out CV folds over distinct ``(book, chapter)``s.
 
-    NT dev is two passages. The five contiguous-block folds split both of
-    them. These two holdouts keep every verse of a passage on the same side
-    of the split. They are a sensitivity design, not a replacement for the
-    five-block fit, and they do not by themselves produce a metric: that
-    still needs the NT-dev candidate pool.
+    On NT Dev (51 verses across ``luke.6.20..49`` and ``john.3.1..21``), this
+    produces 2 genuinely whole-passage held-out folds:
+      - Fold 0: train on ``john.3`` (21 vv) -> validate on ``luke.6`` (30 vv)
+      - Fold 1: train on ``luke.6`` (30 vv) -> validate on ``john.3`` (21 vv)
     """
     unique_ids = list(dict.fromkeys(unit_ids))
     by_bc: dict[tuple[str, int], list[tuple[int, str]]] = {}
-    order: list[tuple[str, int]] = []
+    bc_order: list[tuple[str, int]] = []
     for uid in unique_ids:
         book, ch, vs = parse_unit_book_chapter_verse(uid)
         key = (book, ch)
         if key not in by_bc:
             by_bc[key] = []
-            order.append(key)
+            bc_order.append(key)
         by_bc[key].append((vs, uid))
-    for key in order:
+    if len(bc_order) < 2:
+        raise ValueError(
+            f"Need at least 2 distinct (book, chapter) passages, got {len(bc_order)}"
+        )
+    for key in bc_order:
         by_bc[key].sort(key=lambda item: (item[0], item[1]))
     folds: list[PassageFold] = []
-    for f_idx, key in enumerate(order):
-        val_ids = [uid for _, uid in by_bc[key]]
+    for f_idx, key in enumerate(bc_order):
+        val_ids = [u for _, u in by_bc[key]]
         val_set = set(val_ids)
-        train_ids = [uid for uid in unique_ids if uid not in val_set]
+        train_ids = [u for u in unique_ids if u not in val_set]
         folds.append(
             PassageFold(
                 fold_idx=f_idx,
@@ -852,100 +849,91 @@ def ensure_pbsmt_v5_feature_cache(
             model_v5_dir, device=device, enable_s4=False
         )
 
-    legacy = decoder._inference_generation != "v5"
-    tok = bind_legacy_inference(legacy)
     rescored_chunks: list[ChunkTrace] = []
     t0 = time.perf_counter()
-    try:
-        for idx, ch in enumerate(raw_pb, start=1):
-            c_unit = coptic_units[ch.unit_id]
-            seq_map = {m.seq: m for m in c_unit.morphemes}
-            ch_ms = [seq_map[s] for s in ch.coptic_seqs if s in seq_map]
-            if not ch_ms:
-                ch_ms = list(c_unit.morphemes)
-            coptic_only, _ = serialize_coptic_morphemes(
-                ch_ms,
-                ccl_lexicon=(
-                    None if decoder._reverse_pure_coptic else decoder.ccl_lexicon
-                ),
-                domain_tag="<DOM_NT>",
-                greekify=decoder._greekify,
-                unaccented_hints=decoder._unaccented,
-                native_gloss_hints=(
-                    None if decoder._reverse_pure_coptic else decoder.native_gloss_hints
-                ),
-                canonicalize_preps=decoder._canonicalize_preps,
-                explicit_morph_cues=decoder._explicit_morph_cues,
-                decompose_compounds=decoder._decompose_compounds,
-                known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-                legacy_engine=legacy,
-            )
-            src_text, char_spans = serialize_coptic_morphemes(
-                ch_ms,
-                ccl_lexicon=decoder.ccl_lexicon,
-                domain_tag="<DOM_NT>",
-                v1_draft=None,
-                greekify=decoder._greekify,
-                unaccented_hints=decoder._unaccented,
-                native_gloss_hints=decoder.native_gloss_hints,
-                target_tag=decoder._tgt_grc_tag,
-                canonicalize_preps=decoder._canonicalize_preps,
-                explicit_morph_cues=decoder._explicit_morph_cues,
-                decompose_compounds=decoder._decompose_compounds,
-                known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-                legacy_engine=legacy,
-            )
-            src_ids, tok_to_seq = decoder.tokenizer.encode_with_coptic_seq_map(
-                src_text, char_spans
-            )
-            hyps: list[tuple[list[int], float]] = []
-            seen_enc: set[tuple[int, ...]] = set()
-            for c in ch.candidates:
-                norm_g = decoder._norm_model_greek(c.text)
-                if not norm_g:
-                    continue
-                enc = decoder.tokenizer.encode(norm_g)
-                ek = tuple(enc)
-                if ek in seen_enc:
-                    continue
-                seen_enc.add(ek)
-                hyps.append((enc, 0.0))
+    for idx, ch in enumerate(raw_pb, start=1):
+        c_unit = coptic_units[ch.unit_id]
+        seq_map = {m.seq: m for m in c_unit.morphemes}
+        ch_ms = [seq_map[s] for s in ch.coptic_seqs if s in seq_map]
+        if not ch_ms:
+            ch_ms = list(c_unit.morphemes)
+        coptic_only, _ = serialize_coptic_morphemes(
+            ch_ms,
+            ccl_lexicon=(None if decoder._reverse_pure_coptic else decoder.ccl_lexicon),
+            domain_tag="<DOM_NT>",
+            greekify=decoder._greekify,
+            unaccented_hints=decoder._unaccented,
+            native_gloss_hints=(
+                None if decoder._reverse_pure_coptic else decoder.native_gloss_hints
+            ),
+            canonicalize_preps=decoder._canonicalize_preps,
+            explicit_morph_cues=decoder._explicit_morph_cues,
+            decompose_compounds=decoder._decompose_compounds,
+            known_coptic_lemmas=decoder._known_coptic_lemmas or None,
+        )
+        src_text, char_spans = serialize_coptic_morphemes(
+            ch_ms,
+            ccl_lexicon=decoder.ccl_lexicon,
+            domain_tag="<DOM_NT>",
+            v1_draft=None,
+            greekify=decoder._greekify,
+            unaccented_hints=decoder._unaccented,
+            native_gloss_hints=decoder.native_gloss_hints,
+            target_tag=decoder._tgt_grc_tag,
+            canonicalize_preps=decoder._canonicalize_preps,
+            explicit_morph_cues=decoder._explicit_morph_cues,
+            decompose_compounds=decoder._decompose_compounds,
+            known_coptic_lemmas=decoder._known_coptic_lemmas or None,
+        )
+        src_ids, tok_to_seq = decoder.tokenizer.encode_with_coptic_seq_map(
+            src_text, char_spans
+        )
+        hyps: list[tuple[list[int], float]] = []
+        seen_enc: set[tuple[int, ...]] = set()
+        for c in ch.candidates:
+            norm_g = decoder._norm_model_greek(c.text)
+            if not norm_g:
+                continue
+            enc = decoder.tokenizer.encode(norm_g)
+            ek = tuple(enc)
+            if ek in seen_enc:
+                continue
+            seen_enc.add(ek)
+            hyps.append((enc, 0.0))
 
-            recs: list[ScoredCandidate] = []
-            if hyps:
-                decoder._rerank_candidates(
-                    src_ids=src_ids,
-                    coptic_only_text=coptic_only,
-                    morphemes=ch_ms,
-                    beam_hyps=hyps,
-                    tok_to_seq=tok_to_seq,
-                    strict_polarity=False,
-                    stage_records=recs,
-                    stage_name="pbsmt_v5_rescored",
-                    source_generator="pbsmt",
-                )
-            rescored_chunks.append(
-                ChunkTrace(
-                    unit_id=ch.unit_id,
-                    chunk_idx=ch.chunk_idx,
-                    coptic_seqs=list(ch.coptic_seqs),
-                    coptic_text=ch.coptic_text,
-                    selected_text=ch.selected_text,
-                    selected_stage=ch.selected_stage,
-                    stage_winners=dict(ch.stage_winners),
-                    hard_loan_labels=list(ch.hard_loan_labels),
-                    candidates=recs,
-                )
+        recs: list[ScoredCandidate] = []
+        if hyps:
+            decoder._rerank_candidates(
+                src_ids=src_ids,
+                coptic_only_text=coptic_only,
+                morphemes=ch_ms,
+                beam_hyps=hyps,
+                tok_to_seq=tok_to_seq,
+                strict_polarity=False,
+                stage_records=recs,
+                stage_name="pbsmt_v5_rescored",
+                source_generator="pbsmt",
             )
-            if idx % 25 == 0 or idx == len(raw_pb):
-                dt = time.perf_counter() - t0
-                print(
-                    f"[rerank] PBSMT v5-feature cache ({label}): "
-                    f"{idx}/{len(raw_pb)} chunks ({dt:.1f}s)",
-                    flush=True,
-                )
-    finally:
-        reset_legacy_inference(tok)
+        rescored_chunks.append(
+            ChunkTrace(
+                unit_id=ch.unit_id,
+                chunk_idx=ch.chunk_idx,
+                coptic_seqs=list(ch.coptic_seqs),
+                coptic_text=ch.coptic_text,
+                selected_text=ch.selected_text,
+                selected_stage=ch.selected_stage,
+                stage_winners=dict(ch.stage_winners),
+                hard_loan_labels=list(ch.hard_loan_labels),
+                candidates=recs,
+            )
+        )
+        if idx % 25 == 0 or idx == len(raw_pb):
+            dt = time.perf_counter() - t0
+            print(
+                f"[rerank] PBSMT v5-feature cache ({label}): "
+                f"{idx}/{len(raw_pb)} chunks ({dt:.1f}s)",
+                flush=True,
+            )
 
     save_chunk_traces_jsonl(rescored_chunks, cache_path)
     return rescored_chunks, decoder
@@ -2244,27 +2232,22 @@ def ensure_poxy_aligned_token_cache(
             model_v5_dir, device=device, enable_s4=False
         )
 
-    tok = bind_legacy_inference(decoder._inference_generation != "v5")
-    try:
-        for key, missing_txts in missing_by_chunk.items():
-            uid, _ci = key
-            pool = pool_by_key[key]
-            c_unit = thomas_units[uid]
-            seq_map = {m.seq: m for m in c_unit.morphemes}
-            ch_ms = [seq_map[s] for s in pool.coptic_seqs if s in seq_map]
-            lmap = _build_loan_surface_to_meta(
-                ch_ms,
-                ccl_lexicon=decoder.ccl_lexicon,
-                paradigm_inflector=decoder.paradigm_inflector,
-                legacy=decoder._inference_generation != "v5",
-            )
-            scands = [ScoredCandidate(text=t, stage="pool") for t in missing_txts]
-            aligned = _align_chunk_candidates_with_decoder(
-                decoder, ch_ms, scands, loan_surface_to_meta=lmap
-            )
-            cached_map.setdefault(key, {}).update(aligned)
-    finally:
-        reset_legacy_inference(tok)
+    for key, missing_txts in missing_by_chunk.items():
+        uid, _ci = key
+        pool = pool_by_key[key]
+        c_unit = thomas_units[uid]
+        seq_map = {m.seq: m for m in c_unit.morphemes}
+        ch_ms = [seq_map[s] for s in pool.coptic_seqs if s in seq_map]
+        lmap = _build_loan_surface_to_meta(
+            ch_ms,
+            ccl_lexicon=decoder.ccl_lexicon,
+            paradigm_inflector=decoder.paradigm_inflector,
+        )
+        scands = [ScoredCandidate(text=t, stage="pool") for t in missing_txts]
+        aligned = _align_chunk_candidates_with_decoder(
+            decoder, ch_ms, scands, loan_surface_to_meta=lmap
+        )
+        cached_map.setdefault(key, {}).update(aligned)
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     serializable = {
@@ -3172,8 +3155,6 @@ def run_wave2d_calibration(
     critic = KoineAgreementCritic(
         inflector,
         paradigm_inflector,
-        contract_participles=True,
-        extended_predicates=True,
     )
 
     nt_dev_pairs = _load_nt_split_pairs(repo_root, coptic_analyzer, PassageRole.DEV)

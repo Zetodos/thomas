@@ -264,7 +264,7 @@ def _text_to_generated_tokens(
     ch_ms: Sequence[CopticMorpheme],
     decoder: NeuralKoineDecoder,
 ) -> list[GeneratedToken]:
-    legacy = decoder._inference_generation != "v5"
+    legacy = False
     lmap = _build_loan_surface_to_meta(
         ch_ms,
         ccl_lexicon=decoder.ccl_lexicon,
@@ -485,7 +485,7 @@ def _build_poxy_generated_units(
 ) -> dict[str, GeneratedUnit]:
     """Reconstruct P.Oxy. GeneratedUnits with exact cross-attention token alignment."""
     out: dict[str, GeneratedUnit] = {}
-    legacy = decoder._inference_generation != "v5"
+    legacy = False
     for ut in poxy_traces:
         c_unit = thomas_units[ut.unit_id]
         seq2m = {m.seq: m for m in c_unit.morphemes}
@@ -571,7 +571,7 @@ def _evaluate_poxy_pool_oracle(
             if (ch_seqs & sp_seqs) and not (ch_seqs <= sp_seqs):
                 partial_chunks.add((ch.unit_id, ch.chunk_idx))
 
-    legacy = decoder._inference_generation != "v5"
+    legacy = False
     # Pre-align all uncached unique candidates for partial chunks in one batch per chunk
     for ut in poxy_traces:
         c_unit = thomas_units[ut.unit_id]

@@ -76,8 +76,6 @@ class CopticClause:
 
 def _split_clauses(
     morphemes: list[CopticMorpheme],
-    *,
-    legacy_clause_split: bool = False,
 ) -> list[list[CopticMorpheme]]:
     """Split morpheme stream into clauses uniformly on Dilley Thomas & Horner NT."""
     if not morphemes:
@@ -99,10 +97,8 @@ def _split_clauses(
             continue
 
         start_new = False
-        blocked_after_conj = (
-            not legacy_clause_split
-            and cur
-            and (cur[-1].pos == "CONJ" or cur[-1].lemma in {"ϩⲓⲛⲁ", "ϫⲉ", "ⲧⲟⲧⲉ"})
+        blocked_after_conj = cur and (
+            cur[-1].pos == "CONJ" or cur[-1].lemma in {"ϩⲓⲛⲁ", "ϫⲉ", "ⲧⲟⲧⲉ"}
         )
         if (
             m.pos == "CONJ"
@@ -416,11 +412,7 @@ def _chunk_clause_morphemes(clause_ms: list[CopticMorpheme]) -> CopticClause:
     return CopticClause(chunks=chunks, postpositive=postpos, morphemes=clause_ms)
 
 
-def chunk_unit(
-    unit: CopticUnit, *, legacy_clause_split: bool = False
-) -> list[CopticClause]:
+def chunk_unit(unit: CopticUnit) -> list[CopticClause]:
     """Chunk a ``CopticUnit`` into grammatical clauses and NP/PP/VP spans."""
-    raw_clauses = _split_clauses(
-        unit.morphemes, legacy_clause_split=legacy_clause_split
-    )
+    raw_clauses = _split_clauses(unit.morphemes)
     return [_chunk_clause_morphemes(c) for c in raw_clauses]

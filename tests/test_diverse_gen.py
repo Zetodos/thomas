@@ -168,7 +168,6 @@ def _build_synthetic_pooler(
         device="cpu",
         native_gloss_hints=native_gloss_hints,
         lexical_model=lexical_model,
-        inference_generation="v5",
     )
     v4_dec = NeuralKoineDecoder(
         tokenizer=tok,
@@ -186,7 +185,6 @@ def _build_synthetic_pooler(
         device="cpu",
         native_gloss_hints=native_gloss_hints,
         lexical_model=lexical_model,
-        inference_generation="legacy",
     )
     cfg = DiversePoolConfig(
         wide_beam_size=4,
@@ -323,7 +321,6 @@ def test_data_driven_ambiguity_detection_and_counterfactual_gloss() -> None:
         domain_tag="<DOM_NT>",
         greekify=True,
         native_gloss_hints=gloss_hints,
-        legacy_engine=False,
     )
 
     specs = detect_ambiguous_morphemes(
@@ -400,7 +397,6 @@ def test_real_v5_lexicon_flags_all_four_polysemous_lemmas() -> None:
             domain_tag="<DOM_NT>",
             greekify=True,
             native_gloss_hints=gh,
-            legacy_engine=False,
         )
         specs = detect_ambiguous_morphemes(
             ms,

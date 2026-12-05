@@ -13,12 +13,13 @@ features generalize cleanly without memorizing in-domain lexical priors.
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import math
 import random
 import unicodedata
 from collections import Counter, defaultdict
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -1956,7 +1957,6 @@ class KoineMorphTagger:
             "weights": dict(sorted(self._weights.items())),
             "suffix_priors": self._suffix_priors.to_dict(),
             "analyzer": {
-                "engine_generation": self._inflector.engine_generation,
                 "surface_analyses": {
                     surf: [[lem, sig, round(lp, 4)] for lem, sig, lp in entries]
                     for surf, entries in sorted(
@@ -2009,9 +2009,6 @@ class KoineMorphTagger:
                 surface_analyses=surface_analyses,
                 known_lemmas=known_lemmas,
             )
-            gen = an.get("engine_generation")
-            if gen in {"legacy", "v5"}:
-                inflector.engine_generation = str(gen)
         return cls(
             inflector=inflector,
             suffix_priors=suffix_priors,
@@ -2030,14 +2027,65 @@ class KoineMorphTagger:
         out_dir.mkdir(parents=True, exist_ok=True)
         for old in out_dir.glob(f"{prefix}-*.json.gz"):
             old.unlink()
-        files: list[Path] = []
+        data_files: list[Path] = []
 
+        # Split perceptron weights deterministically so every gzipped shard < max_bytes
+        sorted_weights = sorted(self._weights.items())
+        n_total = len(sorted_weights)
+        if n_total == 0:
+            w_path = out_dir / f"{prefix}-w-0.json.gz"
+            w_path.write_bytes(gzip.compress(b"{}", compresslevel=6, mtime=0))
+            data_files.append(w_path)
+        else:
+            full_gz = gzip.compress(
+                json.dumps(
+                    dict(sorted_weights), ensure_ascii=False, separators=(",", ":")
+                ).encode("utf-8"),
+                compresslevel=6,
+                mtime=0,
+            )
+            n_shards = max(1, (len(full_gz) // max(max_bytes - 40_000, 100_000)) + 1)
+            while True:
+                chunk_sz = (n_total + n_shards - 1) // n_shards
+                blobs: list[bytes] = []
+                oversized = False
+                for idx in range(n_shards):
+                    part = dict(sorted_weights[idx * chunk_sz : (idx + 1) * chunk_sz])
+                    if not part:
+                        continue
+                    gz_bytes = gzip.compress(
+                        json.dumps(
+                            part, ensure_ascii=False, separators=(",", ":")
+                        ).encode("utf-8"),
+                        compresslevel=6,
+                        mtime=0,
+                    )
+                    if len(gz_bytes) > max_bytes:
+                        oversized = True
+                        break
+                    blobs.append(gz_bytes)
+                if not oversized or n_shards >= n_total:
+                    for idx, gz_bytes in enumerate(blobs):
+                        w_path = out_dir / f"{prefix}-w-{idx}.json.gz"
+                        w_path.write_bytes(gz_bytes)
+                        data_files.append(w_path)
+                    break
+                n_shards += 1
+
+        shard_manifest = [
+            {
+                "filename": p.name,
+                "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                "size_bytes": p.stat().st_size,
+            }
+            for p in data_files
+        ]
         meta_payload: dict[str, object] = {
             "schema_version": "1",
             "metadata": dict(self.metadata),
+            "shard_files": shard_manifest,
             "suffix_priors": self._suffix_priors.to_dict(),
             "analyzer": {
-                "engine_generation": self._inflector.engine_generation,
                 "surface_analyses": {
                     surf: [[lem, sig, round(lp, 4)] for lem, sig, lp in entries]
                     for surf, entries in sorted(
@@ -2053,58 +2101,16 @@ class KoineMorphTagger:
             },
         }
         meta_path = out_dir / f"{prefix}-meta.json.gz"
-        with gzip.open(meta_path, "wb", compresslevel=6) as fh:
-            fh.write(
+        meta_path.write_bytes(
+            gzip.compress(
                 json.dumps(
                     meta_payload, ensure_ascii=False, separators=(",", ":")
-                ).encode("utf-8")
+                ).encode("utf-8"),
+                compresslevel=6,
+                mtime=0,
             )
-        files.append(meta_path)
-
-        # Split perceptron weights deterministically so every gzipped shard < max_bytes
-        sorted_weights = sorted(self._weights.items())
-        n_total = len(sorted_weights)
-        if n_total == 0:
-            w_path = out_dir / f"{prefix}-w-0.json.gz"
-            with gzip.open(w_path, "wb", compresslevel=6) as fh:
-                fh.write(b"{}")
-            files.append(w_path)
-            return files
-
-        # Estimate initial shard count from compressed full weight blob
-        full_gz = gzip.compress(
-            json.dumps(
-                dict(sorted_weights), ensure_ascii=False, separators=(",", ":")
-            ).encode("utf-8"),
-            compresslevel=6,
         )
-        n_shards = max(1, (len(full_gz) // max(max_bytes - 40_000, 100_000)) + 1)
-        while True:
-            chunk_sz = (n_total + n_shards - 1) // n_shards
-            blobs: list[bytes] = []
-            oversized = False
-            for idx in range(n_shards):
-                part = dict(sorted_weights[idx * chunk_sz : (idx + 1) * chunk_sz])
-                if not part:
-                    continue
-                gz_bytes = gzip.compress(
-                    json.dumps(part, ensure_ascii=False, separators=(",", ":")).encode(
-                        "utf-8"
-                    ),
-                    compresslevel=6,
-                )
-                if len(gz_bytes) > max_bytes:
-                    oversized = True
-                    break
-                blobs.append(gz_bytes)
-            if not oversized or n_shards >= n_total:
-                for idx, gz_bytes in enumerate(blobs):
-                    w_path = out_dir / f"{prefix}-w-{idx}.json.gz"
-                    w_path.write_bytes(gz_bytes)
-                    files.append(w_path)
-                break
-            n_shards += 1
-        return files
+        return [meta_path, *data_files]
 
     @classmethod
     def load_shards(
@@ -2113,25 +2119,63 @@ class KoineMorphTagger:
         *,
         prefix: str = "morph-tagger",
         inflector: GreekInflector | None = None,
-        weight_paths: Sequence[Path] | None = None,
+        expected_shards: Mapping[str, str] | None = None,
+        verify_hashes: bool = True,
     ) -> KoineMorphTagger:
-        """Load a sharded ``KoineMorphTagger`` written by ``save_shards``.
-
-        ``weight_paths`` is the committed manifest. When it is set, only those
-        files are read. The directory is not scanned for extra shards.
-        """
+        """Load a sharded ``KoineMorphTagger`` with completeness & hash checks."""
         meta_path = model_dir / f"{prefix}-meta.json.gz"
-        with gzip.open(meta_path, "rb") as fh:
-            raw_meta = json.loads(fh.read().decode("utf-8"))
+        if not meta_path.is_file():
+            raise FileNotFoundError(f"Missing morph tagger metadata shard: {meta_path}")
+        meta_bytes = meta_path.read_bytes()
+        if (
+            verify_hashes
+            and expected_shards is not None
+            and meta_path.name in expected_shards
+        ):
+            got = hashlib.sha256(meta_bytes).hexdigest()
+            exp = expected_shards[meta_path.name]
+            if got != exp:
+                raise ValueError(
+                    f"SHA-256 mismatch for {meta_path}: expected {exp}, got {got}"
+                )
+        raw_meta = json.loads(gzip.decompress(meta_bytes).decode("utf-8"))
+
+        required_weights: list[tuple[Path, str | None]] = []
+        if expected_shards is not None:
+            for fname, exp_sha in sorted(expected_shards.items()):
+                if fname == meta_path.name:
+                    continue
+                if not fname.startswith(f"{prefix}-w-"):
+                    continue
+                required_weights.append((model_dir / fname, exp_sha))
+            if not required_weights:
+                raise ValueError(f"expected_shards for {prefix} lists no weight shards")
+        elif isinstance(raw_meta.get("shard_files"), list) and raw_meta["shard_files"]:
+            for entry in raw_meta["shard_files"]:
+                fname = str(entry["filename"])
+                exp_sha = str(entry.get("sha256", "")) or None
+                required_weights.append((model_dir / fname, exp_sha))
+        else:
+            found = sorted(model_dir.glob(f"{prefix}-w-*.json.gz"))
+            if not found:
+                raise FileNotFoundError(
+                    f"No morph tagger weight shards matching {prefix}-w-*.json.gz "
+                    f"in {model_dir}"
+                )
+            required_weights = [(wp, None) for wp in found]
 
         weights: dict[str, float] = {}
-        if weight_paths is None:
-            weight_files = sorted(model_dir.glob(f"{prefix}-w-*.json.gz"))
-        else:
-            weight_files = list(weight_paths)
-        for wp in weight_files:
-            with gzip.open(wp, "rb") as fh:
-                chunk = json.loads(fh.read().decode("utf-8"))
+        for wp, exp_sha in required_weights:
+            if not wp.is_file():
+                raise FileNotFoundError(f"Missing morph tagger shard: {wp}")
+            raw_b = wp.read_bytes()
+            if verify_hashes and exp_sha is not None:
+                got = hashlib.sha256(raw_b).hexdigest()
+                if got != exp_sha:
+                    raise ValueError(
+                        f"SHA-256 mismatch for {wp}: expected {exp_sha}, got {got}"
+                    )
+            chunk = json.loads(gzip.decompress(raw_b).decode("utf-8"))
             for k, v in chunk.items():
                 weights[str(k)] = float(v)
 
@@ -2157,9 +2201,6 @@ class KoineMorphTagger:
                 surface_analyses=surface_analyses,
                 known_lemmas=known_lemmas,
             )
-            gen = an.get("engine_generation")
-            if gen in {"legacy", "v5"}:
-                inflector.engine_generation = str(gen)
         return cls(
             inflector=inflector,
             suffix_priors=suffix_priors,

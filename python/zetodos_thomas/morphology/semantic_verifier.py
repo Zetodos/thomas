@@ -1188,7 +1188,7 @@ class BidirectionalSemanticVerifier:
 
         # 1. CCL/DDGLC loanword resolution
         if self.ccl_lexicon is not None:
-            gh = resolve_morpheme_loan_hint(m, self.ccl_lexicon, legacy=False)
+            gh = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
             if gh:
                 cands.add(_bare_greek(gh))
             if m.lang == "Greek" or m.pos == "NPROP" or len(key_lem) >= 4:

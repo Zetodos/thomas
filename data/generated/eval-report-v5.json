@@ -2,104 +2,120 @@
   "id": "eval-report-v5",
   "model_id": "model-v5",
   "synoptic_parallels_excluded": 0,
+  "s4_runtime_status": {
+    "bundle_id": "model-v5-s4-v1",
+    "mode": "strict",
+    "active": true,
+    "verified_complete": true,
+    "degraded": false,
+    "missing_or_disabled_components": [],
+    "active_generators": [
+      "v5_beam8",
+      "v4_beam",
+      "v5_sense_branch",
+      "v5_per_seed",
+      "v5_eps_sample"
+    ],
+    "manifest_sha256": "0e2335047b9ce0a696ec5936b8ea319ec1d79a52f873d64229f639ba71565ec8"
+  },
   "nt_holdout": {
     "unit_count": 41,
     "coverage": 1.0,
-    "ordered_content_lemma_precision": 0.6861,
+    "ordered_content_lemma_precision": 0.6843,
     "ordered_content_lemma_recall": 0.6626,
-    "ordered_content_lemma_f1": 0.6741,
-    "ordered_inflected_surface_f1": 0.5762,
-    "morph_accuracy_on_matched_lemmas": 0.7787,
-    "chrf_pp": 0.5094,
-    "bleu_4": 0.2963,
-    "content_lemma_precision": 0.7544,
-    "content_lemma_recall": 0.7286,
-    "content_lemma_f1": 0.7413,
-    "all_token_lemma_f1": 0.7559,
-    "inflected_surface_f1": 0.6208,
-    "content_length_ratio": 0.9658,
+    "ordered_content_lemma_f1": 0.6733,
+    "ordered_inflected_surface_f1": 0.5702,
+    "morph_accuracy_on_matched_lemmas": 0.7741,
+    "chrf_pp": 0.5055,
+    "bleu_4": 0.2907,
+    "content_lemma_precision": 0.7475,
+    "content_lemma_recall": 0.7237,
+    "content_lemma_f1": 0.7354,
+    "all_token_lemma_f1": 0.7478,
+    "inflected_surface_f1": 0.6124,
+    "content_length_ratio": 0.9682,
     "under_translated_count": 2
   },
   "poxy_convergent": {
     "span_count": 23,
     "unit_count": 19,
     "surviving_only_word_count": 232,
-    "surviving_only_ordered_content_lemma_precision": 0.356,
-    "surviving_only_ordered_content_lemma_recall": 0.7417,
-    "surviving_only_ordered_content_lemma_f1": 0.4811,
-    "surviving_only_content_lemma_precision": 0.364,
-    "surviving_only_content_lemma_recall": 0.7583,
-    "surviving_only_content_lemma_f1": 0.4919,
+    "surviving_only_ordered_content_lemma_precision": 0.3548,
+    "surviving_only_ordered_content_lemma_recall": 0.7333,
+    "surviving_only_ordered_content_lemma_f1": 0.4783,
+    "surviving_only_content_lemma_precision": 0.3629,
+    "surviving_only_content_lemma_recall": 0.75,
+    "surviving_only_content_lemma_f1": 0.4891,
     "clear_surviving_word_count": 292,
-    "clear_surviving_char_f1_itacism": 0.7317,
+    "clear_surviving_char_f1_itacism": 0.734,
     "unclear_surviving_word_count": 20,
     "unclear_surviving_char_f1_itacism": 0.6905,
-    "surviving_char_f1_exact": 0.7196,
-    "surviving_char_f1_itacism": 0.7293,
-    "surviving_char_3gram_recall_itacism": 0.6157,
+    "surviving_char_f1_exact": 0.7227,
+    "surviving_char_f1_itacism": 0.7315,
+    "surviving_char_3gram_recall_itacism": 0.6102,
     "loanword_exact_match_rate": 0.9091,
     "loanword_total": 11,
     "surviving_word_count": 312,
     "surviving_char_count": 1103,
-    "ordered_content_lemma_f1": 0.6161,
-    "content_lemma_precision": 0.56,
-    "content_lemma_recall": 0.7568,
-    "content_lemma_f1": 0.6437,
-    "top3_content_lemma_recall": 0.7892
+    "ordered_content_lemma_f1": 0.6097,
+    "content_lemma_precision": 0.5524,
+    "content_lemma_recall": 0.7405,
+    "content_lemma_f1": 0.6328,
+    "top3_content_lemma_recall": 0.7838
   },
   "poxy_convergent_non_synoptic": {
     "span_count": 7,
     "unit_count": 6,
     "surviving_only_word_count": 97,
-    "surviving_only_ordered_content_lemma_precision": 0.5068,
-    "surviving_only_ordered_content_lemma_recall": 0.6981,
-    "surviving_only_ordered_content_lemma_f1": 0.5873,
-    "surviving_only_content_lemma_precision": 0.5068,
-    "surviving_only_content_lemma_recall": 0.6981,
-    "surviving_only_content_lemma_f1": 0.5873,
+    "surviving_only_ordered_content_lemma_precision": 0.5,
+    "surviving_only_ordered_content_lemma_recall": 0.6792,
+    "surviving_only_ordered_content_lemma_f1": 0.576,
+    "surviving_only_content_lemma_precision": 0.5,
+    "surviving_only_content_lemma_recall": 0.6792,
+    "surviving_only_content_lemma_f1": 0.576,
     "clear_surviving_word_count": 103,
-    "clear_surviving_char_f1_itacism": 0.7434,
+    "clear_surviving_char_f1_itacism": 0.7465,
     "unclear_surviving_word_count": 3,
     "unclear_surviving_char_f1_itacism": 0.5882,
-    "surviving_char_f1_exact": 0.736,
-    "surviving_char_f1_itacism": 0.7411,
-    "surviving_char_3gram_recall_itacism": 0.6231,
+    "surviving_char_f1_exact": 0.7352,
+    "surviving_char_f1_itacism": 0.7441,
+    "surviving_char_3gram_recall_itacism": 0.608,
     "loanword_exact_match_rate": 1.0,
     "loanword_total": 6,
     "surviving_word_count": 106,
     "surviving_char_count": 387,
-    "ordered_content_lemma_f1": 0.6418,
-    "content_lemma_precision": 0.589,
-    "content_lemma_recall": 0.7049,
-    "content_lemma_f1": 0.6418,
+    "ordered_content_lemma_f1": 0.6165,
+    "content_lemma_precision": 0.5694,
+    "content_lemma_recall": 0.6721,
+    "content_lemma_f1": 0.6165,
     "top3_content_lemma_recall": 0.7541
   },
   "poxy_convergent_synoptic": {
     "span_count": 16,
     "unit_count": 13,
     "surviving_only_word_count": 135,
-    "surviving_only_ordered_content_lemma_precision": 0.2938,
+    "surviving_only_ordered_content_lemma_precision": 0.2955,
     "surviving_only_ordered_content_lemma_recall": 0.7761,
-    "surviving_only_ordered_content_lemma_f1": 0.4262,
-    "surviving_only_content_lemma_precision": 0.3051,
+    "surviving_only_ordered_content_lemma_f1": 0.428,
+    "surviving_only_content_lemma_precision": 0.3068,
     "surviving_only_content_lemma_recall": 0.806,
-    "surviving_only_content_lemma_f1": 0.4426,
+    "surviving_only_content_lemma_f1": 0.4444,
     "clear_surviving_word_count": 189,
-    "clear_surviving_char_f1_itacism": 0.7252,
+    "clear_surviving_char_f1_itacism": 0.7271,
     "unclear_surviving_word_count": 17,
     "unclear_surviving_char_f1_itacism": 0.7164,
-    "surviving_char_f1_exact": 0.7107,
-    "surviving_char_f1_itacism": 0.7228,
+    "surviving_char_f1_exact": 0.7159,
+    "surviving_char_f1_itacism": 0.7247,
     "surviving_char_3gram_recall_itacism": 0.6114,
     "loanword_exact_match_rate": 0.8,
     "loanword_total": 5,
     "surviving_word_count": 206,
     "surviving_char_count": 716,
-    "ordered_content_lemma_f1": 0.6047,
-    "content_lemma_precision": 0.548,
-    "content_lemma_recall": 0.7823,
-    "content_lemma_f1": 0.6445,
-    "top3_content_lemma_recall": 0.8065
+    "ordered_content_lemma_f1": 0.6067,
+    "content_lemma_precision": 0.5455,
+    "content_lemma_recall": 0.7742,
+    "content_lemma_f1": 0.64,
+    "top3_content_lemma_recall": 0.7984
   },
   "poxy_divergent": {
     "span_count": 6,
@@ -116,7 +132,7 @@
     "unclear_surviving_word_count": 16,
     "unclear_surviving_char_f1_itacism": 0.2927,
     "surviving_char_f1_exact": 0.3231,
-    "surviving_char_f1_itacism": 0.3491,
+    "surviving_char_f1_itacism": 0.3412,
     "surviving_char_3gram_recall_itacism": 0.2712,
     "loanword_exact_match_rate": null,
     "loanword_total": 0,
@@ -132,28 +148,28 @@
     "span_count": 29,
     "unit_count": 20,
     "surviving_only_word_count": 262,
-    "surviving_only_ordered_content_lemma_precision": 0.3345,
-    "surviving_only_ordered_content_lemma_recall": 0.6992,
-    "surviving_only_ordered_content_lemma_f1": 0.4526,
-    "surviving_only_content_lemma_precision": 0.3453,
-    "surviving_only_content_lemma_recall": 0.7218,
-    "surviving_only_content_lemma_f1": 0.4672,
+    "surviving_only_ordered_content_lemma_precision": 0.3333,
+    "surviving_only_ordered_content_lemma_recall": 0.6917,
+    "surviving_only_ordered_content_lemma_f1": 0.4499,
+    "surviving_only_content_lemma_precision": 0.3442,
+    "surviving_only_content_lemma_recall": 0.7143,
+    "surviving_only_content_lemma_f1": 0.4645,
     "clear_surviving_word_count": 332,
-    "clear_surviving_char_f1_itacism": 0.7028,
+    "clear_surviving_char_f1_itacism": 0.7046,
     "unclear_surviving_word_count": 36,
     "unclear_surviving_char_f1_itacism": 0.56,
-    "surviving_char_f1_exact": 0.6829,
-    "surviving_char_f1_itacism": 0.6942,
-    "surviving_char_3gram_recall_itacism": 0.5822,
+    "surviving_char_f1_exact": 0.6852,
+    "surviving_char_f1_itacism": 0.6953,
+    "surviving_char_3gram_recall_itacism": 0.5773,
     "loanword_exact_match_rate": 0.9091,
     "loanword_total": 11,
     "surviving_word_count": 368,
     "surviving_char_count": 1259,
-    "ordered_content_lemma_f1": 0.5685,
-    "content_lemma_precision": 0.5216,
-    "content_lemma_recall": 0.6872,
-    "content_lemma_f1": 0.593,
-    "top3_content_lemma_recall": 0.7204
+    "ordered_content_lemma_f1": 0.5626,
+    "content_lemma_precision": 0.5145,
+    "content_lemma_recall": 0.673,
+    "content_lemma_f1": 0.5832,
+    "top3_content_lemma_recall": 0.7156
   },
   "spans": [
     {
@@ -164,7 +180,7 @@
       "coptic_text": "ⲛⲁⲓ ⲛⲉ ⲛ ϣⲁϫⲉ ⲉⲧ ϩⲏⲡ ⲉⲛⲧ ⲁ ⲓⲏⲥⲟⲩⲥ ⲉⲧ ⲟⲛϩ ϫⲟⲟ ⲩ ⲁⲩⲱ ⲁ ϥ ⲥϩⲁⲓ ⲥⲟⲩ ⲛϭⲓ ⲇⲓⲇⲩⲙⲟⲥ ⲓⲟⲩⲇⲁⲥ ⲑⲱⲙⲁⲥ",
       "attested_surviving": "οὗτοι οἱ οἱ λόγοι οἱ λησεν Ἰης ὁ ζῶν κ καὶ Θωμᾶ",
       "attested_editorial": "οὗτοι οἱ οἱ λόγοι οἱ ἀπόκρυφοι οὓς ἐλάλησεν Ἰησοῦς ὁ ζῶν καὶ ἔγραψεν Ἰούδας ὁ καὶ Θωμᾶς",
-      "predicted_greek": "ταῦτα τά ῥήματα τά κρυπτά ἅ ἐλάλησεν Ἰησοῦς ὁ ζῶντος καί ἔγραψεν αὐτά Δίδυμος Ἰούδας Θωμᾶς",
+      "predicted_greek": "ταῦτα τά ῥήματα τά κρυπτά ἅ εἶπεν Ἰησοῦς καί ἔγραψεν αὐτοῖς Δίδυμος Ἰούδας Θωμᾶς",
       "surviving_words": 12,
       "gold_content_lemmas": [
         "λόγος",
@@ -172,10 +188,9 @@
         "ζάω"
       ],
       "matched_content_lemmas": [
-        "ιησουσ",
-        "ζαω"
+        "ιησουσ"
       ],
-      "surviving_char_f1_itacism": 0.5
+      "surviving_char_f1_itacism": 0.4815
     },
     {
       "span_id": "thomas.1.poxy654.a",
@@ -253,7 +268,7 @@
       "coptic_text": "ⲡⲉϫⲉ ⲓⲏⲥⲟⲩⲥ ϫⲉ ⲉⲩϣⲁⲛ ϫⲟⲟ ⲥ ⲛⲏ ⲧⲛ ⲛϭⲓ ⲛ ⲉⲧ ⲥⲱⲕ ϩⲏⲧ ⲧⲏⲩⲧⲛ ϫⲉ ⲉⲓⲥ ϩⲏⲏⲧⲉ ⲉ ⲧ ⲙⲛⲧⲣⲣⲟ ϩⲛ ⲧ ⲡⲉ ⲉⲓⲉ ⲛ ϩⲁⲗⲏⲧ ⲛⲁ ⲣϣⲟⲣⲡ ⲉⲣⲱ ⲧⲛ ⲛⲧⲉ ⲧ ⲡⲉ",
       "attested_surviving": "λέγει Ἰ οἱ ἕλκοντες ἡμᾶς ἡ βασιλεία ἐν οὐρα τὰ πετεινὰ τοῦ οὐρ",
       "attested_editorial": "λέγει Ἰησοῦς ἐὰν οἱ ἕλκοντες ἡμᾶς εἴπωσιν ὑμῖν ἰδοὺ ἡ βασιλεία ἐν οὐρανῷ ὑμᾶς φθήσεται τὰ πετεινὰ τοῦ οὐρανοῦ",
-      "predicted_greek": "καί εἶπεν αὐτοῖς ὁ Ἰησοῦς ἐάν εἴπωσιν ὑμῖν οἱ ἕλκοντες ὅτι ἡ βασιλεία ἐν τῷ οὐρανῷ προάγει ὑμᾶς τά πετεινά τοῦ οὐρανοῦ",
+      "predicted_greek": "καί εἶπεν αὐτοῖς ὁ Ἰησοῦς ἐάν εἴπωσιν ὑμῖν οἱ ἕλκοντες ὅτι ἡ βασιλεία ἐν οὐρανῷ ἐστίν καί τά πετεινά προάγει ὑμᾶς καί οὐρανός",
       "surviving_words": 13,
       "gold_content_lemmas": [
         "λέγω",
@@ -267,7 +282,7 @@
         "βασιλεια",
         "πετεινον"
       ],
-      "surviving_char_f1_itacism": 0.8966
+      "surviving_char_f1_itacism": 0.8409
     },
     {
       "span_id": "thomas.3.poxy654.b",
@@ -277,7 +292,7 @@
       "coptic_text": "ⲉⲩϣⲁⲛ ϫⲟⲟ ⲥ ⲛⲏ ⲧⲛ ϫⲉ ⲥ ϩⲛ ⲧ ⲑⲁⲗⲁⲥⲥⲁ ⲉⲓⲉ ⲛ ⲧⲃⲧ ⲛⲁ ⲣϣⲟⲣⲡ ⲉⲣⲱ ⲧⲛ",
       "attested_surviving": "τι ὑπὸ τὴν γήν ἐστ οἱ ἰχθύες τῆς θαλά τες ὑμᾶς",
       "attested_editorial": "ἐὰν δ’ εἴπωσιν ὅτι ὑπὸ τὴν γήν ἐστιν εἰσελεύσονται οἱ ἰχθύες τῆς θαλάσσης προφθάσαντες ὑμᾶς",
-      "predicted_greek": "ἐάν εἴπωσιν ὑμῖν ἐν τῇ θαλάσσῃ ἄρα τά ἰχθύα πρῶτον ἔσται ὑμῖν ἀλλά",
+      "predicted_greek": "ὁ ἐάν εἴπωσιν ὑμῖν ἐν τῇ θαλάσσῃ καί τά ἰχθύα προάγει ὑμᾶς",
       "surviving_words": 11,
       "gold_content_lemmas": [
         "γῆ",
@@ -286,7 +301,7 @@
       "matched_content_lemmas": [
         "ιχθυσ"
       ],
-      "surviving_char_f1_itacism": 0.5
+      "surviving_char_f1_itacism": 0.5667
     },
     {
       "span_id": "thomas.3.poxy654.c",
@@ -296,7 +311,7 @@
       "coptic_text": "ⲁⲗⲗⲁ ⲧ ⲙⲛⲧⲣⲣⲟ ⲥ ⲙ ⲡⲉⲧⲛ ϩⲟⲩⲛ ⲁⲩⲱ ⲥ ⲙ ⲡⲉⲧⲛ ⲃⲟⲗ ϩⲟⲧⲁⲛ ⲉⲧⲉⲧⲛϣⲁⲛ ⲥⲟⲩⲱⲛ ⲧⲏⲩⲧⲛ ⲧⲟⲧⲉ ⲥⲉ ⲛⲁ ⲥⲟⲩⲱⲛ ⲧⲏⲛⲉ ⲁⲩⲱ ⲧⲉⲧⲛ ⲛⲁ ⲉⲓⲙⲉ ϫⲉ ⲛⲧⲱⲧⲛ ⲡⲉ ⲛ ϣⲏⲣⲉ ⲛ ⲡ ⲉⲓⲱⲧ ⲉⲧ ⲟⲛϩ ⲉϣⲱⲡⲉ ⲇⲉ ⲧⲉⲧⲛ ⲛⲁ ⲥⲟⲩⲱⲛ ⲧⲏⲩⲧⲛ ⲁⲛ ⲉⲓⲉ ⲧⲉⲧⲛ ϣⲟⲟⲡ ϩⲛ ⲟⲩ ⲙⲛⲧϩⲏⲕⲉ ⲁⲩⲱ ⲛⲧⲱⲧⲛ ⲡⲉ ⲧ ⲙⲛⲧϩⲏⲕⲉ",
       "attested_surviving": "καὶ ἡ βασ ἐντὸς ὑμῶν γνῷ ταύτην εὑρή ἑαυτοὺς γνώσεσθαι ἐστε ὑμεῖς τοῦ πατρὸς τοῦ ζ γνώσθε ἑαυτοὺς ἐν καὶ ὑμεῖς ἐστε ἡ πτ",
       "attested_editorial": "καὶ ἡ βασιλεία τοῦ θεοῦ ἐντὸς ὑμῶν ἐστι κἀκτός ὃς ἂν ἑαυτὸν γνῷ ταύτην εὑρήσει καὶ ὅτε ὑμεῖς ἑαυτοὺς γνώσεσθαι εἴσεσθε ὅτι υἱοί ἐστε ὑμεῖς τοῦ πατρὸς τοῦ ζῶντος εἰ δὲ μὴ γνώσεσθε ἑαυτοὺς ἐν τῇ πτωχείᾳ ἐστὲ καὶ ὑμεῖς ἐστε ἡ πτωχεία",
-      "predicted_greek": "ἡ βασιλεία τοῦ θεοῦ ὑμῶν καί ἔξω ὅταν εἰδῆτε τότε γνώσεσθε καί γνώσεσθε ὅτι ὑμεῖς ἐστέ υἱοί τοῦ πατρός τοῦ ζῶντος ἐάν δέ μή εἰδῆτε ἐν πτωχείᾳ ἐστέ καί ὑμεῖς ἐστέ ἡ πτωχεία",
+      "predicted_greek": "ἀλλά ἡ βασιλεία τοῦ ἔσω ὑμῶν καί ὅταν εἰδῆτε τότε γνώσεσθε καί γνώσεσθε ὅτι ὑμεῖς ἐστέ υἱοί τοῦ πατρός τοῦ ζῶντος ἐάν δέ μή εἰδῆτε ἐν πτωχείᾳ ἐστέ καί ὑμεῖς ἐστέ ἡ πτωχεία",
       "surviving_words": 24,
       "gold_content_lemmas": [
         "ἐντός",
@@ -313,7 +328,7 @@
         "ειμι",
         "πατηρ"
       ],
-      "surviving_char_f1_itacism": 0.7356
+      "surviving_char_f1_itacism": 0.7368
     },
     {
       "span_id": "thomas.4.poxy654.a",
@@ -506,7 +521,7 @@
       "coptic_text": "ⲡⲉϫⲉ ⲓⲏⲥⲟⲩⲥ ϫⲉ ⲁ ⲓ ⲱϩⲉ ⲉ ⲣⲁⲧ ϩⲛ ⲧ ⲙⲏⲧⲉ ⲙ ⲡ ⲕⲟⲥⲙⲟⲥ ⲁⲩⲱ ⲁ ⲓ ⲟⲩⲱⲛϩ ⲉⲃⲟⲗ ⲛⲁ ⲩ ϩⲛ ⲥⲁⲣⲝ ⲁ ⲓ ϩⲉ ⲉⲣⲟ ⲟⲩ ⲧⲏⲣ ⲟⲩ ⲉ ⲩ ⲧⲁϩⲉ ⲙ ⲡⲓ ϩⲉ ⲉⲣⲉ ⲗⲁⲁⲩ ⲛϩⲏⲧ ⲟⲩ ⲉ ϥ ⲟⲃⲉ ⲁⲩⲱ ⲁ ⲧⲁ ⲯⲩⲭⲏ ϯⲧⲕⲁⲥ ⲉϫⲛ ⲛ ϣⲏⲣⲉ ⲛ ⲛ ⲣⲱⲙⲉ ϫⲉ ϩⲉⲛ ⲃⲗⲗⲉⲉⲩ ⲉ ⲛⲉ ϩⲙ ⲡⲉⲩ ϩⲏⲧ ⲁⲩⲱ ⲥⲉ ⲛⲁⲩ ⲉⲃⲟⲗ ⲁⲛ",
       "attested_surviving": "λέγει Ἰς ἔτην ἐν μέσῳ τοῦ κόσμου καὶ ἐν σαρκὶ ὤφθην αὐτοῖς καὶ εὗρον πάντας μεθύοντας καὶ οὐδένα εὗρον δειψῶτα ἐν αὐτοῖς καὶ πονεῖ ἡ ψυχή μου ἐπὶ τοῖς υἱοῖς τῶν ἀνων ὅτι τυφλοί εἰσιν τῇ καρδίᾳ αὐτῶ",
       "attested_editorial": "λέγει Ἰησοῦς ἔστην ἐν μέσῳ τοῦ κόσμου καὶ ἐν σαρκὶ ὤφθην αὐτοῖς καὶ εὗρον πάντας μεθύοντας καὶ οὐδένα εὗρον δειψῶντα ἐν αὐτοῖς καὶ πονεῖ ἡ ψυχή μου ἐπὶ τοῖς υἱοῖς τῶν ἀνθρώπων ὅτι τυφλοί εἰσιν τῇ καρδίᾳ αὐτῶν",
-      "predicted_greek": "καί εἶπεν ὁ Ἰησοῦς στῆθι ἐν μέσῳ τοῦ κόσμου καί ἐγνώρισα αὐτοῖς ἐν σαρκί καί εὗρον πάντας μεθύοντας ἐν αὐτοῖς μηδέν διψῶντας καί ἡ ψυχή μου ἐπί τούς υἱούς τῶν ἀνθρώπων ὅτι τυφλοί εἰσίν ἐν τῇ καρδίᾳ αὐτῶν καί οὐ βλέπουσιν",
+      "predicted_greek": "καί εἶπεν ὁ Ἰησοῦς στῆθι ἐν μέσῳ τοῦ κόσμου καί ἐγνώρισα αὐτοῖς ἐν σαρκί καί εὗρον πάντας μεθύοντας ἐν αὐτοῖς μηδέν διψῶντα καί ἡ ψυχή μου ἐπί τούς υἱούς τῶν ἀνθρώπων ὅτι τυφλοί εἰσίν ἐν τῇ καρδίᾳ αὐτῶν καί οὐ βλέπουσιν",
       "surviving_words": 38,
       "gold_content_lemmas": [
         "λέγω",
@@ -544,7 +559,7 @@
         "ειμι",
         "καρδια"
       ],
-      "surviving_char_f1_itacism": 0.8175
+      "surviving_char_f1_itacism": 0.8207
     },
     {
       "span_id": "thomas.28.poxy1.b",
@@ -554,14 +569,14 @@
       "coptic_text": "ϫⲉ ⲛⲧ ⲁ ⲩ ⲉⲓ ⲉ ⲡ ⲕⲟⲥⲙⲟⲥ ⲉ ⲩ ϣⲟⲩⲉⲓⲧ · ⲉ ⲩ ϣⲓⲛⲉ ⲟⲛ ⲉ ⲧⲣⲉ ⲩ ⲉⲓ ⲉⲃⲟⲗ ϩⲙ ⲡ ⲕⲟⲥⲙⲟⲥ ⲉ ⲩ ϣⲟⲩⲉⲓⲧ ⲡⲗⲏⲛ ⲧⲉⲛⲟⲩ ⲥⲉ ⲧⲟϩⲉ ϩⲟⲧⲁⲛ ⲉⲩϣⲁⲛ ⲛⲉϩ ⲡⲉⲩ ⲏⲣⲡ ⲧⲟⲧⲉ ⲥⲉ ⲛⲁ ⲣⲙⲉⲧⲁⲛⲟⲉⲓ",
       "attested_surviving": "κ βε η ὴν πτωχεία",
       "attested_editorial": "καὶ βλεισ ἐνοικεῖ ταύτην τὴν πτωχείαν",
-      "predicted_greek": "ὅτι εἰς κενόν τόν κόσμον ἐλήλυθεν καί ζητοῦντες ἐκ τοῦ κόσμου ἐξελθεῖν εἰς κενόν πλήν νῦν μεθυσθήσονται ὅταν τόν οἶνον αὐτῶν ἐκβάλωσιν τότε μετανοήσουσιν",
+      "predicted_greek": "ὅτι εἰς κενόν τόν κόσμον ἐλήλυθεν καί ζητοῦντες ἐκ τοῦ κόσμου ἐξελθεῖν κενόν πλήν νῦν μεθύουσιν ὅταν τόν οἶνον αὐτῶν ἐκβάλωσιν τότε μετανοήσουσιν",
       "surviving_words": 5,
       "gold_content_lemmas": [
         "κ",
         "πτωχεία"
       ],
       "matched_content_lemmas": [],
-      "surviving_char_f1_itacism": 0.6154
+      "surviving_char_f1_itacism": 0.5
     },
     {
       "span_id": "thomas.30.poxy1.a",
@@ -639,7 +654,7 @@
       "coptic_text": "ⲡⲉϫⲉ ⲓⲏⲥⲟⲩⲥ ⲙⲛ ⲡⲣⲟⲫⲏⲧⲏⲥ ϣⲏⲡ · ϩⲙ ⲡⲉϥ ϯⲙⲉ ⲙⲉⲣⲉ ⲥⲟⲓⲛ ⲣⲑⲉⲣⲁⲡⲉⲩⲉ ⲛ ⲛ ⲉⲧ ⲥⲟⲟⲩⲛ ⲙⲙⲟ ϥ",
       "attested_surviving": "λέγει Ἰς οὐκ ἔστιν δεκτὸς προφήτης ἐν τῇ πρίδι αὐτῦ οὐδὲ ἰατρὸς ποιεῖ θεραπείας εἰς τοὺς γεινώσκοντας αὐτό",
       "attested_editorial": "λέγει Ἰησοῦς οὐκ ἔστιν δεκτὸς προφήτης ἐν τῇ πατρίδι αὐτοῦ οὐδὲ ἰατρὸς ποιεῖ θεραπείας εἰς τοὺς γεινώσκοντας αὐτόν",
-      "predicted_greek": "εἶπεν δέ ὁ Ἰησοῦς καί ὁ προφήτης δεκτός ἐν τῇ πατρίδι αὐτοῦ ἰατρός θεραπεύει τούς γνωστούς αὐτοῦ",
+      "predicted_greek": "εἶπεν δέ Ἰησοῦς καί προφήτης δεκτός ἐν τῇ πατρίδι αὐτοῦ ἰατρός θεραπεύει τούς γνωστούς αὐτοῦ",
       "surviving_words": 18,
       "gold_content_lemmas": [
         "λέγω",
@@ -660,7 +675,7 @@
         "προφητησ",
         "ιατροσ"
       ],
-      "surviving_char_f1_itacism": 0.6462
+      "surviving_char_f1_itacism": 0.6667
     },
     {
       "span_id": "thomas.32.poxy1.a",
@@ -818,7 +833,7 @@
       "coptic_text": "ⲡⲉϫⲉ ⲓⲏⲥⲟⲩⲥ ϫⲉ ϩⲁϩ ⲛ ⲥⲟⲡ · ⲁ ⲧⲉⲧⲛ ⲣⲉⲡⲓⲑⲩⲙⲉⲓ ⲉ ⲥⲱⲧⲙ ⲁ ⲛⲉⲓ ϣⲁϫⲉ ⲛⲁⲓ · ⲉⲧ ϯ ϫⲱ ⲙⲙⲟ ⲟⲩ ⲛⲏ ⲧⲛ ⲁⲩⲱ ⲙⲛⲧⲏ ⲧⲛ ⲕⲉ ⲟⲩⲁ ⲉ ⲥⲟⲧⲙ ⲟⲩ ⲛⲧⲟⲟⲧ ϥ ⲟⲩⲛ ϩⲉⲛ ϩⲟⲟⲩ ⲛⲁ ϣⲱⲡⲉ ⲛⲧⲉ ⲧⲛ ϣⲓⲛⲉ ⲛⲥⲱ ⲓ ⲧⲉⲧⲛ ⲛⲁ ϩⲉ ⲁⲛ ⲉⲣⲟ ⲓ",
       "attested_surviving": "λέ ο τ γ κ ν κ ἡ σ",
       "attested_editorial": "λέγει Ἰησοῦς πολλάκις οὖν ἐπεθυμεῖτε τούτους τοὺς λόγους μου ἀκοῦσαι καὶ ἔχετε οὐδενὸς ἄλλου ἀκοῦσαι καὶ ἐλεύσονται ἡμέραι ὅτε ζητήσετέ με καὶ οὐ μὴ εὑρήσετέ με",
-      "predicted_greek": "εἶπεν δέ ὁ Ἰησοῦς πολλάκις ἐπεθύμησα ἀκοῦσαι ταῦτα τά ῥήματα ἅ ἐγώ λέγω ὑμῖν καί οὐ ἔχετε ἀπό αὐτοῦ ἀκούειν αὐτός ἔσται ἡμέραι καί ζητήσετε με οὐ εὑρήσετε",
+      "predicted_greek": "εἶπεν δέ ὁ Ἰησοῦς πολλάκις ἐπεθύμησα ἀκοῦσαι ταῦτα τά ῥήματα ἅ λέγω ὑμῖν καί οὐ ἔχετε ἀπό αὐτοῦ ἀκούειν αὐτός ἔσται ἡμέρας καί ζητήσετε με οὐ εὑρήσετε",
       "surviving_words": 9,
       "gold_content_lemmas": [],
       "matched_content_lemmas": [],

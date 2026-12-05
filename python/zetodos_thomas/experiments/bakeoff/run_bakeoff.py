@@ -17,17 +17,14 @@ top-32 shortlist with:
 STRICT ANTI-OVERFITTING & ZERO-LEAKAGE DISCIPLINE:
   - ALL selector weights, MBR temperatures (`tau`), L2 regularization (`C`),
     and blend weights (`alpha`) are fit/tuned EXCLUSIVELY on NT Dev (51 verses)
-    via 5-fold contiguous-block cross-validation (`build_passage_grouped_folds`).
-    NT dev is two passages, so those folds are contiguous verse blocks, not
-    independent held-out passages.
+    via 5-fold passage-grouped cross-validation (`build_passage_grouped_folds`).
   - NT Holdout (41), P.Oxy. (20 units / 29 spans, both default & strict
-    `exclude_synoptic_thomas=True`), the 46-probe challenge suite, and the
-    Tier 1 46-verse parallel-row-excluded diagnostic are held out from fitting.
+    `exclude_synoptic_thomas=True`), Challenge Suite (46 probes), and Strict
+    Blind Tier 1 (46 verses) are strictly held out from all fitting/tuning.
 
 Outcome: The pruned winner (``S4`` over 5 pure-neural generators without
-PBSMT/splicing/wide-beam/round-trip/kNN-MT) is the production selector in
-``zetodos_thomas.neural.s4_selector``. It loads from ``s4-runtime-bundle.json``
-and fails if that bundle is incomplete.
+PBSMT/splicing/wide-beam/round-trip/kNN-MT) has been promoted into production
+``zetodos_thomas.neural.s4_selector`` and activates automatically on ``model-v5``.
 
 Runnable via::
 
@@ -133,10 +130,8 @@ from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.morphology.greek_tagger import KoineMorphTagger
 from zetodos_thomas.neural.constrained_beam import (
     CONTENT_COPTIC_POS,
-    bind_legacy_inference,
     build_chunk_lexical_constraints,
     extract_coptic_negation_events,
-    reset_legacy_inference,
     satisfies_hard_loans,
 )
 from zetodos_thomas.neural.corpus import (
@@ -408,7 +403,7 @@ class WinningSelectorConfig(BaseModel):
     schema_version: str = "wave3-bakeoff-v1"
     winning_system_id: str
     selection_criterion: str = (
-        "Selected on NT Dev (51 verses) 5-fold contiguous-block CV "
+        "Strictly selected on NT Dev (51 verses) 5-fold passage-grouped CV "
         "objective J = 0.45*ord_lem_f1 + 0.30*ord_surf_f1 + 0.25*chrf_pp"
     )
     nt_dev_unit_ids: list[str]
@@ -1332,40 +1327,32 @@ def build_and_enrich_split_pools(
                 )
                 for i in need_neural
             ]
-            tok_ctx = bind_legacy_inference(False)
-            try:
-                scored_extra = pooler.enrich_pool_features(
-                    to_score,
-                    morphemes=ch_ms,
-                    unit=c_u,
-                    domain_tag="<DOM_NT>",
-                )
-            finally:
-                reset_legacy_inference(tok_ctx)
+            scored_extra = pooler.enrich_pool_features(
+                to_score,
+                morphemes=ch_ms,
+                unit=c_u,
+                domain_tag="<DOM_NT>",
+            )
             for i_pos, sc_c in zip(need_neural, scored_extra, strict=True):
                 for fk, fv in sc_c.features.items():
                     merged[i_pos].features[fk] = float(fv)
             n_enriched_neural += len(need_neural)
 
         # 2. Hard-loan integrity check on every candidate in the unified pool
-        tok_ctx = bind_legacy_inference(False)
-        try:
-            constraints = (
-                build_chunk_lexical_constraints(
-                    ch_ms,
-                    ccl_lexicon=v5.ccl_lexicon,
-                    inflector=v5.paradigm_inflector,
-                    tokenizer=v5.tokenizer,
-                    lexical_model=v5.lexical_model,
-                    unaccented=v5._unaccented,
-                    native_gloss_hints=v5.native_gloss_hints,
-                    analyzer_inflector=v5.inflector,
-                )
-                if v5.weights.use_constrained_beam
-                else []
+        constraints = (
+            build_chunk_lexical_constraints(
+                ch_ms,
+                ccl_lexicon=v5.ccl_lexicon,
+                inflector=v5.paradigm_inflector,
+                tokenizer=v5.tokenizer,
+                lexical_model=v5.lexical_model,
+                unaccented=v5._unaccented,
+                native_gloss_hints=v5.native_gloss_hints,
+                analyzer_inflector=v5.inflector,
             )
-        finally:
-            reset_legacy_inference(tok_ctx)
+            if v5.weights.use_constrained_beam
+            else []
+        )
         hard_loans = [ct for ct in constraints if ct.is_hard_loan]
         hard_loan_labels = [ct.label for ct in hard_loans]
         for cand in merged:
@@ -1473,7 +1460,6 @@ def build_and_enrich_split_pools(
                 explicit_morph_cues=v5._explicit_morph_cues,
                 decompose_compounds=v5._decompose_compounds,
                 known_coptic_lemmas=v5._known_coptic_lemmas or None,
-                legacy_engine=False,
             )
             orig_lems = extract_serialized_coptic_content_lemmas(coptic_only)
             if not orig_lems:

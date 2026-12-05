@@ -679,7 +679,6 @@ def generate_clause_splices(
             explicit_morph_cues=decoder._explicit_morph_cues,
             decompose_compounds=decoder._decompose_compounds,
             known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-            legacy_engine=decoder._inference_generation != "v5",
         )
         src_ids, tok_to_seq = decoder.tokenizer.encode_with_coptic_seq_map(
             src_text, char_spans
@@ -925,7 +924,6 @@ def rescore_candidates_with_v5(
         explicit_morph_cues=decoder._explicit_morph_cues,
         decompose_compounds=decoder._decompose_compounds,
         known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-        legacy_engine=decoder._inference_generation != "v5",
     )
     src_text, char_spans = serialize_coptic_morphemes(
         morphemes,
@@ -940,7 +938,6 @@ def rescore_candidates_with_v5(
         explicit_morph_cues=decoder._explicit_morph_cues,
         decompose_compounds=decoder._decompose_compounds,
         known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-        legacy_engine=decoder._inference_generation != "v5",
     )
     src_ids, tok_to_seq = decoder.tokenizer.encode_with_coptic_seq_map(
         src_text, char_spans

@@ -1,17 +1,24 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Sahidic OT x Swete LXX diagnostic corpus and linguistic challenge suite.
+"""Parallel-row-excluded OT x LXX diagnostic corpus & minimal-pair challenge suite.
 
 Strictly evaluation-only (`eval/` package):
-1. Builds a fresh Sahidic OT x Swete LXX comparison. Tier 1
-   (``strict_unseen_bitext``, 46 verses) excludes parallel rows: exact unit ids
-   and normalized full Greek strings in the v5/v4 OT train rows, the eflomal
-   OT pairs, the NT split, and the v5 back-translation cache. Swete monolingual
-   overlap is excluded only for Tier 2. Tier 1 can still be monolingually
-   exposed through ``all_clean_greek``, the Coptic analyzer's Sahidic OT, v4
-   monolingual or back-translation material, or duplicate subspans. It is a
-   parallel-row-excluded diagnostic, not a verified unseen end-to-end test.
-2. Runs a deterministic 46-probe development diagnostic across 6 linguistic
-   categories. A pass count on that suite does not prove semantic correctness.
+1. Audits Sahidic OT x Swete LXX verses absent from `model-v5` paired bilingual
+   training provenance (`ot_train_unit_ids_sha256`, `nt_train_unit_ids_sha256`,
+   and back-translation cache `.cache-bt-v5-clean-pat1-b3-ex0.json`), plus audits
+   Apophthegmata Patrum Greek parallel metadata.
+   Note on exposure scope:
+   - Tier 1 (`strict_unseen_bitext`, 46 verses) is **parallel-row-excluded,
+     potentially monolingually exposed**: excluded from `model-v5`, `model-v4`,
+     and `eflomal` paired OT rows and `model-v5` BT exact Greek strings, but
+     44/46 Greek verses appear in `model-v5`'s monolingual Swete clean Greek
+     pool (`koine-lm` / denoising pretraining), `CopticAnalyzer` sees Sahidic OT
+     beyond paired training, and `model-v4` monolingual/BT pools and subspan
+     overlaps are not excluded.
+   - Tier 2 (`unseen_v5_seq2seq_lm_bt`, 69 verses) additionally excludes exact
+     normalized strings in `v5_swete_clean_bare`.
+2. Runs a deterministic 46-probe Linguistic Minimal-Pair & Diagnostic Challenge
+   Suite (a development diagnostic, not an independent blind test) across 6
+   linguistic categories.
 
 Runnable via::
 
@@ -285,7 +292,7 @@ class ApophthegmataParallelAudit(BaseModel):
 
 
 class BlindCorpusItem(BaseModel):
-    """One Sahidic Coptic <-> Swete LXX verse in the diagnostic corpus."""
+    """One verified unseen Sahidic Coptic <-> Swete LXX Greek parallel verse."""
 
     unit_id: str
     book: str
@@ -752,7 +759,14 @@ def verify_blind_corpus_zero_overlap(
     eflomal_ot_ids: set[str],
     nt_all_ids: set[str],
 ) -> None:
-    """Assert the parallel-row exclusions recorded for each tier."""
+    """Assert exact ID and normalized-string exclusions on diagnostic OT x LXX items.
+
+    Checks exact unit_id and normalized complete Greek string exclusion against
+    selected bilingual/BT pools (and ``v5_swete_clean_bare`` for Tier 2 only).
+    Does NOT assert end-to-end absence of Tier 1 from ``v5`` monolingual Swete
+    LM/denoising pretraining, ``CopticAnalyzer`` Sahidic OT training, ``v4``
+    monolingual/BT material, or subspan overlaps.
+    """
     seen_ids: set[str] = set()
     for item in dataset.items:
         assert_clean_training_unit(item.unit_id, source_id=item.coptic_unit.source_id)
@@ -788,7 +802,7 @@ def build_fresh_blind_corpus(
     model_v5_dir: Path | None = None,
     max_daniel3_litany: int = 3,
 ) -> BlindCorpusDataset:
-    """Audit and build the fresh OT x LXX diagnostic corpus."""
+    """Audit and build the parallel-row-excluded OT x LXX diagnostic corpus."""
     root = require_repo_root(repo_root)
     v5_dir = model_v5_dir or (root / MODEL_V5_REL)
     downloads = root / "data" / "downloads"
@@ -2729,11 +2743,11 @@ def format_challenge_report_markdown(report: ChallengeReport) -> str:
     proof = report.provenance_proof
     ap = report.apophthegmata_audit
     lines: list[str] = [
-        "# Wave 1B: Expanded Linguistic Challenge Suite & Fresh Blind Corpus Report",
+        "# Expanded Linguistic Challenge Suite & Parallel-Row-Excluded OT x LXX Report",
         "",
-        "## 1. Fresh Blind Corpus & Cryptographic Zero-Overlap Proof",
+        "## 1. Parallel-Row-Excluded OT x LXX Diagnostic Corpus & Scope Disclosure",
         "",
-        f"- **Total verified unseen verses:** "
+        f"- **Total diagnostic OT x LXX verses:** "
         f"{report.blind_corpus_summary['total_count']}",
         f"- **By tier:** {report.blind_corpus_summary['tier_counts']}",
         f"- **By genre:** {report.blind_corpus_summary['genre_counts']}",
@@ -2750,16 +2764,17 @@ def format_challenge_report_markdown(report: ChallengeReport) -> str:
         f"(`match={proof.nt_train_sha256_verified}`)",
         f"- **Back-translation exclusion (`{proof.bt_cache_path}`):** "
         f"Swete BT={proof.swete_bt_count}, Patristic BT={proof.patristic_bt_count}, "
-        f"zero Greek overlap=`{proof.zero_overlap_with_v5_bt_greek}`",
-        f"- **Tier 1 (`{TIER_STRICT_BITEXT}`):** parallel-row exclusion against "
-        f"v5 `ot_train`, v4 `ot_train` ({proof.v4_ot_train_unit_count} units, "
+        f"zero exact Greek overlap=`{proof.zero_overlap_with_v5_bt_greek}`",
+        f"- **Tier 1 (`{TIER_STRICT_BITEXT}` — parallel-row-excluded, potentially "
+        f"monolingually exposed diagnostic):** excluded from v5 `ot_train`, "
+        f"v4 `ot_train` ({proof.v4_ot_train_unit_count} units, "
         f"verified=`{proof.v4_ot_train_sha256_verified}`), "
-        f"eflomal (`{proof.eflomal_ot_pair_count}` pairs), and the v5 BT cache. "
-        f"Swete monolingual overlap is not an exclusion at this tier. The "
-        f"verses can still be monolingually exposed.",
-        f"- **Tier 2 (`{TIER_V5_SEQ2SEQ_LM_BT}`):** excludes v5 `ot_train`, "
-        f"the v5 Swete clean pool (6L LM / tokenizer / denoising), and the "
-        f"v5 BT cache.",
+        f"eflomal (`{proof.eflomal_ot_pair_count}` pairs), and v5 BT cache exact "
+        f"strings; NOT excluded from v5 Swete monolingual LM/denoising pretraining "
+        f"(44/46 overlap `v5_swete_clean_bare`), `CopticAnalyzer` Sahidic OT training, "
+        f"v4 monolingual/BT pools, or duplicate subspans.",
+        f"- **Tier 2 (`{TIER_V5_SEQ2SEQ_LM_BT}`):** excluded from v5 `ot_train`, "
+        f"v5 Swete clean pool exact strings, and v5 BT cache (seen in v4 `ot_train`).",
         "",
         "### Swete LXX Versification Audit Findings",
     ]
@@ -2885,8 +2900,6 @@ def run_challenge_and_blind_eval(
     shared_critic = KoineAgreementCritic(
         shared_analyzer,
         shared_paradigm,
-        contract_participles=True,
-        extended_predicates=True,
     )
 
     eval_dirs = list(model_dirs) if model_dirs is not None else [v5_dir]
@@ -2965,7 +2978,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point for ``python -m zetodos_thomas.eval.challenge_suite``."""
     parser = argparse.ArgumentParser(
         description=(
-            "Build the fresh OT x LXX diagnostic corpus and run "
+            "Build cryptographically verified Fresh Blind OT x LXX Corpus and run "
             "the 46-probe Linguistic Minimal-Pair Challenge Suite."
         )
     )

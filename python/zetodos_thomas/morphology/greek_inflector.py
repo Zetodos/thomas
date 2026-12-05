@@ -715,98 +715,6 @@ _VERB_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
     ("ω", ("ω", "εω", "αω", "οω"), "V-:1PAS-S--", False),
 )
 
-# Pre-v5 suffix table. Legacy tracks (model-v1 through model-v4) keep this
-# analyzer behavior. Weight files do not freeze inference; the engine does.
-_VERB_SUFFIX_RULES_LEGACY: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
-    ("θησονται", ("ω",), "V-:3PFI-P-", True),
-    ("ησονται", ("ω",), "V-:3PFI-M-", True),
-    ("θησεται", ("ω",), "V-:3SFI-P-", True),
-    ("ησεται", ("ω",), "V-:3SFI-M-", True),
-    ("σουσιν", ("ω",), "V-:3PFI-A-", False),
-    ("εσθαι", ("ομαι", "ω"), "V-:--PMN--", True),
-    ("ασθαι", ("ω", "ομαι"), "V-:--AMN--", True),
-    ("ουσιν", ("ω",), "V-:3PPI-A-", True),
-    ("ονται", ("ομαι", "ω"), "V-:3PPI-M-", True),
-    ("ησομεν", ("εω", "αω", "ω"), "V-:1FAI-P--", False),
-    ("ημενος", ("εω", "αω"), "V-:-XPPNSM-", False),
-    ("ημενον", ("εω", "αω"), "V-:-XPPNSN-", False),
-    ("σουσι", ("ω",), "V-:3PFI-A-", False),
-    ("θησαν", ("ω",), "V-:3PAI-P-", True),
-    ("ουμεν", ("εω", "ω"), "V-:1PPI-A-", True),
-    ("ουσι", ("ω",), "V-:3PPI-A-", True),
-    ("οντο", ("ομαι", "ω"), "V-:3PII-M-", True),
-    ("ειται", ("εω", "ω"), "V-:3SPI-M-", False),
-    ("σομεν", ("ω",), "V-:1FAI-P--", False),
-    ("οντας", ("ω",), "V-:-PAPAPM-", False),
-    ("οντες", ("ω",), "V-:-PAPNPM-", False),
-    ("οντος", ("ω",), "V-:-PAPGSM-", False),
-    ("ουσης", ("ω",), "V-:-PAPGSF-", False),
-    ("ουσαν", ("ω",), "V-:-PAPASF-", False),
-    ("ουση", ("ω",), "V-:-PAPDSF-", False),
-    ("ημενη", ("εω", "αω"), "V-:-XPPNSF-", False),
-    ("μενος", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPNSM-", False),
-    ("μενον", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPNSN-", False),
-    ("μενοι", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPNPM-", False),
-    ("μενοις", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPDPM-", False),
-    ("μενους", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPAPM-", False),
-    ("μενων", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPGPM-", False),
-    ("μενου", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPGSM-", False),
-    ("μενην", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPASF-", False),
-    ("μενης", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPGSF-", False),
-    ("μενω", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPDSM-", False),
-    ("σασθω", ("ω", "ομαι"), "V-:3AMD-S--", False),
-    ("εται", ("ομαι", "ω"), "V-:3SPI-M-", True),
-    ("οντα", ("ω",), "V-:-PAPASM-", False),
-    ("ουσα", ("ω",), "V-:-PAPNSF-", False),
-    ("σητε", ("ω",), "V-:2AAS-P--", False),
-    ("ασθω", ("ω", "ομαι"), "V-:3AMD-S--", False),
-    ("μενη", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPNSF-", False),
-    ("μενα", ("ω", "ομαι", "νυμι", "ννυμι"), "V-:-PPPNPN-", False),
-    ("ετο", ("ω", "ομαι"), "V-:3SII-M-", True),
-    ("ετε", ("ω",), "V-:2PPI-A-", False),
-    ("ειν", ("ω",), "V-:--PAN--", False),
-    ("σον", ("ω", "ζω", "δω", "τω"), "V-:2AAD-S--", False),
-    ("σω", ("ω", "ζω", "δω", "τω"), "V-:1FAI-S--", False),
-    ("ευων", ("ευω",), "V-:-PAPNSM-", True),
-    ("αζων", ("αζω",), "V-:-PAPNSM-", True),
-    ("ων", ("ω",), "V-:-PAPNSM-", False),
-    ("ον", ("ω",), "V-:2PAD-S--", False),
-    ("ει", ("εω",), "V-:3PAI-S--", False),
-)
-
-_NOUN_SUFFIX_RULES_LEGACY: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
-    ("ματων", ("μα",), "N-:----GPN-", True),
-    ("ματος", ("μα",), "N-:----GSN-", True),
-    ("μασιν", ("μα",), "N-:----DPN-", True),
-    ("ματι", ("μα",), "N-:----DSN-", True),
-    ("ματα", ("μα",), "N-:----APN-", True),
-    ("μασι", ("μα",), "N-:----DPN-", True),
-    ("σεως", ("σις",), "N-:----GSF-", True),
-    ("σεων", ("σις",), "N-:----GPF-", True),
-    ("σεις", ("σις",), "N-:----APF-", True),
-    ("σεσι", ("σις",), "N-:----DPF-", True),
-    ("ψεως", ("ψις",), "N-:----GSF-", False),
-    ("ξεως", ("ξις",), "N-:----GSF-", False),
-    ("σει", ("σις",), "N-:----DSF-", False),
-    ("ους", ("ος",), "N-:----APM-", True),
-    ("ευς", ("ευς",), "N-:----NSM-", False),
-    ("ενι", ("ην",), "N-:----DSM-", False),
-    ("ενος", ("ην",), "N-:----GSM-", False),
-    ("ατι", ("αρ",), "N-:----DSN-", False),
-    ("οις", ("ος", "ον"), "N-:----DPM-", True),
-    ("αις", ("α", "η", "ης"), "N-:----DPF-", True),
-    ("ων", ("ος", "η", "α", "ον"), "N-:----GPM-", True),
-    ("ας", ("α", "η"), "N-:----APF-", False),
-    ("ης", ("η",), "N-:----GSF-", False),
-    ("ην", ("η",), "N-:----ASF-", False),
-    ("ος", ("ος",), "N-:----NSM-", False),
-    ("ου", ("ος", "ον"), "N-:----GSM-", False),
-    ("ον", ("ος", "ον"), "N-:----ASM-", False),
-    ("οι", ("ος",), "N-:----NPM-", False),
-    ("αι", ("α", "η"), "N-:----NPF-", False),
-    ("ω", ("ος", "ον"), "N-:----DSM-", False),
-)
-
 _NOUN_SUFFIX_RULES: tuple[tuple[str, tuple[str, ...], str, bool], ...] = (
     # Neuter -μα / -ματος 3rd declension
     ("ματων", ("μα",), "N-:----GPN-", True),
@@ -1395,8 +1303,6 @@ _SUPPLETIVE_VERBS: dict[str, dict[str, str]] = {
 def _regular_verb_inflect(
     lemma: str,
     target: GreekMorphFeatures,
-    *,
-    v5_ain: bool = False,
 ) -> str | None:
     """Pure-Python regular + suppletive Koine verb inflection."""
     bare = characters.strip_accents(characters.strip_breathing(lemma)).lower()
@@ -1448,7 +1354,7 @@ def _regular_verb_inflect(
             )
         base = _augment_verb_stem(lemma) if with_augment else stem
         # -αίνω drops ι before θη (ξηραίνω -> ξηρανθήσεται, not ξηραινθήσεται).
-        if v5_ain and bare.endswith("αινω") and base.endswith("αιν"):
+        if bare.endswith("αινω") and base.endswith("αιν"):
             base = base[:-3] + "αν"
         if is_contract_e or is_contract_a:
             return base + "ηθ"
@@ -2057,8 +1963,6 @@ class GreekInflector:
             kl.update(known_lemmas)
         self._known_lemmas = kl
         self._oblique_stems: dict[str, tuple[str, str]] = self._build_oblique_stem_map()
-        # "v5" uses the corrected suffix table. "legacy" freezes v1–v4 parses.
-        self.engine_generation = "v5"
 
     def _build_oblique_stem_map(self) -> dict[str, tuple[str, str]]:
         """Extract empirical 3rd-declension oblique stems from attested forms."""
@@ -2316,7 +2220,6 @@ class GreekInflector:
         path.parent.mkdir(parents=True, exist_ok=True)
         payload: dict[str, object] = {
             "schema_version": "1",
-            "engine_generation": self.engine_generation,
             "surface_analyses": {
                 surf: [[lem, sig, round(lp, 4)] for lem, sig, lp in entries]
                 for surf, entries in sorted(self._surface_analyses.items())
@@ -2356,9 +2259,6 @@ class GreekInflector:
             surface_analyses=surface_analyses,
             known_lemmas=known_lemmas,
         )
-        gen = raw.get("engine_generation")
-        if gen in {"legacy", "v5"}:
-            inf.engine_generation = str(gen)
         return inf
 
     def lemma_gender(self, lemma: str) -> str | None:
@@ -2404,8 +2304,6 @@ class GreekInflector:
         parses: list[tuple[str, GreekMorphFeatures, float]],
     ) -> list[tuple[str, GreekMorphFeatures, float]]:
         """Add the other present mood for attested alpha-contract omega-si forms."""
-        if self.engine_generation == "legacy":
-            return parses
         bare = _bare_greek_key(surface)
         if not bare.endswith(("ωσιν", "ωσι")) or bare.endswith(("ουσιν", "ουσι")):
             return parses
@@ -2467,99 +2365,10 @@ class GreekInflector:
             cands.append(stem[:-1] + "ψ")
         return cands
 
-    def _stem_suffix_parse_legacy(
-        self, bare: str, orig_norm: str, *, verb_only: bool = False
-    ) -> list[tuple[str, str, float]]:
-        """Frozen legacy (v1-v4) first-match suffix analyzer."""
-        for suf, nom_ends, sig, allow_oov in _VERB_SUFFIX_RULES_LEGACY:
-            if not bare.endswith(suf):
-                continue
-            stem = bare[: -len(suf)]
-            if len(stem) < 2:
-                continue
-            cand_stems = [stem]
-            if len(stem) >= 4 and stem.startswith("ε"):
-                cand_stems.append(stem[1:])
-            if suf.startswith(("μεν", "ημεν")):
-                extra_stems: list[str] = []
-                for base_s in list(cand_stems):
-                    if (
-                        len(base_s) >= 5
-                        and base_s[1] == "ε"
-                        and (
-                            base_s[0] == base_s[2]
-                            or (base_s[0], base_s[2])
-                            in {("τ", "θ"), ("θ", "θ"), ("π", "φ"), ("κ", "χ")}
-                        )
-                    ):
-                        extra_stems.append(base_s[2:])
-                for bs in extra_stems:
-                    if bs not in cand_stems:
-                        cand_stems.append(bs)
-                deassim: list[str] = []
-                for bs in cand_stems:
-                    if bs.endswith("μ"):
-                        for repl in ("πτ", "π", "β", "φ"):
-                            deassim.append(bs[:-1] + repl)
-                    elif bs.endswith("γ"):
-                        for repl in ("ζ", "γ", "κ", "χ"):
-                            deassim.append(bs[:-1] + repl)
-                    elif bs.endswith("σ"):
-                        for repl in ("ζ", "δ", "τ", "θ"):
-                            deassim.append(bs[:-1] + repl)
-                for ds in deassim:
-                    if ds not in cand_stems:
-                        cand_stems.append(ds)
-            for cs in cand_stems:
-                for ne in nom_ends:
-                    hit = self._known_lemmas.get(cs + ne)
-                    if hit is not None and hit[1] == "V-":
-                        return [(hit[0], sig, -2.2 if allow_oov else -2.7)]
-            if allow_oov and len(stem) >= 3:
-                base_stem = (
-                    stem[1:] if (len(stem) >= 4 and stem.startswith("ε")) else stem
-                )
-                synth = _apply_recessive_with_breathing(
-                    base_stem + nom_ends[0], orig_norm
-                )
-                return [(synth, sig, -3.6)]
-
-        if verb_only:
-            return []
-
-        for suf, nom_ends, sig, allow_oov in _NOUN_SUFFIX_RULES_LEGACY:
-            if not bare.endswith(suf):
-                continue
-            stem = bare[: -len(suf)]
-            if len(stem) < (1 if not allow_oov else 2):
-                continue
-            for ne in nom_ends:
-                hit = self._known_lemmas.get(stem + ne)
-                if hit is not None and hit[1] in {"N-", "A-"}:
-                    adj_sig = hit[1] + sig[2:] if ":" in sig else sig
-                    if hit[1] == "N-":
-                        gnd = self._genders.get(hit[0]) or _guess_gender_from_suffix(
-                            hit[0]
-                        )
-                        if gnd:
-                            adj_sig = (
-                                self.parse_signature(adj_sig)
-                                .model_copy(update={"gender": gnd})
-                                .signature()
-                            )
-                    return [(hit[0], adj_sig, -2.1 if allow_oov else -2.7)]
-            if allow_oov and len(stem) >= 3:
-                synth = _apply_recessive_with_breathing(stem + nom_ends[0], orig_norm)
-                return [(synth, sig, -3.6)]
-        return []
-
     def _stem_suffix_parse(
         self, bare: str, orig_norm: str, *, verb_only: bool = False
     ) -> list[tuple[str, str, float]]:
         """Analyze an OOV surface by stripping regular Koine inflectional suffixes."""
-        if self.engine_generation == "legacy":
-            return self._stem_suffix_parse_legacy(bare, orig_norm, verb_only=verb_only)
-
         is_poly = _has_polytonic_marks(orig_norm)
         ends_isub1 = _ends_with_iota_sub(orig_norm, 1) if is_poly else False
         ends_isub2 = _ends_with_iota_sub(orig_norm, 2) if is_poly else False
@@ -2983,10 +2792,8 @@ class GreekInflector:
                     break
             if not matched:
                 rest_orig = (
-                    _slice_polytonic_after_bare_prefix(orig_norm, len(pref))
-                    if self.engine_generation != "legacy"
-                    else rest
-                ) or rest
+                    _slice_polytonic_after_bare_prefix(orig_norm, len(pref)) or rest
+                )
                 for s_lem, s_sig, lp in self._stem_suffix_parse(
                     rest, rest_orig, verb_only=True
                 ):
@@ -3041,10 +2848,8 @@ class GreekInflector:
         # analysis first so a non-iota-subscript bare homograph (καλή) does not
         # shadow the dative/subjunctive reading.
         is_poly = _has_polytonic_marks(norm)
-        has_tail_isub = (
-            self.engine_generation != "legacy"
-            and is_poly
-            and (_ends_with_iota_sub(norm, 1) or _ends_with_iota_sub(norm, 2))
+        has_tail_isub = is_poly and (
+            _ends_with_iota_sub(norm, 1) or _ends_with_iota_sub(norm, 2)
         )
         if has_tail_isub and bare.isalpha():
             isub_hits = self._stem_suffix_parse(bare, norm, verb_only=False)
@@ -3070,8 +2875,7 @@ class GreekInflector:
                 # a final iota subscript (DSF/DSM/DSN in -ᾳ/-ῃ/-ῳ or 2/3sg subj -ῃ/-ῃς)
                 # so regular suffix analysis handles the non-iota-subscript form.
                 if (
-                    self.engine_generation != "legacy"
-                    and is_poly
+                    is_poly
                     and not has_tail_isub
                     and bare.endswith(("α", "η", "ω", "ης"))
                 ):
@@ -3123,23 +2927,20 @@ class GreekInflector:
                             number="S",
                         ),
                         -2.0,
-                    )
+                    ),
+                    (
+                        kl_lem,
+                        GreekMorphFeatures(
+                            pos="V-",
+                            person="1",
+                            tense="P",
+                            voice="A",
+                            mood="S",
+                            number="S",
+                        ),
+                        -2.3,
+                    ),
                 ]
-                if self.engine_generation != "legacy":
-                    exact_parses.append(
-                        (
-                            kl_lem,
-                            GreekMorphFeatures(
-                                pos="V-",
-                                person="1",
-                                tense="P",
-                                voice="A",
-                                mood="S",
-                                number="S",
-                            ),
-                            -2.3,
-                        )
-                    )
                 return exact_parses
             if kl_pos == "V-" and bare.endswith("ομαι"):
                 return [
@@ -3167,7 +2968,7 @@ class GreekInflector:
                         -2.0,
                     )
                 ]
-                if self.engine_generation != "legacy" and kl_gnd == "N":
+                if kl_gnd == "N":
                     exact_nom.append(
                         (
                             kl_lem,
@@ -3180,24 +2981,7 @@ class GreekInflector:
                 return exact_nom
 
         # 4 & 5. Preverb + augment decomposition and regular Koine suffix stripping
-        if self.engine_generation == "legacy":
-            if bare.isalpha() and len(bare) >= 6:
-                pv_hits = self._preverb_decompose(bare, norm)
-                if pv_hits:
-                    return [
-                        (lem, self.parse_signature(sig), lp) for lem, sig, lp in pv_hits
-                    ]
-            if bare.isalpha():
-                suf_hits = self._stem_suffix_parse(bare, norm, verb_only=False)
-                if suf_hits:
-                    return self._expand_alpha_contract_osin(
-                        norm,
-                        [
-                            (lem, self.parse_signature(sig), lp)
-                            for lem, sig, lp in suf_hits
-                        ],
-                    )
-        elif bare.isalpha():
+        if bare.isalpha():
             suf_hits = self._stem_suffix_parse(bare, norm, verb_only=False)
             pv_hits = self._preverb_decompose(bare, norm) if len(bare) >= 6 else []
             merged: dict[tuple[str, str], float] = {}
@@ -3353,11 +3137,7 @@ class GreekInflector:
                 if third is not None:
                     return _cap(third)
         elif eff_target.pos == "V-":
-            reg = _regular_verb_inflect(
-                norm_lem,
-                eff_target,
-                v5_ain=self.engine_generation != "legacy",
-            )
+            reg = _regular_verb_inflect(norm_lem, eff_target)
             if reg is not None:
                 return _cap(reg)
 

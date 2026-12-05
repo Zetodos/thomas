@@ -1446,8 +1446,6 @@ def run_knn_mt_experiment(
     shared_critic = KoineAgreementCritic(
         base_decoder.inflector,
         base_decoder.paradigm_inflector,
-        contract_participles=True,
-        extended_predicates=True,
     )
 
     # 3. Compute (or load cached) exact post-Wave-0 model-v5 baselines at same beam

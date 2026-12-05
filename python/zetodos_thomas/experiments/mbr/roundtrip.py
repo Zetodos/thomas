@@ -743,7 +743,6 @@ def verify_chunk_roundtrip(
         explicit_morph_cues=decoder._explicit_morph_cues,
         decompose_compounds=decoder._decompose_compounds,
         known_coptic_lemmas=decoder._known_coptic_lemmas or None,
-        legacy_engine=decoder._inference_generation != "v5",
     )
 
     # Use symmetric serialized Coptic parser on orig_coptic_serialized so identical

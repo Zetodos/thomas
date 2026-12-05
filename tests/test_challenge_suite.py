@@ -147,7 +147,7 @@ def _make_mini_inflector() -> tuple[GreekInflector, KoineAgreementCritic]:
         },
         surface_analyses=surface_analyses,
     )
-    critic = KoineAgreementCritic(inf, inf, extended_predicates=True)
+    critic = KoineAgreementCritic(inf, inf)
     return inf, critic
 
 

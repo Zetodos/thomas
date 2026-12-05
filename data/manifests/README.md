@@ -26,7 +26,7 @@ Per-source machine-readable **JSON** manifests (stable `id`).
 
 There is no `ntvmr-vaticanus-b.json`. Vaticanus is not the Greek NT spine.
 
-`model-v5` and its sharded S4 sidecars (`morph-tagger-*.json.gz`, `retrieval-tm-*.json.gz`) do not add a source; they reuse only the manifests above. Both the Git LFS weights and the BY-SA-adapted S4 sidecar shards are licensed CC BY-SA 4.0 (see [`docs/source-licenses.md`](../../docs/source-licenses.md)).
+`model-v5` and its `model-v5-s4-v1` runtime bundle (`s4-runtime-manifest.json`, `s4-promotion-provenance.json`, `s4-selector.json`, `morph-tagger-*.json.gz`, `retrieval-tm-*.json.gz`) do not add a source; they reuse only the manifests above. Both the Git LFS weights and the BY-SA-adapted S4 sidecar shards are licensed CC BY-SA 4.0 (see [`docs/source-licenses.md`](../../docs/source-licenses.md)).
 
 Do **not** add Sahidica, NTAEG, or Bohairica to this default set.
 Westcott–Hort is not a manifest.
