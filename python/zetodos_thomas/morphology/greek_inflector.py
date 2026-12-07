@@ -19,7 +19,10 @@ from typing import TYPE_CHECKING
 
 from greek_accentuation import accentuation, characters, syllabify
 
-from zetodos_thomas.ingest.holdouts import assert_clean_training_unit
+from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
+    assert_clean_training_unit,
+)
 from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt
 from zetodos_thomas.ingest.ot_swete import parse_swete_file
 from zetodos_thomas.schemas.linguistic import GreekMorphFeatures
@@ -2017,8 +2020,11 @@ class GreekInflector:
         *,
         morphgnt_dir: Path,
         exclude_unit_ids: set[str] | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
         ccl_lexicon: CclLexicon | None = None,
         swete_dir: Path | None = None,
+        include_swete_nouns: bool = False,
+        v6_hygiene: bool = False,
         max_parses: int = 12,
     ) -> GreekInflector:
         """Build paradigm and analyzer tables from MorphGNT (+ CCL/Swete LXX)."""
@@ -2035,8 +2041,15 @@ class GreekInflector:
         for unit_id, unit in sorted(units.items()):
             if unit_id in excluded:
                 continue
+            if blind_policy is not None and blind_policy.should_exclude_greek_text(
+                unit.normalized_text, unit_id=unit_id
+            ):
+                continue
             assert_clean_training_unit(
-                unit_id, source_id=unit.source_id, excluded_ids=excluded
+                unit_id,
+                source_id=unit.source_id,
+                excluded_ids=excluded,
+                blind_policy=blind_policy,
             )
             for tok in unit.tokens:
                 surf = _normalize_polytonic_for_match(tok.surface)
@@ -2114,8 +2127,22 @@ class GreekInflector:
             )
             swete_word_counts: Counter[str] = Counter()
             for p in sorted(data_dir.glob("*.txt")):
-                parsed = parse_swete_file(p.read_text(encoding="utf-8"))
-                for words in parsed.values():
+                if blind_policy is not None and blind_policy.is_excluded_swete_file(
+                    p.name
+                ):
+                    continue
+                parsed = parse_swete_file(
+                    p.read_text(encoding="utf-8"),
+                    swete_filename=p.name,
+                    v6_hygiene=v6_hygiene,
+                    blind_policy=blind_policy,
+                )
+                for (ch, vs), words in parsed.items():
+                    if blind_policy is not None and (
+                        blind_policy.is_excluded_swete_ref(p.name, ch, vs)
+                        or blind_policy.has_blocked_greek_overlap(" ".join(words))
+                    ):
+                        continue
                     for w in words:
                         if w and not w.isupper() and any(ch.isalpha() for ch in w):
                             swete_word_counts[w] += 1
@@ -2135,8 +2162,17 @@ class GreekInflector:
                     continue
                 parses = base_inf.analyze_surface(word)
                 lem, mf, lp = parses[0]
-                # Require attested/known-lemma parses (reject OOV synthesis at <= -3.5)
-                if mf.pos not in {"N-", "A-", "V-"} or lp <= -3.5:
+                is_swete_oov_noun = (
+                    include_swete_nouns
+                    and mf.pos == "N-"
+                    and lp <= -3.5
+                    and len(parses) == 1
+                    and len(_bare_greek_key(word)) >= 4
+                )
+                # Require attested/known-lemma parses (or unambiguous Swete nouns)
+                if mf.pos not in {"N-", "A-", "V-"} or (
+                    lp <= -3.5 and not is_swete_oov_noun
+                ):
                     continue
                 surf = _normalize_polytonic_for_match(word)
                 sig = mf.signature()
@@ -2152,9 +2188,28 @@ class GreekInflector:
                         mf.gender or "-" if mf.pos != "V-" else "-",
                     ]
                 )
-                if mf.case != "D" and lp >= -2.6:
+                record_paradigm = (mf.case != "D" and lp >= -2.6) or (
+                    include_swete_nouns
+                    and mf.pos in {"N-", "A-"}
+                    and (
+                        is_swete_oov_noun
+                        or (
+                            lp >= -2.9
+                            and (mf.case != "D" or _ends_with_iota_sub(surf, 1))
+                        )
+                    )
+                )
+                if record_paradigm:
                     sw_exact[(lem, sig)][surf] += cnt
                     sw_coarse[(lem, c_sig)][surf] += cnt
+                if is_swete_oov_noun:
+                    bk_l = _bare_greek_key(lem)
+                    if bk_l and bk_l not in known_lemmas:
+                        known_lemmas[bk_l] = (lem, "N-")
+                    if lem not in lemma_genders:
+                        g_guess = _guess_gender_from_suffix(lem)
+                        if g_guess:
+                            lemma_genders[lem] = g_guess
                 if surf not in surface_analyses:
                     surf_counts[surf][(lem, sig)] += cnt
 
@@ -2191,6 +2246,7 @@ class GreekInflector:
         morphgnt_dir: Path,
         include_unit_ids: Collection[str] | None = None,
         exclude_unit_ids: Collection[str] | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
         max_parses: int = 12,
         ccl_lexicon: CclLexicon | None = None,
     ) -> GreekInflector:
@@ -2203,7 +2259,9 @@ class GreekInflector:
         included = set(include_unit_ids) if include_unit_ids is not None else None
         if included is not None:
             for uid in sorted(included):
-                assert_clean_training_unit(uid, excluded_ids=excluded)
+                assert_clean_training_unit(
+                    uid, excluded_ids=excluded, blind_policy=blind_policy
+                )
         units = load_morphgnt_nt(morphgnt_dir)
         effective_excluded = set(excluded)
         if included is not None:
@@ -2211,6 +2269,7 @@ class GreekInflector:
         return cls.build(
             morphgnt_dir=morphgnt_dir,
             exclude_unit_ids=effective_excluded,
+            blind_policy=blind_policy,
             ccl_lexicon=ccl_lexicon,
             max_parses=max_parses,
         )

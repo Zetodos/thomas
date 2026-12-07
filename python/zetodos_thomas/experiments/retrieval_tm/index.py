@@ -16,9 +16,11 @@ from zetodos_thomas.align.lemma_aligner import coarse_greek_pos
 from zetodos_thomas.experiments.pbsmt.phrase_extractor import extract_consistent_phrases
 from zetodos_thomas.ingest.holdouts import (
     SYNOPTIC_THOMAS_PARALLEL_EXCLUSIONS,
+    BlindExclusionPolicy,
     HoldoutValidationError,
     assert_clean_training_unit,
     clean_nt_train_ids,
+    greek_bare_ngrams,
     load_nt_split,
 )
 from zetodos_thomas.ingest.koine_patristics import load_all_patristic_koine_sentences
@@ -127,6 +129,8 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
         strongs_xml_path: Path | None = None,
         excluded_ids: Collection[str] | None = None,
         excluded_greek_bare: Collection[str] | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
+        preserve_homographs: bool = False,
         synoptic_unit_ids: Collection[str] = SYNOPTIC_THOMAS_PARALLEL_EXCLUSIONS,
         exclude_synoptic_thomas: bool = False,
         nt_weight: float = 3.0,
@@ -151,7 +155,10 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
 
         def _validate_unit(unit_id: str, source_id: str, greek_text: str = "") -> None:
             assert_clean_training_unit(
-                unit_id, source_id=source_id, excluded_ids=excl_ids
+                unit_id,
+                source_id=source_id,
+                excluded_ids=excl_ids,
+                blind_policy=blind_policy,
             )
             if unit_id.lower() in excl_ids_low:
                 msg = f"Refusing excluded unit_id={unit_id!r} in retrieval index"
@@ -170,6 +177,16 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
                         "excluded/blind evaluation corpus"
                     )
                     raise HoldoutValidationError(msg)
+            if (
+                blind_policy is not None
+                and greek_text
+                and blind_policy.should_exclude_greek_text(greek_text, unit_id=unit_id)
+            ):
+                msg = (
+                    f"Refusing unit_id={unit_id!r}: Greek text matches locked "
+                    "blind evaluation exclusion policy"
+                )
+                raise HoldoutValidationError(msg)
 
         # Prepare bitext sentences for eflomal + parallel metadata
         sentences: list[BitextSentence] = []
@@ -207,6 +224,14 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
             g_text = normalize_greek_unit_target(g_unit)
             _validate_unit(c_unit.unit_id, c_unit.source_id, g_text)
             _validate_unit(g_unit.unit_id, g_unit.source_id, g_text)
+            if blind_policy is not None and blind_policy.should_exclude_coptic_unit(
+                c_unit
+            ):
+                msg = (
+                    f"Refusing Coptic unit_id={c_unit.unit_id!r}: matches locked "
+                    "blind evaluation exclusion policy"
+                )
+                raise HoldoutValidationError(msg)
             is_syn = domain == "N" and (c_unit.unit_id in syn_set)
             c_toks = coptic_retrieval_tokens(c_unit.morphemes)
             g_toks = prepare_greek_retrieval_tokens(
@@ -317,6 +342,7 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
                 strongs_xml=strongs_xml_path,
                 min_score=0.38,
                 max_matches_per_coptic=3,
+                preserve_homographs=preserve_homographs,
             )
             for match in bridge.native_pairs:
                 c_lem = normalize_coptic(match.coptic_lemma).replace("\u2cff", "")
@@ -1200,6 +1226,9 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
         ccl_lexicon: CclLexicon | None = None,
         model_v5_dir: Path | None = None,
         blind_corpus_path: Path | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
+        v6_hygiene: bool = False,
+        screen_patristics_nt_ngrams: bool = True,
         include_patristics: bool = True,
         exclude_synoptic_thomas: bool = False,
         nt_weight: float = 3.0,
@@ -1238,13 +1267,28 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
         )
 
         # Analyze clean NT Coptic units (attaches lemma, POS, and UD head_seq/dep_rel)
-        train_raw_c = [c for c, g in raw_nt if g.unit_id in nt_train_ids]
-        greek_by_id = {g.unit_id: g for _c, g in raw_nt if g.unit_id in nt_train_ids}
+        train_raw_c = []
+        greek_by_id: dict[str, GreekUnit] = {}
+        for c_u, g_u in raw_nt:
+            if g_u.unit_id not in nt_train_ids:
+                continue
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_u)
+                or blind_policy.should_exclude_greek_text(
+                    g_u.normalized_text, unit_id=g_u.unit_id
+                )
+            ):
+                continue
+            train_raw_c.append(c_u)
+            greek_by_id[g_u.unit_id] = g_u
         analyzed_nt_c = coptic_analyzer.analyze_units(train_raw_c)
         nt_pairs = [
             (c_u, greek_by_id[c_u.unit_id])
             for c_u in analyzed_nt_c
             if c_u.unit_id in greek_by_id
+            and (
+                blind_policy is None or not blind_policy.should_exclude_coptic_unit(c_u)
+            )
         ]
 
         # Reconstruct exact clean model-v5 OT train (17,592 verses, zero blind overlap)
@@ -1267,6 +1311,8 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
             tt_zip=downloads / "sahidic-ot" / "sahidic.ot_TT.zip",
             swete_dir=downloads / "lxx-swete",
             recover_versification=True,
+            v6_hygiene=v6_hygiene,
+            blind_policy=blind_policy,
         )
         clean_ot_pairs: list[tuple[CopticUnit, GreekUnit]] = []
         for c_u, g_u in raw_ot_pairs:
@@ -1288,11 +1334,25 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
                 continue
             if blind_greek_bare and strip_greek_to_bare(g_txt) in blind_greek_bare:
                 continue
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_u)
+                or blind_policy.should_exclude_greek_text(g_txt, unit_id=g_u.unit_id)
+            ):
+                continue
             n_gw = len(g_txt.split())
             n_cm = sum(1 for m in c_u.morphemes if m.pos != "PUNCT")
             if n_gw >= 6 and (n_cm / max(n_gw, 1) < 0.45 or n_cm / max(n_gw, 1) > 4.5):
                 continue
             clean_ot_pairs.append((c_u, g_u))
+
+        nt_eval_blocked_5grams: set[str] = set()
+        if screen_patristics_nt_ngrams:
+            for uid in nt_dev_ids | nt_holdout_ids:
+                gu_eval = morphgnt_all.get(uid)
+                if gu_eval is not None:
+                    nt_eval_blocked_5grams.update(
+                        greek_bare_ngrams(gu_eval.normalized_text, 5)
+                    )
 
         extra_greek: list[tuple[str, str, str]] = []
         if include_patristics:
@@ -1300,6 +1360,14 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
                 downloads, apostolic_fathers_only=False
             ):
                 if blind_greek_bare and strip_greek_to_bare(sent) in blind_greek_bare:
+                    continue
+                if blind_policy is not None and blind_policy.should_exclude_greek_text(
+                    sent, unit_id=uid
+                ):
+                    continue
+                if nt_eval_blocked_5grams and (
+                    greek_bare_ngrams(sent, 5) & nt_eval_blocked_5grams
+                ):
                     continue
                 src_id = (
                     "apostolic-fathers"
@@ -1322,6 +1390,8 @@ class BilingualRetrievalIndex(_RuntimeBilingualRetrievalIndex):
             strongs_xml_path=strongs_xml if strongs_xml.is_file() else None,
             excluded_ids=excluded_ids,
             excluded_greek_bare=blind_greek_bare,
+            blind_policy=blind_policy,
+            preserve_homographs=v6_hygiene,
             exclude_synoptic_thomas=exclude_synoptic_thomas,
             nt_weight=nt_weight,
             repo_root=repo_root,

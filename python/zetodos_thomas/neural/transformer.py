@@ -50,6 +50,12 @@ class Seq2SeqConfig(BaseModel):
     explicit_morph_cues: bool = False
     decompose_compounds: bool = False
     reverse_pure_coptic: bool = False
+    gloss_dropout_prob: float = 0.0
+    punct_dropout_prob: float = 0.0
+    homograph_safe_gloss: bool = False
+    multi_sense_gloss: bool = False
+    explicit_morph_cues_v6: bool = False
+    enhanced_unpunctuated_splits: bool = False
 
 
 class KoineCausalLMConfig(BaseModel):

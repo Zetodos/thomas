@@ -18,15 +18,25 @@ import re
 import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from zetodos_thomas.ingest.normalize import normalize_coptic
-from zetodos_thomas.lexicon.ccl_lexicon import _GRAMGRP_POS_MAP, _TEI_NS
+from zetodos_thomas.lexicon.ccl_lexicon import (
+    _GRAMGRP_POS_MAP,
+    _TEI_NS,
+    _bare_greek_key,
+    _clean_greek_lemma,
+)
 
 _XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
+_XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
 _WORD_RE = re.compile(r"[a-z]{3,}")
 _CLEAN_GREEK_RE = re.compile(r"[()\[\]<>·.,;;:!?\"'«»]+")
+_PAREN_OPT_RE = re.compile(r"\(([^()]+)\)")
+_INFLECTED_GRAM_LABELS: frozenset[str] = frozenset(
+    {"Status nominalis", "Status pronominalis", "pl.", "Qualitativ", "Imperativ"}
+)
 # Lexicographic meta-glosses expressing uncertainty, editorial status, or generic
 # taxonomic placeholders ("unknown", "meaning uncertain", "a certain ...", "month")
 # that would otherwise collide with Strong's lemmas like ἄγνωστος / δεῖνα / τετράμηνον.
@@ -296,6 +306,8 @@ class GlossBridgeResult:
     grc_eng_pairs: list[tuple[str, str]]
     native_coptic_count: int
     strongs_entry_count: int
+    homograph_keys: frozenset[tuple[str, str]] = frozenset()
+    inflected_to_lemma: dict[tuple[str, str], str] = field(default_factory=dict)
 
     def to_hint_map(
         self,
@@ -326,15 +338,76 @@ class GlossBridgeResult:
         )
 
 
-def _parse_ccl_native_entries(
+def _expand_ccl_subform_orth(raw_orth: str) -> list[str]:
+    """Strip trailing ``-``/``⸗`` and expand optional ``(…)`` letters in CCL forms."""
+    raw = raw_orth.strip()
+    if not raw or raw.startswith("*") or " " in raw:
+        return []
+    if "(" in raw or ")" in raw:
+        with_opt = _PAREN_OPT_RE.sub(r"\1", raw)
+        without_opt = _PAREN_OPT_RE.sub("", raw)
+        if any(ch in cand for cand in (with_opt, without_opt) for ch in ("(", ")")):
+            return []
+        cands = [with_opt, without_opt]
+    else:
+        cands = [raw]
+    out: list[str] = []
+    for cand in cands:
+        stripped = cand.rstrip("-⸗")
+        if not stripped or "-" in stripped or "⸗" in stripped:
+            continue
+        norm = normalize_coptic(stripped).replace("\u2cff", "")
+        if len(norm) >= 3 and not norm.startswith("*") and norm not in out:
+            out.append(norm)
+    return out
+
+
+def _infinitive_to_lemma_keys(bare: str) -> list[str]:
+    """Map Greek infinitive citation forms in CCL refs to Strong's bare lemma keys."""
+    out = [bare]
+    if bare.endswith("ειν") and len(bare) > 4:
+        out.extend((bare[:-3] + "ω", bare[:-3] + "εω"))
+    elif bare.endswith("αν") and len(bare) > 3:
+        out.append(bare[:-2] + "αω")
+    elif bare.endswith("ουν") and len(bare) > 4:
+        out.append(bare[:-3] + "οω")
+    elif bare.endswith("εσθαι") and len(bare) > 6:
+        out.extend((bare[:-5] + "ομαι", bare[:-5] + "εομαι", bare[:-5] + "ω"))
+    elif bare.endswith("ασθαι") and len(bare) > 6:
+        out.extend((bare[:-5] + "αομαι", bare[:-5] + "ομαι"))
+    return out
+
+
+@dataclass
+class _ParsedCclNative:
+    entries: list[tuple[str, str, set[str]]]
+    homograph_keys: frozenset[tuple[str, str]]
+    inflected_to_lemma: dict[tuple[str, str], str]
+    greek_refs: list[tuple[str, str, str]]
+
+
+def _parse_ccl_native_rich(
     ccl_xml: Path,
-) -> list[tuple[str, str, set[str]]]:
-    """Extract Sahidic native Egyptian ``(coptic_lemma, coarse_pos, en_words)``."""
+    *,
+    preserve_homographs: bool = False,
+) -> _ParsedCclNative:
+    """Extract native Egyptian entries, homographs, inflections, and Greek refs."""
     entries: list[tuple[str, str, set[str]]] = []
-    seen: set[tuple[str, str]] = set()
+    seen_legacy: set[tuple[str, str]] = set()
+    seen_preserved: set[tuple[str, str, str, frozenset[str]]] = set()
+    entry_glosses_by_key: dict[tuple[str, str], set[frozenset[str]]] = defaultdict(set)
+    multi_sense_homographs: set[tuple[str, str]] = set()
+    all_lemma_keys: set[tuple[str, str]] = set()
+    raw_inflected: dict[tuple[str, str], str] = {}
+    greek_refs: list[tuple[str, str, str]] = []
+    entry_counter = 0
+
     for _ev, elem in ET.iterparse(ccl_xml, events=("end",)):
         if elem.tag != f"{_TEI_NS}entry":
             continue
+        entry_counter += 1
+        entry_id = elem.attrib.get(_XML_ID, f"#{entry_counter}")
+
         # Skip Greek loanwords (handled directly by CclLexicon), while keeping
         # native Egyptian entries that cite Egyptian/Demotic etymologies (WCNae/cf).
         is_greek_loan = False
@@ -356,8 +429,12 @@ def _parse_ccl_native_entries(
         # when no unbound Sahidic spelling exists.
         sah_lemmas: list[str] = []
         bound_lemmas: list[str] = []
+        inflected_surfs: list[str] = []
         for form in elem.findall(f"{_TEI_NS}form"):
-            if form.attrib.get("type") != "lemma":
+            if "deprecated" in form.attrib.get("change", ""):
+                continue
+            ftype = form.attrib.get("type", "")
+            if ftype in {"abbreviated", "abbreviation"}:
                 continue
             geos = {
                 (u.text or "").strip()
@@ -366,29 +443,42 @@ def _parse_ccl_native_entries(
             }
             if geos and "S" not in geos:
                 continue
-            for orth in form.findall(f"{_TEI_NS}orth"):
-                raw_o = (orth.text or "").strip()
-                if not raw_o or raw_o.startswith("*") or " " in raw_o:
-                    continue
-                if "-" in raw_o or "⸗" in raw_o:
-                    stripped_b = raw_o.rstrip("-⸗")
+            if ftype == "lemma":
+                for orth in form.findall(f"{_TEI_NS}orth"):
+                    raw_o = (orth.text or "").strip()
+                    if not raw_o or raw_o.startswith("*") or " " in raw_o:
+                        continue
+                    if "-" in raw_o or "⸗" in raw_o:
+                        stripped_b = raw_o.rstrip("-⸗")
+                        if (
+                            stripped_b
+                            and "-" not in stripped_b
+                            and "⸗" not in stripped_b
+                            and not stripped_b.startswith("*")
+                        ):
+                            norm_b = normalize_coptic(stripped_b).replace("\u2cff", "")
+                            if len(norm_b) >= 3 and norm_b not in bound_lemmas:
+                                bound_lemmas.append(norm_b)
+                        continue
+                    norm_o = normalize_coptic(raw_o).replace("\u2cff", "")
                     if (
-                        stripped_b
-                        and "-" not in stripped_b
-                        and "⸗" not in stripped_b
-                        and not stripped_b.startswith("*")
+                        len(norm_o) >= 2
+                        and not norm_o.startswith("*")
+                        and norm_o not in sah_lemmas
                     ):
-                        norm_b = normalize_coptic(stripped_b).replace("\u2cff", "")
-                        if len(norm_b) >= 3 and norm_b not in bound_lemmas:
-                            bound_lemmas.append(norm_b)
-                    continue
-                norm_o = normalize_coptic(raw_o).replace("\u2cff", "")
-                if (
-                    len(norm_o) >= 2
-                    and not norm_o.startswith("*")
-                    and norm_o not in sah_lemmas
-                ):
-                    sah_lemmas.append(norm_o)
+                        sah_lemmas.append(norm_o)
+            elif preserve_homographs:
+                gram_vals = {
+                    (g.text or "").strip()
+                    for g in form.findall(f".//{_TEI_NS}gramGrp/*")
+                    if g.text
+                }
+                if ftype == "inflected" or bool(gram_vals & _INFLECTED_GRAM_LABELS):
+                    for orth in form.findall(f"{_TEI_NS}orth"):
+                        if orth.text:
+                            for surf in _expand_ccl_subform_orth(orth.text):
+                                if surf not in inflected_surfs:
+                                    inflected_surfs.append(surf)
         chosen_lemmas = sah_lemmas[:3] if sah_lemmas else bound_lemmas[:2]
         if not chosen_lemmas:
             elem.clear()
@@ -412,6 +502,40 @@ def _parse_ccl_native_entries(
                 elem.clear()
                 continue
 
+        for lem in chosen_lemmas:
+            all_lemma_keys.add((lem, c_pos))
+
+        if preserve_homographs and inflected_surfs:
+            primary_lem = chosen_lemmas[0]
+            for surf in inflected_surfs:
+                if surf != primary_lem and (surf, c_pos) not in raw_inflected:
+                    raw_inflected[(surf, c_pos)] = primary_lem
+
+        sense_word_sets: list[frozenset[str]] = []
+        for sense in elem.findall(f"{_TEI_NS}sense"):
+            sw: set[str] = set()
+            for quote in sense.findall(f".//{_TEI_NS}quote"):
+                if quote.attrib.get(_XML_LANG) == "en" and quote.text:
+                    if _is_meta_gloss(quote.text):
+                        continue
+                    sw.update(_extract_en_content_words(quote.text))
+            if sw:
+                sense_word_sets.append(frozenset(sw))
+            if preserve_homographs:
+                for gref in sense.findall(f".//{_TEI_NS}ref"):
+                    if gref.attrib.get("type") == "Greek" and gref.text:
+                        for lem in chosen_lemmas:
+                            greek_refs.append((lem, c_pos, gref.text))
+
+        has_disjoint_senses = False
+        for s_i in range(len(sense_word_sets)):
+            for s_j in range(s_i + 1, len(sense_word_sets)):
+                if not (sense_word_sets[s_i] & sense_word_sets[s_j]):
+                    has_disjoint_senses = True
+                    break
+            if has_disjoint_senses:
+                break
+
         en_words: set[str] = set()
         for quote in elem.findall(f".//{_TEI_NS}quote"):
             if quote.attrib.get(_XML_LANG) == "en" and quote.text:
@@ -419,13 +543,49 @@ def _parse_ccl_native_entries(
                     continue
                 en_words.update(_extract_en_content_words(quote.text))
         if en_words:
+            en_frozen = frozenset(en_words)
             for lem in chosen_lemmas:
                 key = (lem, c_pos)
-                if key not in seen:
-                    seen.add(key)
-                    entries.append((lem, c_pos, en_words))
+                entry_glosses_by_key[key].add(en_frozen)
+                if has_disjoint_senses:
+                    multi_sense_homographs.add(key)
+                if preserve_homographs:
+                    pkey = (entry_id, lem, c_pos, en_frozen)
+                    if pkey not in seen_preserved:
+                        seen_preserved.add(pkey)
+                        entries.append((lem, c_pos, en_words))
+                else:
+                    if key not in seen_legacy:
+                        seen_legacy.add(key)
+                        entries.append((lem, c_pos, en_words))
         elem.clear()
-    return entries
+
+    homograph_keys = frozenset(
+        {k for k, gs in entry_glosses_by_key.items() if len(gs) >= 2}
+        | multi_sense_homographs
+    )
+    inflected_to_lemma = (
+        {k: v for k, v in raw_inflected.items() if k not in all_lemma_keys}
+        if preserve_homographs
+        else {}
+    )
+    return _ParsedCclNative(
+        entries=entries,
+        homograph_keys=homograph_keys,
+        inflected_to_lemma=inflected_to_lemma,
+        greek_refs=greek_refs,
+    )
+
+
+def _parse_ccl_native_entries(
+    ccl_xml: Path,
+    *,
+    preserve_homographs: bool = False,
+) -> list[tuple[str, str, set[str]]]:
+    """Extract Sahidic native Egyptian ``(coptic_lemma, coarse_pos, en_words)``."""
+    return _parse_ccl_native_rich(
+        ccl_xml, preserve_homographs=preserve_homographs
+    ).entries
 
 
 def _parse_strongs_entries(
@@ -493,9 +653,13 @@ def build_ccl_strongs_bridge(
     min_score: float = 0.38,
     max_matches_per_coptic: int = 2,
     max_coptic_per_greek: int = 4,
+    preserve_homographs: bool = False,
 ) -> GlossBridgeResult:
     """Bridge native Sahidic CCL lemmas to Strong's Greek via IDF gloss overlap."""
-    c_entries = _parse_ccl_native_entries(ccl_xml)
+    parsed_ccl = _parse_ccl_native_rich(
+        ccl_xml, preserve_homographs=preserve_homographs
+    )
+    c_entries = parsed_ccl.entries
     g_entries, grc_eng_pairs = _parse_strongs_entries(strongs_xml)
 
     # Compute document frequency across both lexicons so rare specific terms dominate
@@ -585,9 +749,71 @@ def build_ccl_strongs_bridge(
         filtered.sort(key=lambda m: (m.coptic_lemma, -m.score, m.greek_lemma))
         matches = filtered
 
+    if preserve_homographs:
+        deduped: dict[tuple[str, str, str, str], NativeGlossMatch] = {}
+        for m in matches:
+            mkey = (m.coptic_lemma, m.coptic_pos, m.greek_lemma, m.greek_pos)
+            prev = deduped.get(mkey)
+            if prev is None or m.score > prev.score:
+                deduped[mkey] = m
+
+        strongs_by_bare: dict[str, tuple[str, str]] = {}
+        for gl, gp, _ in g_entries:
+            bk = _bare_greek_key(gl)
+            if bk and bk not in strongs_by_bare:
+                strongs_by_bare[bk] = (gl, gp)
+
+        for c_lem, c_pos, raw_ref in parsed_ccl.greek_refs:
+            for part in re.split(r"[,;]", raw_ref):
+                raw_part = part.strip()
+                if not raw_part:
+                    continue
+                cand_strs: list[str] = []
+                if "(" in raw_part and ")" in raw_part:
+                    cand_strs.append(_PAREN_OPT_RE.sub(r"\1", raw_part))
+                    cand_strs.append(_PAREN_OPT_RE.sub("", raw_part))
+                else:
+                    cand_strs.append(raw_part)
+                matched_ref = False
+                for cs in cand_strs:
+                    tok = _clean_greek_lemma(cs)
+                    if not tok or " " in tok or len(tok) < 2:
+                        continue
+                    bare = _bare_greek_key(tok)
+                    bare_cands = (
+                        _infinitive_to_lemma_keys(bare) if c_pos == "V" else [bare]
+                    )
+                    for cb in bare_cands:
+                        hit = strongs_by_bare.get(cb)
+                        if hit is not None and _pos_compatible(c_pos, hit[1]):
+                            g_lem, g_pos = hit
+                            mkey = (c_lem, c_pos, g_lem, g_pos)
+                            ref_match = NativeGlossMatch(
+                                coptic_lemma=c_lem,
+                                coptic_pos=c_pos,
+                                greek_lemma=g_lem,
+                                greek_pos=g_pos,
+                                score=0.92,
+                                shared_terms=("ccl_greek_ref",),
+                            )
+                            prev = deduped.get(mkey)
+                            if prev is None or ref_match.score > prev.score:
+                                deduped[mkey] = ref_match
+                            matched_ref = True
+                            break
+                    if matched_ref:
+                        break
+
+        matches = sorted(
+            deduped.values(),
+            key=lambda m: (m.coptic_lemma, -m.score, m.greek_lemma),
+        )
+
     return GlossBridgeResult(
         native_pairs=matches,
         grc_eng_pairs=grc_eng_pairs,
         native_coptic_count=len(c_entries),
         strongs_entry_count=len(g_entries),
+        homograph_keys=parsed_ccl.homograph_keys,
+        inflected_to_lemma=parsed_ccl.inflected_to_lemma,
     )

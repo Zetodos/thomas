@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class PassageRole(StrEnum):
@@ -252,3 +252,160 @@ class FragmentDivergenceDocument(BaseModel):
             msg = "divergence ids must be unique"
             raise ValueError(msg)
         return self
+
+
+class OTChapterRange(BaseModel):
+    """One contiguous chapter block held out from Sahidic OT training."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    book: str
+    chapter_start: int = Field(ge=1)
+    chapter_end: int = Field(ge=1)
+    notes: str = ""
+
+    @model_validator(mode="after")
+    def _valid_range(self) -> OTChapterRange:
+        if not self.book.strip():
+            msg = "OTChapterRange.book must be non-empty"
+            raise ValueError(msg)
+        if self.chapter_end < self.chapter_start:
+            msg = "chapter_end must be >= chapter_start"
+            raise ValueError(msg)
+        return self
+
+
+class SweteChapterRange(BaseModel):
+    """One Swete LXX file/chapter/verse range excluded from all Greek training."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    file: str
+    chapter: int = Field(ge=0)
+    verse_start: int = Field(ge=0)
+    verse_end: int = Field(ge=0)
+    notes: str = ""
+
+    @model_validator(mode="after")
+    def _valid_range(self) -> SweteChapterRange:
+        if not self.file.strip():
+            msg = "SweteChapterRange.file must be non-empty"
+            raise ValueError(msg)
+        if self.verse_end < self.verse_start:
+            msg = "verse_end must be >= verse_start"
+            raise ValueError(msg)
+        return self
+
+
+class OTHoldoutSpec(BaseModel):
+    """Structural Sahidic OT x Swete LXX holdout specification (no raw text)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    whole_books: list[str] = Field(default_factory=list)
+    chapter_ranges: list[OTChapterRange] = Field(default_factory=list)
+    explicit_unit_ids: list[str] = Field(default_factory=list)
+    excluded_swete_files: list[str] = Field(default_factory=list)
+    excluded_swete_chapter_ranges: list[SweteChapterRange] = Field(default_factory=list)
+    genre_by_book: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _unique_and_nonempty(self) -> OTHoldoutSpec:
+        if not (self.whole_books or self.chapter_ranges or self.explicit_unit_ids):
+            msg = "ot_holdout must specify at least one book, chapter range, or unit_id"
+            raise ValueError(msg)
+        if len(self.whole_books) != len(set(self.whole_books)):
+            msg = "ot_holdout.whole_books must be unique"
+            raise ValueError(msg)
+        if len(self.excluded_swete_files) != len(set(self.excluded_swete_files)):
+            msg = "ot_holdout.excluded_swete_files must be unique"
+            raise ValueError(msg)
+        if len(self.explicit_unit_ids) != len(set(self.explicit_unit_ids)):
+            msg = "ot_holdout.explicit_unit_ids must be unique"
+            raise ValueError(msg)
+        return self
+
+
+class ApopHoldoutSpec(BaseModel):
+    """Reserved Apophthegmata Patrum Sahidic Coptic holdout (zero exposure)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    policy: str = "all_greek_parallel_annotated"
+    excluded_doc_ids: list[str] = Field(default_factory=list)
+    excluded_unit_ids: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _unique_ids(self) -> ApopHoldoutSpec:
+        if len(self.excluded_doc_ids) != len(set(self.excluded_doc_ids)):
+            msg = "apophthegmata_holdout.excluded_doc_ids must be unique"
+            raise ValueError(msg)
+        if len(self.excluded_unit_ids) != len(set(self.excluded_unit_ids)):
+            msg = "apophthegmata_holdout.excluded_unit_ids must be unique"
+            raise ValueError(msg)
+        return self
+
+
+class BlindScreeningPolicy(BaseModel):
+    """Subspan n-gram screening rules enforced across all model-v6 stages."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    greek_bare_ngram_n: int = Field(default=5, ge=3)
+    coptic_bound_group_ngram_n: int = Field(default=5, ge=3)
+    coptic_morpheme_ngram_n: int = Field(default=8, ge=4)
+    coptic_content_lemma_ngram_n: int = Field(default=5, ge=3)
+    screen_targets: list[str] = Field(
+        default_factory=lambda: [
+            "coptic_analyzer",
+            "ud_parser",
+            "greek_inflector",
+            "lemma_aligner",
+            "tokenizer",
+            "koine_lm",
+            "denoising",
+            "reverse_bt",
+            "seq2seq",
+            "greek_tagger",
+            "retrieval_tm",
+            "idiom_valency",
+            "accent_restorer",
+        ]
+    )
+
+
+class BlindSplitIntegrity(BaseModel):
+    """Cryptographic digests locking the resolved blind split (no raw text)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    resolved_ot_unit_count: int = Field(ge=0)
+    resolved_apop_unit_count: int = Field(ge=0)
+    resolved_swete_ref_count: int = Field(ge=0)
+    ot_unit_ids_sha256: str
+    apop_unit_ids_sha256: str
+    swete_refs_sha256: str
+    blocked_greek_5grams_sha256: str
+    blocked_coptic_bound_5grams_sha256: str
+
+
+class BlindEvalSplit(BaseModel):
+    """Locked end-to-end zero-exposure blind evaluation split for model-v6+.
+
+    Stores structural IDs, chapter/Swete ranges, manifest pins, and SHA-256
+    integrity digests only — never raw CC-BY-SA source text.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str = "1"
+    id: str
+    title: str
+    target_model_series: str = "model-v6"
+    purpose: str
+    source_manifest_pins: dict[str, str] = Field(default_factory=dict)
+    ot_holdout: OTHoldoutSpec
+    apophthegmata_holdout: ApopHoldoutSpec
+    screening_policy: BlindScreeningPolicy = Field(default_factory=BlindScreeningPolicy)
+    integrity: BlindSplitIntegrity
+    notes: str = ""

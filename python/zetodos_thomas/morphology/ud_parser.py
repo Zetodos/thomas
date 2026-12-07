@@ -12,9 +12,10 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 
+from zetodos_thomas.ingest.holdouts import BlindExclusionPolicy
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit
 
 _CLAUSE_BREAK_POS = frozenset(
@@ -91,9 +92,12 @@ class CopticDependencyParser:
         ot_by_book: Mapping[str, Mapping[tuple[int, int], CopticUnit]],
         *,
         exclude_books: set[str] | None = None,
+        exclude_unit_ids: Collection[str] | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
     ) -> CopticDependencyParser:
         """Train root, arc, and dep_rel statistics strictly from ``ot_by_book``."""
         excluded = set(exclude_books or ())
+        excluded_uids = set(exclude_unit_ids or ())
         root_true: Counter[str] = Counter()
         root_opp: Counter[str] = Counter()
         root_pos_true: Counter[str] = Counter()
@@ -110,7 +114,16 @@ class CopticDependencyParser:
         for book, verses in sorted(ot_by_book.items()):
             if book in excluded:
                 continue
-            for (_ch, _vs), unit in sorted(verses.items()):
+            if blind_policy is not None and blind_policy.is_excluded_ot_book(book):
+                continue
+            for (ch, _vs), unit in sorted(verses.items()):
+                if unit.unit_id in excluded_uids:
+                    continue
+                if blind_policy is not None and (
+                    blind_policy.is_excluded_ot_chapter(book, ch)
+                    or blind_policy.should_exclude_coptic_unit(unit)
+                ):
+                    continue
                 ms = unit.morphemes
                 n = len(ms)
                 if n == 0:

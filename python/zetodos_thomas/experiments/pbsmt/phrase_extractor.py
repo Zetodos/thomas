@@ -22,6 +22,8 @@ from typing import Any
 
 from zetodos_thomas.align.lemma_aligner import coarse_coptic_pos, coarse_greek_pos
 from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
+    HoldoutValidationError,
     assert_clean_training_unit,
     clean_nt_train_ids,
     load_nt_split,
@@ -715,6 +717,7 @@ class FactoredPhraseTable:
         paradigm_inflector: GreekInflector | None = None,
         ccl_lexicon: CclLexicon | None = None,
         excluded_ids: Collection[str] | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
         nt_weight: float = 3.0,
         max_src_len: int = 5,
         max_trg_len: int = 6,
@@ -748,12 +751,25 @@ class FactoredPhraseTable:
                 c_unit.unit_id,
                 source_id=c_unit.source_id,
                 excluded_ids=excluded_ids or (),
+                blind_policy=blind_policy,
             )
             assert_clean_training_unit(
                 g_unit.unit_id,
                 source_id=g_unit.source_id,
                 excluded_ids=excluded_ids or (),
+                blind_policy=blind_policy,
             )
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_unit)
+                or blind_policy.should_exclude_greek_text(
+                    g_unit.normalized_text, unit_id=g_unit.unit_id
+                )
+            ):
+                msg = (
+                    f"Refusing unit_id={c_unit.unit_id!r}: overlaps locked "
+                    "blind evaluation exclusion policy"
+                )
+                raise HoldoutValidationError(msg)
             c_toks = coptic_source_tokens(c_unit.morphemes)
             g_toks = prepare_greek_phrase_tokens(
                 g_unit,
@@ -1270,6 +1286,8 @@ class FactoredPhraseTable:
         ccl_lexicon: CclLexicon,
         nt_weight: float = 3.0,
         exclude_synoptic_thomas: bool = False,
+        blind_policy: BlindExclusionPolicy | None = None,
+        v6_hygiene: bool = False,
         repo_root: Path | None = None,
         seed: int = 42,
     ) -> FactoredPhraseTable:
@@ -1285,17 +1303,35 @@ class FactoredPhraseTable:
         all_nt_ids = {g.unit_id for _c, g in raw_nt}
         excluded_ids = all_nt_ids - train_ids
 
-        train_raw_c = [c for c, g in raw_nt if g.unit_id in train_ids]
-        greek_by_id = {g.unit_id: g for _c, g in raw_nt if g.unit_id in train_ids}
+        train_raw_c = []
+        greek_by_id: dict[str, GreekUnit] = {}
+        for c_u, g_u in raw_nt:
+            if g_u.unit_id not in train_ids:
+                continue
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_u)
+                or blind_policy.should_exclude_greek_text(
+                    g_u.normalized_text, unit_id=g_u.unit_id
+                )
+            ):
+                continue
+            train_raw_c.append(c_u)
+            greek_by_id[g_u.unit_id] = g_u
         analyzed_nt_c = coptic_analyzer.analyze_units(train_raw_c)
         nt_pairs = [
             (c_u, greek_by_id[c_u.unit_id])
             for c_u in analyzed_nt_c
             if c_u.unit_id in greek_by_id
+            and (
+                blind_policy is None or not blind_policy.should_exclude_coptic_unit(c_u)
+            )
         ]
         ot_pairs = load_ot_swete_pairs(
             tt_zip=downloads_dir / "sahidic-ot" / "sahidic.ot_TT.zip",
             swete_dir=downloads_dir / "lxx-swete",
+            recover_versification=v6_hygiene,
+            v6_hygiene=v6_hygiene,
+            blind_policy=blind_policy,
         )
 
         table = cls.build_from_bitext(
@@ -1305,6 +1341,7 @@ class FactoredPhraseTable:
             paradigm_inflector=paradigm_inflector,
             ccl_lexicon=ccl_lexicon,
             excluded_ids=excluded_ids,
+            blind_policy=blind_policy,
             nt_weight=nt_weight,
             repo_root=repo_root,
             seed=seed,

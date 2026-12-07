@@ -10,12 +10,14 @@ import random
 from collections import Counter
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Literal, overload
 
 import torch
 import torch.nn.functional as F
 from torch import Tensor
 
 from zetodos_thomas.align.lemma_aligner import LexicalTranslationModel
+from zetodos_thomas.ingest.holdouts import BlindExclusionPolicy
 from zetodos_thomas.ingest.normalize import normalize_coptic
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
 from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
@@ -32,6 +34,7 @@ from zetodos_thomas.neural.corpus import (
     ParallelExample,
     _is_clean_greek_sentence,
     degreekify_coptic,
+    flatten_primary_gloss_hints,
     normalize_greek_for_model,
     serialize_coptic_morphemes,
 )
@@ -42,7 +45,7 @@ from zetodos_thomas.neural.transformer import (
     KoineSeq2SeqTransformer,
     Seq2SeqConfig,
 )
-from zetodos_thomas.schemas.linguistic import CopticMorpheme
+from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit
 
 
 def seed_everything(seed: int) -> None:
@@ -846,7 +849,7 @@ def train_seq2seq_faithful(
     )
 
 
-_TAG_WITH_ARG = frozenset({"<LEM>", "<LOAN>", "<GLOSS>"})
+_TAG_WITH_ARG = frozenset({"<LEM>", "<LOAN>", "<GLOSS>", "<GLOSS_ALT>"})
 _MORPH_FOCUS_POS = frozenset(
     {
         "NEG",
@@ -943,7 +946,7 @@ def make_faithful_forward_pairs_epoch(
     clause_aug: Sequence[ParallelExample],
     multiverse_aug: Sequence[ParallelExample],
     lex_aug: Sequence[tuple[str, str]],
-    bt_pairs: Sequence[tuple[str, str]],
+    bt_pairs: Sequence[tuple[str, str] | tuple[CopticUnit, str] | ParallelExample],
     ccl_lexicon: CclLexicon,
     lexical_model: LexicalTranslationModel | None = None,
     v1_drafts: Mapping[str, str] | None = None,
@@ -958,12 +961,21 @@ def make_faithful_forward_pairs_epoch(
     target_tag: str | None = None,
     canonicalize_preps: bool = True,
     explicit_morph_cues: bool = False,
+    explicit_morph_cues_v6: bool = False,
     decompose_compounds: bool = False,
+    multi_sense_gloss: bool = False,
+    v6_compound_rules: bool = False,
+    cross_pos_homographs: frozenset[str] | None = None,
+    script_collision_lemmas: frozenset[str] | None = None,
+    gloss_drop_p: float = 0.0,
+    punct_drop_p: float = 0.0,
+    bt_domain_tag: str = "<DOM_BT>",
     neg_imp_oversample: float = 0.0,
     multitask_pairs: Sequence[tuple[str, str]] = (),
     known_coptic_lemmas: Collection[str] | None = None,
 ) -> list[SupervisedPair]:
     """Build one faithfulness-first training epoch (zero word dropping + spans)."""
+    primary_gloss_hints = flatten_primary_gloss_hints(native_gloss_hints)
 
     def _pick_draft(unit_id: str) -> str | None:
         if not v1_drafts:
@@ -988,6 +1000,8 @@ def make_faithful_forward_pairs_epoch(
             domain_tag=ex.domain_tag,
             v1_draft=_pick_draft(ex.unit_id),
             loan_drop_p=0.0,
+            gloss_drop_p=gloss_drop_p,
+            punct_drop_p=punct_drop_p,
             morpheme_drop_p=0.0,
             rng=rng,
             greekify=greekify,
@@ -996,7 +1010,12 @@ def make_faithful_forward_pairs_epoch(
             target_tag=target_tag,
             canonicalize_preps=canonicalize_preps,
             explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
             decompose_compounds=decompose_compounds,
+            multi_sense_gloss=multi_sense_gloss,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=cross_pos_homographs,
+            script_collision_lemmas=script_collision_lemmas,
             known_coptic_lemmas=known_coptic_lemmas,
         )
         content_seq_set = {
@@ -1007,7 +1026,7 @@ def make_faithful_forward_pairs_epoch(
             ex.coptic_morphemes,
             ccl_lexicon=ccl_lexicon,
             lexical_model=lexical_model,
-            native_gloss_hints=native_gloss_hints,
+            native_gloss_hints=primary_gloss_hints,
             top_k=8,
         )
         cand_sets = tuple((sq, frozenset(cs)) for sq, cs in cand_sets_raw)
@@ -1017,6 +1036,34 @@ def make_faithful_forward_pairs_epoch(
             content_spans=c_spans,
             content_cand_sets=cand_sets,
         )
+
+    def _serialize_bt_morphemes(
+        morphemes: Sequence[CopticMorpheme], domain: str, g_txt: str
+    ) -> SupervisedPair:
+        s_bt, _ = serialize_coptic_morphemes(
+            morphemes,
+            ccl_lexicon=ccl_lexicon,
+            domain_tag=domain,
+            loan_drop_p=0.0,
+            gloss_drop_p=gloss_drop_p,
+            punct_drop_p=punct_drop_p,
+            morpheme_drop_p=0.0,
+            rng=rng,
+            greekify=greekify,
+            unaccented_hints=unaccented_hints,
+            native_gloss_hints=native_gloss_hints,
+            target_tag=target_tag,
+            canonicalize_preps=canonicalize_preps,
+            explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
+            decompose_compounds=decompose_compounds,
+            multi_sense_gloss=multi_sense_gloss,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=cross_pos_homographs,
+            script_collision_lemmas=script_collision_lemmas,
+            known_coptic_lemmas=known_coptic_lemmas,
+        )
+        return SupervisedPair(src_text=s_bt, tgt_text=g_txt)
 
     pairs: list[SupervisedPair] = []
     for _ in range(nt_repeat):
@@ -1048,8 +1095,23 @@ def make_faithful_forward_pairs_epoch(
             if len(bt_pairs) > max_bt_per_epoch
             else list(bt_pairs)
         )
-        for s_bt, g_bt in bt_pool:
-            pairs.append(SupervisedPair(src_text=s_bt, tgt_text=g_bt))
+        for bt_item in bt_pool:
+            if isinstance(bt_item, ParallelExample):
+                pairs.append(
+                    _serialize_bt_morphemes(
+                        bt_item.coptic_morphemes,
+                        bt_item.domain_tag,
+                        bt_item.greek_target,
+                    )
+                )
+            else:
+                left, g_bt = bt_item
+                if isinstance(left, CopticUnit):
+                    pairs.append(
+                        _serialize_bt_morphemes(left.morphemes, bt_domain_tag, g_bt)
+                    )
+                else:
+                    pairs.append(SupervisedPair(src_text=left, tgt_text=g_bt))
 
     for s_mt, t_mt in multitask_pairs:
         pairs.append(SupervisedPair(src_text=s_mt, tgt_text=t_mt))
@@ -1358,7 +1420,7 @@ def _infer_bt_coptic_pos(
     return "N" if len(lem_cop) >= 3 else "OTHER"
 
 
-def reannotate_and_verify_bt_coptic(
+def reannotate_bt_to_morphemes(
     c_txt: str,
     g_txt: str,
     *,
@@ -1373,20 +1435,26 @@ def reannotate_and_verify_bt_coptic(
     unaccented_hints: bool = False,
     canonicalize_preps: bool = True,
     explicit_morph_cues: bool = True,
+    explicit_morph_cues_v6: bool = False,
     decompose_compounds: bool = False,
+    multi_sense_gloss: bool = False,
+    v6_compound_rules: bool = False,
+    cross_pos_homographs: frozenset[str] | None = None,
+    script_collision_lemmas: frozenset[str] | None = None,
     ratio_bounds: tuple[float, float] = (0.40, 1.35),
-) -> tuple[str | None, str]:
-    """Deterministically re-annotate pure-Coptic BT and verify faithfulness.
+    strict_greek_v6: bool = False,
+    semantic_filter_fn: (
+        Callable[[Sequence[CopticMorpheme], str], tuple[bool, str, float]] | None
+    ) = None,
+) -> tuple[list[CopticMorpheme] | None, str | None, str]:
+    """Deterministically parse, re-annotate, and semantically verify BT Coptic.
 
-    Parses synthetic pure-Coptic tokens produced by the reverse model, strips
-    any stray ``<LOAN>``/``<GLOSS>`` hints, re-injects test-time hints via
-    ``serialize_coptic_morphemes``, and enforces strict zero-hallucination
-    gates on Greek cleanliness, length ratio/loops, negation polarity, and
-    corroboration of every injected ``<LOAN>`` and ``<GLOSS>`` against ``g_txt``.
-    Returns ``(annotated_source_or_None, status_reason)``.
+    Returns ``(morphemes_or_None, annotated_source_or_None, status_reason)``.
+    When ``semantic_filter_fn`` is provided, it is invoked directly on the
+    parsed ``morphemes`` list and ``g_txt`` after fast heuristic gates pass.
     """
-    if not _is_clean_greek_sentence(g_txt):
-        return None, "dirty_greek"
+    if not _is_clean_greek_sentence(g_txt, strict_v6=strict_greek_v6):
+        return None, None, "dirty_greek"
     cleaned = c_txt.strip()
     changed = True
     while changed:
@@ -1396,9 +1464,9 @@ def reannotate_and_verify_bt_coptic(
                 cleaned = cleaned[len(dom) :].strip()
                 changed = True
     if not cleaned:
-        return None, "empty"
+        return None, None, "empty"
 
-    # Strip any stray <LOAN>/<GLOSS> tags and parse pure-Coptic morpheme stream
+    # Strip any stray <LOAN>/<GLOSS>/<GLOSS_ALT> tags and parse pure-Coptic morphemes
     raw_toks = cleaned.split()
     morphemes: list[CopticMorpheme] = []
     prev_pos = "<s>"
@@ -1406,7 +1474,7 @@ def reannotate_and_verify_bt_coptic(
     n_toks = len(raw_toks)
     while i < n_toks:
         tok = raw_toks[i]
-        if tok in {"<LOAN>", "<GLOSS>", "<LEM>"}:
+        if tok in {"<LOAN>", "<GLOSS>", "<GLOSS_ALT>", "<LEM>"}:
             i += 2
             continue
         if tok == "<PUNCT>":
@@ -1436,10 +1504,12 @@ def reannotate_and_verify_bt_coptic(
             if nxt == "<LEM>" and i + 1 < n_toks:
                 lem_raw = raw_toks[i + 1]
                 i += 2
-            elif nxt in {"<LOAN>", "<GLOSS>"} and i + 1 < n_toks:
+            elif nxt in {"<LOAN>", "<GLOSS>", "<GLOSS_ALT>"} and i + 1 < n_toks:
                 i += 2
             elif nxt.startswith("<POS_") and nxt.endswith(">"):
                 pos_raw = nxt[5:-1]
+                i += 1
+            elif nxt in {"<ART_PL>", "<CREL_OBJ>", "<PL>", "<CMPD>", "<STEM>"}:
                 i += 1
             else:
                 break
@@ -1476,7 +1546,7 @@ def reannotate_and_verify_bt_coptic(
         prev_pos = pos
 
     if len(morphemes) < 3:
-        return None, "short"
+        return None, None, "short"
 
     annotated, spans = serialize_coptic_morphemes(
         morphemes,
@@ -1488,27 +1558,32 @@ def reannotate_and_verify_bt_coptic(
         native_gloss_hints=native_gloss_hints,
         canonicalize_preps=canonicalize_preps,
         explicit_morph_cues=explicit_morph_cues,
+        explicit_morph_cues_v6=explicit_morph_cues_v6,
         decompose_compounds=decompose_compounds,
+        multi_sense_gloss=multi_sense_gloss,
+        v6_compound_rules=v6_compound_rules,
+        cross_pos_homographs=cross_pos_homographs,
+        script_collision_lemmas=script_collision_lemmas,
         known_coptic_lemmas=known_coptic_lemmas,
     )
     g_toks = g_txt.split()
     vis_toks = count_coptic_head_tokens(annotated)
     if len(vis_toks) < 3:
-        return None, "short"
+        return None, None, "short"
     min_ratio, max_ratio = ratio_bounds
     ratio = len(g_toks) / max(len(vis_toks), 1)
     if ratio < min_ratio or ratio > max_ratio:
-        return None, "ratio"
+        return None, None, "ratio"
     if _has_bt_ngram_loop(vis_toks, n=3):
-        return None, "loop"
+        return None, None, "loop"
     if "α <POS_NPROP>" in annotated:
-        return None, "bad_nprop"
+        return None, None, "bad_nprop"
 
     # Strict polarity verification: reject polarity inversions or >1 negation drift
     g_negs = count_greek_negations(g_toks)
     c_negs = len(extract_coptic_negation_events(morphemes))
     if (g_negs > 0) != (c_negs > 0) or abs(g_negs - c_negs) > 1:
-        return None, "polarity"
+        return None, None, "polarity"
 
     # Analyze target Greek sentence once to corroborate every injected <LOAN>/<GLOSS>
     g_bare_set: set[str] = set()
@@ -1525,10 +1600,18 @@ def reannotate_and_verify_bt_coptic(
             if st == "<LOAN>" and t_idx + 1 < len(seg_toks):
                 h_bare = _strip_bare(seg_toks[t_idx + 1])
                 if not _hint_matches_greek(h_bare, g_bare_set):
-                    return None, "fake_loan"
+                    return None, None, "fake_loan"
             elif st == "<GLOSS>" and t_idx + 1 < len(seg_toks):
                 h_bare = _strip_bare(seg_toks[t_idx + 1])
                 if _hint_matches_greek(h_bare, g_bare_set):
+                    continue
+                if (
+                    t_idx + 3 < len(seg_toks)
+                    and seg_toks[t_idx + 2] == "<GLOSS_ALT>"
+                    and _hint_matches_greek(
+                        _strip_bare(seg_toks[t_idx + 3]), g_bare_set
+                    )
+                ):
                     continue
                 syn_ok = False
                 if lexical_model is not None and seq_id in morph_by_seq:
@@ -1546,9 +1629,140 @@ def reannotate_and_verify_bt_coptic(
                             syn_ok = True
                             break
                 if not syn_ok:
-                    return None, "fake_gloss"
+                    return None, None, "fake_gloss"
 
-    return annotated, "ok"
+    if semantic_filter_fn is not None:
+        ok_sem, sem_reason, _sem_score = semantic_filter_fn(morphemes, g_txt)
+        if not ok_sem:
+            return None, None, sem_reason or "semantic_reject"
+
+    return morphemes, annotated, "ok"
+
+
+@overload
+def reannotate_and_verify_bt_coptic(
+    c_txt: str,
+    g_txt: str,
+    *,
+    ccl_lexicon: CclLexicon,
+    native_gloss_hints: Mapping[str, str] | None,
+    inflector: GreekInflector,
+    coptic_analyzer: CopticAnalyzer | None = None,
+    lexical_model: LexicalTranslationModel | None = None,
+    known_coptic_lemmas: Collection[str] | None = None,
+    domain_tag: str = "<DOM_BT>",
+    target_tag: str | None = None,
+    unaccented_hints: bool = False,
+    canonicalize_preps: bool = True,
+    explicit_morph_cues: bool = True,
+    explicit_morph_cues_v6: bool = False,
+    decompose_compounds: bool = False,
+    multi_sense_gloss: bool = False,
+    v6_compound_rules: bool = False,
+    cross_pos_homographs: frozenset[str] | None = None,
+    script_collision_lemmas: frozenset[str] | None = None,
+    ratio_bounds: tuple[float, float] = (0.40, 1.35),
+    strict_greek_v6: bool = False,
+    semantic_filter_fn: (
+        Callable[[Sequence[CopticMorpheme], str], tuple[bool, str, float]] | None
+    ) = None,
+    return_morphemes: Literal[False] = False,
+) -> tuple[str | None, str]: ...
+
+
+@overload
+def reannotate_and_verify_bt_coptic(
+    c_txt: str,
+    g_txt: str,
+    *,
+    ccl_lexicon: CclLexicon,
+    native_gloss_hints: Mapping[str, str] | None,
+    inflector: GreekInflector,
+    coptic_analyzer: CopticAnalyzer | None = None,
+    lexical_model: LexicalTranslationModel | None = None,
+    known_coptic_lemmas: Collection[str] | None = None,
+    domain_tag: str = "<DOM_BT>",
+    target_tag: str | None = None,
+    unaccented_hints: bool = False,
+    canonicalize_preps: bool = True,
+    explicit_morph_cues: bool = True,
+    explicit_morph_cues_v6: bool = False,
+    decompose_compounds: bool = False,
+    multi_sense_gloss: bool = False,
+    v6_compound_rules: bool = False,
+    cross_pos_homographs: frozenset[str] | None = None,
+    script_collision_lemmas: frozenset[str] | None = None,
+    ratio_bounds: tuple[float, float] = (0.40, 1.35),
+    strict_greek_v6: bool = False,
+    semantic_filter_fn: (
+        Callable[[Sequence[CopticMorpheme], str], tuple[bool, str, float]] | None
+    ) = None,
+    return_morphemes: Literal[True],
+) -> tuple[str | None, str, list[CopticMorpheme] | None]: ...
+
+
+def reannotate_and_verify_bt_coptic(
+    c_txt: str,
+    g_txt: str,
+    *,
+    ccl_lexicon: CclLexicon,
+    native_gloss_hints: Mapping[str, str] | None,
+    inflector: GreekInflector,
+    coptic_analyzer: CopticAnalyzer | None = None,
+    lexical_model: LexicalTranslationModel | None = None,
+    known_coptic_lemmas: Collection[str] | None = None,
+    domain_tag: str = "<DOM_BT>",
+    target_tag: str | None = None,
+    unaccented_hints: bool = False,
+    canonicalize_preps: bool = True,
+    explicit_morph_cues: bool = True,
+    explicit_morph_cues_v6: bool = False,
+    decompose_compounds: bool = False,
+    multi_sense_gloss: bool = False,
+    v6_compound_rules: bool = False,
+    cross_pos_homographs: frozenset[str] | None = None,
+    script_collision_lemmas: frozenset[str] | None = None,
+    ratio_bounds: tuple[float, float] = (0.40, 1.35),
+    strict_greek_v6: bool = False,
+    semantic_filter_fn: (
+        Callable[[Sequence[CopticMorpheme], str], tuple[bool, str, float]] | None
+    ) = None,
+    return_morphemes: bool = False,
+) -> tuple[str | None, str] | tuple[str | None, str, list[CopticMorpheme] | None]:
+    """Deterministically re-annotate pure-Coptic BT and verify faithfulness.
+
+    Parses synthetic pure-Coptic tokens produced by the reverse model, strips
+    any stray ``<LOAN>``/``<GLOSS>`` hints, re-injects test-time hints via
+    ``serialize_coptic_morphemes``, enforces strict zero-hallucination gates,
+    and optionally runs ``semantic_filter_fn(morphemes, g_txt)``.
+    """
+    morphemes, annotated, reason = reannotate_bt_to_morphemes(
+        c_txt,
+        g_txt,
+        ccl_lexicon=ccl_lexicon,
+        native_gloss_hints=native_gloss_hints,
+        inflector=inflector,
+        coptic_analyzer=coptic_analyzer,
+        lexical_model=lexical_model,
+        known_coptic_lemmas=known_coptic_lemmas,
+        domain_tag=domain_tag,
+        target_tag=target_tag,
+        unaccented_hints=unaccented_hints,
+        canonicalize_preps=canonicalize_preps,
+        explicit_morph_cues=explicit_morph_cues,
+        explicit_morph_cues_v6=explicit_morph_cues_v6,
+        decompose_compounds=decompose_compounds,
+        multi_sense_gloss=multi_sense_gloss,
+        v6_compound_rules=v6_compound_rules,
+        cross_pos_homographs=cross_pos_homographs,
+        script_collision_lemmas=script_collision_lemmas,
+        ratio_bounds=ratio_bounds,
+        strict_greek_v6=strict_greek_v6,
+        semantic_filter_fn=semantic_filter_fn,
+    )
+    if return_morphemes:
+        return annotated, reason, morphemes
+    return annotated, reason
 
 
 @torch.no_grad()
@@ -1574,7 +1788,18 @@ def generate_backtranslations(
     known_coptic_lemmas: Collection[str] | None = None,
     canonicalize_preps: bool = True,
     explicit_morph_cues: bool = True,
+    explicit_morph_cues_v6: bool = False,
     decompose_compounds: bool = False,
+    multi_sense_gloss: bool = False,
+    v6_compound_rules: bool = False,
+    cross_pos_homographs: frozenset[str] | None = None,
+    script_collision_lemmas: frozenset[str] | None = None,
+    strict_greek_v6: bool = False,
+    blind_policy: BlindExclusionPolicy | None = None,
+    semantic_filter_fn: (
+        Callable[[Sequence[CopticMorpheme], str], tuple[bool, str, float]] | None
+    ) = None,
+    morpheme_examples_out: list[ParallelExample] | None = None,
     log_fn: Callable[[str], None] | None = None,
 ) -> list[tuple[str, str]]:
     """Back-translate clean Koine sentences into synthetic Coptic inputs."""
@@ -1583,6 +1808,8 @@ def generate_backtranslations(
 
     encoded: list[tuple[list[int], str]] = []
     for g_txt in greek_texts:
+        if blind_policy is not None and blind_policy.should_exclude_greek_text(g_txt):
+            continue
         s_ids = tokenizer.encode(f"<REV_COPTIC> {g_txt}")
         if 4 <= len(s_ids) <= max_len:
             encoded.append((s_ids, g_txt))
@@ -1630,7 +1857,7 @@ def generate_backtranslations(
                 continue
             if use_reannotate:
                 assert ccl_lexicon is not None and inflector is not None
-                reann, reason = reannotate_and_verify_bt_coptic(
+                bt_morphs, reann, reason = reannotate_bt_to_morphemes(
                     c_txt,
                     g_txt,
                     ccl_lexicon=ccl_lexicon,
@@ -1644,12 +1871,28 @@ def generate_backtranslations(
                     unaccented_hints=reverse_model.config.unaccented_target,
                     canonicalize_preps=canonicalize_preps,
                     explicit_morph_cues=explicit_morph_cues,
+                    explicit_morph_cues_v6=explicit_morph_cues_v6,
                     decompose_compounds=decompose_compounds,
+                    multi_sense_gloss=multi_sense_gloss,
+                    v6_compound_rules=v6_compound_rules,
+                    cross_pos_homographs=cross_pos_homographs,
+                    script_collision_lemmas=script_collision_lemmas,
                     ratio_bounds=ratio_bounds,
+                    strict_greek_v6=strict_greek_v6,
+                    semantic_filter_fn=semantic_filter_fn,
                 )
                 stats[reason] += 1
                 if reann is not None:
                     bt_pairs.append((reann, g_txt))
+                    if morpheme_examples_out is not None and bt_morphs is not None:
+                        morpheme_examples_out.append(
+                            ParallelExample(
+                                unit_id=f"bt.{len(morpheme_examples_out)}",
+                                domain_tag=domain_tag,
+                                coptic_morphemes=tuple(bt_morphs),
+                                greek_target=g_txt,
+                            )
+                        )
                 continue
             changed = True
             while changed:
@@ -1675,11 +1918,13 @@ def generate_backtranslations(
         if (start // batch_size) % 25 == 0:
             _clear_mps_cache(device)
     if log_fn is not None and use_reannotate:
+        sem_rej = sum(cnt for k, cnt in stats.items() if k.startswith("semantic_"))
         log_fn(
             f"  [BT verify {domain_tag}] kept={stats['ok']}/{len(encoded)} "
             f"(polarity={stats['polarity']}, fake_loan={stats['fake_loan']}, "
             f"fake_gloss={stats['fake_gloss']}, ratio={stats['ratio']}, "
-            f"loop={stats['loop']}, dirty={stats['dirty_greek']})"
+            f"loop={stats['loop']}, dirty={stats['dirty_greek']}, "
+            f"semantic={sem_rej})"
         )
     reverse_model.to("cpu")
     _clear_mps_cache(device)
@@ -1875,6 +2120,8 @@ def make_forward_pairs_epoch(
     draft_drop_p: float = 0.25,
     nt_repeat: int = 2,
     loan_drop_p: float = 0.05,
+    gloss_drop_p: float = 0.0,
+    punct_drop_p: float = 0.0,
     morpheme_drop_p: float = 0.03,
     rng: random.Random,
     greekify: bool = False,
@@ -1884,7 +2131,12 @@ def make_forward_pairs_epoch(
     multitask_pairs: Sequence[tuple[str, str]] = (),
     canonicalize_preps: bool = False,
     explicit_morph_cues: bool = False,
+    explicit_morph_cues_v6: bool = False,
     decompose_compounds: bool = False,
+    multi_sense_gloss: bool = False,
+    v6_compound_rules: bool = False,
+    cross_pos_homographs: frozenset[str] | None = None,
+    script_collision_lemmas: frozenset[str] | None = None,
     known_coptic_lemmas: Collection[str] | None = None,
 ) -> list[tuple[str, str]]:
     """Build one randomized-augmentation epoch of Coptic -> Koine training pairs."""
@@ -1906,6 +2158,8 @@ def make_forward_pairs_epoch(
                 domain_tag=ex.domain_tag,
                 v1_draft=_pick_draft(ex.unit_id),
                 loan_drop_p=loan_drop_p,
+                gloss_drop_p=gloss_drop_p,
+                punct_drop_p=punct_drop_p,
                 morpheme_drop_p=morpheme_drop_p,
                 rng=rng,
                 greekify=greekify,
@@ -1914,7 +2168,12 @@ def make_forward_pairs_epoch(
                 target_tag=target_tag,
                 canonicalize_preps=canonicalize_preps,
                 explicit_morph_cues=explicit_morph_cues,
+                explicit_morph_cues_v6=explicit_morph_cues_v6,
                 decompose_compounds=decompose_compounds,
+                multi_sense_gloss=multi_sense_gloss,
+                v6_compound_rules=v6_compound_rules,
+                cross_pos_homographs=cross_pos_homographs,
+                script_collision_lemmas=script_collision_lemmas,
                 known_coptic_lemmas=known_coptic_lemmas,
             )
             pairs.append((s_txt, ex.greek_target))
@@ -1925,6 +2184,8 @@ def make_forward_pairs_epoch(
             domain_tag=ex.domain_tag,
             v1_draft=_pick_draft(ex.unit_id),
             loan_drop_p=loan_drop_p,
+            gloss_drop_p=gloss_drop_p,
+            punct_drop_p=punct_drop_p,
             morpheme_drop_p=morpheme_drop_p,
             rng=rng,
             greekify=greekify,
@@ -1933,7 +2194,12 @@ def make_forward_pairs_epoch(
             target_tag=target_tag,
             canonicalize_preps=canonicalize_preps,
             explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
             decompose_compounds=decompose_compounds,
+            multi_sense_gloss=multi_sense_gloss,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=cross_pos_homographs,
+            script_collision_lemmas=script_collision_lemmas,
             known_coptic_lemmas=known_coptic_lemmas,
         )
         pairs.append((s_txt, ex.greek_target))
@@ -1944,6 +2210,8 @@ def make_forward_pairs_epoch(
             domain_tag=ex.domain_tag,
             v1_draft=_pick_draft(ex.unit_id),
             loan_drop_p=loan_drop_p,
+            gloss_drop_p=gloss_drop_p,
+            punct_drop_p=punct_drop_p,
             morpheme_drop_p=0.0,
             rng=rng,
             greekify=greekify,
@@ -1952,7 +2220,12 @@ def make_forward_pairs_epoch(
             target_tag=target_tag,
             canonicalize_preps=canonicalize_preps,
             explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
             decompose_compounds=decompose_compounds,
+            multi_sense_gloss=multi_sense_gloss,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=cross_pos_homographs,
+            script_collision_lemmas=script_collision_lemmas,
             known_coptic_lemmas=known_coptic_lemmas,
         )
         pairs.append((s_txt, ex.greek_target))

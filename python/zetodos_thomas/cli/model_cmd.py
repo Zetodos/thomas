@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""``thomas model`` Typer subcommands: build & inspect offline models (v1-v5)."""
+"""``thomas model`` Typer subcommands: build & inspect offline models (v1-v6)."""
 
 from __future__ import annotations
 
@@ -8,9 +8,11 @@ from pathlib import Path
 import typer
 
 from zetodos_thomas.align.lemma_aligner import LexicalTranslationModel
+from zetodos_thomas.ingest.blind_split import resolve_blind_exclusion_policy
 from zetodos_thomas.ingest.download import CCL_TEI_FILENAME, SAHIDIC_OT_ZIP_FILENAME
 from zetodos_thomas.ingest.holdouts import (
     SYNOPTIC_THOMAS_PARALLEL_EXCLUSIONS,
+    HoldoutValidationError,
     all_excluded_nt_ids,
     clean_nt_train_ids,
     load_manifest_sha256,
@@ -20,7 +22,11 @@ from zetodos_thomas.ingest.holdouts import (
 )
 from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt, pair_horner_morphgnt
 from zetodos_thomas.ingest.ot_swete import load_ot_swete_pairs
-from zetodos_thomas.ingest.paths import require_repo_root, resolve_nt_split_path
+from zetodos_thomas.ingest.paths import (
+    require_repo_root,
+    resolve_blind_split_v6_path,
+    resolve_nt_split_path,
+)
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
 from zetodos_thomas.lexicon.idioms import IdiomAndValencyTable
 from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
@@ -28,12 +34,14 @@ from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.neural.compat_fingerprint import (
     CompatReuseError,
     V5CompatSettings,
+    V6CompatSettings,
     assert_bt_cache_compatible,
     assert_v5_artifact_reuse,
     file_sha256,
     format_v5_command,
     hash_unit_ids,
     v5_compat_fingerprint,
+    v6_compat_fingerprint,
 )
 from zetodos_thomas.reconstruct.decoder import (
     KoineBeamDecoder,
@@ -47,6 +55,7 @@ MODEL_V2_REL = Path("data/mappings/model-v2")
 MODEL_V3_REL = Path("data/mappings/model-v3")
 MODEL_V4_REL = Path("data/mappings/model-v4")
 MODEL_V5_REL = Path("data/mappings/model-v5")
+MODEL_V6_REL = Path("data/mappings/model-v6")
 CCL_MANIFEST_REL = Path("data/manifests/ccl-ddglc-tei.json")
 
 model_app = typer.Typer(
@@ -3563,4 +3572,1191 @@ def build_model_v5(
     typer.echo(
         f"OK: froze model-v5 ({len(forward_models)} fwd seeds, {layers}+{layers}L, "
         f"{lm_layers}L LM, total={sz_mb:.1f} MiB, weights={tuned_w}) to {target_dir}"
+    )
+
+
+@model_app.command("build-v6")
+def build_model_v6(
+    repo_root: Path | None = typer.Option(
+        None,
+        "--repo-root",
+        help="Writable checkout root (default: auto-detect)",
+        exists=True,
+        file_okay=False,
+        dir_okay=True,
+        resolve_path=True,
+    ),
+    out_dir: Path | None = typer.Option(
+        None,
+        "--out-dir",
+        help="Output model directory (default: data/mappings/model-v6)",
+    ),
+    blind_split: Path | None = typer.Option(
+        None,
+        "--blind-split",
+        help="Locked zero-exposure blind split JSON (default: blind-eval-v6-v1.json)",
+    ),
+    seeds: int = typer.Option(
+        5, "--seeds", min=1, max=5, help="Number of forward ensemble seeds"
+    ),
+    epochs: int = typer.Option(
+        26, "--epochs", min=2, max=60, help="Joint training epochs per forward seed"
+    ),
+    ft_epochs: int = typer.Option(
+        6, "--ft-epochs", min=0, max=30, help="Clean BT-free retention FT epochs"
+    ),
+    pretrain_epochs: int = typer.Option(
+        6, "--pretrain-epochs", min=0, max=30, help="Span-denoising pretraining epochs"
+    ),
+    coverage_loss_weight: float = typer.Option(
+        0.50, "--cov-loss-weight", min=0.0, help="Cross-attention coverage loss weight"
+    ),
+    align_loss_weight: float = typer.Option(
+        0.30,
+        "--align-loss-weight",
+        min=0.0,
+        help="Guided lexical alignment loss weight",
+    ),
+    use_patristic_bt: bool = typer.Option(
+        True,
+        "--use-patristic-bt/--no-use-patristic-bt",
+        help="Enable verifier-filtered & blind-screened Apostolic Fathers BT + LM",
+    ),
+    use_apop_denoise: bool = typer.Option(
+        True,
+        "--use-apop-denoise/--no-use-apop-denoise",
+        help="Include non-reserved Sahidic Apophthegmata Patrum in Coptic denoising",
+    ),
+    bt_beam_size: int = typer.Option(
+        3, "--bt-beam-size", min=1, max=5, help="Beam size for reverse BT generation"
+    ),
+    neg_imp_oversample: float = typer.Option(
+        0.50,
+        "--neg-imp-oversample",
+        min=0.0,
+        max=1.0,
+        help="Extra sampling rate for negated/imperative/conditional NT+OT verses",
+    ),
+    gloss_dropout_prob: float = typer.Option(
+        0.40,
+        "--gloss-dropout-prob",
+        min=0.0,
+        max=1.0,
+        help="Per-epoch <GLOSS> hint dropout probability (decoupled from <LOAN>)",
+    ),
+    punct_dropout_prob: float = typer.Option(
+        0.35,
+        "--punct-dropout-prob",
+        min=0.0,
+        max=1.0,
+        help="Per-epoch <PUNCT> dropout probability for unpunctuated robustness",
+    ),
+    homograph_safe_gloss: bool = typer.Option(
+        True,
+        "--homograph-safe-gloss/--no-homograph-safe-gloss",
+        help="Enable prob_g_given_c ranking, bridge-inversion & homograph guards",
+    ),
+    multi_sense_gloss: bool = typer.Option(
+        True,
+        "--multi-sense-gloss/--no-multi-sense-gloss",
+        help="Emit <GLOSS_ALT> secondary senses and @r_ctx contextual verb hints",
+    ),
+    explicit_morph_cues: bool = typer.Option(
+        True,
+        "--explicit-morph-cues/--no-explicit-morph-cues",
+        help="Emit base v5 explicit negation/tense/mood POS cues",
+    ),
+    explicit_morph_cues_v6: bool = typer.Option(
+        True,
+        "--explicit-morph-cues-v6/--no-explicit-morph-cues-v6",
+        help="Emit v6 <ART_PL>, <POS_PREP>, <POS_PPERO>, <CREL_OBJ>, <POS_N>/<POS_V>",
+    ),
+    decompose_compounds: bool = typer.Option(
+        True,
+        "--decompose-compounds/--no-decompose-compounds",
+        help="Enable productive Sahidic compound decomposition (incl. 4-char ⲣ-/ϯ-)",
+    ),
+    enhanced_unpunctuated_splits: bool = typer.Option(
+        True,
+        "--enhanced-unpunctuated-splits/--no-enhanced-unpunctuated-splits",
+        help="Enable §B.6 unpunctuated clause-boundary splitting",
+    ),
+    bt_semantic_filter: bool = typer.Option(
+        True,
+        "--bt-semantic-filter/--no-bt-semantic-filter",
+        help="Filter back-translations with sealed BidirectionalSemanticVerifier",
+    ),
+    bt_semantic_min_composite: float = typer.Option(
+        0.40, "--bt-min-composite", min=0.0, max=1.0
+    ),
+    bt_semantic_min_f1: float = typer.Option(0.60, "--bt-min-f1", min=0.0, max=1.0),
+    max_len: int = typer.Option(
+        384, "--max-len", min=128, max=512, help="Max BPE length for forward training"
+    ),
+    vocab_size: int = typer.Option(8000, "--vocab-size", min=512),
+    d_model: int = typer.Option(384, "--d-model", min=64),
+    layers: int = typer.Option(6, "--layers", min=2),
+    lm_layers: int = typer.Option(6, "--lm-layers", min=2),
+    device: str = typer.Option(
+        "auto", "--device", help="Training device: auto|mps|cpu"
+    ),
+    exclude_synoptic_thomas: bool = typer.Option(
+        False,
+        "--exclude-synoptic-thomas/--include-synoptic-thomas",
+        help="Optional ablation: exclude 63 NT Synoptic parallels",
+    ),
+) -> None:
+    """Train self-contained zero-exposure model-v6 with locked blind holdout."""
+    import json
+    import random
+    from collections.abc import Sequence
+
+    from zetodos_thomas.morphology.agreement import KoineAgreementCritic
+    from zetodos_thomas.morphology.greek_tagger import KoineMorphTagger
+    from zetodos_thomas.morphology.semantic_verifier import (
+        BidirectionalSemanticVerifier,
+    )
+    from zetodos_thomas.neural.accent_restorer import strip_greek_to_bare
+    from zetodos_thomas.neural.bt_filter import (
+        BTFilterStats,
+        BTSemanticFilterConfig,
+        make_semantic_bt_filter,
+    )
+    from zetodos_thomas.neural.constrained_beam import (
+        count_greek_negations,
+        extract_coptic_negation_events,
+    )
+    from zetodos_thomas.neural.corpus import (
+        SPECIAL_USER_SYMBOLS_V3,
+        SPECIAL_USER_SYMBOLS_V6,
+        ParallelExample,
+        build_parallel_corpus_bundle,
+        normalize_greek_target,
+        serialize_coptic_morphemes,
+    )
+    from zetodos_thomas.neural.decoder_v2 import (
+        NeuralKoineDecoder,
+        RerankWeights,
+        _seq_lcs_len,
+        _strip_bare,
+        load_analyzer_inflector,
+        save_analyzer_shards,
+        tune_rerank_weights_on_dev,
+    )
+    from zetodos_thomas.neural.tokenizer import BilingualTokenizer
+    from zetodos_thomas.neural.trainer import (
+        generate_backtranslations,
+        make_faithful_forward_pairs_epoch,
+        make_forward_pairs_epoch,
+        pretrain_denoising,
+        resolve_device,
+        train_causal_koine_lm,
+        train_seq2seq,
+        train_seq2seq_faithful,
+    )
+    from zetodos_thomas.neural.transformer import (
+        KoineCausalLMConfig,
+        KoineSeq2SeqTransformer,
+        Seq2SeqConfig,
+    )
+
+    root = require_repo_root(repo_root)
+    downloads = root / "data" / "downloads"
+    split_path = resolve_nt_split_path(root)
+    blind_split_path = (
+        blind_split.resolve()
+        if blind_split is not None
+        else resolve_blind_split_v6_path(root)
+    )
+    if not blind_split_path.is_file():
+        typer.secho(
+            f"refusing model-v6 build: missing locked blind split {blind_split_path}",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(code=1)
+    try:
+        blind_policy = resolve_blind_exclusion_policy(
+            blind_split_path, downloads_dir=downloads, verify_integrity=True
+        )
+    except (HoldoutValidationError, FileNotFoundError, OSError) as exc:
+        typer.secho(
+            f"refusing model-v6 build: blind split verification failed: {exc}",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(code=1) from exc
+
+    target_dir = out_dir or (root / MODEL_V6_REL)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    dev = resolve_device(device)
+    typer.echo(
+        f"Training self-contained model-v6 ({layers}+{layers}, d={d_model}, "
+        f"lm={lm_layers}L, blind_split={blind_policy.split_id}) on device={dev} "
+        f"-> {target_dir}"
+    )
+
+    compat_settings = V6CompatSettings(
+        seeds=seeds,
+        epochs=epochs,
+        ft_epochs=ft_epochs,
+        pretrain_epochs=pretrain_epochs,
+        coverage_loss_weight=coverage_loss_weight,
+        align_loss_weight=align_loss_weight,
+        use_patristic_bt=use_patristic_bt,
+        use_apop_denoise=use_apop_denoise,
+        use_v1_draft=False,
+        bt_beam_size=bt_beam_size,
+        neg_imp_oversample=neg_imp_oversample,
+        explicit_morph_cues=explicit_morph_cues,
+        decompose_compounds=decompose_compounds,
+        max_len=max_len,
+        vocab_size=vocab_size,
+        d_model=d_model,
+        layers=layers,
+        lm_layers=lm_layers,
+        exclude_synoptic_thomas=exclude_synoptic_thomas,
+        v6_hygiene=True,
+        gloss_dropout_prob=gloss_dropout_prob,
+        punct_dropout_prob=punct_dropout_prob,
+        homograph_safe_gloss=homograph_safe_gloss,
+        multi_sense_gloss=multi_sense_gloss,
+        explicit_morph_cues_v6=explicit_morph_cues_v6,
+        enhanced_unpunctuated_splits=enhanced_unpunctuated_splits,
+        bt_semantic_filter=bt_semantic_filter,
+        bt_semantic_min_composite=bt_semantic_min_composite,
+        bt_semantic_min_f1=bt_semantic_min_f1,
+    )
+
+    split = load_nt_split(split_path)
+    holdout_ids = {
+        uid
+        for p in split.passages
+        if p.role is PassageRole.HOLDOUT
+        for uid in p.unit_ids
+    }
+    dev_ids = {
+        uid for p in split.passages if p.role is PassageRole.DEV for uid in p.unit_ids
+    }
+    excluded_from_model = all_excluded_nt_ids(
+        split, include_dev=True, exclude_synoptic_thomas=exclude_synoptic_thomas
+    )
+    excluded_synoptic = (
+        SYNOPTIC_THOMAS_PARALLEL_EXCLUSIONS if exclude_synoptic_thomas else frozenset()
+    )
+    ccl_xml = downloads / "ccl-ddglc" / CCL_TEI_FILENAME
+    ccl_manifest = root / CCL_MANIFEST_REL
+    ccl_expected_sha = (
+        load_manifest_sha256(ccl_manifest) if ccl_manifest.is_file() else None
+    )
+    ot_zip = downloads / "sahidic-ot" / SAHIDIC_OT_ZIP_FILENAME
+    morphgnt_dir = downloads / "morphgnt-sblgnt"
+    swete_dir = downloads / "lxx-swete"
+
+    # 1. Train & freeze self-contained v6 CCL, CopticAnalyzer, GreekInflector,
+    #    KoineMorphTagger, LexicalTranslationModel & IdiomAndValencyTable
+    nt_train_ids = clean_nt_train_ids(
+        split, exclude_synoptic_thomas=exclude_synoptic_thomas
+    )
+    morphgnt_all = load_morphgnt_nt(morphgnt_dir)
+    nt_train_greek_nprops: list[str] = sorted(
+        {
+            tok.lemma
+            for uid, gu in morphgnt_all.items()
+            if uid in nt_train_ids
+            and not blind_policy.should_exclude_greek_text(
+                gu.normalized_text, unit_id=uid
+            )
+            for tok in gu.tokens
+            if tok.morph.pos == "N-" and tok.lemma and tok.lemma[0].isupper()
+        }
+    )
+    canonical_nt_greek_lemmas: dict[str, str] = {}
+    for uid, gu in sorted(morphgnt_all.items()):
+        if uid not in nt_train_ids:
+            continue
+        if blind_policy.should_exclude_greek_text(gu.normalized_text, unit_id=uid):
+            continue
+        for tok in gu.tokens:
+            if tok.lemma:
+                bk = strip_greek_to_bare(tok.lemma)
+                if bk and bk not in canonical_nt_greek_lemmas:
+                    canonical_nt_greek_lemmas[bk] = tok.lemma
+
+    ccl_lexicon = CclLexicon.from_tei_xml(
+        ccl_xml,
+        expected_sha256=ccl_expected_sha,
+        canonical_greek_lemmas=canonical_nt_greek_lemmas,
+        clean_abbrevs=True,
+        canonicalize_euo_verbs=True,
+        clean_short_stubs=True,
+    )
+    ccl_lexicon.save_json(target_dir / "ccl-loanwords.json")
+
+    typer.echo(
+        "1/7 Training v6 CopticAnalyzer "
+        f"(OT hygiene + v6 disambig + blind_policy + {len(nt_train_greek_nprops)} "
+        "NT-TRAIN NPROPs)..."
+    )
+    coptic_analyzer = CopticAnalyzer.train(
+        ot_zip=ot_zip,
+        ccl_xml=ccl_xml,
+        blind_policy=blind_policy,
+        nt_train_greek_nprops=nt_train_greek_nprops,
+        clean_ot_noise=True,
+        v6_disambig=True,
+    )
+    coptic_analyzer.save_shards(target_dir)
+
+    typer.echo("2/7 Building self-contained v6 GreekInflector & KoineMorphTagger...")
+    inflector_full = GreekInflector.build(
+        morphgnt_dir=morphgnt_dir,
+        exclude_unit_ids=excluded_from_model,
+        blind_policy=blind_policy,
+        ccl_lexicon=ccl_lexicon,
+        swete_dir=swete_dir,
+        include_swete_nouns=True,
+        v6_hygiene=True,
+    )
+    save_analyzer_shards(inflector_full, target_dir)
+    inflector_full.save_shards(target_dir)
+    analyzer_inflector = load_analyzer_inflector(target_dir)
+    paradigm_inflector = GreekInflector.load_shards(target_dir)
+
+    morph_tagger = KoineMorphTagger.train_from_morphgnt(
+        morphgnt_dir=morphgnt_dir,
+        split_path=split_path,
+        exclude_synoptic_thomas=exclude_synoptic_thomas,
+        blind_policy=blind_policy,
+    )
+    morph_tagger.save_shards(target_dir)
+
+    typer.echo("  Building v6 LexicalTranslationModel & IdiomAndValencyTable...")
+    lexical_model = LexicalTranslationModel.build_full(
+        downloads_dir=downloads,
+        split_path=split_path,
+        analyzer=coptic_analyzer,
+        inflector=analyzer_inflector,
+        ccl_lexicon=ccl_lexicon,
+        nt_weight=3.0,
+        repo_root=root,
+        exclude_synoptic_thomas=exclude_synoptic_thomas,
+        blind_policy=blind_policy,
+        lookahead_past_ppero=True,
+        recover_ot_versification=True,
+        v6_hygiene=True,
+    )
+    lexical_model.save_shards(target_dir)
+
+    raw_nt_pairs = pair_horner_morphgnt(
+        sword_root=downloads / "sword",
+        morphgnt_dir=morphgnt_dir,
+    )
+    idiom_nt_raw = [
+        (c_u, g_u)
+        for c_u, g_u in raw_nt_pairs
+        if g_u.unit_id in nt_train_ids
+        and not blind_policy.should_exclude_coptic_unit(c_u)
+        and not blind_policy.should_exclude_greek_text(
+            g_u.normalized_text, unit_id=g_u.unit_id
+        )
+    ]
+    idiom_nt_analyzed_c = coptic_analyzer.analyze_units([c for c, _ in idiom_nt_raw])
+    idiom_nt_pairs = [
+        (c_a, g_u)
+        for c_a, (_, g_u) in zip(idiom_nt_analyzed_c, idiom_nt_raw, strict=True)
+        if not blind_policy.should_exclude_coptic_unit(c_a)
+    ]
+    idiom_ot_pairs = load_ot_swete_pairs(
+        tt_zip=ot_zip,
+        swete_dir=swete_dir,
+        recover_versification=True,
+        v6_hygiene=True,
+        blind_policy=blind_policy,
+    )
+    idiom_table = IdiomAndValencyTable.build_from_bitext(
+        nt_pairs=idiom_nt_pairs,
+        ot_pairs=idiom_ot_pairs,
+        exclude_unit_ids=excluded_from_model,
+        blind_policy=blind_policy,
+    )
+    idiom_table.save_json(target_dir / "idiom-valency.json")
+
+    # 3. Build model-v6 corpus bundle (v6 hygiene + blind policy + safe multi-sense)
+    known_coptic_lemmas = frozenset(lexical_model._by_lemma.keys())
+    typer.echo(
+        "3/7 Building model-v6 corpus bundle "
+        "(v6 Swete hygiene + blind policy + homograph-safe multi-sense glosses)..."
+    )
+    bundle = build_parallel_corpus_bundle(
+        downloads_dir=downloads,
+        split_path=split_path,
+        coptic_analyzer=coptic_analyzer,
+        ccl_lexicon=ccl_lexicon,
+        exclude_synoptic_thomas=exclude_synoptic_thomas,
+        recover_ot_versification=True,
+        greekify=True,
+        unaccented_target=False,
+        include_apophthegmata=use_apop_denoise,
+        include_patristics=use_patristic_bt,
+        include_gloss_bridge=True,
+        target_tag=None,
+        lexical_model=lexical_model,
+        include_multiverse_windows=True,
+        strict_typed_gloss=True,
+        known_greek_lemmas=analyzer_inflector._known_lemmas,
+        patristic_af_only=True,
+        v6_hygiene=True,
+        blind_policy=blind_policy,
+        homograph_safe_gloss=homograph_safe_gloss,
+        multi_sense_gloss=multi_sense_gloss,
+    )
+    native_gloss_hints = bundle.native_gloss_hints
+    (target_dir / "native-gloss-hints.json").write_text(
+        json.dumps(
+            dict(sorted(native_gloss_hints.items())),
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    typer.echo(
+        f"  Dataset: nt_train={len(bundle.nt_train)}, nt_dev={len(bundle.nt_dev)}, "
+        f"ot_train={len(bundle.ot_train)}, clause_aug={len(bundle.clause_aug)}, "
+        f"multiverse={len(bundle.multiverse_aug)}, lex_aug={len(bundle.lex_aug)}, "
+        f"gloss_hints={len(native_gloss_hints)}, "
+        f"swete_unaligned={len(bundle.swete_unaligned_greek)}, "
+        f"patristic={len(bundle.patristic_greek)}, apop={len(bundle.apop_coptic_units)}"
+    )
+
+    v6_compound_rules = explicit_morph_cues_v6 or homograph_safe_gloss
+
+    # 4. Train shared Greekified SentencePiece BPE tokenizer with V3 + V6 symbols
+    tok_model = target_dir / "tokenizer.model"
+    cfg_path = target_dir / "seq2seq-config.json"
+    typer.echo(f"4/7 Training unified v6 BPE tokenizer (V={vocab_size})...")
+    tok_texts: list[str] = list(bundle.all_clean_greek)
+    for ex in (*bundle.nt_train, *bundle.ot_train):
+        s_txt, _ = serialize_coptic_morphemes(
+            ex.coptic_morphemes,
+            ccl_lexicon=ccl_lexicon,
+            domain_tag=ex.domain_tag,
+            greekify=True,
+            native_gloss_hints=native_gloss_hints,
+            canonicalize_preps=True,
+            explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
+            decompose_compounds=decompose_compounds,
+            multi_sense_gloss=multi_sense_gloss,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=bundle.cross_pos_homographs,
+            script_collision_lemmas=bundle.script_collision_lemmas,
+            known_coptic_lemmas=known_coptic_lemmas,
+        )
+        tok_texts.append(s_txt)
+    for ap_u in bundle.apop_coptic_units:
+        s_txt, _ = serialize_coptic_morphemes(
+            ap_u.morphemes,
+            ccl_lexicon=ccl_lexicon,
+            domain_tag="<DOM_APOP>",
+            greekify=True,
+            native_gloss_hints=native_gloss_hints,
+            canonicalize_preps=True,
+            explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
+            decompose_compounds=decompose_compounds,
+            multi_sense_gloss=multi_sense_gloss,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=bundle.cross_pos_homographs,
+            script_collision_lemmas=bundle.script_collision_lemmas,
+            known_coptic_lemmas=known_coptic_lemmas,
+        )
+        tok_texts.append(s_txt)
+    for s_l, g_l in bundle.lex_aug:
+        tok_texts.append(s_l)
+        tok_texts.append(g_l)
+    tokenizer = BilingualTokenizer.train(
+        texts=tok_texts,
+        out_prefix=target_dir / "tokenizer",
+        vocab_size=vocab_size,
+        user_defined_symbols=(*SPECIAL_USER_SYMBOLS_V3, *SPECIAL_USER_SYMBOLS_V6),
+    )
+
+    cfg = Seq2SeqConfig(
+        vocab_size=tokenizer.vocab_size,
+        d_model=d_model,
+        n_heads=6 if d_model % 6 == 0 else 4,
+        d_ff=d_model * 4,
+        num_enc_layers=layers,
+        num_dec_layers=layers,
+        dropout=0.25,
+        attn_dropout=0.10,
+        greekify_source=True,
+        unaccented_target=False,
+        use_gloss_hints=True,
+        use_target_lang_tag=False,
+        canonicalize_preps=True,
+        explicit_morph_cues=explicit_morph_cues,
+        decompose_compounds=decompose_compounds,
+        reverse_pure_coptic=True,
+        gloss_dropout_prob=gloss_dropout_prob,
+        punct_dropout_prob=punct_dropout_prob,
+        homograph_safe_gloss=homograph_safe_gloss,
+        multi_sense_gloss=multi_sense_gloss,
+        explicit_morph_cues_v6=explicit_morph_cues_v6,
+        enhanced_unpunctuated_splits=enhanced_unpunctuated_splits,
+    )
+    cfg_path.write_text(
+        json.dumps(cfg.model_dump(mode="json"), indent=2) + "\n", encoding="utf-8"
+    )
+
+    compat_fp = v6_compat_fingerprint(
+        nt_split_sha256=sha256_file(split_path),
+        blind_split_sha256=sha256_file(blind_split_path),
+        nt_train_unit_ids_sha256=hash_unit_ids(ex.unit_id for ex in bundle.nt_train),
+        ot_train_unit_ids_sha256=hash_unit_ids(ex.unit_id for ex in bundle.ot_train),
+        excluded_holdout_sha256=hash_unit_ids(holdout_ids),
+        excluded_dev_sha256=hash_unit_ids(dev_ids),
+        excluded_synoptic_sha256=hash_unit_ids(excluded_synoptic),
+        ccl_xml_sha256=sha256_file(ccl_xml),
+        tokenizer_sha256=file_sha256(tok_model),
+        seq2seq_config_sha256=file_sha256(cfg_path),
+        settings=compat_settings,
+    )
+
+    dev_pure_pairs: list[tuple[str, str]] = []
+    dev_fwd_pairs: list[tuple[str, str]] = []
+    for ex in bundle.nt_dev:
+        s_pure, _ = serialize_coptic_morphemes(
+            ex.coptic_morphemes,
+            ccl_lexicon=None,
+            domain_tag="<DOM_NT>",
+            greekify=True,
+            native_gloss_hints=None,
+            canonicalize_preps=True,
+            explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
+            decompose_compounds=decompose_compounds,
+            multi_sense_gloss=False,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=bundle.cross_pos_homographs,
+            script_collision_lemmas=bundle.script_collision_lemmas,
+            known_coptic_lemmas=known_coptic_lemmas,
+        )
+        dev_pure_pairs.append((s_pure, ex.greek_target))
+        s_fwd, _ = serialize_coptic_morphemes(
+            ex.coptic_morphemes,
+            ccl_lexicon=ccl_lexicon,
+            domain_tag="<DOM_NT>",
+            greekify=True,
+            native_gloss_hints=native_gloss_hints,
+            canonicalize_preps=True,
+            explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
+            decompose_compounds=decompose_compounds,
+            multi_sense_gloss=multi_sense_gloss,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=bundle.cross_pos_homographs,
+            script_collision_lemmas=bundle.script_collision_lemmas,
+            known_coptic_lemmas=known_coptic_lemmas,
+        )
+        dev_fwd_pairs.append((s_fwd, ex.greek_target))
+
+    # Build faithfulness + agreement + polarity NT DEV scorer
+    _content_gpos = {"N-", "V-", "A-", "D-"}
+    dev_critic = KoineAgreementCritic(analyzer_inflector, paradigm_inflector)
+    dev_gold_lems = [
+        [_strip_bare(t.lemma) for t in g_u.tokens if t.morph.pos in _content_gpos]
+        for _, g_u in bundle.nt_dev_units
+    ]
+    dev_gold_surfs = [
+        [
+            ns
+            for t in g_u.tokens
+            if t.morph.pos != "X-"
+            and (ns := normalize_greek_target(t.normalized or t.surface).lower())
+        ]
+        for _, g_u in bundle.nt_dev_units
+    ]
+    dev_coptic_negs = [
+        len(extract_coptic_negation_events(c_u.morphemes))
+        for c_u, _ in bundle.nt_dev_units
+    ]
+
+    def _faithful_dev_score_v6(hyps: Sequence[str]) -> float:
+        lm_m = lm_p = lm_g = sf_m = sf_p = sf_g = 0
+        agree_pen_tot = 0.0
+        neg_def_tot = 0
+        n_units = 0
+        for hyp, g_l, g_s, c_neg in zip(
+            hyps, dev_gold_lems, dev_gold_surfs, dev_coptic_negs, strict=False
+        ):
+            n_units += 1
+            p_l: list[str] = []
+            p_s = normalize_greek_target(hyp).lower().split() if hyp else []
+            words = hyp.split()
+            for w in words:
+                lem, mf, _ = analyzer_inflector.analyze_surface(w)[0]
+                if mf.pos in _content_gpos:
+                    p_l.append(_strip_bare(lem))
+            lm_m += _seq_lcs_len(p_l, g_l)
+            lm_p += len(p_l)
+            lm_g += len(g_l)
+            sf_m += _seq_lcs_len(p_s, g_s)
+            sf_p += len(p_s)
+            sf_g += len(g_s)
+            if words:
+                agree_pen_tot += dev_critic.agreement_penalty(words)
+            if c_neg > 0:
+                g_neg = count_greek_negations(words)
+                if g_neg < c_neg:
+                    neg_def_tot += c_neg - g_neg
+        lf1 = 2 * lm_m / max(lm_p + lm_g, 1)
+        lrec = lm_m / max(lm_g, 1)
+        sf1 = 2 * sf_m / max(sf_p + sf_g, 1)
+        ratio = lm_p / max(lm_g, 1)
+        len_fid = max(0.0, 1.0 - abs(1.0 - ratio))
+        avg_agree = agree_pen_tot / max(n_units, 1)
+        avg_neg_def = neg_def_tot / max(n_units, 1)
+        return (
+            0.44 * lf1
+            + 0.30 * sf1
+            + 0.16 * lrec
+            + 0.10 * len_fid
+            - 0.015 * avg_agree
+            - 0.03 * avg_neg_def
+        )
+
+    # 5. Pure-Coptic Reverse Koine -> Coptic + Verifier-Filtered BT
+    rev_path = target_dir / "reverse.safetensors"
+    typer.echo(f"5/7 Training {layers}+{layers} pure-Coptic v6 reverse model...")
+    dev_rev_pairs = [(f"<REV_COPTIC> {g}", s) for s, g in dev_pure_pairs]
+
+    def _rev_epoch_v6(rng: random.Random) -> list[tuple[str, str]]:
+        fwd = make_forward_pairs_epoch(
+            nt_train=bundle.nt_train,
+            ot_train=bundle.ot_train,
+            clause_aug=bundle.clause_aug,
+            lex_aug=[],
+            bt_pairs=[],
+            ccl_lexicon=None,
+            nt_repeat=2,
+            loan_drop_p=0.0,
+            morpheme_drop_p=0.0,
+            rng=rng,
+            greekify=True,
+            unaccented_hints=False,
+            native_gloss_hints=None,
+            target_tag=None,
+            canonicalize_preps=True,
+            explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
+            decompose_compounds=decompose_compounds,
+            multi_sense_gloss=False,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=bundle.cross_pos_homographs,
+            script_collision_lemmas=bundle.script_collision_lemmas,
+            known_coptic_lemmas=known_coptic_lemmas,
+        )
+        return [(f"<REV_COPTIC> {g}", s) for s, g in fwd]
+
+    reverse_model, rev_hist = train_seq2seq(
+        config=cfg,
+        tokenizer=tokenizer,
+        train_pairs_fn=_rev_epoch_v6,
+        dev_pairs=dev_rev_pairs,
+        epochs=max(14, epochs // 2),
+        lr=6e-4,
+        max_len=max_len,
+        seed=777,
+        device=dev,
+        select_by_chrf=False,
+        patience=5,
+        log_fn=typer.echo,
+    )
+    typer.echo(
+        f"  Reverse best_ep={rev_hist.best_epoch}, "
+        f"dev_loss={rev_hist.best_dev_loss:.4f}"
+    )
+    reverse_model.save_safetensors(rev_path, fp16=True)
+
+    bt_stats = BTFilterStats()
+    semantic_bt_fn = None
+    if bt_semantic_filter:
+        bt_verifier = BidirectionalSemanticVerifier(
+            tagger=morph_tagger,
+            lexical_model=lexical_model,
+            ccl_lexicon=ccl_lexicon,
+            idiom_table=idiom_table,
+            native_gloss_hints=native_gloss_hints,
+        )
+        bt_filter_cfg = BTSemanticFilterConfig(
+            min_composite_semantic_score=bt_semantic_min_composite,
+            min_bidir_lex_f1=bt_semantic_min_f1,
+        )
+        semantic_bt_fn = make_semantic_bt_filter(
+            bt_verifier, bt_filter_cfg, stats=bt_stats
+        )
+
+    swete_bt_examples: list[ParallelExample] = []
+    patristic_bt_examples: list[ParallelExample] = []
+    typer.echo(
+        f"  Back-translating {len(bundle.swete_unaligned_greek)} deduplicated Swete "
+        f"LXX (beam={bt_beam_size}, semantic_verifier={bt_semantic_filter})..."
+    )
+    swete_bt_pairs = generate_backtranslations(
+        reverse_model=reverse_model,
+        tokenizer=tokenizer,
+        greek_texts=bundle.swete_unaligned_greek,
+        batch_size=32 if bt_beam_size > 1 else 64,
+        device=dev,
+        domain_tag="<DOM_BT>",
+        filter_faithful=True,
+        beam_size=bt_beam_size,
+        repetition_penalty=1.08,
+        ratio_bounds=(0.40, 1.35),
+        ccl_lexicon=ccl_lexicon,
+        native_gloss_hints=native_gloss_hints,
+        inflector=analyzer_inflector,
+        coptic_analyzer=coptic_analyzer,
+        lexical_model=lexical_model,
+        known_coptic_lemmas=known_coptic_lemmas,
+        canonicalize_preps=True,
+        explicit_morph_cues=explicit_morph_cues,
+        explicit_morph_cues_v6=explicit_morph_cues_v6,
+        decompose_compounds=decompose_compounds,
+        multi_sense_gloss=multi_sense_gloss,
+        v6_compound_rules=v6_compound_rules,
+        cross_pos_homographs=bundle.cross_pos_homographs,
+        script_collision_lemmas=bundle.script_collision_lemmas,
+        strict_greek_v6=True,
+        blind_policy=blind_policy,
+        semantic_filter_fn=semantic_bt_fn,
+        morpheme_examples_out=swete_bt_examples,
+        log_fn=typer.echo,
+    )
+    patristic_bt_pairs: list[tuple[str, str]] = []
+    if use_patristic_bt and bundle.patristic_greek:
+        typer.echo(
+            f"  Back-translating {len(bundle.patristic_greek)} blind-screened "
+            f"Apostolic Fathers sentences (beam={bt_beam_size})..."
+        )
+        patristic_bt_pairs = generate_backtranslations(
+            reverse_model=reverse_model,
+            tokenizer=tokenizer,
+            greek_texts=bundle.patristic_greek,
+            batch_size=32 if bt_beam_size > 1 else 64,
+            device=dev,
+            domain_tag="<DOM_PAT>",
+            filter_faithful=True,
+            beam_size=bt_beam_size,
+            repetition_penalty=1.08,
+            ratio_bounds=(0.40, 1.35),
+            ccl_lexicon=ccl_lexicon,
+            native_gloss_hints=native_gloss_hints,
+            inflector=analyzer_inflector,
+            coptic_analyzer=coptic_analyzer,
+            lexical_model=lexical_model,
+            known_coptic_lemmas=known_coptic_lemmas,
+            canonicalize_preps=True,
+            explicit_morph_cues=explicit_morph_cues,
+            explicit_morph_cues_v6=explicit_morph_cues_v6,
+            decompose_compounds=decompose_compounds,
+            multi_sense_gloss=multi_sense_gloss,
+            v6_compound_rules=v6_compound_rules,
+            cross_pos_homographs=bundle.cross_pos_homographs,
+            script_collision_lemmas=bundle.script_collision_lemmas,
+            strict_greek_v6=True,
+            blind_policy=blind_policy,
+            semantic_filter_fn=semantic_bt_fn,
+            morpheme_examples_out=patristic_bt_examples,
+            log_fn=typer.echo,
+        )
+
+    bt_cache = (
+        downloads / f".cache-bt-v6-pat{int(use_patristic_bt)}-b{bt_beam_size}-"
+        f"ex{int(exclude_synoptic_thomas)}.json"
+    )
+    bt_cache.write_text(
+        json.dumps(
+            {
+                "compat_fingerprint": compat_fp,
+                "blind_split_id": blind_policy.split_id,
+                "blind_split_sha256": blind_policy.split_sha256,
+                "swete": swete_bt_pairs,
+                "patristic": patristic_bt_pairs,
+                "swete_morphemes": [
+                    {
+                        "unit_id": ex.unit_id,
+                        "domain_tag": ex.domain_tag,
+                        "greek_target": ex.greek_target,
+                        "morphemes": [
+                            [m.group_seq, m.norm, m.lemma, m.pos, m.lang]
+                            for m in ex.coptic_morphemes
+                        ],
+                    }
+                    for ex in swete_bt_examples
+                ],
+                "patristic_morphemes": [
+                    {
+                        "unit_id": ex.unit_id,
+                        "domain_tag": ex.domain_tag,
+                        "greek_target": ex.greek_target,
+                        "morphemes": [
+                            [m.group_seq, m.norm, m.lemma, m.pos, m.lang]
+                            for m in ex.coptic_morphemes
+                        ],
+                    }
+                    for ex in patristic_bt_examples
+                ],
+                "semantic_filter_stats": {
+                    "total": bt_stats.total,
+                    "accepted": bt_stats.accepted,
+                    "rejected": bt_stats.rejected,
+                    "acceptance_rate": round(bt_stats.acceptance_rate, 4),
+                    "mean_accepted_score": round(bt_stats.mean_accepted_score, 4),
+                    "reason_counts": dict(sorted(bt_stats.reason_counts.items())),
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    typer.echo(
+        f"  Verified v6 BT kept: swete={len(swete_bt_examples)}, "
+        f"patristic={len(patristic_bt_examples)} "
+        f"(verifier accepted={bt_stats.accepted}/{bt_stats.total})"
+    )
+    all_bt_inputs: list[tuple[str, str] | ParallelExample] = (
+        [*swete_bt_examples, *patristic_bt_examples]
+        if (swete_bt_examples or patristic_bt_examples)
+        else [*swete_bt_pairs, *patristic_bt_pairs]
+    )
+
+    # 6. Standalone 6-layer Koine Causal LM (blind-screened NT + Swete + Patristics)
+    lm_path = target_dir / "koine-lm.safetensors"
+    lm_cfg_path = target_dir / "koine-lm-config.json"
+    lm_cfg = KoineCausalLMConfig(
+        vocab_size=tokenizer.vocab_size,
+        d_model=d_model,
+        n_heads=6 if d_model % 6 == 0 else 4,
+        d_ff=d_model * 4,
+        num_layers=lm_layers,
+        unaccented_target=False,
+    )
+    typer.echo(
+        f"6/7 Training standalone {lm_layers}-layer v6 Koine Causal LM "
+        f"({len(bundle.all_clean_greek)} blind-screened Koine sentences)..."
+    )
+    lm_cfg_path.write_text(
+        json.dumps(lm_cfg.model_dump(mode="json"), indent=2) + "\n",
+        encoding="utf-8",
+    )
+    koine_lm, lm_loss = train_causal_koine_lm(
+        config=lm_cfg,
+        tokenizer=tokenizer,
+        train_greek_texts=bundle.all_clean_greek,
+        dev_greek_texts=[ex.greek_target for ex in bundle.nt_dev],
+        epochs=14,
+        lr=6e-4,
+        max_len=320,
+        seed=303,
+        device=dev,
+        log_fn=typer.echo,
+    )
+    koine_lm.save_safetensors(lm_path, fp16=True)
+    typer.echo(f"  Koine LM best dev_loss={lm_loss:.4f}")
+
+    # 7. Denoising pretraining + 1..N v6 forward ensemble seeds
+    for old_f in target_dir.glob("forward-*.safetensors"):
+        old_f.unlink()
+
+    mono_pool: list[str] = []
+    if pretrain_epochs > 0:
+        mono_pool.extend(bundle.all_clean_greek)
+        for c_u in bundle.all_clean_coptic_units:
+            dom = (
+                "<DOM_APOP>"
+                if c_u.source_id == "scriptorium-apophthegmata"
+                else "<DOM_OT>"
+            )
+            s_txt, _ = serialize_coptic_morphemes(
+                c_u.morphemes,
+                ccl_lexicon=ccl_lexicon,
+                domain_tag=dom,
+                greekify=True,
+                native_gloss_hints=native_gloss_hints,
+                canonicalize_preps=True,
+                explicit_morph_cues=explicit_morph_cues,
+                explicit_morph_cues_v6=explicit_morph_cues_v6,
+                decompose_compounds=decompose_compounds,
+                multi_sense_gloss=multi_sense_gloss,
+                v6_compound_rules=v6_compound_rules,
+                cross_pos_homographs=bundle.cross_pos_homographs,
+                script_collision_lemmas=bundle.script_collision_lemmas,
+                known_coptic_lemmas=known_coptic_lemmas,
+            )
+            mono_pool.append(s_txt)
+
+    nt_clauses = [c for c in bundle.clause_aug if c.domain_tag == "<DOM_NT>"]
+    nt_multiverse = [m for m in bundle.multiverse_aug if m.domain_tag == "<DOM_NT>"]
+    forward_models: list[KoineSeq2SeqTransformer] = []
+
+    for s_idx in range(seeds):
+        seed_val = 42 + s_idx * 100
+        out_w = target_dir / f"forward-{s_idx}.safetensors"
+        typer.echo(
+            f"7/7 Training model-v6 seed {s_idx + 1}/{seeds} (seed={seed_val})..."
+        )
+        init_m: KoineSeq2SeqTransformer | None = None
+        if pretrain_epochs > 0:
+            typer.echo(
+                f"  Pretraining denoising ({pretrain_epochs} ep, "
+                f"{len(mono_pool)} blind-screened mono lines)..."
+            )
+            init_m = pretrain_denoising(
+                model=KoineSeq2SeqTransformer(cfg),
+                tokenizer=tokenizer,
+                mono_texts=mono_pool,
+                epochs=pretrain_epochs,
+                lr=6e-4,
+                max_len=320,
+                seed=seed_val,
+                device=dev,
+                log_fn=typer.echo,
+            )
+
+        def _fwd_epoch_v6(rng: random.Random) -> list:
+            return make_faithful_forward_pairs_epoch(
+                nt_train=bundle.nt_train,
+                ot_train=bundle.ot_train,
+                clause_aug=bundle.clause_aug,
+                multiverse_aug=bundle.multiverse_aug,
+                lex_aug=bundle.lex_aug,
+                bt_pairs=all_bt_inputs,
+                ccl_lexicon=ccl_lexicon,
+                lexical_model=lexical_model,
+                nt_repeat=2,
+                max_bt_per_epoch=18000,
+                rng=rng,
+                greekify=True,
+                native_gloss_hints=native_gloss_hints,
+                canonicalize_preps=True,
+                explicit_morph_cues=explicit_morph_cues,
+                explicit_morph_cues_v6=explicit_morph_cues_v6,
+                decompose_compounds=decompose_compounds,
+                multi_sense_gloss=multi_sense_gloss,
+                v6_compound_rules=v6_compound_rules,
+                cross_pos_homographs=bundle.cross_pos_homographs,
+                script_collision_lemmas=bundle.script_collision_lemmas,
+                gloss_drop_p=gloss_dropout_prob,
+                punct_drop_p=punct_dropout_prob,
+                neg_imp_oversample=neg_imp_oversample,
+                known_coptic_lemmas=known_coptic_lemmas,
+            )
+
+        fwd_model, hist = train_seq2seq_faithful(
+            config=cfg,
+            tokenizer=tokenizer,
+            train_pairs_fn=_fwd_epoch_v6,
+            dev_pairs=dev_fwd_pairs,
+            epochs=epochs,
+            lr=5e-4,
+            max_len=max_len,
+            seed=seed_val,
+            device=dev,
+            init_model=init_m,
+            inflector=analyzer_inflector,
+            coverage_loss_weight=coverage_loss_weight,
+            align_loss_weight=align_loss_weight,
+            dev_score_fn=_faithful_dev_score_v6,
+            patience=8,
+            log_fn=typer.echo,
+        )
+        typer.echo(
+            f"  Joint phase best_ep={hist.best_epoch}, "
+            f"dev_score={hist.best_dev_chrf:.4f}, dev_loss={hist.best_dev_loss:.4f}"
+        )
+
+        if ft_epochs > 0:
+            typer.echo(
+                f"  Clean BT-free NT+OT+Lex retention fine-tuning ({ft_epochs} ep)..."
+            )
+
+            def _ft_epoch_v6(rng: random.Random) -> list:
+                ot_ret = (
+                    rng.sample(bundle.ot_train, min(len(bundle.ot_train), 2500))
+                    if bundle.ot_train
+                    else []
+                )
+                return make_faithful_forward_pairs_epoch(
+                    nt_train=bundle.nt_train,
+                    ot_train=ot_ret,
+                    clause_aug=nt_clauses,
+                    multiverse_aug=nt_multiverse,
+                    lex_aug=bundle.lex_aug,
+                    bt_pairs=[],
+                    ccl_lexicon=ccl_lexicon,
+                    lexical_model=lexical_model,
+                    nt_repeat=1,
+                    max_bt_per_epoch=0,
+                    rng=rng,
+                    greekify=True,
+                    native_gloss_hints=native_gloss_hints,
+                    canonicalize_preps=True,
+                    explicit_morph_cues=explicit_morph_cues,
+                    explicit_morph_cues_v6=explicit_morph_cues_v6,
+                    decompose_compounds=decompose_compounds,
+                    multi_sense_gloss=multi_sense_gloss,
+                    v6_compound_rules=v6_compound_rules,
+                    cross_pos_homographs=bundle.cross_pos_homographs,
+                    script_collision_lemmas=bundle.script_collision_lemmas,
+                    gloss_drop_p=gloss_dropout_prob * 0.5,
+                    punct_drop_p=punct_dropout_prob * 0.5,
+                    neg_imp_oversample=neg_imp_oversample * 0.5,
+                    known_coptic_lemmas=known_coptic_lemmas,
+                )
+
+            ft_model, ft_hist = train_seq2seq_faithful(
+                config=cfg,
+                tokenizer=tokenizer,
+                train_pairs_fn=_ft_epoch_v6,
+                dev_pairs=dev_fwd_pairs,
+                epochs=ft_epochs,
+                lr=7.5e-5,
+                max_len=max_len,
+                seed=seed_val + 1,
+                device=dev,
+                init_model=fwd_model,
+                inflector=analyzer_inflector,
+                coverage_loss_weight=coverage_loss_weight,
+                align_loss_weight=align_loss_weight,
+                dev_score_fn=_faithful_dev_score_v6,
+                patience=5,
+                log_fn=typer.echo,
+            )
+            if ft_hist.best_dev_chrf >= hist.best_dev_chrf:
+                fwd_model = ft_model
+                typer.echo(
+                    f"  Kept balanced fine-tuned checkpoint "
+                    f"(dev_score={ft_hist.best_dev_chrf:.4f})"
+                )
+            else:
+                typer.echo(
+                    f"  Kept joint checkpoint (joint {hist.best_dev_chrf:.4f} > "
+                    f"ft {ft_hist.best_dev_chrf:.4f})"
+                )
+
+        fwd_model.save_safetensors(out_w, fp16=True)
+        forward_models.append(
+            KoineSeq2SeqTransformer.load_safetensors(out_w, cfg, device="cpu")
+        )
+
+    base_w = RerankWeights(
+        w_fwd=1.0,
+        w_rev=0.95,
+        w_lm=0.08,
+        w_loan=1.2,
+        w_cov=0.0,
+        w_bipartite_cov=1.8,
+        w_attn_cov=0.15,
+        w_under_len=0.5,
+        w_agree=0.55,
+        len_alpha=1.0,
+        beam_size=8,
+        max_morphemes=72,
+        min_tail_morphemes=10,
+        use_v1_draft=False,
+        include_v1_candidate=False,
+        use_constrained_beam=True,
+        use_coverage_repair=True,
+        multi_morpheme_align=True,
+    )
+    dec = NeuralKoineDecoder(
+        tokenizer=tokenizer,
+        forward_models=forward_models,
+        ccl_lexicon=ccl_lexicon,
+        analyzer_inflector=analyzer_inflector,
+        paradigm_inflector=paradigm_inflector,
+        lexical_model=lexical_model,
+        reverse_model=reverse_model.to("cpu"),
+        koine_lm=koine_lm.to("cpu"),
+        weights=base_w,
+        device="cpu",
+        native_gloss_hints=native_gloss_hints,
+        greekify_source=True,
+        unaccented_target=False,
+        use_target_lang_tag=False,
+        canonicalize_preps=True,
+        explicit_morph_cues=explicit_morph_cues,
+        decompose_compounds=decompose_compounds,
+        reverse_pure_coptic=True,
+        homograph_safe_gloss=homograph_safe_gloss,
+        multi_sense_gloss=multi_sense_gloss,
+        explicit_morph_cues_v6=explicit_morph_cues_v6,
+        enhanced_unpunctuated_splits=enhanced_unpunctuated_splits,
+    )
+    typer.echo("Tuning v6 rerank weights strictly on NT DEV (51v)...")
+    tuned_w = tune_rerank_weights_on_dev(
+        decoder=dec, dev_units=bundle.nt_dev_units, tune_faithfulness=True
+    )
+    tuned_w.save_json(target_dir / "rerank-weights.json")
+
+    write_training_provenance(
+        out_dir=target_dir,
+        model_id=target_dir.name,
+        split_path=split_path,
+        ccl_xml_path=ccl_xml,
+        nt_train_ids=[ex.unit_id for ex in bundle.nt_train],
+        ot_train_ids=[ex.unit_id for ex in bundle.ot_train],
+        excluded_holdout_ids=holdout_ids,
+        excluded_dev_ids=dev_ids,
+        excluded_synoptic_ids=excluded_synoptic,
+        blind_split_path=blind_split_path,
+        blind_policy=blind_policy,
+        extra={
+            "seeds": len(forward_models),
+            "layers": layers,
+            "lm_layers": lm_layers,
+            "d_model": d_model,
+            "max_len": max_len,
+            "epochs": epochs,
+            "ft_epochs": ft_epochs,
+            "pretrain_epochs": pretrain_epochs,
+            "coverage_loss_weight": coverage_loss_weight,
+            "align_loss_weight": align_loss_weight,
+            "v6_hygiene": True,
+            "self_contained": True,
+            "gloss_dropout_prob": gloss_dropout_prob,
+            "punct_dropout_prob": punct_dropout_prob,
+            "homograph_safe_gloss": homograph_safe_gloss,
+            "multi_sense_gloss": multi_sense_gloss,
+            "explicit_morph_cues": explicit_morph_cues,
+            "explicit_morph_cues_v6": explicit_morph_cues_v6,
+            "decompose_compounds": decompose_compounds,
+            "enhanced_unpunctuated_splits": enhanced_unpunctuated_splits,
+            "bt_semantic_filter": bt_semantic_filter,
+            "bt_checks": "bidirectional_semantic_verifier"
+            if bt_semantic_filter
+            else "heuristic",
+            "bt_filter_stats": {
+                "total": bt_stats.total,
+                "accepted": bt_stats.accepted,
+                "rejected": bt_stats.rejected,
+                "acceptance_rate": round(bt_stats.acceptance_rate, 4),
+                "mean_accepted_score": round(bt_stats.mean_accepted_score, 4),
+                "reason_counts": dict(sorted(bt_stats.reason_counts.items())),
+            },
+            "native_gloss_hint_count": len(native_gloss_hints),
+            "swete_unaligned_pre_filter_count": len(bundle.swete_unaligned_greek),
+            "swete_bt_count": len(swete_bt_examples),
+            "patristic_pre_filter_count": len(bundle.patristic_greek),
+            "patristic_bt_count": len(patristic_bt_examples),
+            "compat_fingerprint": compat_fp,
+        },
+    )
+
+    sz_mb = sum(p.stat().st_size for p in target_dir.glob("*")) / (1024 * 1024)
+    typer.echo(
+        f"OK: froze self-contained model-v6 ({len(forward_models)} fwd seeds, "
+        f"blind={blind_policy.split_id}, total={sz_mb:.1f} MiB) to {target_dir}"
     )

@@ -16,6 +16,7 @@ from collections.abc import Collection, Iterable
 from pathlib import Path
 
 from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
     assert_clean_training_unit,
     greek_token_ngrams,
     shares_greek_token_ngram,
@@ -312,10 +313,12 @@ class KoineAccentRestorer:
         *,
         morphgnt_dir: Path,
         exclude_unit_ids: Collection[str],
+        blind_policy: BlindExclusionPolicy | None = None,
         swete_dir: Path | None = None,
         ccl_lexicon: CclLexicon | None = None,
         downloads_dir: Path | None = None,
         include_patristics: bool = True,
+        v6_hygiene: bool = False,
         min_bigram_count: int = 3,
         min_bigram_purity: float = 0.75,
     ) -> KoineAccentRestorer:
@@ -359,14 +362,22 @@ class KoineAccentRestorer:
                 for t in unit.tokens
                 if t.morph.pos != "X-" and (t.normalized or t.surface)
             ]
-            if uid in excluded:
+            is_blind_excl = blind_policy is not None and (
+                blind_policy.should_exclude_greek_text(
+                    unit.normalized_text, unit_id=uid
+                )
+            )
+            if uid in excluded or is_blind_excl:
                 norm_excl = " ".join(
                     w for w in (_normalize_polytonic_acute(t) for t in toks) if w
                 ).lower()
                 blocked_ngrams.update(greek_token_ngrams(norm_excl))
                 continue
             assert_clean_training_unit(
-                uid, source_id=unit.source_id, excluded_ids=excluded
+                uid,
+                source_id=unit.source_id,
+                excluded_ids=excluded,
+                blind_policy=blind_policy,
             )
             _ingest_nt_tokens(toks)
 
@@ -374,8 +385,22 @@ class KoineAccentRestorer:
         if swete_dir is not None and swete_dir.is_dir():
             sw_data = swete_dir / "data" if (swete_dir / "data").is_dir() else swete_dir
             for txt_path in sorted(sw_data.glob("*.txt")):
-                parsed = parse_swete_file(txt_path.read_text(encoding="utf-8"))
-                for _k, words in sorted(parsed.items()):
+                if blind_policy is not None and blind_policy.is_excluded_swete_file(
+                    txt_path.name
+                ):
+                    continue
+                parsed = parse_swete_file(
+                    txt_path.read_text(encoding="utf-8"),
+                    swete_filename=txt_path.name,
+                    v6_hygiene=v6_hygiene,
+                    blind_policy=blind_policy,
+                )
+                for (ch, vs), words in sorted(parsed.items()):
+                    if blind_policy is not None and (
+                        blind_policy.is_excluded_swete_ref(txt_path.name, ch, vs)
+                        or blind_policy.has_blocked_greek_overlap(" ".join(words))
+                    ):
+                        continue
                     _ingest_aux_tokens(words)
 
         # 3. Pure CCL Greek loanword lemmas
@@ -386,7 +411,11 @@ class KoineAccentRestorer:
 
         # 4. Pinned Patristic & 1st-century Koine prose (minus excluded-NT 5-grams)
         if include_patristics and downloads_dir is not None:
-            for _uid, sent in load_all_patristic_koine_sentences(downloads_dir):
+            for p_uid, sent in load_all_patristic_koine_sentences(downloads_dir):
+                if blind_policy is not None and blind_policy.should_exclude_greek_text(
+                    sent, unit_id=p_uid
+                ):
+                    continue
                 if blocked_ngrams:
                     norm_sent = " ".join(
                         w

@@ -15,7 +15,10 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from zetodos_thomas.ingest.holdouts import assert_clean_training_unit
+from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
+    assert_clean_training_unit,
+)
 from zetodos_thomas.ingest.normalize import normalize_coptic
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit, GreekUnit
 
@@ -41,6 +44,7 @@ def _extract_valency_from_greek(
     units: Iterable[GreekUnit],
     *,
     excluded: set[str],
+    blind_policy: BlindExclusionPolicy | None = None,
 ) -> tuple[dict[str, str], dict[str, str]]:
     """Extract preposition and verb direct-object case frames empirically."""
     prep_cnt: dict[str, Counter[str]] = defaultdict(Counter)
@@ -52,6 +56,10 @@ def _extract_valency_from_greek(
         assert_clean_training_unit(
             unit.unit_id, source_id=unit.source_id, excluded_ids=excluded
         )
+        if blind_policy is not None and blind_policy.should_exclude_greek_text(
+            unit.normalized_text, unit_id=unit.unit_id
+        ):
+            continue
         toks = unit.tokens
         for i, tok in enumerate(toks):
             if tok.morph.pos == "P-":
@@ -185,10 +193,13 @@ class IdiomAndValencyTable:
         units: Iterable[GreekUnit],
         *,
         exclude_unit_ids: set[str] | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
     ) -> IdiomAndValencyTable:
         """Extract verb & preposition object case frames purely from MorphGNT train."""
         excluded = set(exclude_unit_ids or ())
-        verb_cases, prep_cases = _extract_valency_from_greek(units, excluded=excluded)
+        verb_cases, prep_cases = _extract_valency_from_greek(
+            units, excluded=excluded, blind_policy=blind_policy
+        )
         return cls(idioms=(), verb_cases=verb_cases, prep_cases=prep_cases)
 
     @classmethod
@@ -199,6 +210,7 @@ class IdiomAndValencyTable:
         ot_pairs: Sequence[tuple[CopticUnit, GreekUnit]] = (),
         morphgnt_units: Iterable[GreekUnit] | None = None,
         exclude_unit_ids: set[str] | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
         min_count: float = 4.0,
         min_prob: float = 0.45,
         min_dice: float = 0.15,
@@ -208,10 +220,15 @@ class IdiomAndValencyTable:
         valency_source: Iterable[GreekUnit] = (
             morphgnt_units
             if morphgnt_units is not None
-            else (g_u for _c_u, g_u in nt_pairs)
+            else (
+                g_u
+                for c_u, g_u in nt_pairs
+                if blind_policy is None
+                or not blind_policy.should_exclude_coptic_unit(c_u)
+            )
         )
         verb_cases, prep_cases = _extract_valency_from_greek(
-            valency_source, excluded=excluded
+            valency_source, excluded=excluded, blind_policy=blind_policy
         )
 
         # Accumulate weighted co-occurrence counts strictly over clean training pairs
@@ -237,6 +254,13 @@ class IdiomAndValencyTable:
                 assert_clean_training_unit(
                     g_u.unit_id, source_id=g_u.source_id, excluded_ids=excluded
                 )
+                if blind_policy is not None and (
+                    blind_policy.should_exclude_coptic_unit(c_u)
+                    or blind_policy.should_exclude_greek_text(
+                        g_u.normalized_text, unit_id=g_u.unit_id
+                    )
+                ):
+                    continue
                 toks = g_u.tokens
                 g_present: set[tuple[str, str]] = set()
                 verb_without_prep: set[str] = set()

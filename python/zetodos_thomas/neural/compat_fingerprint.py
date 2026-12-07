@@ -235,3 +235,107 @@ def file_sha256(path: Path) -> str:
     if path.suffix in {".model", ".safetensors"}:
         return sha256_or_lfs_oid(path)
     return sha256_file(path)
+
+
+@dataclass(frozen=True)
+class V6CompatSettings:
+    """Build settings affecting weights, tokenizer, hygiene, or BT in model-v6."""
+
+    seeds: int
+    epochs: int
+    ft_epochs: int
+    pretrain_epochs: int
+    coverage_loss_weight: float
+    align_loss_weight: float
+    use_patristic_bt: bool
+    use_apop_denoise: bool
+    use_v1_draft: bool
+    bt_beam_size: int
+    neg_imp_oversample: float
+    explicit_morph_cues: bool
+    decompose_compounds: bool
+    max_len: int
+    vocab_size: int
+    d_model: int
+    layers: int
+    lm_layers: int
+    exclude_synoptic_thomas: bool
+    v6_hygiene: bool = True
+    gloss_dropout_prob: float = 0.0
+    punct_dropout_prob: float = 0.0
+    homograph_safe_gloss: bool = True
+    multi_sense_gloss: bool = True
+    explicit_morph_cues_v6: bool = True
+    enhanced_unpunctuated_splits: bool = True
+    bt_semantic_filter: bool = True
+    bt_semantic_min_composite: float = 0.40
+    bt_semantic_min_f1: float = 0.60
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "seeds": self.seeds,
+            "epochs": self.epochs,
+            "ft_epochs": self.ft_epochs,
+            "pretrain_epochs": self.pretrain_epochs,
+            "coverage_loss_weight": self.coverage_loss_weight,
+            "align_loss_weight": self.align_loss_weight,
+            "use_patristic_bt": self.use_patristic_bt,
+            "use_apop_denoise": self.use_apop_denoise,
+            "use_v1_draft": self.use_v1_draft,
+            "bt_beam_size": self.bt_beam_size,
+            "neg_imp_oversample": self.neg_imp_oversample,
+            "explicit_morph_cues": self.explicit_morph_cues,
+            "decompose_compounds": self.decompose_compounds,
+            "max_len": self.max_len,
+            "vocab_size": self.vocab_size,
+            "d_model": self.d_model,
+            "layers": self.layers,
+            "lm_layers": self.lm_layers,
+            "exclude_synoptic_thomas": self.exclude_synoptic_thomas,
+            "reverse_pure_coptic": True,
+            "greekify_source": True,
+            "canonicalize_preps": True,
+            "v6_hygiene": self.v6_hygiene,
+            "gloss_dropout_prob": self.gloss_dropout_prob,
+            "punct_dropout_prob": self.punct_dropout_prob,
+            "homograph_safe_gloss": self.homograph_safe_gloss,
+            "multi_sense_gloss": self.multi_sense_gloss,
+            "explicit_morph_cues_v6": self.explicit_morph_cues_v6,
+            "enhanced_unpunctuated_splits": self.enhanced_unpunctuated_splits,
+            "bt_semantic_filter": self.bt_semantic_filter,
+            "bt_semantic_min_composite": self.bt_semantic_min_composite,
+            "bt_semantic_min_f1": self.bt_semantic_min_f1,
+        }
+
+
+def v6_compat_fingerprint(
+    *,
+    nt_split_sha256: str,
+    blind_split_sha256: str,
+    nt_train_unit_ids_sha256: str,
+    ot_train_unit_ids_sha256: str,
+    excluded_holdout_sha256: str,
+    excluded_dev_sha256: str,
+    excluded_synoptic_sha256: str,
+    ccl_xml_sha256: str,
+    tokenizer_sha256: str,
+    seq2seq_config_sha256: str,
+    settings: V6CompatSettings,
+) -> str:
+    """Return the immutable SHA-256 compatibility fingerprint for model-v6."""
+    payload = {
+        "schema": "v6-compat-1",
+        "nt_split_sha256": nt_split_sha256,
+        "blind_split_sha256": blind_split_sha256,
+        "nt_train_unit_ids_sha256": nt_train_unit_ids_sha256,
+        "ot_train_unit_ids_sha256": ot_train_unit_ids_sha256,
+        "excluded_holdout_sha256": excluded_holdout_sha256,
+        "excluded_dev_sha256": excluded_dev_sha256,
+        "excluded_synoptic_sha256": excluded_synoptic_sha256,
+        "ccl_xml_sha256": ccl_xml_sha256,
+        "tokenizer_sha256": tokenizer_sha256,
+        "seq2seq_config_sha256": seq2seq_config_sha256,
+        "settings": settings.as_dict(),
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()

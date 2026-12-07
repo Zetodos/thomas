@@ -6,11 +6,14 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from collections import defaultdict
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from zetodos_thomas.schemas.holdout import (
+    BlindEvalSplit,
     FragmentDivergenceDocument,
     NtCorpusSplit,
     OmissionFixtureSet,
@@ -18,7 +21,15 @@ from zetodos_thomas.schemas.holdout import (
 )
 
 _GREEK_TOKEN_RE = re.compile(r"\S+")
+_GREEK_BARE_ALPHA_RE = re.compile(r"[\u0370-\u03ff]+")
+_COPTIC_GROUP_TOKEN_RE = re.compile(r"[\u03e2-\u03ef\u2c80-\u2cff]+")
 _UNIT_ID_RE = re.compile(r"^([a-z0-9]+)\.(\d+)\.(\d+)$")
+_OT_UNIT_ID_RE = re.compile(r"^ot\.([^.]+)\.(\d+)\.(\d+)$")
+_APOP_UNIT_ID_RE = re.compile(r"^ap\.(.+)\.(\d+)\.(\d+)$")
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_COPTIC_CONTENT_LEMMA_POS: frozenset[str] = frozenset(
+    {"N", "NPROP", "V", "VSTAT", "VBD", "VIMP", "ADV", "NUM"}
+)
 GREEK_NGRAM_ORDER = 5
 _LFS_POINTER_HEADER = b"version https://git-lfs.github.com/spec/v1"
 _FORBIDDEN_TRAIN_UNIT_PREFIXES = ("thomas.", "poxy", "p.oxy", "frag")
@@ -390,6 +401,7 @@ def assert_clean_training_unit(
     *,
     source_id: str = "",
     excluded_ids: Collection[str] = (),
+    blind_policy: BlindExclusionPolicy | None = None,
 ) -> None:
     """Refuse Thomas, P.Oxy. fragment, or excluded split units during training."""
     uid_low = unit_id.strip().lower()
@@ -406,22 +418,33 @@ def assert_clean_training_unit(
     if unit_id in excluded_ids:
         msg = f"excluded holdout/dev/synoptic unit_id in training data: {unit_id!r}"
         raise HoldoutValidationError(msg)
+    if blind_policy is not None and blind_policy.is_excluded_unit_id(unit_id):
+        msg = (
+            f"excluded blind-eval ({blind_policy.split_id}) unit_id in training "
+            f"data: {unit_id!r}"
+        )
+        raise HoldoutValidationError(msg)
 
 
 def assert_clean_training_units(
     units: Iterable[object],
     *,
     excluded_ids: Collection[str] = (),
+    blind_policy: BlindExclusionPolicy | None = None,
 ) -> None:
     """Validate an iterable of units (or unit_id strings) contains zero leakage."""
     excl = set(excluded_ids)
     for item in units:
         if isinstance(item, str):
-            assert_clean_training_unit(item, excluded_ids=excl)
+            assert_clean_training_unit(
+                item, excluded_ids=excl, blind_policy=blind_policy
+            )
         else:
             uid = str(getattr(item, "unit_id", ""))
             src = str(getattr(item, "source_id", ""))
-            assert_clean_training_unit(uid, source_id=src, excluded_ids=excl)
+            assert_clean_training_unit(
+                uid, source_id=src, excluded_ids=excl, blind_policy=blind_policy
+            )
 
 
 def sha256_file(path: Path) -> str:
@@ -469,6 +492,8 @@ def write_training_provenance(
     excluded_holdout_ids: Collection[str],
     excluded_dev_ids: Collection[str],
     excluded_synoptic_ids: Collection[str],
+    blind_split_path: Path | None = None,
+    blind_policy: BlindExclusionPolicy | None = None,
     extra: Mapping[str, object] | None = None,
 ) -> Path:
     """Write cryptographic ``training-provenance.json`` auditing corpora & weights."""
@@ -480,8 +505,9 @@ def write_training_provenance(
         excluded_ids=set(excluded_holdout_ids)
         | set(excluded_dev_ids)
         | set(syn_sorted),
+        blind_policy=blind_policy,
     )
-    assert_clean_training_units(ot_sorted)
+    assert_clean_training_units(ot_sorted, blind_policy=blind_policy)
 
     prov_path = out_dir / "training-provenance.json"
     artifact_hashes: dict[str, str] = {}
@@ -507,9 +533,376 @@ def write_training_provenance(
         "excluded_synoptic_thomas_unit_ids": syn_sorted,
         "artifact_sha256": artifact_hashes,
     }
+    if blind_split_path is not None and blind_split_path.is_file():
+        payload["blind_split_path"] = blind_split_path.name
+        payload["blind_split_sha256"] = sha256_file(blind_split_path)
+    if blind_policy is not None:
+        payload["blind_split_id"] = blind_policy.split_id
+        payload["excluded_blind_ot_book_count"] = len(blind_policy.excluded_ot_books)
+        payload["excluded_blind_ot_chapter_range_count"] = len(
+            blind_policy.excluded_ot_chapter_ranges
+        )
+        payload["excluded_blind_apop_doc_count"] = len(
+            blind_policy.excluded_apop_doc_ids
+        )
+        payload["excluded_blind_swete_file_count"] = len(
+            blind_policy.excluded_swete_files
+        )
+        payload["excluded_blind_unit_count"] = len(blind_policy.excluded_unit_ids)
     if extra:
         payload["extra"] = dict(extra)
     prov_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     return prov_path
+
+
+# ---------------------------------------------------------------------------
+# End-to-End Zero-Exposure Blind Evaluation Policy (model-v6+)
+# ---------------------------------------------------------------------------
+
+
+def strip_greek_bare_tokens(text: str) -> list[str]:
+    """Return lowercase diacritic-stripped Greek tokens (final sigma folded)."""
+    nfd = unicodedata.normalize("NFD", text)
+    bare = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn").lower()
+    bare = bare.replace("ς", "σ")
+    return _GREEK_BARE_ALPHA_RE.findall(bare)
+
+
+def greek_bare_ngrams(text: str, order: int = GREEK_NGRAM_ORDER) -> set[str]:
+    """Return bare diacritic-stripped Greek token n-grams."""
+    if order < 1 or not text:
+        return set()
+    toks = strip_greek_bare_tokens(text)
+    if len(toks) < order:
+        return set()
+    return {" ".join(toks[i : i + order]) for i in range(len(toks) - order + 1)}
+
+
+def coptic_bound_group_tokens(text: str) -> list[str]:
+    """Return diacritic-stripped Sahidic Coptic bound prosodic-group tokens.
+
+    Unifies Scriptorium ``original_text`` (bound groups) and CopSahHorner
+    ``normalized_text`` (bound groups) onto identical prosodic-word segmentation.
+    """
+    nfd = unicodedata.normalize("NFD", text)
+    bare = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn").lower()
+    return _COPTIC_GROUP_TOKEN_RE.findall(bare)
+
+
+def coptic_bound_group_ngrams(text: str, order: int = 5) -> set[str]:
+    """Return Coptic bound-group token n-grams."""
+    if order < 1 or not text:
+        return set()
+    toks = coptic_bound_group_tokens(text)
+    if len(toks) < order:
+        return set()
+    return {" ".join(toks[i : i + order]) for i in range(len(toks) - order + 1)}
+
+
+def coptic_morpheme_ngrams(morphemes: Sequence[object], order: int = 8) -> set[str]:
+    """Return Coptic normalized-morpheme n-grams (secondary guard on ``.tt``)."""
+    if order < 1 or not morphemes:
+        return set()
+    toks: list[str] = []
+    for m in morphemes:
+        if str(getattr(m, "pos", "")) == "PUNCT":
+            continue
+        raw = str(getattr(m, "norm", "") or "").strip()
+        cleaned = "".join(coptic_bound_group_tokens(raw))
+        if cleaned:
+            toks.append(cleaned)
+    if len(toks) < order:
+        return set()
+    return {" ".join(toks[i : i + order]) for i in range(len(toks) - order + 1)}
+
+
+def coptic_content_lemma_ngrams(
+    morphemes: Sequence[object], order: int = 5
+) -> set[str]:
+    """Return Coptic content-lemma n-grams (secondary guard on ``.tt``)."""
+    if order < 1 or not morphemes:
+        return set()
+    toks: list[str] = []
+    for m in morphemes:
+        if str(getattr(m, "pos", "")) not in _COPTIC_CONTENT_LEMMA_POS:
+            continue
+        raw = str(getattr(m, "lemma", "") or getattr(m, "norm", "") or "").strip()
+        cleaned = "".join(coptic_bound_group_tokens(raw))
+        if cleaned:
+            toks.append(cleaned)
+    if len(toks) < order:
+        return set()
+    return {" ".join(toks[i : i + order]) for i in range(len(toks) - order + 1)}
+
+
+@dataclass(frozen=True)
+class BlindExclusionPolicy:
+    """Immutable end-to-end zero-exposure exclusion filter for ``model-v6``+.
+
+    Enforces zero Coptic and zero Greek exposure (exact books, chapter ranges,
+    unit IDs, Swete file/chapter/verse refs, Apophthegmata docs, Greek bare
+    5-grams, Coptic bound-group 5-grams, and optional Coptic morpheme/lemma
+    n-grams) across every training component.
+    """
+
+    split_id: str
+    split_sha256: str = ""
+    excluded_ot_books: frozenset[str] = frozenset()
+    excluded_ot_chapter_ranges: tuple[tuple[str, int, int], ...] = ()
+    excluded_unit_ids: frozenset[str] = frozenset()
+    excluded_swete_files: frozenset[str] = frozenset()
+    excluded_swete_chapter_ranges: tuple[tuple[str, int, int, int], ...] = ()
+    excluded_apop_doc_ids: frozenset[str] = frozenset()
+    blocked_greek_5grams: frozenset[str] = frozenset()
+    blocked_coptic_bound_5grams: frozenset[str] = frozenset()
+    blocked_coptic_morph_8grams: frozenset[str] = frozenset()
+    blocked_coptic_lemma_5grams: frozenset[str] = frozenset()
+    greek_ngram_order: int = 5
+    coptic_bound_ngram_order: int = 5
+    coptic_morph_ngram_order: int = 8
+    coptic_lemma_ngram_order: int = 5
+
+    def is_excluded_ot_book(self, book: str) -> bool:
+        return book in self.excluded_ot_books
+
+    def is_excluded_ot_chapter(self, book: str, chapter: int) -> bool:
+        if book in self.excluded_ot_books:
+            return True
+        return any(
+            b == book and c_start <= chapter <= c_end
+            for b, c_start, c_end in self.excluded_ot_chapter_ranges
+        )
+
+    def is_excluded_apop_doc(self, doc_id: str) -> bool:
+        return doc_id in self.excluded_apop_doc_ids
+
+    def is_excluded_unit_id(self, unit_id: str) -> bool:
+        if unit_id in self.excluded_unit_ids:
+            return True
+        m_ot = _OT_UNIT_ID_RE.match(unit_id)
+        if m_ot is not None:
+            book, ch_s, _v_s = m_ot.groups()
+            if self.is_excluded_ot_chapter(book, int(ch_s)):
+                return True
+        m_ap = _APOP_UNIT_ID_RE.match(unit_id)
+        if m_ap is not None:
+            doc_id = m_ap.group(1)
+            if doc_id in self.excluded_apop_doc_ids:
+                return True
+        return False
+
+    def is_excluded_swete_file(self, filename: str) -> bool:
+        return filename in self.excluded_swete_files
+
+    def is_excluded_swete_ref(self, filename: str, chapter: int, verse: int) -> bool:
+        if filename in self.excluded_swete_files:
+            return True
+        return any(
+            f == filename and ch == chapter and v_start <= verse <= v_end
+            for f, ch, v_start, v_end in self.excluded_swete_chapter_ranges
+        )
+
+    def has_blocked_greek_overlap(self, greek_text: str) -> bool:
+        if not self.blocked_greek_5grams or not greek_text:
+            return False
+        return bool(
+            greek_bare_ngrams(greek_text, order=self.greek_ngram_order)
+            & self.blocked_greek_5grams
+        )
+
+    def has_blocked_coptic_overlap(
+        self,
+        coptic_bound_text: str = "",
+        *,
+        morphemes: Sequence[object] | None = None,
+    ) -> bool:
+        if (
+            self.blocked_coptic_bound_5grams
+            and coptic_bound_text
+            and (
+                coptic_bound_group_ngrams(
+                    coptic_bound_text, order=self.coptic_bound_ngram_order
+                )
+                & self.blocked_coptic_bound_5grams
+            )
+        ):
+            return True
+        if morphemes:
+            if self.blocked_coptic_morph_8grams and (
+                coptic_morpheme_ngrams(morphemes, order=self.coptic_morph_ngram_order)
+                & self.blocked_coptic_morph_8grams
+            ):
+                return True
+            if self.blocked_coptic_lemma_5grams and (
+                coptic_content_lemma_ngrams(
+                    morphemes, order=self.coptic_lemma_ngram_order
+                )
+                & self.blocked_coptic_lemma_5grams
+            ):
+                return True
+        return False
+
+    def should_exclude_coptic_unit(self, unit: object) -> bool:
+        """Return True if a ``CopticUnit`` is excluded by ID, range, or n-grams."""
+        uid = str(getattr(unit, "unit_id", "") or "")
+        if uid and self.is_excluded_unit_id(uid):
+            return True
+        orig = str(getattr(unit, "original_text", "") or "")
+        norm = str(getattr(unit, "normalized_text", "") or "")
+        morphemes = getattr(unit, "morphemes", None)
+        bound_txt = orig or norm
+        return self.has_blocked_coptic_overlap(
+            bound_txt,
+            morphemes=morphemes if isinstance(morphemes, Sequence) else None,
+        )
+
+    def should_exclude_greek_text(
+        self,
+        text: str,
+        *,
+        unit_id: str = "",
+        swete_ref: tuple[str, int, int] | None = None,
+    ) -> bool:
+        """Return True if a Greek string/unit is excluded by ID, ref, or 5-grams."""
+        if unit_id and self.is_excluded_unit_id(unit_id):
+            return True
+        if swete_ref is not None and self.is_excluded_swete_ref(*swete_ref):
+            return True
+        return self.has_blocked_greek_overlap(text)
+
+    def assert_clean(
+        self,
+        unit_id: str,
+        *,
+        source_id: str = "",
+        greek_text: str = "",
+        coptic_bound_text: str = "",
+    ) -> None:
+        """Raise ``HoldoutValidationError`` if a training item violates this policy."""
+        assert_clean_training_unit(unit_id, source_id=source_id, blind_policy=self)
+        if greek_text and self.has_blocked_greek_overlap(greek_text):
+            msg = (
+                f"Greek {self.greek_ngram_order}-gram overlap with blind split "
+                f"{self.split_id!r} on training unit {unit_id!r}"
+            )
+            raise HoldoutValidationError(msg)
+        if coptic_bound_text and self.has_blocked_coptic_overlap(coptic_bound_text):
+            msg = (
+                f"Coptic bound-group {self.coptic_bound_ngram_order}-gram overlap "
+                f"with blind split {self.split_id!r} on training unit {unit_id!r}"
+            )
+            raise HoldoutValidationError(msg)
+
+
+def load_blind_split(path: Path) -> BlindEvalSplit:
+    """Load and validate a locked ``BlindEvalSplit`` JSON file."""
+    return BlindEvalSplit.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+
+def build_blind_exclusion_policy(
+    split: BlindEvalSplit,
+    *,
+    split_path: Path | None = None,
+    greek_texts: Iterable[str] = (),
+    coptic_bound_texts: Iterable[str] = (),
+    coptic_morpheme_seqs: Iterable[Sequence[object]] = (),
+    resolved_unit_ids: Iterable[str] = (),
+) -> BlindExclusionPolicy:
+    """Construct an immutable ``BlindExclusionPolicy`` from a locked split."""
+    sp = split.screening_policy
+    blocked_g: set[str] = set()
+    for txt in greek_texts:
+        blocked_g |= greek_bare_ngrams(txt, order=sp.greek_bare_ngram_n)
+    blocked_cb: set[str] = set()
+    for txt in coptic_bound_texts:
+        blocked_cb |= coptic_bound_group_ngrams(
+            txt, order=sp.coptic_bound_group_ngram_n
+        )
+    blocked_cm: set[str] = set()
+    blocked_cl: set[str] = set()
+    for ms in coptic_morpheme_seqs:
+        blocked_cm |= coptic_morpheme_ngrams(ms, order=sp.coptic_morpheme_ngram_n)
+        blocked_cl |= coptic_content_lemma_ngrams(
+            ms, order=sp.coptic_content_lemma_ngram_n
+        )
+
+    excl_uids = (
+        set(split.ot_holdout.explicit_unit_ids)
+        | set(split.apophthegmata_holdout.excluded_unit_ids)
+        | set(resolved_unit_ids)
+    )
+    return BlindExclusionPolicy(
+        split_id=split.id,
+        split_sha256=(
+            sha256_file(split_path)
+            if split_path is not None and split_path.is_file()
+            else ""
+        ),
+        excluded_ot_books=frozenset(split.ot_holdout.whole_books),
+        excluded_ot_chapter_ranges=tuple(
+            (r.book, r.chapter_start, r.chapter_end)
+            for r in split.ot_holdout.chapter_ranges
+        ),
+        excluded_unit_ids=frozenset(excl_uids),
+        excluded_swete_files=frozenset(split.ot_holdout.excluded_swete_files),
+        excluded_swete_chapter_ranges=tuple(
+            (r.file, r.chapter, r.verse_start, r.verse_end)
+            for r in split.ot_holdout.excluded_swete_chapter_ranges
+        ),
+        excluded_apop_doc_ids=frozenset(split.apophthegmata_holdout.excluded_doc_ids),
+        blocked_greek_5grams=frozenset(blocked_g),
+        blocked_coptic_bound_5grams=frozenset(blocked_cb),
+        blocked_coptic_morph_8grams=frozenset(blocked_cm),
+        blocked_coptic_lemma_5grams=frozenset(blocked_cl),
+        greek_ngram_order=sp.greek_bare_ngram_n,
+        coptic_bound_ngram_order=sp.coptic_bound_group_ngram_n,
+        coptic_morph_ngram_order=sp.coptic_morpheme_ngram_n,
+        coptic_lemma_ngram_order=sp.coptic_content_lemma_ngram_n,
+    )
+
+
+def validate_blind_split_artifact(
+    split_path: Path,
+    *,
+    book_to_swete: Mapping[str, str | tuple[str, ...]] | None = None,
+) -> BlindEvalSplit:
+    """Validate a committed ``blind-eval-v6-*.json`` split artifact (CI-safe)."""
+    try:
+        split = load_blind_split(split_path)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        raise HoldoutValidationError(str(exc)) from exc
+
+    # Verify all SHA-256 hex fields are valid 64-char lowercase hex digests
+    integ = split.integrity
+    for field_name in (
+        "ot_unit_ids_sha256",
+        "apop_unit_ids_sha256",
+        "swete_refs_sha256",
+        "blocked_greek_5grams_sha256",
+        "blocked_coptic_bound_5grams_sha256",
+    ):
+        val = str(getattr(integ, field_name))
+        if not _SHA256_HEX_RE.match(val):
+            msg = f"blind split integrity.{field_name} is not valid sha256 hex: {val!r}"
+            raise HoldoutValidationError(msg)
+
+    # Multi-recension completeness: any whole held-out book mapped to Swete
+    # files must exclude ALL mapped recensions in excluded_swete_files.
+    if book_to_swete is not None:
+        excl_files = set(split.ot_holdout.excluded_swete_files)
+        for book in split.ot_holdout.whole_books:
+            mapped = book_to_swete.get(book)
+            if mapped is None:
+                continue
+            req_files = (mapped,) if isinstance(mapped, str) else tuple(mapped)
+            missing = [f for f in req_files if f not in excl_files]
+            if missing:
+                msg = (
+                    f"blind split holds out whole book {book!r} without excluding "
+                    f"all mapped Swete recension files: missing={missing}"
+                )
+                raise HoldoutValidationError(msg)
+
+    return split

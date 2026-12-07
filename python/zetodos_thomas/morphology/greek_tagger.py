@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
     all_excluded_nt_ids,
     assert_clean_training_unit,
     clean_nt_train_ids,
@@ -1697,6 +1698,7 @@ class KoineMorphTagger:
         train_units: Sequence[GreekUnit],
         *,
         excluded_ids: Collection[str] = (),
+        blind_policy: BlindExclusionPolicy | None = None,
         epochs: int = 8,
         jackknife_folds: int = 5,
         seed: int = 42,
@@ -1713,8 +1715,17 @@ class KoineMorphTagger:
         clean_units = list(train_units)
         for u in clean_units:
             assert_clean_training_unit(
-                u.unit_id, source_id=u.source_id, excluded_ids=excl
+                u.unit_id,
+                source_id=u.source_id,
+                excluded_ids=excl,
+                blind_policy=blind_policy,
             )
+            if blind_policy is not None:
+                blind_policy.assert_clean(
+                    u.unit_id,
+                    source_id=u.source_id,
+                    greek_text=u.normalized_text,
+                )
         if not clean_units:
             msg = "train_units must be non-empty"
             raise ValueError(msg)
@@ -1928,6 +1939,8 @@ class KoineMorphTagger:
         *,
         morphgnt_dir: Path,
         split_path: Path,
+        exclude_synoptic_thomas: bool = False,
+        blind_policy: BlindExclusionPolicy | None = None,
         epochs: int = 8,
         jackknife_folds: int = 5,
         seed: int = 42,
@@ -1935,13 +1948,29 @@ class KoineMorphTagger:
     ) -> KoineMorphTagger:
         """Train strictly on MorphGNT SBLGNT ``train`` split (zero dev/holdout)."""
         split = load_nt_split(split_path)
-        train_ids = clean_nt_train_ids(split)
-        excluded_ids = all_excluded_nt_ids(split, include_dev=True)
+        train_ids = clean_nt_train_ids(
+            split, exclude_synoptic_thomas=exclude_synoptic_thomas
+        )
+        excluded_ids = all_excluded_nt_ids(
+            split,
+            include_dev=True,
+            exclude_synoptic_thomas=exclude_synoptic_thomas,
+        )
         units = load_morphgnt_nt(morphgnt_dir)
-        train_units = [units[uid] for uid in sorted(train_ids) if uid in units]
+        train_units: list[GreekUnit] = []
+        for uid in sorted(train_ids):
+            unit = units.get(uid)
+            if unit is None:
+                continue
+            if blind_policy is not None and blind_policy.should_exclude_greek_text(
+                unit.normalized_text, unit_id=uid
+            ):
+                continue
+            train_units.append(unit)
         return cls.train(
             train_units,
             excluded_ids=excluded_ids,
+            blind_policy=blind_policy,
             epochs=epochs,
             jackknife_folds=jackknife_folds,
             seed=seed,

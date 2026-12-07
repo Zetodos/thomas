@@ -33,6 +33,7 @@ from zetodos_thomas.lexicon.idioms import IdiomAndValencyTable
 from zetodos_thomas.morphology.greek_tagger import KoineMorphTagger
 from zetodos_thomas.neural.constrained_beam import (
     CONTENT_COPTIC_POS,
+    _crel_has_resumptive_obj,
     _is_interjection_ptc,
     _is_sok_het,
     count_spurious_adjacent_word_repeats,
@@ -932,9 +933,12 @@ def _clean_native_gloss_hints(
         vs = str(v).strip()
         if not ks or not vs or "··" in ks:
             continue
-        if len(_bare_greek(vs)) < 2:
+        valid_parts = [
+            p.strip() for p in vs.split("||") if len(_bare_greek(p.strip())) >= 2
+        ]
+        if not valid_parts:
             continue
-        cleaned[ks] = vs
+        cleaned[ks] = "||".join(valid_parts)
     return cleaned
 
 
@@ -1258,17 +1262,21 @@ class BidirectionalSemanticVerifier:
                 norm_s,
             )
             for tk in try_keys:
-                gl = self.native_gloss_hints.get(tk)
-                if not gl:
+                gl_raw = self.native_gloss_hints.get(tk)
+                if not gl_raw:
                     continue
-                if m.pos != "NPROP" and gl[0].isupper():
-                    continue
-                if m.pos == "NPROP" and gl[0].isupper():
-                    if native_nprop_gloss_kind(key_lem, gl) != "hard":
+                for gl in gl_raw.split("||"):
+                    gl = gl.strip()
+                    if not gl:
                         continue
-                bg = _bare_greek(gl)
-                if bg:
-                    cands.add(bg)
+                    if m.pos != "NPROP" and gl[0].isupper():
+                        continue
+                    if m.pos == "NPROP" and gl[0].isupper():
+                        if native_nprop_gloss_kind(key_lem, gl) != "hard":
+                            continue
+                    bg = _bare_greek(gl)
+                    if bg:
+                        cands.add(bg)
 
         # 4. Transliteration fallback for NPROP / Greek loans (handles OOV names)
         if m.pos == "NPROP" or m.lang == "Greek":
@@ -2278,12 +2286,40 @@ class BidirectionalSemanticVerifier:
                 continue
             first_v = verb_idxs[0]
 
-            # Extract Coptic Subject and Direct Object content nouns/NPROPs
+            # Extract Coptic Subject, Direct Object, and object-resumptive CREL
             subj_idxs: list[int] = []
             obj_idxs: list[int] = []
+            crel_obj_idxs: list[int] = []
 
             for oi in cl_orig_idxs:
                 m = orig_by_pos[oi]
+                if m.pos == "CREL" and _crel_has_resumptive_obj(orig_by_pos, oi):
+                    # Exclude anticipatory dummy `ϫⲟⲟ ⲥ ϫⲉ ...` ("say [it] that ...")
+                    is_dummy_say_it = False
+                    for vk in range(oi + 1, min(n_m, oi + 9)):
+                        if orig_by_pos[vk].pos == "V":
+                            v_lem = _norm_coptic_key(
+                                orig_by_pos[vk].lemma or orig_by_pos[vk].norm
+                            )
+                            if (
+                                v_lem == "ϫⲱ"
+                                and vk + 1 < n_m
+                                and orig_by_pos[vk + 1].pos == "PPERO"
+                                and _norm_coptic_key(orig_by_pos[vk + 1].norm) == "ⲥ"
+                                and any(
+                                    orig_by_pos[jk].pos == "CONJ"
+                                    and _norm_coptic_key(
+                                        orig_by_pos[jk].lemma or orig_by_pos[jk].norm
+                                    )
+                                    == "ϫⲉ"
+                                    for jk in range(vk + 2, min(n_m, vk + 6))
+                                )
+                            ):
+                                is_dummy_say_it = True
+                            break
+                    if not is_dummy_say_it:
+                        crel_obj_idxs.append(oi)
+                    continue
                 if m.pos not in {"N", "NPROP"}:
                     continue
                 if is_grammaticalized_prep_noun(orig_by_pos, oi) or _is_sok_het(
@@ -2370,7 +2406,7 @@ class BidirectionalSemanticVerifier:
                         }:
                             obj_idxs.append(oi)
 
-            if not subj_idxs and not obj_idxs:
+            if not subj_idxs and not obj_idxs and not crel_obj_idxs:
                 continue
 
             # Map clause's relative center in Coptic to search nearest Greek match
@@ -2529,18 +2565,120 @@ class BidirectionalSemanticVerifier:
 
             # Explicit agent<->patient role-swap detector (active clauses):
             # Subject ended up oblique AND Object ended up Nominative!
-            if not is_passive_clause and subj_bad and obj_bad:
-                # Verify distinct Greek lemmas swapped roles
-                s_oblique = any(
-                    tagged[gi][1].case in {"A", "G", "D"} for _, gi in subj_g_hits
-                )
-                o_nom = any(tagged[gi][1].case == "N" for _, gi in obj_g_hits)
-                if s_oblique and o_nom:
-                    swap_violations += 1
-                    diagnostics.append(
-                        f"role_swap:{[words[gi] for _, gi in subj_g_hits]}"
-                        f"<->{[words[gi] for _, gi in obj_g_hits]}"
+            crel_role_swap = False
+            if crel_obj_idxs and not is_passive_clause:
+                used_rr: set[int] = set()
+                for ci in crel_obj_idxs:
+                    rel_v_idx = next(
+                        (
+                            vi
+                            for vi in cl_orig_idxs
+                            if vi > ci and orig_by_pos[vi].pos in {"V", "VBD", "VIMP"}
+                        ),
+                        None,
                     )
+                    rel_g_verb = clause_g_verb
+                    if rel_v_idx is not None:
+                        rv_cands = (
+                            cands_by_idx[rel_v_idx]
+                            if (cands_by_idx is not None and rel_v_idx in cands_by_idx)
+                            else self._morpheme_greek_candidates(orig_by_pos, rel_v_idx)
+                        )
+                        rv_hits = [
+                            (gi, g_bare_lems[gi], tagged[gi][1])
+                            for gi in range(n_g)
+                            if tagged[gi][1].pos == "V-" and g_bare_lems[gi] in rv_cands
+                        ]
+                        if rv_hits:
+                            rv_rel = (rel_v_idx + 0.5) / max(n_m, 1)
+                            rel_g_verb = min(
+                                rv_hits,
+                                key=lambda item: abs((item[0] + 0.5) / n_g - rv_rel),
+                            )
+                    if rel_g_verb is not None and (
+                        rel_g_verb[2].voice == "P"
+                        or rel_g_verb[1] in _COPULA_LEMMAS_BARE
+                    ):
+                        continue
+
+                    rr_cands = [
+                        gi
+                        for gi in range(n_g)
+                        if gi not in used_rr and tagged[gi][1].pos == "RR"
+                    ]
+                    if not rr_cands:
+                        continue
+
+                    rr_gi: int | None = None
+                    if rel_g_verb is not None:
+                        vg_idx = rel_g_verb[0]
+                        pre_rr = [gi for gi in rr_cands if vg_idx - 6 <= gi < vg_idx]
+                        if pre_rr:
+                            rr_gi = max(pre_rr)
+                        else:
+                            near_rr = [gi for gi in rr_cands if abs(gi - vg_idx) <= 6]
+                            if near_rr:
+                                rr_gi = min(near_rr, key=lambda gi: abs(gi - vg_idx))
+                    else:
+                        c_rel = (ci + 0.5) / max(n_m, 1)
+                        valid_rr = [
+                            gi
+                            for gi in rr_cands
+                            if any(
+                                tagged[k][1].pos == "V-"
+                                and tagged[k][1].mood in _FINITE_MOODS
+                                and tagged[k][1].voice != "P"
+                                and g_bare_lems[k] not in _COPULA_LEMMAS_BARE
+                                for k in range(gi + 1, min(n_g, gi + 6))
+                            )
+                        ]
+                        if valid_rr:
+                            rr_gi = min(
+                                valid_rr,
+                                key=lambda gi: abs((gi + 0.5) / n_g - c_rel),
+                            )
+
+                    if rr_gi is None:
+                        continue
+                    # Exempt passive relative clauses (incl. OOV future passive + ὑπό)
+                    if any(
+                        tagged[k][1].pos == "P-" and g_bare_lems[k] == "υπο"
+                        for k in range(rr_gi + 1, min(n_g, rr_gi + 6))
+                    ):
+                        continue
+                    used_rr.add(rr_gi)
+                    rr_mf = tagged[rr_gi][1]
+                    if rr_mf.case is None:
+                        continue
+                    roles_checked += 1
+                    # Acc/oblique RR (ὅν/ἥν/οὕς/...) or neuter N/A syncretic (ὅ/ἅ)
+                    if rr_mf.case in {"A", "G", "D"} or (
+                        rr_mf.case == "N" and rr_mf.gender == "N"
+                    ):
+                        roles_matched += 1
+                    else:
+                        obj_bad = True
+                        crel_role_swap = True
+                        diagnostics.append(
+                            f"crel_obj_case:{orig_by_pos[ci].norm}->{words[rr_gi]}({rr_mf.case})"
+                        )
+
+            if not is_passive_clause and (crel_role_swap or (subj_bad and obj_bad)):
+                if crel_role_swap:
+                    swap_violations += 1
+                    diagnostics.append("role_swap:crel_obj_nom")
+                else:
+                    # Verify distinct Greek lemmas swapped roles
+                    s_oblique = any(
+                        tagged[gi][1].case in {"A", "G", "D"} for _, gi in subj_g_hits
+                    )
+                    o_nom = any(tagged[gi][1].case == "N" for _, gi in obj_g_hits)
+                    if s_oblique and o_nom:
+                        swap_violations += 1
+                        diagnostics.append(
+                            f"role_swap:{[words[gi] for _, gi in subj_g_hits]}"
+                            f"<->{[words[gi] for _, gi in obj_g_hits]}"
+                        )
 
         role_match_rate = roles_matched / roles_checked if roles_checked > 0 else 1.0
         role_swap_flag = 1.0 if swap_violations > 0 else 0.0

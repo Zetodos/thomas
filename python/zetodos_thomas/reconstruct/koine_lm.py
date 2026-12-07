@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
     assert_clean_training_unit,
     clean_nt_train_ids,
     load_nt_split,
@@ -61,6 +62,8 @@ class KoineNgramLM:
         inflector: GreekInflector,
         nt_weight: float = 3.0,
         exclude_synoptic_thomas: bool = False,
+        blind_policy: BlindExclusionPolicy | None = None,
+        v6_hygiene: bool = False,
     ) -> KoineNgramLM:
         """Train LM strictly on clean NT TRAIN split + Swete LXX."""
         split = load_nt_split(split_path)
@@ -122,7 +125,13 @@ class KoineNgramLM:
             u = morphgnt.get(uid)
             if u is None:
                 continue
-            assert_clean_training_unit(u.unit_id, source_id=u.source_id)
+            if blind_policy is not None and blind_policy.should_exclude_greek_text(
+                u.normalized_text, unit_id=u.unit_id
+            ):
+                continue
+            assert_clean_training_unit(
+                u.unit_id, source_id=u.source_id, blind_policy=blind_policy
+            )
             keys = [morph_lm_key(t.lemma, t.morph) for t in u.tokens]
             surfs = [t.normalized for t in u.tokens]
             _feed_sequence(keys, surfs, nt_weight)
@@ -134,9 +143,21 @@ class KoineNgramLM:
         ot_pairs = load_ot_swete_pairs(
             tt_zip=downloads_dir / "sahidic-ot" / "sahidic.ot_TT.zip",
             swete_dir=downloads_dir / "lxx-swete",
+            recover_versification=v6_hygiene,
+            v6_hygiene=v6_hygiene,
+            blind_policy=blind_policy,
         )
-        for _c, g_u in ot_pairs:
-            assert_clean_training_unit(g_u.unit_id, source_id=g_u.source_id)
+        for c_u, g_u in ot_pairs:
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_u)
+                or blind_policy.should_exclude_greek_text(
+                    g_u.normalized_text, unit_id=g_u.unit_id
+                )
+            ):
+                continue
+            assert_clean_training_unit(
+                g_u.unit_id, source_id=g_u.source_id, blind_policy=blind_policy
+            )
             keys: list[str] = []
             surfs: list[str] = []
             colloc_seq: list[tuple[str, str, str]] = []

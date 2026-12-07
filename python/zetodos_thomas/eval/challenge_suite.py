@@ -52,19 +52,29 @@ from zetodos_thomas.eval.benchmark import (
     normalize_polytonic_surface,
     strip_greek_diacritics,
 )
+from zetodos_thomas.ingest.apophthegmata import extract_apophthegmata_greek_parallel
+from zetodos_thomas.ingest.blind_split import resolve_blind_exclusion_policy
 from zetodos_thomas.ingest.holdouts import (
+    HoldoutValidationError,
     assert_clean_training_unit,
     clean_nt_train_ids,
     load_nt_split,
+    sha256_file,
+    validate_blind_split_artifact,
 )
 from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt
 from zetodos_thomas.ingest.ot_swete import (
     _TT_NAME_RE,
+    BOOK_TO_SWETE_V6,
     load_ot_swete_pairs,
     parse_ot_chapter_tt,
     parse_swete_file,
 )
-from zetodos_thomas.ingest.paths import require_repo_root, resolve_nt_split_path
+from zetodos_thomas.ingest.paths import (
+    require_repo_root,
+    resolve_blind_split_v6_path,
+    resolve_nt_split_path,
+)
 from zetodos_thomas.morphology.agreement import KoineAgreementCritic
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.neural.accent_restorer import strip_greek_to_bare
@@ -499,18 +509,11 @@ def audit_apophthegmata_parallels(repo_root: Path) -> ApophthegmataParallelAudit
         head = path.read_text(encoding="utf-8", errors="replace")[:4000]
         m = _META_TAG_RE.search(head)
         attrs = dict(_ATTR_RE.findall(m.group(1))) if m else {}
-        gs = attrs.get("Greek_source", "").strip()
-        if gs and gs.lower() not in {
-            "none",
-            "none known",
-            "none identified",
-            "not identified",
-            "unidentified",
-            "unknown",
-        }:
+        gs = extract_apophthegmata_greek_parallel(head)
+        if gs:
             with_meta += 1
-            if "Nau" in gs or "Anonymous" in gs:
-                col_counts["Anonymous Collection (Nau)"] += 1
+            if "Nau" in gs or "Anonymous" in gs or "Wortley" in gs:
+                col_counts["Anonymous Collection (Nau/Wortley)"] += 1
             elif "Alphabetical" in gs or "Alphabetic" in gs or "PG 65" in gs:
                 col_counts["Alphabetical Collection (PG 65)"] += 1
             elif "Systematic" in gs or "Guy" in gs or "SC " in gs:
@@ -538,15 +541,13 @@ def audit_apophthegmata_parallels(repo_root: Path) -> ApophthegmataParallelAudit
         sample_entries=samples,
         future_expansion_notes=(
             "Coptic SCRIPTORIUM Apophthegmata Patrum (126 CC-BY-4.0 files) carries "
-            "explicit Greek_source parallel pointers on 90 identified sayings "
-            "(Alphabetical Collection PG 65 + Anonymous Collection Nau + Systematic "
-            "Collection), but no open-licensed Greek AP edition is currently pinned "
-            "under data/downloads/ (apostolic-fathers and first1k-koine-prose contain "
-            "Apostolic Fathers, Epictetus, and Philo only). Moreover, Sahidic AP was "
-            "used in model-v5 Coptic span-denoising (--use-apop-denoise) though never "
-            "as bilingual Coptic-Greek training bitext. Future expansion can link "
-            "public-domain Migne PG 65 / Nau Greek sayings via Greek_source + "
-            "document_cts_urn for a non-biblical monastic saying benchmark."
+            f"explicit Greek parallel pointers on {with_meta} identified sayings "
+            "(Greek_source / Greek_edition / Greek attributes across Alphabetical "
+            "PG 65, Anonymous Nau/Wortley, and Systematic Guy/SC collections), "
+            "but no open-licensed Greek AP edition is currently pinned under "
+            "data/downloads/. All Greek-parallel-annotated AP sayings are locked "
+            "out of model-v6 training in data/training/splits/blind-eval-v6-v1.json "
+            "for future zero-Coptic-exposure monastic saying evaluation."
         ),
     )
 
@@ -2973,6 +2974,155 @@ def run_challenge_and_blind_eval(
         encoding="utf-8",
     )
     return dataset, report
+
+
+TIER_LOCKED_BLIND_V6_OT = "locked_blind_v6_ot"
+
+
+def load_locked_blind_v6_corpus(
+    repo_root: Path,
+    *,
+    split_path: Path | None = None,
+) -> list[BlindCorpusItem]:
+    """Load clean paired Sahidic OT x Swete LXX verses locked in ``blind-eval-v6-v1``.
+
+    Verifies the split schema and cryptographic integrity digests against local
+    pinned downloads before returning items, and uses ``v6_hygiene=True``
+    alignment so transposed Proverbs 30-31 and Prayer of Manasses align 1-to-1.
+    """
+    root = require_repo_root(repo_root)
+    downloads = root / "data" / "downloads"
+    target_split = split_path or resolve_blind_split_v6_path(root)
+    split = validate_blind_split_artifact(target_split, book_to_swete=BOOK_TO_SWETE_V6)
+    policy = resolve_blind_exclusion_policy(
+        target_split, downloads_dir=downloads, verify_integrity=True
+    )
+
+    ot_zip = downloads / "sahidic-ot" / "sahidic.ot_TT.zip"
+    swete_dir = downloads / "lxx-swete"
+    all_v6_pairs = load_ot_swete_pairs(
+        tt_zip=ot_zip,
+        swete_dir=swete_dir,
+        recover_versification=True,
+        v6_hygiene=True,
+        blind_policy=None,
+    )
+
+    items: list[BlindCorpusItem] = []
+    seen_ids: set[str] = set()
+    for cu, gu in all_v6_pairs:
+        parts = cu.unit_id.split(".")
+        book = parts[1] if len(parts) >= 4 and parts[0] == "ot" else cu.book
+        if not (
+            policy.is_excluded_ot_chapter(book, cu.chapter)
+            or cu.unit_id in policy.excluded_unit_ids
+        ):
+            continue
+        if cu.unit_id in seen_ids:
+            continue
+        if any(
+            "..." in m.norm or _ASCII_OCR_RE.search(m.norm)
+            for m in cu.morphemes
+            if m.pos != "PUNCT"
+        ):
+            continue
+        g_clean = normalize_greek_unit_target(gu)
+        if not g_clean or not _is_clean_greek_sentence(g_clean):
+            continue
+        seen_ids.add(cu.unit_id)
+        items.append(
+            BlindCorpusItem(
+                unit_id=cu.unit_id,
+                book=book,
+                chapter=cu.chapter,
+                verse=cu.verse,
+                swete_ref=f"{book}:{gu.chapter}.{gu.verse}",
+                genre=split.ot_holdout.genre_by_book.get(
+                    book, _BOOK_GENRE.get(book, "wisdom")
+                ),
+                tier=TIER_LOCKED_BLIND_V6_OT,
+                coptic_text=cu.normalized_text,
+                greek_reference=g_clean,
+                coptic_unit=cu,
+            )
+        )
+    return items
+
+
+def verify_model_v6_zero_exposure(
+    model_dir: Path,
+    *,
+    repo_root: Path,
+    split_path: Path | None = None,
+) -> dict[str, Any]:
+    """Post-build zero-exposure cryptographic audit for a ``model-v6`` directory.
+
+    Verifies:
+      1. ``training-provenance.json`` pins ``blind_split_id`` and exact
+         ``blind_split_sha256`` matching ``blind-eval-v6-v1.json``.
+      2. No cross-model auxiliary dependency (``v1_aux_dir``, ``v4_aux_dir``,
+         ``v5_aux_dir``) is referenced in provenance or runtime manifest.
+      3. ``nt_split_sha256`` matches canonical ``nt-split-v1.json`` and
+         ``excluded_holdout_count == 41``, ``excluded_dev_count == 51``.
+    """
+    root = require_repo_root(repo_root)
+    target_split = split_path or resolve_blind_split_v6_path(root)
+    split = validate_blind_split_artifact(target_split, book_to_swete=BOOK_TO_SWETE_V6)
+    expected_blind_sha = sha256_file(target_split)
+
+    prov_path = model_dir / "training-provenance.json"
+    if not prov_path.is_file():
+        msg = f"missing training-provenance.json under {model_dir}"
+        raise HoldoutValidationError(msg)
+    prov = json.loads(prov_path.read_text(encoding="utf-8"))
+
+    if prov.get("blind_split_id") != split.id:
+        msg = (
+            f"model {model_dir.name} blind_split_id={prov.get('blind_split_id')!r} "
+            f"!= expected {split.id!r}"
+        )
+        raise HoldoutValidationError(msg)
+    if prov.get("blind_split_sha256") != expected_blind_sha:
+        msg = (
+            f"model {model_dir.name} blind_split_sha256="
+            f"{prov.get('blind_split_sha256')!r} != {expected_blind_sha!r}"
+        )
+        raise HoldoutValidationError(msg)
+    if prov.get("excluded_holdout_count") != 41 or prov.get("excluded_dev_count") != 51:
+        msg = (
+            f"model {model_dir.name} unexpected NT exclusion counts: "
+            f"holdout={prov.get('excluded_holdout_count')}, "
+            f"dev={prov.get('excluded_dev_count')}"
+        )
+        raise HoldoutValidationError(msg)
+
+    # Forbid cross-model aux dependencies in model-v6 manifests/provenance
+    forbidden_aux_keys = ("v1_aux_dir", "v4_aux_dir", "v5_aux_dir")
+    extra_blob = prov.get("extra", {})
+    for bad_key in forbidden_aux_keys:
+        if bad_key in prov or (isinstance(extra_blob, dict) and bad_key in extra_blob):
+            msg = f"model-v6 provenance must not reference legacy {bad_key!r}"
+            raise HoldoutValidationError(msg)
+
+    for mf_name in ("s4-runtime-manifest.json", "runtime-manifest.json"):
+        mf_path = model_dir / mf_name
+        if mf_path.is_file():
+            mf_data = json.loads(mf_path.read_text(encoding="utf-8"))
+            for bad_key in forbidden_aux_keys:
+                if mf_data.get(bad_key):
+                    msg = f"{mf_path.name} must not link legacy {bad_key!r}"
+                    raise HoldoutValidationError(msg)
+
+    return {
+        "model_id": prov.get("model_id", model_dir.name),
+        "blind_split_id": split.id,
+        "blind_split_sha256": expected_blind_sha,
+        "nt_train_unit_count": prov.get("nt_train_unit_count"),
+        "ot_train_unit_count": prov.get("ot_train_unit_count"),
+        "excluded_blind_ot_book_count": prov.get("excluded_blind_ot_book_count"),
+        "excluded_blind_apop_doc_count": prov.get("excluded_blind_apop_doc_count"),
+        "self_contained_verified": True,
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> int:

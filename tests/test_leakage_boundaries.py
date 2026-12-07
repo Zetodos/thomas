@@ -17,6 +17,7 @@ from zetodos_thomas.ingest.dilley_thomas import load_thomas_corpus
 from zetodos_thomas.ingest.fragments import load_fragment_corpus
 from zetodos_thomas.ingest.holdouts import (
     SYNOPTIC_THOMAS_PARALLEL_EXCLUSIONS,
+    BlindExclusionPolicy,
     HoldoutValidationError,
     assert_clean_training_unit,
     clean_nt_train_ids,
@@ -500,3 +501,38 @@ def test_runtime_decode_never_opens_fragments_and_mutation_breaks_digest(
     digest = sha256_or_lfs_oid(sample)
     sample.write_text('{"id":"tampered"}\n', encoding="utf-8")
     assert sha256_or_lfs_oid(sample) != digest
+
+
+def test_blind_policy_refused_in_core_training_guards() -> None:
+    """Locked BlindExclusionPolicy blocks held-out OT books, chapters, and AP docs."""
+    policy = BlindExclusionPolicy(
+        split_id="blind-eval-v6-v1",
+        excluded_ot_books=frozenset({"Ruth"}),
+        excluded_ot_chapter_ranges=(("Proverbs", 30, 31),),
+        excluded_apop_doc_ids=frozenset({"AP.001.syncletica"}),
+    )
+    for blocked_uid, src_id in (
+        ("ot.Ruth.1.1", "scriptorium-sahidic-ot"),
+        ("ot.Proverbs.30.1", "scriptorium-sahidic-ot"),
+        ("ap.AP.001.syncletica.1.1", "scriptorium-apophthegmata"),
+    ):
+        with pytest.raises(HoldoutValidationError):
+            assert_clean_training_unit(
+                blocked_uid, source_id=src_id, blind_policy=policy
+            )
+
+    # Non-held-out OT chapter remains clean
+    assert_clean_training_unit(
+        "ot.Proverbs.29.1", source_id="scriptorium-sahidic-ot", blind_policy=policy
+    )
+
+
+def test_model_v6_provenance_forbids_legacy_aux_when_present() -> None:
+    """When model-v6 is built, it must lock blind-eval-v6-v1 with zero v1-v5 aux."""
+    from zetodos_thomas.eval.challenge_suite import verify_model_v6_zero_exposure
+
+    v6_dir = REPO_ROOT / "data" / "mappings" / "model-v6"
+    if not (v6_dir / "training-provenance.json").is_file():
+        pytest.skip("model-v6 not trained yet")
+    res = verify_model_v6_zero_exposure(v6_dir, repo_root=REPO_ROOT)
+    assert res["self_contained_verified"] is True

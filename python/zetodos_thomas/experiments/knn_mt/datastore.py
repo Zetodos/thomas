@@ -29,6 +29,7 @@ from torch import Tensor
 from zetodos_thomas.align.lemma_aligner import LexicalTranslationModel
 from zetodos_thomas.ingest.holdouts import (
     SYNOPTIC_THOMAS_PARALLEL_EXCLUSIONS,
+    BlindExclusionPolicy,
     HoldoutValidationError,
     assert_clean_training_unit,
     clean_nt_train_ids,
@@ -174,12 +175,14 @@ def validate_datastore_example(
     *,
     excluded_ids: Collection[str] = (),
     excluded_greek_bare: Collection[str] = (),
+    blind_policy: BlindExclusionPolicy | None = None,
 ) -> None:
     """Enforce zero-leakage boundaries on one datastore candidate unit."""
     assert_clean_training_unit(
         ex.unit_id,
         source_id=ex.source_id,
         excluded_ids=excluded_ids,
+        blind_policy=blind_policy,
     )
     uid_low = ex.unit_id.lower()
     if uid_low in excluded_ids:
@@ -193,6 +196,14 @@ def validate_datastore_example(
                 "blind evaluation text"
             )
             raise HoldoutValidationError(msg)
+    if blind_policy is not None and blind_policy.should_exclude_greek_text(
+        ex.greek_target, unit_id=ex.unit_id
+    ):
+        msg = (
+            f"Refusing unit_id={ex.unit_id!r}: Greek target overlaps locked "
+            "blind evaluation exclusion policy"
+        )
+        raise HoldoutValidationError(msg)
 
 
 class KnnDatastore:
@@ -538,6 +549,7 @@ def extract_datastore_from_examples(
     known_coptic_lemmas: Collection[str] | None = None,
     excluded_ids: Collection[str] = (),
     excluded_greek_bare: Collection[str] = (),
+    blind_policy: BlindExclusionPolicy | None = None,
     max_len: int = 384,
     max_batch: int = 64,
     max_tokens: int = 4096,
@@ -561,6 +573,7 @@ def extract_datastore_from_examples(
             ex,
             excluded_ids=excluded_ids,
             excluded_greek_bare=excluded_greek_bare,
+            blind_policy=blind_policy,
         )
 
     # 2. Group into 3 contiguous blocks: (0) NT non-syn, (1) NT syn, (2) OT
@@ -729,6 +742,8 @@ def build_v5_datastore(
     repo_root: Path,
     model_dir: Path | None = None,
     blind_corpus_path: Path | None = None,
+    blind_policy: BlindExclusionPolicy | None = None,
+    v6_hygiene: bool = False,
     exclude_synoptic_thomas: bool = False,
     include_ot: bool = True,
     device: str = "auto",
@@ -837,20 +852,45 @@ def build_v5_datastore(
         sword_root=downloads / "sword",
         morphgnt_dir=morphgnt_dir,
     )
-    train_raw = [(c, g) for c, g in raw_nt if g.unit_id in nt_train_ids]
+    train_raw = [
+        (c, g)
+        for c, g in raw_nt
+        if g.unit_id in nt_train_ids
+        and (
+            blind_policy is None
+            or not (
+                blind_policy.should_exclude_coptic_unit(c)
+                or blind_policy.should_exclude_greek_text(
+                    g.normalized_text, unit_id=g.unit_id
+                )
+            )
+        )
+    ]
     analyzed_train_c = coptic_analyzer.analyze_units([c for c, _ in train_raw])
 
     examples: list[DatastoreSourceExample] = []
     nt_kept_ids: set[str] = set()
     for c_u, (_, g_u) in zip(analyzed_train_c, train_raw, strict=True):
+        if blind_policy is not None and blind_policy.should_exclude_coptic_unit(c_u):
+            continue
         assert_clean_training_unit(
-            c_u.unit_id, source_id=c_u.source_id, excluded_ids=excluded_ids
+            c_u.unit_id,
+            source_id=c_u.source_id,
+            excluded_ids=excluded_ids,
+            blind_policy=blind_policy,
         )
         assert_clean_training_unit(
-            g_u.unit_id, source_id=g_u.source_id, excluded_ids=excluded_ids
+            g_u.unit_id,
+            source_id=g_u.source_id,
+            excluded_ids=excluded_ids,
+            blind_policy=blind_policy,
         )
         g_txt = normalize_greek_unit_target(g_u)
         if not c_u.morphemes or not g_txt:
+            continue
+        if blind_policy is not None and blind_policy.should_exclude_greek_text(
+            g_txt, unit_id=g_u.unit_id
+        ):
             continue
         if len(c_u.morphemes) <= 3 and len(g_txt.split()) >= 10:
             continue
@@ -876,6 +916,8 @@ def build_v5_datastore(
             tt_zip=ot_zip,
             swete_dir=swete_dir,
             recover_versification=True,
+            v6_hygiene=v6_hygiene,
+            blind_policy=blind_policy,
         )
         for c_u, g_u in ot_pairs:
             g_txt = normalize_greek_sentence_casing(
@@ -902,11 +944,22 @@ def build_v5_datastore(
             g_bare = strip_greek_to_bare(g_txt)
             if g_bare and g_bare in blind_greek_bare:
                 continue
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_u)
+                or blind_policy.should_exclude_greek_text(g_txt, unit_id=g_u.unit_id)
+            ):
+                continue
             assert_clean_training_unit(
-                c_u.unit_id, source_id=c_u.source_id, excluded_ids=excluded_ids
+                c_u.unit_id,
+                source_id=c_u.source_id,
+                excluded_ids=excluded_ids,
+                blind_policy=blind_policy,
             )
             assert_clean_training_unit(
-                g_u.unit_id, source_id=g_u.source_id, excluded_ids=excluded_ids
+                g_u.unit_id,
+                source_id=g_u.source_id,
+                excluded_ids=excluded_ids,
+                blind_policy=blind_policy,
             )
             ot_kept_ids.add(g_u.unit_id)
             examples.append(
@@ -980,6 +1033,7 @@ def build_v5_datastore(
         known_coptic_lemmas=known_coptic_lemmas or None,
         excluded_ids=excluded_ids,
         excluded_greek_bare=blind_greek_bare,
+        blind_policy=blind_policy,
         max_len=max_len,
         max_batch=max_batch,
         max_tokens=max_tokens,

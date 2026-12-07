@@ -25,6 +25,12 @@ _CLAUSE_SPLIT_CONJ = frozenset(
         "ϩⲱⲥ",
     }
 )
+_CLAUSE_SPLIT_CONJ_V6 = _CLAUSE_SPLIT_CONJ | frozenset({"ϫⲉⲕⲁⲁⲥ", "ϩⲓⲛⲁ"})
+_WACKERNAGEL_SPLIT_PTC = frozenset({"ⲅⲁⲣ", "ⲇⲉ"})
+_WACKERNAGEL_CLAUSE_OPEN_POS = frozenset({"ART", "PPOS", "PDEM", "N", "PPERI"})
+_WACKERNAGEL_COMPLETED_PREV_POS = frozenset(
+    {"N", "NPROP", "PPERO", "ADV", "COP", "VSTAT", "UNKNOWN"}
+)
 _POSTPOSITIVE_LEMMAS = frozenset({"ⲇⲉ", "ⲅⲁⲣ", "ⲙⲉⲛ", "ⲟⲩⲛ", "ϭⲉ"})
 _VERBAL_PREFIX_POS = frozenset(
     {
@@ -76,6 +82,8 @@ class CopticClause:
 
 def _split_clauses(
     morphemes: list[CopticMorpheme],
+    *,
+    enhanced_unpunctuated_splits: bool = False,
 ) -> list[list[CopticMorpheme]]:
     """Split morpheme stream into clauses uniformly on Dilley Thomas & Horner NT."""
     if not morphemes:
@@ -84,6 +92,9 @@ def _split_clauses(
     cur: list[CopticMorpheme] = []
     seen_pred = False
     n = len(morphemes)
+    split_conj = (
+        _CLAUSE_SPLIT_CONJ_V6 if enhanced_unpunctuated_splits else _CLAUSE_SPLIT_CONJ
+    )
 
     for i, m in enumerate(morphemes):
         if m.pos == "PUNCT":
@@ -100,12 +111,7 @@ def _split_clauses(
         blocked_after_conj = cur and (
             cur[-1].pos == "CONJ" or cur[-1].lemma in {"ϩⲓⲛⲁ", "ϫⲉ", "ⲧⲟⲧⲉ"}
         )
-        if (
-            m.pos == "CONJ"
-            and m.lemma in _CLAUSE_SPLIT_CONJ
-            and cur
-            and not blocked_after_conj
-        ):
+        if m.pos == "CONJ" and m.lemma in split_conj and cur and not blocked_after_conj:
             # ⲁⲩⲱ starts new coord clause once a predicate has been seen
             if m.lemma != "ⲁⲩⲱ" or seen_pred:
                 start_new = True
@@ -246,6 +252,74 @@ def _split_clauses(
             }
         ):
             start_new = True
+        elif enhanced_unpunctuated_splits and i > 0:
+            prev = morphemes[i - 1]
+            # 1. Prohibitive `ⲙⲡⲣ` or rhetorical `ⲟⲩⲭ ϩⲟⲧⲓ` clause opening
+            if (
+                seen_pred
+                and m.pos == "NEG"
+                and (
+                    (m.lemma == "ⲙⲡⲣ" and prev.pos not in {"CONJ", "CREL"})
+                    or (
+                        m.lemma in {"ⲟⲩⲭ", "ⲟⲩⲭⲓ"}
+                        and prev.pos not in {"CONJ", "CREL"}
+                        and i + 1 < n
+                        and morphemes[i + 1].pos in {"CONJ", "CFOC"}
+                    )
+                )
+            ):
+                start_new = True
+            # 2. PPERI before PPERS/COP/V/VBD regardless of backward head_seq
+            elif (
+                seen_pred
+                and m.pos == "PPERI"
+                and i + 1 < n
+                and morphemes[i + 1].pos in {"PPERS", "COP", "V", "VBD"}
+                and prev.pos not in {"CONJ", "PREP", "CREL", "CCIRC", "CFOC"}
+            ):
+                start_new = True
+            # 3. Second-tense focalizing converter CFOC (`ⲛⲧ`/`ⲉⲣⲉ`)
+            elif (
+                seen_pred
+                and m.pos == "CFOC"
+                and m.norm in {"ⲛⲧ", "ⲉⲣⲉ", "ⲉⲛⲧ"}
+                and prev.pos not in {"CONJ", "CREL", "CCIRC", "NEG"}
+            ):
+                start_new = True
+            # 4. Clause-opening NP followed within 1-2 tokens by Wackernagel `ⲅⲁⲣ`/`ⲇⲉ`
+            elif (
+                (
+                    seen_pred
+                    or any(
+                        cm.pos == "PTC" and cm.lemma in _WACKERNAGEL_SPLIT_PTC
+                        for cm in cur
+                    )
+                )
+                and m.pos in _WACKERNAGEL_CLAUSE_OPEN_POS
+                and (
+                    prev.pos in _WACKERNAGEL_COMPLETED_PREV_POS
+                    or (prev.pos == "NEG" and prev.lemma == "ⲁⲛ")
+                    or (
+                        prev.pos == "V"
+                        and m.pos in {"ART", "PPOS", "PDEM", "PPERI"}
+                        and m.group_seq != prev.group_seq
+                    )
+                )
+            ):
+                has_wackernagel = (
+                    i + 1 < n
+                    and morphemes[i + 1].pos == "PTC"
+                    and morphemes[i + 1].lemma in _WACKERNAGEL_SPLIT_PTC
+                ) or (
+                    m.pos in {"ART", "PPOS", "PDEM"}
+                    and i + 2 < n
+                    and morphemes[i + 1].pos
+                    not in {"PUNCT", "PTC", "CONJ", "CREL", "CCIRC"}
+                    and morphemes[i + 2].pos == "PTC"
+                    and morphemes[i + 2].lemma in _WACKERNAGEL_SPLIT_PTC
+                )
+                if has_wackernagel:
+                    start_new = True
 
         if start_new and cur:
             clauses.append(cur)
@@ -254,6 +328,13 @@ def _split_clauses(
 
         cur.append(m)
         if m.pos in {"V", "VSTAT", "VBD", "VIMP", "EXIST", "COP"}:
+            seen_pred = True
+        elif (
+            enhanced_unpunctuated_splits
+            and m.pos in {"ADV", "PREP"}
+            and len(cur) >= 2
+            and cur[-2].pos == "PPERS"
+        ):
             seen_pred = True
 
     if cur:
@@ -412,7 +493,14 @@ def _chunk_clause_morphemes(clause_ms: list[CopticMorpheme]) -> CopticClause:
     return CopticClause(chunks=chunks, postpositive=postpos, morphemes=clause_ms)
 
 
-def chunk_unit(unit: CopticUnit) -> list[CopticClause]:
+def chunk_unit(
+    unit: CopticUnit,
+    *,
+    enhanced_unpunctuated_splits: bool = False,
+) -> list[CopticClause]:
     """Chunk a ``CopticUnit`` into grammatical clauses and NP/PP/VP spans."""
-    raw_clauses = _split_clauses(unit.morphemes)
+    raw_clauses = _split_clauses(
+        unit.morphemes,
+        enhanced_unpunctuated_splits=enhanced_unpunctuated_splits,
+    )
     return [_chunk_clause_morphemes(c) for c in raw_clauses]

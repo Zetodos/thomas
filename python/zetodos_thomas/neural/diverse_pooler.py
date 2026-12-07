@@ -1111,7 +1111,10 @@ def detect_ambiguous_morphemes(
             st, en = span_by_seq[m.seq]
             seg = base_serialized_text[st:en]
             if "<GLOSS> " in seg:
-                default_gloss = seg.split("<GLOSS> ", 1)[1].strip() or None
+                default_gloss = (
+                    seg.split("<GLOSS> ", 1)[1].split("<GLOSS_ALT>", 1)[0].strip()
+                    or None
+                )
         elif native_gloss_hints:
             c_pos_key = (
                 "VS"
@@ -1122,7 +1125,8 @@ def detect_ambiguous_morphemes(
                 if m.pos in {"VBD", "VIMP"}
                 else m.pos
             )
-            default_gloss = native_gloss_hints.get(f"{key_lem}|{c_pos_key}")
+            raw_dg = native_gloss_hints.get(f"{key_lem}|{c_pos_key}")
+            default_gloss = raw_dg.split("||", 1)[0].strip() if raw_dg else None
 
         top5 = ranked[:5]
         tot_p = sum(item[2] for item in top5)
@@ -1262,7 +1266,12 @@ class DiverseCandidatePooler:
             target_tag=self.v5._tgt_grc_tag,
             canonicalize_preps=self.v5._canonicalize_preps,
             explicit_morph_cues=self.v5._explicit_morph_cues,
+            explicit_morph_cues_v6=self.v5._explicit_morph_cues_v6,
             decompose_compounds=self.v5._decompose_compounds,
+            multi_sense_gloss=False if drop_glosses else self.v5._multi_sense_gloss,
+            v6_compound_rules=self.v5._v6_compound_rules,
+            cross_pos_homographs=self.v5._cross_pos_homographs,
+            script_collision_lemmas=self.v5._script_collision_lemmas,
             known_coptic_lemmas=self.v5._known_coptic_lemmas or None,
         )
 
@@ -1283,7 +1292,14 @@ class DiverseCandidatePooler:
             ),
             canonicalize_preps=self.v5._canonicalize_preps,
             explicit_morph_cues=self.v5._explicit_morph_cues,
+            explicit_morph_cues_v6=self.v5._explicit_morph_cues_v6,
             decompose_compounds=self.v5._decompose_compounds,
+            multi_sense_gloss=(
+                False if self.v5._reverse_pure_coptic else self.v5._multi_sense_gloss
+            ),
+            v6_compound_rules=self.v5._v6_compound_rules,
+            cross_pos_homographs=self.v5._cross_pos_homographs,
+            script_collision_lemmas=self.v5._script_collision_lemmas,
             known_coptic_lemmas=self.v5._known_coptic_lemmas or None,
         )
         return coptic_only
@@ -1717,7 +1733,12 @@ class DiverseCandidatePooler:
             target_tag=self.v4._tgt_grc_tag,
             canonicalize_preps=self.v4._canonicalize_preps,
             explicit_morph_cues=self.v4._explicit_morph_cues,
+            explicit_morph_cues_v6=self.v4._explicit_morph_cues_v6,
             decompose_compounds=self.v4._decompose_compounds,
+            multi_sense_gloss=self.v4._multi_sense_gloss,
+            v6_compound_rules=self.v4._v6_compound_rules,
+            cross_pos_homographs=self.v4._cross_pos_homographs,
+            script_collision_lemmas=self.v4._script_collision_lemmas,
             known_coptic_lemmas=self.v4._known_coptic_lemmas or None,
         )
         v4_src_ids = self.v4.tokenizer.encode(v4_src_text)
@@ -1750,7 +1771,7 @@ class DiverseCandidatePooler:
                 tokenizer=v4.tokenizer,
                 lexical_model=v4.lexical_model,
                 unaccented=v4._unaccented,
-                native_gloss_hints=v4.native_gloss_hints,
+                native_gloss_hints=v4._primary_native_gloss_hints,
                 analyzer_inflector=v4.inflector,
             )
         else:
@@ -1806,7 +1827,7 @@ class DiverseCandidatePooler:
                 lexical_model=v4.lexical_model,
                 inflector=v4.paradigm_inflector,
                 tokenizer=v4.tokenizer,
-                native_gloss_hints=v4.native_gloss_hints,
+                native_gloss_hints=v4._primary_native_gloss_hints,
                 unaccented=v4._unaccented,
                 min_prob=0.50,
                 max_added=None,
@@ -2131,7 +2152,7 @@ class DiverseCandidatePooler:
                 tokenizer=self.v5.tokenizer,
                 lexical_model=self.v5.lexical_model,
                 unaccented=self.v5._unaccented,
-                native_gloss_hints=self.v5.native_gloss_hints,
+                native_gloss_hints=self.v5._primary_native_gloss_hints,
                 analyzer_inflector=self.v5.inflector,
             )
         else:
@@ -2344,6 +2365,7 @@ class DiverseCandidatePooler:
             unit,
             max_morphemes=self.v5.weights.max_morphemes,
             min_tail_morphemes=self.v5.weights.min_tail_morphemes,
+            enhanced_unpunctuated_splits=self.v5._enhanced_unpunctuated_splits,
         )
         return [
             self.pool_chunk(

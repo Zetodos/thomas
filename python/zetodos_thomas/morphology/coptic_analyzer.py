@@ -20,7 +20,10 @@ from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from zetodos_thomas.ingest.holdouts import assert_clean_training_unit
+from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
+    assert_clean_training_unit,
+)
 from zetodos_thomas.ingest.normalize import normalize_coptic
 from zetodos_thomas.ingest.ot_swete import load_sahidic_ot_chapters
 from zetodos_thomas.morphology.ud_parser import CopticDependencyParser
@@ -32,8 +35,34 @@ _TEI_NS = "{http://www.tei-c.org/ns/1.0}"
 _PUNCT_EDGE_RE = re.compile(r"^([·.,;;:!?«»\"'()\[\]\-]+)|([·.,;;:!?«»\"'()\[\]\-]+)$")
 _SPACE_RE = re.compile(r"\s+")
 _GEMINATE_RE = re.compile(r"(.)\1+")
+_PAREN_OPT_RE = re.compile(r"\(([^()]+)\)")
 
 MorphemeSpec = tuple[str, str, str]  # (norm, lemma, pos)
+
+_VERBAL_PRED_POS: frozenset[str] = frozenset({"V", "VSTAT", "VBD", "EXIST", "VIMP"})
+_FINITE_CLAUSE_OPEN_POS: frozenset[str] = frozenset(
+    {
+        "APST",
+        "AAOR",
+        "ANEGPST",
+        "ANEGAOR",
+        "ANEGOPT",
+        "AOPT",
+        "AOPT_PPERS",
+        "ACOND",
+        "ACOND_PPERS",
+        "ACONJ",
+        "ACONJ_PPERS",
+        "CREL",
+        "CCIRC",
+        "CFOC",
+        "CPRET",
+        "CPRET_PPERS",
+    }
+)
+_CCL_INFLECTED_GRAMS: frozenset[str] = frozenset(
+    {"Status nominalis", "Status pronominalis", "pl.", "Qualitativ", "Imperativ"}
+)
 
 _CLOSED_PROCLITIC_POS = {
     "PREP",
@@ -215,13 +244,47 @@ def _strip_edge_punct(raw: str) -> tuple[str, str, str]:
     return left, core, right
 
 
-def _extract_ccl_stems(ccl_xml: Path) -> dict[str, list[tuple[str, str, float]]]:
+def _expand_ccl_orth(raw_orth: str) -> list[str]:
+    """Strip trailing ``-``/``⸗`` and expand optional ``(…)`` letters in CCL orths."""
+    if not raw_orth or " " in raw_orth or raw_orth.startswith("*"):
+        return []
+    if "(" in raw_orth or ")" in raw_orth:
+        with_opt = _PAREN_OPT_RE.sub(r"\1", raw_orth)
+        without_opt = _PAREN_OPT_RE.sub("", raw_orth)
+        if any(ch in cand for cand in (with_opt, without_opt) for ch in ("(", ")")):
+            return []
+        raw_cands = [with_opt, without_opt]
+    else:
+        raw_cands = [raw_orth]
+
+    out: list[str] = []
+    for cand in raw_cands:
+        stripped = cand.rstrip("-⸗")
+        if not stripped or "-" in stripped or "⸗" in stripped:
+            continue
+        norm_orth = normalize_coptic(stripped).replace("\u2cff", "")
+        if not norm_orth or len(norm_orth) < 2 or _ASCII_OR_LACUNA_RE.search(norm_orth):
+            continue
+        if norm_orth not in out:
+            out.append(norm_orth)
+    return out
+
+
+def _extract_ccl_stems(
+    ccl_xml: Path,
+    *,
+    v6_ccl_fixes: bool = False,
+) -> dict[str, list[tuple[str, str, float]]]:
     """Extract normalized Sahidic/general stems & forms -> (lemma, pos, log_w)."""
     stems: dict[str, dict[tuple[str, str], float]] = defaultdict(dict)
     tree = ET.parse(ccl_xml)
     root = tree.getroot()
     for entry in root.findall(f".//{_TEI_NS}entry"):
-        pos_el = entry.find(f"{_TEI_NS}gramGrp/{_TEI_NS}pos")
+        pos_el = (
+            entry.find(f".//{_TEI_NS}gramGrp/{_TEI_NS}pos")
+            if v6_ccl_fixes
+            else entry.find(f"{_TEI_NS}gramGrp/{_TEI_NS}pos")
+        )
         raw_pos = pos_el.text.strip() if pos_el is not None and pos_el.text else ""
         pos = _CCL_POS_MAP.get(raw_pos, "")
         if not pos:
@@ -233,7 +296,7 @@ def _extract_ccl_stems(ccl_xml: Path) -> dict[str, list[tuple[str, str, float]]]
             continue
 
         lemma_form = ""
-        orths: list[tuple[str, str, bool]] = []
+        orths: list[tuple[str, str, bool, str]] = []
         for form in entry.findall(f"{_TEI_NS}form"):
             change = form.attrib.get("change", "")
             if "deprecated" in change:
@@ -245,41 +308,69 @@ def _extract_ccl_stems(ccl_xml: Path) -> dict[str, list[tuple[str, str, float]]]
             if orth_el is None or not orth_el.text:
                 continue
             raw_orth = _nfc(orth_el.text.strip())
-            if "(" in raw_orth or " " in raw_orth or not raw_orth:
-                continue
-            norm_orth = normalize_coptic(raw_orth)
-            if (
-                not norm_orth
-                or len(norm_orth) < 2
-                or _ASCII_OR_LACUNA_RE.search(norm_orth)
-            ):
-                continue
             usg_el = form.find(f"{_TEI_NS}usg[@type='geo']")
             geo = usg_el.text.strip() if usg_el is not None and usg_el.text else ""
-            if form_type == "lemma" and not lemma_form:
-                lemma_form = norm_orth
-            if geo and "S" not in geo and "?" not in geo:
-                continue
-            is_inflected = form_type == "inflected"
-            orths.append((norm_orth, geo, is_inflected))
+            if v6_ccl_fixes:
+                expanded = _expand_ccl_orth(raw_orth)
+                if not expanded:
+                    continue
+                gram_vals = {
+                    (g.text or "").strip()
+                    for g in form.findall(f".//{_TEI_NS}gramGrp/*")
+                    if g.text
+                }
+                is_inflected = form_type == "inflected" or bool(
+                    gram_vals & _CCL_INFLECTED_GRAMS
+                )
+                form_pos = pos
+                if pos == "V":
+                    if "Qualitativ" in gram_vals:
+                        form_pos = "VSTAT"
+                    elif "Imperativ" in gram_vals:
+                        form_pos = "VIMP"
+                for norm_orth in expanded:
+                    if form_type == "lemma" and not lemma_form:
+                        lemma_form = norm_orth
+                    if geo and "S" not in geo and "?" not in geo:
+                        continue
+                    orths.append((norm_orth, geo, is_inflected, form_pos))
+            else:
+                if "(" in raw_orth or " " in raw_orth or not raw_orth:
+                    continue
+                norm_orth = normalize_coptic(raw_orth)
+                if (
+                    not norm_orth
+                    or len(norm_orth) < 2
+                    or _ASCII_OR_LACUNA_RE.search(norm_orth)
+                ):
+                    continue
+                if form_type == "lemma" and not lemma_form:
+                    lemma_form = norm_orth
+                if geo and "S" not in geo and "?" not in geo:
+                    continue
+                is_inflected = form_type == "inflected"
+                orths.append((norm_orth, geo, is_inflected, pos))
 
         if not lemma_form and orths:
             lemma_form = orths[0][0]
         if not lemma_form:
             continue
-        for surf, geo, is_infl in orths:
+        for surf, geo, is_infl, f_pos in orths:
             # Skip CCL scribal abbreviations (e.g. ⲧⲣⲟⲥ -> ⲥⲧⲁⲩⲣⲟⲥ,
             # ⲟⲓⲕ -> ⲟⲓⲕⲟⲛⲟⲙⲟⲥ, ⲁⲥ -> ⲁⲥⲫⲁⲗⲓⲁ) that otherwise shred proper
             # nouns (`ⲡⲉⲧⲣⲟⲥ`) and native nouns (`ⲡⲟⲓⲕ`).
-            if surf != lemma_form and (
-                (len(surf) <= 4 and len(lemma_form) >= 7)
-                or (len(lemma_form) >= 6 and len(surf) * 2 <= len(lemma_form))
-            ):
-                continue
+            if surf != lemma_form:
+                if v6_ccl_fixes and is_infl:
+                    if len(surf) < 3 and len(lemma_form) >= 5:
+                        continue
+                elif (len(surf) <= 4 and len(lemma_form) >= 7) or (
+                    len(lemma_form) >= 6 and len(surf) * 2 <= len(lemma_form)
+                ):
+                    continue
             weight = 1.0 if ("S" in geo or not geo) else 0.75
             if is_infl:
                 weight *= 0.88
-            key = (lemma_form, pos)
+            key = (lemma_form, f_pos)
             if weight > stems[surf].get(key, 0.0):
                 stems[surf][key] = weight
 
@@ -288,6 +379,59 @@ def _extract_ccl_stems(ccl_xml: Path) -> dict[str, list[tuple[str, str, float]]]
         ranked = sorted(pairs.items(), key=lambda item: -item[1])
         out[surf] = [(lemma, pos, math.log(w) - 1.0) for (lemma, pos), w in ranked]
     return out
+
+
+def _sanitize_ot_verse_groups(
+    groups: list[tuple[int, list[MorphemeSpec]]],
+) -> list[tuple[int, list[MorphemeSpec]]]:
+    """Rewrite noisy OT ``ANEGOPT`` nominal groups lacking a clause verb."""
+    cleaned: list[tuple[int, list[MorphemeSpec]]] = []
+    n_groups = len(groups)
+    for idx, (g_idx, sig) in enumerate(groups):
+        new_sig = sig
+        if (
+            sig
+            and sig[0][0] == "ⲛⲛⲉ"
+            and sig[0][2] == "ANEGOPT"
+            and not any(p in _VERBAL_PRED_POS for _, _, p in sig)
+        ):
+            if (
+                len(sig) >= 3
+                and sig[1][0] == "ⲩ"
+                and sig[1][2] in {"PPERS", "ART"}
+                and sig[2][2] in {"N", "NPROP"}
+                and sig[-1][2] != "PPERO"
+            ):
+                new_sig = [
+                    ("ⲛ", "ⲛ", "PREP"),
+                    ("ⲛⲉⲩ", "ⲡⲉⲩ", "PPOS"),
+                    *sig[2:],
+                ]
+            elif len(sig) >= 2 and sig[1][2] in {"N", "NPROP"}:
+                has_clause_verb = False
+                for j in range(idx + 1, min(n_groups, idx + 4)):
+                    nsig = groups[j][1]
+                    if not nsig:
+                        continue
+                    first_p = nsig[0][2]
+                    if first_p in {"PUNCT", "CONJ"}:
+                        break
+                    if first_p in _VERBAL_PRED_POS:
+                        has_clause_verb = True
+                        break
+                    if first_p in _FINITE_CLAUSE_OPEN_POS or (
+                        first_p == "PPERS"
+                        and any(p in {"FUT", "V", "VSTAT"} for _, _, p in nsig[1:])
+                    ):
+                        break
+                if not has_clause_verb:
+                    new_sig = [
+                        ("ⲛ", "ⲛ", "PREP"),
+                        ("ⲛⲉ", "ⲡ", "ART"),
+                        *sig[1:],
+                    ]
+        cleaned.append((g_idx, new_sig))
+    return cleaned
 
 
 def _apply_crasis_sandhi(rest: str) -> list[tuple[MorphemeSpec, str, float]]:
@@ -320,9 +464,12 @@ class CopticAnalyzer:
         self,
         tables: _TrainedCopticTables,
         ud_parser: CopticDependencyParser | None = None,
+        *,
+        v6_disambig: bool = False,
     ) -> None:
         self._tables = tables
         self._ud_parser = ud_parser
+        self._v6_disambig = v6_disambig
         self._max_proclitic_len = max((len(k) for k in tables.proclitic_lex), default=8)
         self._max_suffix_len = max((len(k) for k in tables.suffix_lex), default=6)
 
@@ -333,11 +480,20 @@ class CopticAnalyzer:
         ot_zip: Path,
         ccl_xml: Path | None = None,
         exclude_books: set[str] | None = None,
+        exclude_unit_ids: Collection[str] | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
         nt_train_greek_nprops: Iterable[str] | None = None,
+        clean_ot_noise: bool = False,
+        v6_disambig: bool = False,
     ) -> CopticAnalyzer:
         """Train analyzer from sahidic.ot_TT.zip + optional CCL/NT-train NPROPs."""
         excluded = set(exclude_books or ())
-        ot_by_book = load_sahidic_ot_chapters(ot_zip)
+        excluded_uids = set(exclude_unit_ids or ())
+        ot_by_book = load_sahidic_ot_chapters(
+            ot_zip,
+            include_unmapped=clean_ot_noise or v6_disambig,
+            blind_policy=blind_policy,
+        )
 
         group_counts: dict[str, Counter[tuple[MorphemeSpec, ...]]] = defaultdict(
             Counter
@@ -355,12 +511,104 @@ class CopticAnalyzer:
         for book, verses in sorted(ot_by_book.items()):
             if book in excluded:
                 continue
-            for (_ch, _vs), unit in sorted(verses.items()):
-                assert_clean_training_unit(unit.unit_id, source_id=unit.source_id)
+            if blind_policy is not None and blind_policy.is_excluded_ot_book(book):
+                continue
+            for (ch, _vs), unit in sorted(verses.items()):
+                if unit.unit_id in excluded_uids:
+                    continue
+                if blind_policy is not None and (
+                    blind_policy.is_excluded_ot_chapter(book, ch)
+                    or blind_policy.should_exclude_coptic_unit(unit)
+                ):
+                    continue
+                assert_clean_training_unit(
+                    unit.unit_id,
+                    source_id=unit.source_id,
+                    excluded_ids=excluded_uids,
+                    blind_policy=blind_policy,
+                )
                 by_g: dict[int, list[CopticMorpheme]] = defaultdict(list)
-                pos_seq: list[str] = ["<s>", "<s>"]
                 for m in unit.morphemes:
                     by_g[m.group_seq].append(m)
+
+                if clean_ot_noise:
+                    raw_groups_specs: list[tuple[int, list[MorphemeSpec]]] = []
+                    for g_idx, grp_morphs in sorted(by_g.items()):
+                        gsig = [
+                            (
+                                m.norm,
+                                "ⲁ"
+                                if (m.norm == "ⲁ" and m.pos == "NPROP")
+                                else "ⲉⲧⲉⲣⲉ"
+                                if (m.norm == "ⲉⲧ" and m.pos == "ART")
+                                else m.lemma,
+                                "APST"
+                                if (m.norm == "ⲁ" and m.pos == "NPROP")
+                                else "CREL"
+                                if (m.norm == "ⲉⲧ" and m.pos == "ART")
+                                else m.pos,
+                            )
+                            for m in grp_morphs
+                        ]
+                        raw_groups_specs.append((g_idx, gsig))
+                    sanitized_groups = _sanitize_ot_verse_groups(raw_groups_specs)
+
+                    pos_seq: list[str] = ["<s>", "<s>"]
+                    for _g_idx, gsig in sanitized_groups:
+                        for m_norm, m_lem, m_pos in gsig:
+                            if m_pos == "UNKNOWN" or (
+                                m_pos != "PUNCT" and _ASCII_OR_LACUNA_RE.search(m_norm)
+                            ):
+                                pos_seq.append(m_pos)
+                                continue
+                            stem_counts[m_norm][(m_lem, m_pos)] += 1
+                            uni_pos[m_pos] += 1
+                            morph_pos[(m_norm, m_pos)] += 1
+                            pos_seq.append(m_pos)
+                    pos_seq.append("</s>")
+                    for i in range(2, len(pos_seq)):
+                        bi_pos[(pos_seq[i - 1], pos_seq[i])] += 1
+                        tri_pos[(pos_seq[i - 2], pos_seq[i - 1], pos_seq[i])] += 1
+
+                    raw_orig_groups = unit.original_text.split()
+                    for g_idx, gsig in sanitized_groups:
+                        sig = tuple(gsig)
+                        if any(
+                            pos_v == "UNKNOWN"
+                            or (pos_v != "PUNCT" and _ASCII_OR_LACUNA_RE.search(n_v))
+                            for n_v, _, pos_v in sig
+                        ):
+                            continue
+                        ng = normalize_coptic("".join(n_v for n_v, _, _ in sig))
+                        if ng and not _ASCII_OR_LACUNA_RE.search(ng):
+                            group_counts[ng][sig] += 1
+                        if 0 <= g_idx < len(raw_orig_groups):
+                            raw_ng = normalize_coptic(raw_orig_groups[g_idx])
+                            if (
+                                raw_ng
+                                and raw_ng != ng
+                                and not _ASCII_OR_LACUNA_RE.search(raw_ng)
+                            ):
+                                group_counts[raw_ng][sig] += 1
+
+                        g_pos = ["<g>", *[p_v for _, _, p_v in sig], "</g>"]
+                        for j in range(1, len(g_pos)):
+                            intra_bi_counts[(g_pos[j - 1], g_pos[j])] += 1
+                            intra_prev_totals[g_pos[j - 1]] += 1
+
+                        if len(sig) >= 2:
+                            for n_v, l_v, p_v in sig[:-1]:
+                                if p_v in _CLOSED_PROCLITIC_POS and not (
+                                    _ASCII_OR_LACUNA_RE.search(n_v)
+                                ):
+                                    proclitic_counts[n_v][(n_v, l_v, p_v)] += 1
+                            ln_v, ll_v, lp_v = sig[-1]
+                            if lp_v == "PPERO" and not _ASCII_OR_LACUNA_RE.search(ln_v):
+                                suffix_counts[ln_v][(ln_v, ll_v, lp_v)] += 1
+                    continue
+
+                pos_seq = ["<s>", "<s>"]
+                for m in unit.morphemes:
                     # Filter noisy OT single-char NPROP/UNKNOWN, corrupt ART=ⲉⲧ,
                     # and lacuna/ASCII fragments.
                     m_lem = "ⲉⲧⲉⲣⲉ" if (m.norm == "ⲉⲧ" and m.pos == "ART") else m.lemma
@@ -513,7 +761,11 @@ class CopticAnalyzer:
         }
 
         merged_stems: dict[str, list[tuple[str, str, float]]] = {}
-        ccl_stems = _extract_ccl_stems(ccl_xml) if ccl_xml and ccl_xml.is_file() else {}
+        ccl_stems = (
+            _extract_ccl_stems(ccl_xml, v6_ccl_fixes=(clean_ot_noise or v6_disambig))
+            if ccl_xml and ccl_xml.is_file()
+            else {}
+        )
         nt_nprop_stems: set[str] = set()
         if nt_train_greek_nprops is not None:
             for g_np in nt_train_greek_nprops:
@@ -577,7 +829,12 @@ class CopticAnalyzer:
         for np_stem in nt_nprop_stems:
             morph_pos_logp.setdefault((np_stem, "NPROP"), -2.5)
 
-        ud_parser = CopticDependencyParser.train(ot_by_book, exclude_books=excluded)
+        ud_parser = CopticDependencyParser.train(
+            ot_by_book,
+            exclude_books=excluded,
+            exclude_unit_ids=excluded_uids,
+            blind_policy=blind_policy,
+        )
 
         return cls(
             _TrainedCopticTables(
@@ -592,6 +849,7 @@ class CopticAnalyzer:
                 morph_pos_logp=morph_pos_logp,
             ),
             ud_parser=ud_parser,
+            v6_disambig=v6_disambig,
         )
 
     def save_json(self, path: Path) -> None:
@@ -635,6 +893,8 @@ class CopticAnalyzer:
                 self._ud_parser.to_dict() if self._ud_parser is not None else None
             ),
         }
+        if self._v6_disambig:
+            payload["v6_disambig"] = True
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
             json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n",
@@ -685,6 +945,7 @@ class CopticAnalyzer:
                 },
             ),
             ud_parser=ud_parser,
+            v6_disambig=bool(data.get("v6_disambig", False)),
         )
 
     def save_shards(self, out_dir: Path, *, max_bytes: int = 680_000) -> list[Path]:
@@ -765,6 +1026,8 @@ class CopticAnalyzer:
                 for (n, pos), v in self._tables.morph_pos_logp.items()
             ],
         }
+        if self._v6_disambig:
+            meta["v6_disambig"] = True
         meta_p.write_text(
             json.dumps(meta, ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8",
@@ -855,6 +1118,7 @@ class CopticAnalyzer:
                 },
             ),
             ud_parser=ud_parser,
+            v6_disambig=bool(data.get("v6_disambig", False)),
         )
 
     def _intra(self, p1: str, p2: str) -> float:
@@ -891,7 +1155,18 @@ class CopticAnalyzer:
 
         # 1. Exact stem (or orthographic/geminate-relaxed stem)
         exact_hits = self._stem_hits(rest)
-        for lemma, pos, stem_lp in exact_hits[:3]:
+        if self._v6_disambig:
+            iter_hits = list(exact_hits[:4])
+            seen_hit_keys = {(lem, pos) for lem, pos, _ in iter_hits}
+            for lem, pos, stem_lp in exact_hits[4:]:
+                if pos == "NUM" and (lem, pos) not in seen_hit_keys:
+                    iter_hits.append((lem, pos, stem_lp))
+                    seen_hit_keys.add((lem, pos))
+            has_ppers_shadow = any(p == "PPERS" for _, p, _ in exact_hits)
+        else:
+            iter_hits = exact_hits[:3]
+            has_ppers_shadow = False
+        for lemma, pos, stem_lp in iter_hits:
             # After PPERS (e.g. `ⲁ ϥ ϯ`), `ϯ` is verb "give", never PDEM/PPERS.
             if prev_pos == "PPERS" and rest == "ϯ" and pos in {"PPERS", "PDEM"}:
                 continue
@@ -899,6 +1174,14 @@ class CopticAnalyzer:
             # takes a nominal complement, never a trailing subject `PPERS`.
             if prev_pos == "V" and pos == "PPERS":
                 continue
+            if self._v6_disambig and prev_pos in {"PREP", "ART"} and pos == "PPERS":
+                continue
+            eff_stem_lp = stem_lp
+            if self._v6_disambig and pos == "NUM" and has_ppers_shadow:
+                if prev_pos in {"PREP", "ART"}:
+                    eff_stem_lp = max(eff_stem_lp, -1.5)
+                elif prev_pos == "<g>":
+                    eff_stem_lp = max(eff_stem_lp, -2.5)
             tr_in = (
                 -0.3
                 if (prev_pos == "PPERO" and pos in {"N", "ART", "NPROP", "NUM"})
@@ -909,7 +1192,7 @@ class CopticAnalyzer:
             # or `ART+CREL+PPERS`.
             if prev_pos == "PPOS" and pos in {"V", "VSTAT"}:
                 tr_in -= 2.8
-            sc = stem_lp + tr_in + self._intra(pos, "</g>")
+            sc = eff_stem_lp + tr_in + self._intra(pos, "</g>")
             ends.append((((rest, lemma, pos),), sc))
 
         # Penalize splitting an intact >=3-char known stem into `stem + 1-char suffix`
@@ -990,15 +1273,23 @@ class CopticAnalyzer:
             if any(p == "NUM" for _, p, _ in self._stem_hits(inner)):
                 sc = -1.1 + self._intra(prev_pos, "NUM") + self._intra("NUM", "</g>")
                 ends.append((((rest, rest, "NUM"),), sc))
-        if rest.startswith("ⲣ") and len(rest) >= 4:
+        if (
+            rest.startswith("ⲣ")
+            or (self._v6_disambig and rest.startswith("ϯ") and not exact_hits)
+        ) and len(rest) >= 4:
             inner = rest[1:]
             inner_hits = self._stem_hits(inner)
-            has_content_inner = any(
-                p in {"N", "NPROP", "V", "VSTAT", "ADV"} for _, p, _ in inner_hits
-            )
-            if has_content_inner or (
-                len(inner) >= 4 and any(inner.endswith(e) for e in _GREEK_LOAN_ENDINGS)
-            ):
+            if rest.startswith("ϯ"):
+                allow_lv = any(p in {"N", "NPROP", "V"} for _, p, _ in inner_hits)
+            else:
+                has_content_inner = any(
+                    p in {"N", "NPROP", "V", "VSTAT", "ADV"} for _, p, _ in inner_hits
+                )
+                allow_lv = has_content_inner or (
+                    len(inner) >= 4
+                    and any(inner.endswith(e) for e in _GREEK_LOAN_ENDINGS)
+                )
+            if allow_lv:
                 sc = -1.2 + self._intra(prev_pos, "V") + self._intra("V", "</g>")
                 ends.append((((rest, rest, "V"),), sc))
 
@@ -1081,6 +1372,25 @@ class CopticAnalyzer:
                     for end_seq, end_sc in ends:
                         full = p_seq + end_seq
                         tot = p_score + end_sc
+                        if self._v6_disambig and full:
+                            if (
+                                len(full) >= 3
+                                and full[0][2] == "ANEGOPT"
+                                and full[1][2] == "PPERS"
+                                and full[2][2] in {"N", "NPROP"}
+                                and not any(p in _VERBAL_PRED_POS for _, _, p in full)
+                            ):
+                                continue
+                            if (
+                                full[0][0] == "ⲛⲛ"
+                                and full[0][2] == "ANEGOPT"
+                                and (
+                                    len(full) < 2
+                                    or full[1][2] != "PPERS"
+                                    or full[-1][0] not in self._tables.stem_lex
+                                )
+                            ):
+                                tot -= 3.5
                         prior = completed.get(full)
                         if prior is None or tot > prior:
                             completed[full] = tot
@@ -1265,7 +1575,16 @@ class CopticAnalyzer:
                                     )
                                 )
 
-        return sorted(completed.items(), key=lambda x: (-x[1], x[0]))[:8]
+        ranked = sorted(completed.items(), key=lambda x: (-x[1], x[0]))
+        top = ranked[:8]
+        if self._v6_disambig and not any(
+            any(p == "NUM" for _, _, p in sig) for sig, _ in top
+        ):
+            for cand in ranked[8:]:
+                if any(p == "NUM" for _, _, p in cand[0]):
+                    top = [*top[:7], cand] if len(top) >= 8 else [*top, cand]
+                    break
+        return top
 
     def _candidates_for_group(
         self,
@@ -1301,8 +1620,27 @@ class CopticAnalyzer:
         )
         merged: dict[tuple[MorphemeSpec, ...], float] = {}
         if seen:
+            has_seen_prep_art = any(
+                len(s) >= 2 and s[0][2] == "PREP" and s[1][2] in {"ART", "PPOS"}
+                for s, _ in seen
+            )
             for sig, lp in seen:
-                merged[sig] = lp + 2.2
+                if (
+                    self._v6_disambig
+                    and sig
+                    and sig[0][2] == "ANEGOPT"
+                    and not any(p in _VERBAL_PRED_POS for _, _, p in sig)
+                ):
+                    if (
+                        len(sig) >= 3
+                        and sig[1][2] in {"PPERS", "ART"}
+                        and sig[2][2] in {"N", "NPROP"}
+                        and sig[-1][2] != "PPERO"
+                    ):
+                        continue
+                    merged[sig] = lp + (2.2 if has_seen_prep_art else 1.2)
+                else:
+                    merged[sig] = lp + 2.2
         for sig, lp in alt_seen:
             cand_sc = lp + 2.15
             prev = merged.get(sig)
@@ -1325,7 +1663,32 @@ class CopticAnalyzer:
             prev = merged.get(sig)
             if prev is None or adj_lp > prev:
                 merged[sig] = adj_lp
-        return sorted(merged.items(), key=lambda item: -item[1])[:8]
+        ranked_m = sorted(merged.items(), key=lambda item: -item[1])
+        top_m = ranked_m[:8]
+        if self._v6_disambig:
+            if not any(any(p == "NUM" for _, _, p in sig) for sig, _ in top_m):
+                for cand in ranked_m[8:]:
+                    if any(p == "NUM" for _, _, p in cand[0]):
+                        top_m = (
+                            [*top_m[:7], cand] if len(top_m) >= 8 else [*top_m, cand]
+                        )
+                        break
+            if any(sig and sig[0][2] == "ANEGOPT" for sig, _ in top_m) and not any(
+                len(sig) >= 2 and sig[0][2] == "PREP" and sig[1][2] in {"ART", "PPOS"}
+                for sig, _ in top_m
+            ):
+                for cand in ranked_m[8:]:
+                    csig = cand[0]
+                    if (
+                        len(csig) >= 2
+                        and csig[0][2] == "PREP"
+                        and csig[1][2] in {"ART", "PPOS"}
+                    ):
+                        top_m = (
+                            [*top_m[:7], cand] if len(top_m) >= 8 else [*top_m, cand]
+                        )
+                        break
+        return top_m
 
     def _collect_bare_doc_stems(self, all_raw_groups: Iterable[str]) -> set[str]:
         """Identify genuine bare OOV proper nouns verified by p + stem pairs."""
@@ -1403,11 +1766,105 @@ class CopticAnalyzer:
         if not groups_with_cands:
             return []
 
+        n_groups = len(groups_with_cands)
+        has_following_bare_verb = [False] * n_groups
+        has_following_verb_any = [False] * n_groups
+        has_neighbor_num = [False] * n_groups
+        next_is_prep_n_noun = [False] * n_groups
+        is_clause_final_or_break = [False] * n_groups
+
+        if self._v6_disambig:
+            is_punct = [
+                all(len(s) == 1 and s[0][2] == "PUNCT" for s, _ in cands)
+                for _, _, cands in groups_with_cands
+            ]
+            is_conj = [
+                bool(cands and cands[0][0] and cands[0][0][0][2] == "CONJ")
+                for _, _, cands in groups_with_cands
+            ]
+            can_be_bare_verb = [
+                any(bool(s) and s[0][2] in _VERBAL_PRED_POS for s, _ in cands[:4])
+                for _, _, cands in groups_with_cands
+            ]
+            can_be_verb_or_pred = [
+                any(
+                    any(p in _VERBAL_PRED_POS or p == "FUT" for _, _, p in s)
+                    for s, _ in cands[:4]
+                )
+                for _, _, cands in groups_with_cands
+            ]
+            starts_finite_clause = [
+                bool(cands)
+                and all(
+                    bool(s)
+                    and (
+                        s[0][2] in _FINITE_CLAUSE_OPEN_POS
+                        or (
+                            s[0][2] == "PPERS"
+                            and any(p in {"FUT", "V", "VSTAT"} for _, _, p in s[1:])
+                        )
+                    )
+                    for s, _ in cands[:2]
+                )
+                for _, _, cands in groups_with_cands
+            ]
+            is_strong_num = [
+                any(any(p == "NUM" for _, _, p in s) for s, _ in cands[:2])
+                for _, _, cands in groups_with_cands
+            ]
+            for k in range(n_groups):
+                for j in range(k + 1, min(n_groups, k + 4)):
+                    if is_punct[j] or is_conj[j]:
+                        break
+                    if can_be_bare_verb[j]:
+                        has_following_bare_verb[k] = True
+                        break
+                    if starts_finite_clause[j]:
+                        break
+                for j in range(k + 1, min(n_groups, k + 4)):
+                    if is_punct[j] or is_conj[j]:
+                        break
+                    if can_be_verb_or_pred[j]:
+                        has_following_verb_any[k] = True
+                        break
+                for j in range(max(0, k - 3), min(n_groups, k + 4)):
+                    if j != k and is_strong_num[j]:
+                        has_neighbor_num[k] = True
+                        break
+                if k + 1 < n_groups:
+                    nxt_cands = groups_with_cands[k + 1][2][:3]
+                    if any(
+                        len(s) >= 2
+                        and s[0][1] == "ⲛ"
+                        and s[0][2] == "PREP"
+                        and s[1][2] in {"N", "NPROP"}
+                        for s, _ in nxt_cands
+                    ):
+                        next_is_prep_n_noun[k] = True
+                    elif (
+                        k + 2 < n_groups
+                        and any(
+                            len(s) == 1 and s[0][1] == "ⲛ" and s[0][2] == "PREP"
+                            for s, _ in nxt_cands
+                        )
+                        and any(
+                            bool(s) and s[0][2] in {"N", "NPROP"}
+                            for s, _ in groups_with_cands[k + 2][2][:3]
+                        )
+                    ):
+                        next_is_prep_n_noun[k] = True
+                is_clause_final_or_break[k] = (
+                    k + 1 >= n_groups
+                    or is_punct[k + 1]
+                    or is_conj[k + 1]
+                    or next_is_prep_n_noun[k]
+                )
+
         State = tuple[str, str]
         beams: dict[State, tuple[float, list[tuple[int, str, MorphemeSpec]]]] = {
             ("<s>", "<s>"): (0.0, [])
         }
-        for g_idx, orig_slice, cands in groups_with_cands:
+        for step_k, (g_idx, orig_slice, cands) in enumerate(groups_with_cands):
             next_beams: dict[
                 State, tuple[float, list[tuple[int, str, MorphemeSpec]]]
             ] = {}
@@ -1423,6 +1880,34 @@ class CopticAnalyzer:
                         and s1 in {"<s>", "PUNCT", "COP", "CONJ"}
                     ):
                         sc -= 2.5
+                    if self._v6_disambig and sig:
+                        has_anegopt = any(p == "ANEGOPT" for _, _, p in sig)
+                        if has_anegopt and not any(
+                            p in _VERBAL_PRED_POS for _, _, p in sig
+                        ):
+                            follows_pp_chain = s1 == "PREP" or (
+                                s1 == "ADV" and bool(hist) and hist[-1][2][1] == "ⲉⲃⲟⲗ"
+                            )
+                            if not has_following_bare_verb[step_k] or follows_pp_chain:
+                                sc -= 3.0
+                        if (
+                            sig[-1][2] in {"PPERS", "AOPT_PPERS"}
+                            and sig[-1][0] in {"ⲥⲉ", "ⲉⲥⲉ"}
+                            and is_clause_final_or_break[step_k]
+                            and not has_following_verb_any[step_k]
+                        ):
+                            sc -= 3.5
+                        if any(p == "NUM" for _, _, p in sig):
+                            recent_hist_num = any(
+                                g_idx - m_g <= 3 and m_spec[2] == "NUM"
+                                for m_g, _, m_spec in hist[-8:]
+                            )
+                            if (
+                                has_neighbor_num[step_k]
+                                or next_is_prep_n_noun[step_k]
+                                or recent_hist_num
+                            ):
+                                sc += 3.5
                     ctx_sc = 0.0
                     for norm_m, _lemma_m, pos_m in sig:
                         if pos_m == "PUNCT":

@@ -51,6 +51,10 @@ from zetodos_thomas.neural.constrained_beam import (
     wu_attention_coverage_penalty,
 )
 from zetodos_thomas.neural.corpus import (
+    _CLOSED_CLASS_GREEK_POS,
+    compute_cross_pos_homographs,
+    compute_script_collision_lemmas,
+    flatten_primary_gloss_hints,
     greekify_coptic,
     make_sub_coptic_unit,
     normalize_greek_for_model,
@@ -249,6 +253,10 @@ class NeuralKoineDecoder:
         explicit_morph_cues: bool = False,
         decompose_compounds: bool = False,
         reverse_pure_coptic: bool = False,
+        homograph_safe_gloss: bool = False,
+        multi_sense_gloss: bool = False,
+        explicit_morph_cues_v6: bool = False,
+        enhanced_unpunctuated_splits: bool = False,
         s4_selector: S4CandidateSelector | None = None,
     ) -> None:
         self.tokenizer = tokenizer
@@ -268,6 +276,9 @@ class NeuralKoineDecoder:
         self.device = resolve_torch_device(device)
         self.accent_restorer = accent_restorer
         self.native_gloss_hints = native_gloss_hints
+        self._primary_native_gloss_hints = flatten_primary_gloss_hints(
+            native_gloss_hints
+        )
         self._greekify = greekify_source
         self._unaccented = unaccented_target
         self._tgt_grc_tag: str | None = "<TGT_GRC>" if use_target_lang_tag else None
@@ -275,6 +286,11 @@ class NeuralKoineDecoder:
         self._explicit_morph_cues = explicit_morph_cues
         self._decompose_compounds = decompose_compounds
         self._reverse_pure_coptic = reverse_pure_coptic
+        self._homograph_safe_gloss = homograph_safe_gloss
+        self._multi_sense_gloss = multi_sense_gloss
+        self._explicit_morph_cues_v6 = explicit_morph_cues_v6
+        self._enhanced_unpunctuated_splits = enhanced_unpunctuated_splits
+        self._v6_compound_rules = explicit_morph_cues_v6 or homograph_safe_gloss
         self.s4_selector = s4_selector
         self.s4_status: S4RuntimeStatus | None = (
             s4_selector.status if s4_selector is not None else None
@@ -284,6 +300,27 @@ class NeuralKoineDecoder:
             if self.lexical_model is not None
             else frozenset()
         )
+        self._cross_pos_homographs: frozenset[str] | None = (
+            compute_cross_pos_homographs(self.lexical_model)
+            if self._explicit_morph_cues_v6 and self.lexical_model is not None
+            else None
+        )
+        self._script_collision_lemmas: frozenset[str] | None = None
+        if self._explicit_morph_cues_v6 and self._known_coptic_lemmas:
+            closed_grc: set[str] = set()
+            for surf_k, parses in self.inflector._surface_analyses.items():
+                if not parses:
+                    continue
+                pos_s = parses[0][1].split(":", 1)[0]
+                b_surf = _strip_bare(surf_k)
+                if pos_s in _CLOSED_CLASS_GREEK_POS or (
+                    pos_s == "D-" and len(b_surf) <= 3
+                ):
+                    if b_surf:
+                        closed_grc.add(b_surf)
+            self._script_collision_lemmas = compute_script_collision_lemmas(
+                self._known_coptic_lemmas, closed_grc
+            )
         # Precompute bare prefixes of all zero-holdout known Greek surfaces and
         # lemmas so beam search can immediately penalize dead subword prefixes
         # (e.g. `δαπανήσει`, `φορτίοντίον`, `ἐξαλείπτας`) without delaying until
@@ -512,6 +549,12 @@ class NeuralKoineDecoder:
             explicit_morph_cues=getattr(cfg, "explicit_morph_cues", False),
             decompose_compounds=getattr(cfg, "decompose_compounds", False),
             reverse_pure_coptic=getattr(cfg, "reverse_pure_coptic", False),
+            homograph_safe_gloss=getattr(cfg, "homograph_safe_gloss", False),
+            multi_sense_gloss=getattr(cfg, "multi_sense_gloss", False),
+            explicit_morph_cues_v6=getattr(cfg, "explicit_morph_cues_v6", False),
+            enhanced_unpunctuated_splits=getattr(
+                cfg, "enhanced_unpunctuated_splits", False
+            ),
         )
         if eff_s4_mode == "off":
             decoder.s4_selector = None
@@ -933,7 +976,9 @@ class NeuralKoineDecoder:
         expected_loans: Counter[str] = Counter()
         loan_inflected_bare: set[str] = set()
         for m in morphemes:
-            g_hint = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
+            g_hint = resolve_morpheme_loan_hint(
+                m, self.ccl_lexicon, v6_compound_rules=self._v6_compound_rules
+            )
             if g_hint:
                 expected_loans[_strip_bare(g_hint)] += 1
                 g_pos_h = (
@@ -964,7 +1009,7 @@ class NeuralKoineDecoder:
                 morphemes,
                 ccl_lexicon=self.ccl_lexicon,
                 lexical_model=self.lexical_model,
-                native_gloss_hints=self.native_gloss_hints,
+                native_gloss_hints=self._primary_native_gloss_hints,
             )
         known_cand_bare: set[str] = set(expected_loans) | loan_inflected_bare
         for _sq, cset in coptic_cand_sets:
@@ -979,7 +1024,7 @@ class NeuralKoineDecoder:
                 morphemes,
                 ccl_lexicon=self.ccl_lexicon,
                 lexical_model=self.lexical_model,
-                native_gloss_hints=self.native_gloss_hints,
+                native_gloss_hints=self._primary_native_gloss_hints,
             )
             if w.use_constrained_beam
             else frozenset()
@@ -1231,7 +1276,9 @@ class NeuralKoineDecoder:
 
         allowed_bare: set[str] = set()
         for m in morphemes:
-            gh = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
+            gh = resolve_morpheme_loan_hint(
+                m, self.ccl_lexicon, v6_compound_rules=self._v6_compound_rules
+            )
             if gh:
                 allowed_bare.add(_strip_bare(gh))
                 g_pos_h = (
@@ -1253,7 +1300,7 @@ class NeuralKoineDecoder:
             morphemes,
             ccl_lexicon=self.ccl_lexicon,
             lexical_model=self.lexical_model,
-            native_gloss_hints=self.native_gloss_hints,
+            native_gloss_hints=self._primary_native_gloss_hints,
         )
         for _sq, cset in csets:
             allowed_bare.update(cset)
@@ -1284,7 +1331,7 @@ class NeuralKoineDecoder:
             morphemes,
             ccl_lexicon=self.ccl_lexicon,
             lexical_model=self.lexical_model,
-            native_gloss_hints=self.native_gloss_hints,
+            native_gloss_hints=self._primary_native_gloss_hints,
         )
         w_cache: dict[tuple[int, ...], float] = {}
         p_cache: dict[tuple[int, ...], float] = {}
@@ -1408,7 +1455,14 @@ class NeuralKoineDecoder:
             ),
             canonicalize_preps=self._canonicalize_preps,
             explicit_morph_cues=self._explicit_morph_cues,
+            explicit_morph_cues_v6=self._explicit_morph_cues_v6,
             decompose_compounds=self._decompose_compounds,
+            multi_sense_gloss=(
+                False if self._reverse_pure_coptic else self._multi_sense_gloss
+            ),
+            v6_compound_rules=self._v6_compound_rules,
+            cross_pos_homographs=self._cross_pos_homographs,
+            script_collision_lemmas=self._script_collision_lemmas,
             known_coptic_lemmas=self._known_coptic_lemmas or None,
         )
         draft_arg = v1_chunk_greek if self.weights.use_v1_draft else None
@@ -1423,7 +1477,12 @@ class NeuralKoineDecoder:
             target_tag=self._tgt_grc_tag,
             canonicalize_preps=self._canonicalize_preps,
             explicit_morph_cues=self._explicit_morph_cues,
+            explicit_morph_cues_v6=self._explicit_morph_cues_v6,
             decompose_compounds=self._decompose_compounds,
+            multi_sense_gloss=self._multi_sense_gloss,
+            v6_compound_rules=self._v6_compound_rules,
+            cross_pos_homographs=self._cross_pos_homographs,
+            script_collision_lemmas=self._script_collision_lemmas,
             known_coptic_lemmas=self._known_coptic_lemmas or None,
         )
         src_ids, tok_to_seq = self.tokenizer.encode_with_coptic_seq_map(
@@ -1441,7 +1500,7 @@ class NeuralKoineDecoder:
                 tokenizer=self.tokenizer,
                 lexical_model=self.lexical_model,
                 unaccented=self._unaccented,
-                native_gloss_hints=self.native_gloss_hints,
+                native_gloss_hints=self._primary_native_gloss_hints,
                 analyzer_inflector=self.inflector,
             )
         else:
@@ -1514,7 +1573,7 @@ class NeuralKoineDecoder:
                 lexical_model=self.lexical_model,
                 inflector=self.paradigm_inflector,
                 tokenizer=self.tokenizer,
-                native_gloss_hints=self.native_gloss_hints,
+                native_gloss_hints=self._primary_native_gloss_hints,
                 unaccented=self._unaccented,
                 min_prob=0.50,
                 max_added=None,
@@ -1594,7 +1653,7 @@ class NeuralKoineDecoder:
                         lexical_model=self.lexical_model,
                         inflector=self.paradigm_inflector,
                         tokenizer=self.tokenizer,
-                        native_gloss_hints=self.native_gloss_hints,
+                        native_gloss_hints=self._primary_native_gloss_hints,
                         unaccented=self._unaccented,
                         min_prob=0.50,
                         max_added=2,
@@ -1853,7 +1912,9 @@ class NeuralKoineDecoder:
         loan_bare_set: set[str] = set()
         loan_surface_to_meta: dict[str, tuple[str, str]] = {}
         for m in morphemes:
-            g_hint = resolve_morpheme_loan_hint(m, self.ccl_lexicon)
+            g_hint = resolve_morpheme_loan_hint(
+                m, self.ccl_lexicon, v6_compound_rules=self._v6_compound_rules
+            )
             if g_hint:
                 loan_bare_set.add(_strip_bare(g_hint))
                 g_pos_h = (
@@ -2058,6 +2119,7 @@ class NeuralKoineDecoder:
             unit,
             max_morphemes=self.weights.max_morphemes,
             min_tail_morphemes=self.weights.min_tail_morphemes,
+            enhanced_unpunctuated_splits=self._enhanced_unpunctuated_splits,
         )
         all_tokens: list[GeneratedToken] = []
         all_alts: list[str] = []
@@ -2182,7 +2244,14 @@ def _tune_rerank_weights_on_dev_body(
             ),
             canonicalize_preps=decoder._canonicalize_preps,
             explicit_morph_cues=decoder._explicit_morph_cues,
+            explicit_morph_cues_v6=decoder._explicit_morph_cues_v6,
             decompose_compounds=decoder._decompose_compounds,
+            multi_sense_gloss=(
+                False if decoder._reverse_pure_coptic else decoder._multi_sense_gloss
+            ),
+            v6_compound_rules=decoder._v6_compound_rules,
+            cross_pos_homographs=decoder._cross_pos_homographs,
+            script_collision_lemmas=decoder._script_collision_lemmas,
             known_coptic_lemmas=decoder._known_coptic_lemmas or None,
         )
         v1_t = decoder._v1_draft_for_chunk(c_unit, ms)
@@ -2197,7 +2266,12 @@ def _tune_rerank_weights_on_dev_body(
             target_tag=decoder._tgt_grc_tag,
             canonicalize_preps=decoder._canonicalize_preps,
             explicit_morph_cues=decoder._explicit_morph_cues,
+            explicit_morph_cues_v6=decoder._explicit_morph_cues_v6,
             decompose_compounds=decoder._decompose_compounds,
+            multi_sense_gloss=decoder._multi_sense_gloss,
+            v6_compound_rules=decoder._v6_compound_rules,
+            cross_pos_homographs=decoder._cross_pos_homographs,
+            script_collision_lemmas=decoder._script_collision_lemmas,
             known_coptic_lemmas=decoder._known_coptic_lemmas or None,
         )
         src_ids, tok_to_seq = decoder.tokenizer.encode_with_coptic_seq_map(
@@ -2215,7 +2289,7 @@ def _tune_rerank_weights_on_dev_body(
                 tokenizer=decoder.tokenizer,
                 lexical_model=decoder.lexical_model,
                 unaccented=decoder._unaccented,
-                native_gloss_hints=decoder.native_gloss_hints,
+                native_gloss_hints=decoder._primary_native_gloss_hints,
                 analyzer_inflector=decoder.inflector,
             )
         else:
@@ -2271,7 +2345,7 @@ def _tune_rerank_weights_on_dev_body(
                 lexical_model=decoder.lexical_model,
                 inflector=decoder.paradigm_inflector,
                 tokenizer=decoder.tokenizer,
-                native_gloss_hints=decoder.native_gloss_hints,
+                native_gloss_hints=decoder._primary_native_gloss_hints,
                 unaccented=decoder._unaccented,
                 min_prob=0.50,
                 max_added=None,
@@ -2330,7 +2404,13 @@ def _tune_rerank_weights_on_dev_body(
 
         exp_loans: Counter[str] = Counter()
         for m in ms:
-            if (gh := resolve_morpheme_loan_hint(m, decoder.ccl_lexicon)) is not None:
+            if (
+                gh := resolve_morpheme_loan_hint(
+                    m,
+                    decoder.ccl_lexicon,
+                    v6_compound_rules=decoder._v6_compound_rules,
+                )
+            ) is not None:
                 exp_loans[_strip_bare(gh)] += 1
         n_exp_loans = sum(exp_loans.values())
         draft_lems: set[str] = set()
@@ -2345,7 +2425,7 @@ def _tune_rerank_weights_on_dev_body(
                 ms,
                 ccl_lexicon=decoder.ccl_lexicon,
                 lexical_model=decoder.lexical_model,
-                native_gloss_hints=decoder.native_gloss_hints,
+                native_gloss_hints=decoder._primary_native_gloss_hints,
             )
             if tune_faithfulness
             else []

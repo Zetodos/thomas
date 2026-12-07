@@ -39,6 +39,7 @@ from zetodos_thomas.ingest.fragments import (
 from zetodos_thomas.ingest.holdouts import (
     HoldoutValidationError,
     load_omission_fixtures,
+    validate_blind_split_artifact,
     validate_holdout_artifacts,
 )
 from zetodos_thomas.ingest.manifests import (
@@ -47,9 +48,11 @@ from zetodos_thomas.ingest.manifests import (
     validate_manifests_dir,
 )
 from zetodos_thomas.ingest.morphgnt import build_nt_split_v1, pair_horner_morphgnt
+from zetodos_thomas.ingest.ot_swete import BOOK_TO_SWETE_V6
 from zetodos_thomas.ingest.paths import (
     NT_SPLIT_REL,
     require_repo_root,
+    resolve_blind_split_v6_path,
     resolve_evidence_pilot_path,
     resolve_fragment_divergences_path,
     resolve_fragments_corpus_path,
@@ -208,6 +211,22 @@ def validate_sources(
             f"OK: split {split.id} (train={train_n}, dev={dev_n}, holdout={holdout_n}, "
             f"omissions={len(omissions.units)}, "
             f"divergences={len(divergences.divergences)})"
+        )
+
+    blind_split_path = resolve_blind_split_v6_path(repo_root)
+    if blind_split_path.is_file():
+        try:
+            blind_split = validate_blind_split_artifact(
+                blind_split_path, book_to_swete=BOOK_TO_SWETE_V6
+            )
+        except HoldoutValidationError as exc:
+            typer.secho(f"Blind split validation failed: {exc}", fg=typer.colors.RED)
+            raise typer.Exit(code=1) from exc
+        typer.echo(
+            f"OK: blind split {blind_split.id} "
+            f"(ot_units={blind_split.integrity.resolved_ot_unit_count}, "
+            f"apop_docs={len(blind_split.apophthegmata_holdout.excluded_doc_ids)}, "
+            f"swete_refs={blind_split.integrity.resolved_swete_ref_count})"
         )
 
 

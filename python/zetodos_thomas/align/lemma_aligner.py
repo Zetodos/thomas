@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
     assert_clean_training_unit,
     clean_nt_train_ids,
     load_nt_split,
@@ -204,12 +205,29 @@ def _coptic_ae_key(lemma: str) -> str:
     return s.replace("ⲉ", "ⲁ").replace("ⲙⲛⲧ", "ⲙⲧ")
 
 
-def extract_coptic_right_context(morphemes: Sequence[CopticMorpheme], idx: int) -> str:
+def extract_coptic_right_context(
+    morphemes: Sequence[CopticMorpheme],
+    idx: int,
+    *,
+    lookahead_past_ppero: bool = False,
+) -> str:
     """Extract compact syntactic right-context tag at ``morphemes[idx]``."""
     if idx + 1 >= len(morphemes) or morphemes[idx + 1].pos == "PUNCT":
         return "END"
     m1 = morphemes[idx + 1]
     m1_lem = normalize_coptic(m1.lemma) or m1.lemma
+    if lookahead_past_ppero:
+        n = len(morphemes)
+        if m1.pos == "PREP" and idx + 2 < n and morphemes[idx + 2].pos == "PPERO":
+            if idx + 3 < n and morphemes[idx + 3].pos in {"ADV", "IMOD"}:
+                m3 = morphemes[idx + 3]
+                m3_lem = normalize_coptic(m3.lemma) or m3.lemma
+                return f"adv:{m3_lem}"
+        elif m1.pos == "PPERO":
+            if idx + 2 < n and morphemes[idx + 2].pos in {"ADV", "IMOD"}:
+                m2 = morphemes[idx + 2]
+                m2_lem = normalize_coptic(m2.lemma) or m2.lemma
+                return f"adv:{m2_lem}"
     if m1.pos in {"ADV", "IMOD"}:
         return f"adv:{m1_lem}"
     if m1.pos == "PREP":
@@ -271,6 +289,8 @@ class LexicalTranslationModel:
         ot_pairs: list[tuple[CopticUnit, GreekUnit]],
         inflector: GreekInflector,
         ccl_lexicon: CclLexicon | None = None,
+        blind_policy: BlindExclusionPolicy | None = None,
+        lookahead_past_ppero: bool = False,
         nt_weight: float = 3.0,
         reverse_alpha: float = 0.45,
         repo_root: Path | None = None,
@@ -298,7 +318,11 @@ class LexicalTranslationModel:
             trg_toks = [t[0] for t in g_tokens]
             c_pairs = [(m_tok.split("|")[0], m_tok.split("|")[1]) for m_tok in src_toks]
             c_ctxs = [
-                extract_coptic_right_context(c_unit.morphemes, orig_idx)
+                extract_coptic_right_context(
+                    c_unit.morphemes,
+                    orig_idx,
+                    lookahead_past_ppero=lookahead_past_ppero,
+                )
                 for orig_idx, _, _ in c_filtered
             ]
             g_pairs = [(tok[1], tok[2]) for tok in g_tokens]
@@ -317,10 +341,24 @@ class LexicalTranslationModel:
         for c_u, g_u in nt_pairs:
             assert_clean_training_unit(c_u.unit_id, source_id=c_u.source_id)
             assert_clean_training_unit(g_u.unit_id, source_id=g_u.source_id)
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_u)
+                or blind_policy.should_exclude_greek_text(
+                    g_u.normalized_text, unit_id=g_u.unit_id
+                )
+            ):
+                continue
             _append_pair(c_u, g_u, tag="N", weight=nt_weight, repeats=nt_repeats)
         for c_u, g_u in ot_pairs:
             assert_clean_training_unit(c_u.unit_id, source_id=c_u.source_id)
             assert_clean_training_unit(g_u.unit_id, source_id=g_u.source_id)
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_u)
+                or blind_policy.should_exclude_greek_text(
+                    g_u.normalized_text, unit_id=g_u.unit_id
+                )
+            ):
+                continue
             _append_pair(c_u, g_u, tag="P", weight=1.0, repeats=1)
 
         # High-precision DDGLC loanword seed pairs (keep Coptic->Greek anchored)
@@ -354,6 +392,14 @@ class LexicalTranslationModel:
                             )
                         )
                     seed_idx += 1
+
+        if not sentences:
+            return cls(
+                by_lemma_pos={},
+                by_lemma={},
+                by_lemma_ctx={},
+                nt_weight=nt_weight,
+            )
 
         cfg = AlignerConfig(
             seed=seed,
@@ -541,6 +587,10 @@ class LexicalTranslationModel:
         nt_weight: float = 3.0,
         repo_root: Path | None = None,
         exclude_synoptic_thomas: bool = False,
+        blind_policy: BlindExclusionPolicy | None = None,
+        lookahead_past_ppero: bool = False,
+        recover_ot_versification: bool = False,
+        v6_hygiene: bool = False,
     ) -> LexicalTranslationModel:
         """Run full leak-free alignment on clean NT TRAIN split + Sahidic OT x Swete."""
         split = load_nt_split(split_path)
@@ -551,8 +601,20 @@ class LexicalTranslationModel:
             sword_root=downloads_dir / "sword",
             morphgnt_dir=downloads_dir / "morphgnt-sblgnt",
         )
-        train_raw_c = [c for c, g in raw_nt if g.unit_id in train_ids]
-        greek_by_id = {g.unit_id: g for _c, g in raw_nt if g.unit_id in train_ids}
+        train_raw_c = []
+        greek_by_id: dict[str, GreekUnit] = {}
+        for c_raw, g_u in raw_nt:
+            if g_u.unit_id not in train_ids:
+                continue
+            if blind_policy is not None and (
+                blind_policy.should_exclude_coptic_unit(c_raw)
+                or blind_policy.should_exclude_greek_text(
+                    g_u.normalized_text, unit_id=g_u.unit_id
+                )
+            ):
+                continue
+            train_raw_c.append(c_raw)
+            greek_by_id[g_u.unit_id] = g_u
         analyzed_nt_c = analyzer.analyze_units(train_raw_c)
         nt_pairs = [
             (c_u, greek_by_id[c_u.unit_id])
@@ -562,12 +624,28 @@ class LexicalTranslationModel:
         ot_pairs = load_ot_swete_pairs(
             tt_zip=downloads_dir / "sahidic-ot" / "sahidic.ot_TT.zip",
             swete_dir=downloads_dir / "lxx-swete",
+            recover_versification=recover_ot_versification or v6_hygiene,
+            v6_hygiene=v6_hygiene,
+            blind_policy=blind_policy,
         )
+        if blind_policy is not None:
+            ot_pairs = [
+                (c_u, g_u)
+                for c_u, g_u in ot_pairs
+                if not (
+                    blind_policy.should_exclude_coptic_unit(c_u)
+                    or blind_policy.should_exclude_greek_text(
+                        g_u.normalized_text, unit_id=g_u.unit_id
+                    )
+                )
+            ]
         return cls.build_from_bitext(
             nt_pairs=nt_pairs,
             ot_pairs=ot_pairs,
             inflector=inflector,
             ccl_lexicon=ccl_lexicon,
+            blind_policy=blind_policy,
+            lookahead_past_ppero=lookahead_past_ppero,
             nt_weight=nt_weight,
             repo_root=repo_root,
         )
