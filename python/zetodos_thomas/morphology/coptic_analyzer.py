@@ -16,7 +16,7 @@ import re
 import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -778,20 +778,59 @@ class CopticAnalyzer:
         return files
 
     @classmethod
-    def load_shards(cls, out_dir: Path) -> CopticAnalyzer:
-        """Load sharded Coptic analyzer tables cleanly."""
+    def load_shards(
+        cls,
+        out_dir: Path,
+        *,
+        strict: bool = False,
+        expected_names: Collection[str] | None = None,
+    ) -> CopticAnalyzer:
+        """Load sharded Coptic analyzer tables.
+
+        ``strict`` or ``expected_names`` refuses a missing groups or stems
+        shard and, when names are given, any extra shard the glob would load.
+        The default stays permissive for experiment loaders.
+        """
+        group_paths = sorted(out_dir.glob("coptic-groups-*.json"))
+        stem_paths = sorted(out_dir.glob("coptic-stems-*.json"))
+        meta_path = out_dir / "coptic-meta.json"
+        if strict or expected_names is not None:
+            if not meta_path.is_file():
+                raise FileNotFoundError(
+                    f"Strict Coptic analyzer load missing {meta_path.name} in {out_dir}"
+                )
+            if not group_paths:
+                raise FileNotFoundError(
+                    "Strict Coptic analyzer load missing "
+                    f"coptic-groups-*.json in {out_dir}"
+                )
+            if not stem_paths:
+                raise FileNotFoundError(
+                    "Strict Coptic analyzer load missing "
+                    f"coptic-stems-*.json in {out_dir}"
+                )
+            if expected_names is not None:
+                found = {p.name for p in (*group_paths, *stem_paths, meta_path)}
+                expected = set(expected_names)
+                if found != expected:
+                    missing = sorted(expected - found)
+                    extra = sorted(found - expected)
+                    raise FileNotFoundError(
+                        "Coptic analyzer shard set does not match the manifest: "
+                        f"missing={missing} extra={extra}"
+                    )
         group_lex: dict[str, list[tuple[tuple[MorphemeSpec, ...], float]]] = {}
-        for p in sorted(out_dir.glob("coptic-groups-*.json")):
+        for p in group_paths:
             for k, cands in json.loads(p.read_text(encoding="utf-8")).items():
                 group_lex[k] = [
                     (tuple((m[0], m[1], m[2]) for m in sig), float(lp))
                     for sig, lp in cands
                 ]
         stem_lex: dict[str, list[tuple[str, str, float]]] = {}
-        for p in sorted(out_dir.glob("coptic-stems-*.json")):
+        for p in stem_paths:
             for k, cands in json.loads(p.read_text(encoding="utf-8")).items():
                 stem_lex[k] = [(c[0], c[1], float(c[2])) for c in cands]
-        data = json.loads((out_dir / "coptic-meta.json").read_text(encoding="utf-8"))
+        data = json.loads(meta_path.read_text(encoding="utf-8"))
         ud_parser = CopticDependencyParser.load_shards(out_dir)
         return cls(
             _TrainedCopticTables(

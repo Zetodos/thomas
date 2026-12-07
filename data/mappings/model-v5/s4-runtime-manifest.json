@@ -484,6 +484,13 @@
       "is_lfs": false
     },
     {
+      "path": "../model-v4/reverse.safetensors",
+      "sha256": "9bdede3cc46f77966abcf1d12b74bdc415163c8d7491ad7ebf3e304ea1b60f24",
+      "size_bytes": 47573376,
+      "component": "v4_aux",
+      "is_lfs": true
+    },
+    {
       "path": "../model-v4/seq2seq-config.json",
       "sha256": "89b150c9e4e7d8dc28a1d47c29a03631613d49940642f205b35273b581384901",
       "size_bytes": 372,
@@ -515,6 +522,125 @@
       "path": "ccl-loanwords.json",
       "sha256": "237f8fbdd83ba54c5ee0f6df4804b6239ccfd596049c96278c45854406c6050a",
       "size_bytes": 590167,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-0.json",
+      "sha256": "a72af38d6c700700841df59111fbea38e1b4420d8f6a7492cac7c506919f5557",
+      "size_bytes": 670016,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-1.json",
+      "sha256": "2070d3ffb5b84e1250ec72803867d54666bc64f8702b1bed52fa1a8e8833685d",
+      "size_bytes": 671045,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-10.json",
+      "sha256": "d23a2426d1789b039c3d85eb28cee3a05a18e3c0f2fd2b69c5488760b4255847",
+      "size_bytes": 670891,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-11.json",
+      "sha256": "12927f622527b57f2dbc8daa6d0b56b02d2d186a8ccd55ef8fbbda3cfc623ef9",
+      "size_bytes": 670960,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-12.json",
+      "sha256": "0486d962290df5fd6f30556726ba16d3cc7c1f5d55d0e50fbc6b299b73caca78",
+      "size_bytes": 670298,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-13.json",
+      "sha256": "316987cdb35cb33219698fa43f0c0912fa554407f2ad3abd365f417ea3c74b17",
+      "size_bytes": 67061,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-2.json",
+      "sha256": "eab2634f021afa3849bf0fc5a8986add6a4bac395fa7246a7dc2c5ec5bdcb912",
+      "size_bytes": 670721,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-3.json",
+      "sha256": "5dad30e5397a460dc0b99d426928ca968c37a6bf5dc5e83848dc1bcd1b8e365d",
+      "size_bytes": 670627,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-4.json",
+      "sha256": "f3add8ac1624d5f93365f3b093d1e90b7fcc0a84dd4753ff588f549956ca7bc4",
+      "size_bytes": 671083,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-5.json",
+      "sha256": "c164141baa936ffb0da2883d2bda2ea64d424df158baf45be1d3188e3a947c1b",
+      "size_bytes": 671206,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-6.json",
+      "sha256": "05f2a679b82bd81690c385015a2b3a55618f8bd56898492095a06c046da3a6ac",
+      "size_bytes": 670622,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-7.json",
+      "sha256": "a6b2d5139a5e407e4e6d4d431b8584dfc50883d1e2b07b21bd14b37a7bbc7d8a",
+      "size_bytes": 670587,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-8.json",
+      "sha256": "4ad44a3a3503bb5dabf38a50acc72f3b45dd828b25d0ba16f3841f91c361db59",
+      "size_bytes": 670237,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-groups-9.json",
+      "sha256": "d7fda76f8ea3bdf4e8f67cdef8624db126cb3e96e3138f0f7fb8bcede87ab85d",
+      "size_bytes": 670787,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-meta.json",
+      "sha256": "dc25b4c9234ec0f0c421cbc2ecc356ff708ffe801cdf5a17dd9478ccf6c5ea79",
+      "size_bytes": 900288,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-stems-0.json",
+      "sha256": "775b75c4d6ae74f7508478be56aae0961ff526a7710d47674c706b4e3535c181",
+      "size_bytes": 658835,
+      "component": "v5_base",
+      "is_lfs": false
+    },
+    {
+      "path": "coptic-stems-1.json",
+      "sha256": "8c19d083c8a493315e6c90badf43d0aa592b4a0aa29553c8fb1797535dd2aed6",
+      "size_bytes": 598228,
       "component": "v5_base",
       "is_lfs": false
     },

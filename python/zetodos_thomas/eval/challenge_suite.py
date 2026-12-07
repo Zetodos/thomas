@@ -2913,6 +2913,7 @@ def run_challenge_and_blind_eval(
             mdir,
             v1_model_dir=v1_dir if v1_dir.is_dir() else None,
             device=device,
+            s4_mode="strict" if mdir.name == "model-v5" else "off",
         )
         if beam_size is not None:
             dec.weights = dec.weights.model_copy(update={"beam_size": beam_size})

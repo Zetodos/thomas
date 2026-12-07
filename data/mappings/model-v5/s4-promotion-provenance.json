@@ -21,7 +21,7 @@
   },
   "shipped_artifact_hashes_sha256": {
     "s4_selector_json": "26f6ac4fefae2ce8025696a67d526d606ed9bc07bc311f5da0dcca3a4ef80528",
-    "s4_runtime_manifest_json": "0e2335047b9ce0a696ec5936b8ea319ec1d79a52f873d64229f639ba71565ec8",
+    "s4_runtime_manifest_json": "cfe01ab464be9504a29834564074ca67e8ee12c209af612a5f5e3cd9539a504d",
     "morph_tagger_shards": {
       "morph-tagger-meta.json.gz": "0bd680204157b0fc039ccdf2aa8110ca2c1b810e78944ff8f588b98b6c21eaf4",
       "morph-tagger-w-0.json.gz": "6d49e3e83f4595603cfeb5404aaef16462ebb4f2a7c0506ca81f7b17669d7ab2",

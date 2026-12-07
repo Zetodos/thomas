@@ -119,11 +119,16 @@ def eval_run(
             fg=typer.colors.RED,
         )
         raise typer.Exit(code=2)
-    from zetodos_thomas.neural.s4_selector import S4BundleError
+    from zetodos_thomas.neural.s4_selector import (
+        S4BundleError,
+        resolve_public_s4_mode,
+    )
 
     try:
         report = run_full_evaluation(
-            repo_root=root, model_dir=model_dir, s4_mode=s4_mode
+            repo_root=root,
+            model_dir=model_dir,
+            s4_mode=resolve_public_s4_mode(is_v5=is_v5, requested=s4_mode),
         )
     except S4BundleError as exc:
         typer.secho(f"S4 bundle error: {exc}", fg=typer.colors.RED, err=True)

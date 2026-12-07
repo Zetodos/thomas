@@ -22,6 +22,7 @@ Strictly offline and sealed from ``eval`` and ``fragments``.
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import math
@@ -73,6 +74,58 @@ S4_MANIFEST_FILENAME = "s4-runtime-manifest.json"
 S4_SELECTOR_FILENAME = "s4-selector.json"
 S4_DEFAULT_BUNDLE_ID = "model-v5-s4-v1"
 S4Mode = Literal["strict", "degraded", "off"]
+
+# Globs the strict decoder and Coptic analyzer actually enumerate. A file that
+# matches one of these and is absent from the manifest is loaded anyway, so
+# verification must reject it.
+_LOADED_INVENTORY_GLOBS: dict[str, tuple[str, ...]] = {
+    "v5_base": (
+        "forward-*.safetensors",
+        "greek-analyzer-*.json",
+        "greek-paradigms-*.json",
+        "lemma-align-*.json",
+        "lemma-ctx-*.json",
+        "coptic-groups-*.json",
+        "coptic-stems-*.json",
+        "coptic-ud-*.json",
+    ),
+    "v4_aux": (
+        "forward-*.safetensors",
+        "greek-analyzer-*.json",
+        "greek-paradigms-*.json",
+        "lemma-align-*.json",
+        "lemma-ctx-*.json",
+    ),
+    "v1_aux": (
+        "greek-paradigms-*.json",
+        "lemma-align-*.json",
+        "lemma-ctx-*.json",
+        "koine-lm-*.json",
+        "coptic-ud-*.json",
+    ),
+}
+# Single files the decoder loads whenever they exist.
+_LOADED_IF_PRESENT: dict[str, tuple[str, ...]] = {
+    "v5_base": ("reverse.safetensors", "coptic-meta.json"),
+    "v4_aux": ("reverse.safetensors",),
+}
+
+
+def resolve_public_s4_mode(*, is_v5: bool, requested: str | None) -> S4Mode | None:
+    """Return the S4 mode for a public v5 command.
+
+    ``reconstruct`` and ``eval`` advertise strict as the model-v5 default.
+    That default applies even when both S4 metadata files have been removed.
+    ``requested="off"`` or ``"degraded"`` stays explicit. Other tracks keep
+    ``None`` so the library loader does not turn S4 on.
+    """
+    if requested == "strict" or requested == "degraded" or requested == "off":
+        return requested
+    if is_v5:
+        return "strict"
+    return None
+
+
 S4ComponentKind = Literal[
     "selector",
     "morph_tagger",
@@ -260,6 +313,95 @@ class S4RuntimeManifest(BaseModel):
                         f"[{entry.component}] SHA-256 mismatch for {entry.path}: "
                         f"expected {entry.sha256}, got {got_sha}"
                     )
+        errors.extend(
+            self._inventory_errors(
+                model_dir,
+                v1_model_dir=v1_model_dir,
+                v4_model_dir=v4_model_dir,
+            )
+        )
+        return errors
+
+    def _component_dir(
+        self,
+        component: str,
+        model_dir: Path,
+        *,
+        v1_model_dir: Path | None,
+        v4_model_dir: Path | None,
+    ) -> Path:
+        if component == "v4_aux":
+            if v4_model_dir is not None:
+                return v4_model_dir
+            return (model_dir / self.v4_aux_dir).resolve()
+        if component == "v1_aux":
+            if v1_model_dir is not None:
+                return v1_model_dir
+            return (model_dir / self.v1_aux_dir).resolve()
+        return model_dir
+
+    def coptic_analyzer_names(self) -> set[str]:
+        """Filenames of the v5 source analyzer shards declared by this manifest."""
+        names: set[str] = set()
+        for entry in self.artifacts:
+            if entry.component != "v5_base":
+                continue
+            name = Path(entry.path).name
+            if (
+                name == "coptic-meta.json"
+                or name.startswith("coptic-groups-")
+                or name.startswith("coptic-stems-")
+            ):
+                names.add(name)
+        return names
+
+    def _inventory_errors(
+        self,
+        model_dir: Path,
+        *,
+        v1_model_dir: Path | None,
+        v4_model_dir: Path | None,
+    ) -> list[str]:
+        """Reject files the strict path would load that the manifest omits."""
+        errors: list[str] = []
+        declared: dict[str, set[str]] = {}
+        for entry in self.artifacts:
+            declared.setdefault(entry.component, set()).add(Path(entry.path).name)
+        for component, patterns in _LOADED_INVENTORY_GLOBS.items():
+            root = self._component_dir(
+                component,
+                model_dir,
+                v1_model_dir=v1_model_dir,
+                v4_model_dir=v4_model_dir,
+            )
+            if not root.is_dir():
+                continue
+            known = declared.get(component, set())
+            for pattern in patterns:
+                found = {p.name for p in root.glob(pattern) if p.is_file()}
+                expected = {name for name in known if fnmatch.fnmatch(name, pattern)}
+                extra = sorted(found - expected)
+                if extra:
+                    errors.append(
+                        f"[{component}] unexpected loaded shard matching {pattern}: "
+                        f"{extra} (not in the verified manifest)"
+                    )
+        for component, names in _LOADED_IF_PRESENT.items():
+            root = self._component_dir(
+                component,
+                model_dir,
+                v1_model_dir=v1_model_dir,
+                v4_model_dir=v4_model_dir,
+            )
+            if not root.is_dir():
+                continue
+            known = declared.get(component, set())
+            for name in names:
+                if (root / name).is_file() and name not in known:
+                    errors.append(
+                        f"[{component}] {name} is loaded when present but is "
+                        "omitted from the verified manifest"
+                    )
         return errors
 
     @classmethod
@@ -338,6 +480,9 @@ class S4RuntimeManifest(BaseModel):
             "reverse.safetensors",
             "koine-lm.safetensors",
             "coptic-ud-*.json",
+            "coptic-meta.json",
+            "coptic-groups-*.json",
+            "coptic-stems-*.json",
             "greek-*.json",
             "lemma-*.json",
         )
@@ -391,6 +536,7 @@ class S4RuntimeManifest(BaseModel):
             "tokenizer.model",
             "tokenizer.vocab",
             "forward-*.safetensors",
+            "reverse.safetensors",
             "koine-lm.safetensors",
             "greek-*.json",
             "lemma-*.json",

@@ -50,6 +50,7 @@ from zetodos_thomas.lexicon.bilingual_tm import (
 )
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
 from zetodos_thomas.lexicon.idioms import IdiomAndValencyTable
+from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.morphology.greek_tagger import KoineMorphTagger
 from zetodos_thomas.morphology.semantic_verifier import BidirectionalSemanticVerifier
@@ -65,6 +66,7 @@ from zetodos_thomas.neural.s4_selector import (
     S4RuntimeManifest,
     S4SelectorConfig,
     _is_lfs_pointer,
+    resolve_public_s4_mode,
     select_s4_support_and_shortlist,
 )
 from zetodos_thomas.neural.tokenizer import BilingualTokenizer
@@ -1055,6 +1057,7 @@ def test_s4_strict_bundle_failures_and_explicit_degraded_off_modes(
     (v4_dir / "tokenizer.model").write_bytes(b"fake-spm-v4")
     (v4_dir / "tokenizer.vocab").write_text("", encoding="utf-8")
     (v4_dir / "forward-0.safetensors").write_bytes(b"fake-weights-v4")
+    (v4_dir / "reverse.safetensors").write_bytes(b"fake-rev-v4")
     (v4_dir / "koine-lm.safetensors").write_bytes(b"fake-lm-v4")
 
     for fname in (
@@ -1065,6 +1068,9 @@ def test_s4_strict_bundle_failures_and_explicit_degraded_off_modes(
         "ccl-loanwords.json",
         "native-gloss-hints.json",
         "coptic-ud-0.json",
+        "coptic-meta.json",
+        "coptic-groups-0.json",
+        "coptic-stems-0.json",
         "greek-0.json",
         "lemma-0.json",
     ):
@@ -1117,6 +1123,35 @@ def test_s4_strict_bundle_failures_and_explicit_degraded_off_modes(
         )
         == []
     )
+    assert "coptic-meta.json" in manifest.coptic_analyzer_names()
+    assert any(a.path == "../model-v4/reverse.safetensors" for a in manifest.artifacts)
+
+    # 1b. An extra forward weight is loaded by the decoder and must fail verify.
+    extra_fwd = v5_dir / "forward-9.safetensors"
+    extra_fwd.write_bytes(b"unexpected-forward")
+    extra_errs = manifest.verify_bundle(
+        v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
+    )
+    assert any("forward-9.safetensors" in err for err in extra_errs)
+    extra_fwd.unlink()
+
+    # 1c. Deleting or tampering a source-analyzer shard fails verification.
+    groups_path = v5_dir / "coptic-groups-0.json"
+    groups_bytes = groups_path.read_bytes()
+    groups_path.unlink()
+    missing_groups = manifest.verify_bundle(
+        v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
+    )
+    assert any("coptic-groups-0.json" in err for err in missing_groups)
+    groups_path.write_bytes(groups_bytes)
+    meta_path = v5_dir / "coptic-meta.json"
+    meta_bytes = meta_path.read_bytes()
+    meta_path.write_bytes(meta_bytes + b" ")
+    tampered = manifest.verify_bundle(
+        v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
+    )
+    assert any("coptic-meta.json" in err for err in tampered)
+    meta_path.write_bytes(meta_bytes)
 
     # 2. Tampering any manifest artifact fails verify_bundle AND strict loader
     orig_idiom = (v1_dir / "idiom-valency.json").read_bytes()
@@ -1209,6 +1244,44 @@ def test_s4_strict_bundle_failures_and_explicit_degraded_off_modes(
             v1_model_dir=v1_dir,
             v4_model_dir=v4_dir,
             s4_mode="off",
+        )
+
+
+def test_public_v5_stays_strict_when_both_s4_metadata_files_are_gone(
+    tmp_path: Path,
+) -> None:
+    """Deleting the manifest and the selector must not silently turn S4 off."""
+    assert resolve_public_s4_mode(is_v5=True, requested=None) == "strict"
+    assert resolve_public_s4_mode(is_v5=True, requested="off") == "off"
+    assert resolve_public_s4_mode(is_v5=False, requested=None) is None
+    v5_dir = tmp_path / "model-v5"
+    v5_dir.mkdir()
+    with pytest.raises(S4BundleError, match=r"s4-runtime-manifest\.json"):
+        S4CandidateSelector.from_model_dir(
+            v5_dir,
+            v5_decoder=cast(Any, None),
+            s4_mode=resolve_public_s4_mode(is_v5=True, requested=None),
+        )
+
+
+def test_strict_coptic_analyzer_rejects_missing_and_extra_shards(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "coptic-meta.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "coptic-stems-0.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="coptic-groups"):
+        CopticAnalyzer.load_shards(tmp_path, strict=True)
+    (tmp_path / "coptic-groups-0.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "coptic-groups-9.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="extra"):
+        CopticAnalyzer.load_shards(
+            tmp_path,
+            strict=True,
+            expected_names={
+                "coptic-meta.json",
+                "coptic-groups-0.json",
+                "coptic-stems-0.json",
+            },
         )
 
 

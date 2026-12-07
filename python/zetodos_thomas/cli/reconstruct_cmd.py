@@ -131,11 +131,17 @@ def reconstruct_run(
         raise typer.Exit(code=2)
     if is_neural:
         from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
-        from zetodos_thomas.neural.s4_selector import S4BundleError
+        from zetodos_thomas.neural.s4_selector import (
+            S4BundleError,
+            resolve_public_s4_mode,
+        )
 
         try:
             decoder_nn = NeuralKoineDecoder.from_model_dir(
-                model_dir, v1_model_dir=v1_dir, device="cpu", s4_mode=s4_mode
+                model_dir,
+                v1_model_dir=v1_dir,
+                device="cpu",
+                s4_mode=resolve_public_s4_mode(is_v5=is_v5, requested=s4_mode),
             )
         except S4BundleError as exc:
             typer.secho(f"S4 bundle error: {exc}", fg=typer.colors.RED, err=True)
@@ -317,11 +323,17 @@ def reconstruct_inspect(
         raise typer.Exit(code=2)
     if is_neural:
         from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
-        from zetodos_thomas.neural.s4_selector import S4BundleError
+        from zetodos_thomas.neural.s4_selector import (
+            S4BundleError,
+            resolve_public_s4_mode,
+        )
 
         try:
             dec: object = NeuralKoineDecoder.from_model_dir(
-                model_dir, v1_model_dir=v1_dir, device="cpu", s4_mode=s4_mode
+                model_dir,
+                v1_model_dir=v1_dir,
+                device="cpu",
+                s4_mode=resolve_public_s4_mode(is_v5=is_v5, requested=s4_mode),
             )
         except S4BundleError as exc:
             typer.secho(f"S4 bundle error: {exc}", fg=typer.colors.RED, err=True)

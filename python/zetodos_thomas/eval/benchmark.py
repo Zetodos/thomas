@@ -1434,10 +1434,49 @@ def run_full_evaluation(
     v1_dir = repo_root / "data" / "mappings" / "model-v1"
     mdir = model_dir or v1_dir
     is_v2 = (mdir / "seq2seq-config.json").is_file()
-    analyzer_dir = mdir if (mdir / "coptic-meta.json").is_file() else v1_dir
-    coptic_analyzer = CopticAnalyzer.load_shards(analyzer_dir)
+    if mdir.name == "model-v5" and s4_mode is None:
+        s4_mode = "strict"
     decoder: DecoderProtocol
     s4_status_dict: dict[str, object] | None = None
+    if s4_mode == "strict":
+        from zetodos_thomas.neural.s4_selector import (
+            S4_MANIFEST_FILENAME,
+            S4BundleError,
+            S4RuntimeManifest,
+        )
+
+        manifest_path = mdir / S4_MANIFEST_FILENAME
+        if not manifest_path.is_file():
+            raise S4BundleError(
+                f"Strict evaluation requires {manifest_path} before loading "
+                "the Coptic analyzer. Refusing to fall back to model-v1."
+            )
+        if not (mdir / "coptic-meta.json").is_file():
+            raise S4BundleError(
+                f"Strict evaluation requires {mdir / 'coptic-meta.json'}. "
+                "Refusing to fall back to model-v1."
+            )
+        manifest = S4RuntimeManifest.load_json(manifest_path)
+        bundle_errors = manifest.verify_bundle(
+            mdir,
+            v1_model_dir=v1_dir,
+            verify_hashes=verify_s4_hashes,
+            allow_lfs_pointers=False,
+        )
+        if bundle_errors:
+            joined = "\n  - ".join(bundle_errors)
+            raise S4BundleError(
+                f"Strict evaluation refused an incomplete bundle before "
+                f"loading the Coptic analyzer:\n  - {joined}"
+            )
+        coptic_analyzer = CopticAnalyzer.load_shards(
+            mdir,
+            strict=True,
+            expected_names=manifest.coptic_analyzer_names(),
+        )
+    else:
+        analyzer_dir = mdir if (mdir / "coptic-meta.json").is_file() else v1_dir
+        coptic_analyzer = CopticAnalyzer.load_shards(analyzer_dir)
     if is_v2:
         from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
 

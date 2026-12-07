@@ -39,13 +39,13 @@ All metrics below compare the actual committed `data/generated/eval-report-v5.js
 | Benchmark / Metric | `#49` (`5a757ba`) | `#50` (`f740a41`) | Promoted S4 (`model-v5-s4-v1`) | Delta vs `#50` |
 | --- | ---: | ---: | ---: | ---: |
 | **NT Holdout (41, exposed) — Ord Content Lemma F1** | 0.6585 | 0.6560 | **0.6733** | +0.0173 |
-| NT Holdout — Bag Content Lemma F1 | 0.7204 | 0.7201 | **0.7354** | +0.0153 |
+| NT Holdout — Bag Content Lemma F1 | 0.7248 | 0.7201 | **0.7354** | +0.0153 |
 | NT Holdout — Ord Inflected Surface F1 | 0.5663 | 0.5663 | **0.5702** | +0.0039 |
-| NT Holdout — Morph Accuracy (matched lemmas) | 0.7745 | 0.7743 | **0.7741** | -0.0002 |
+| NT Holdout — Morph Accuracy (matched lemmas) | 0.7750 | 0.7743 | **0.7741** | -0.0002 |
 | NT Holdout — chrF++ | 0.5002 | 0.4976 | **0.5055** | +0.0079 |
-| NT Holdout — BLEU-4 | 0.2896 | 0.2863 | **0.2907** | +0.0044 |
+| NT Holdout — BLEU-4 | 0.2844 | 0.2863 | **0.2907** | +0.0044 |
 | **P.Oxy. Convergent (23sp, exposed) — Surv.-Only Ord Lem F1** | 0.4677 | 0.4706 | **0.4783** | +0.0077 |
-| P.Oxy. Convergent — Editorial Ord Lem F1 | 0.6000 | 0.6059 | **0.6097** | +0.0038 |
+| P.Oxy. Convergent — Editorial Ord Lem F1 | 0.6041 | 0.6059 | **0.6097** | +0.0038 |
 | P.Oxy. Convergent — Clear Ink Char F1 (Itacism) | 0.7361 | 0.7352 | **0.7340** | -0.0012 |
 | **P.Oxy. Non-Synoptic (7sp, exposed) — Surv.-Only Ord Lem F1** | 0.5512 | 0.5581 | **0.5760** | +0.0179 |
 | **P.Oxy. Overall (29sp, exposed) — Surv.-Only Ord Lem F1** | 0.4407 | 0.4471 | **0.4499** | +0.0028 |
@@ -63,7 +63,7 @@ Aligned loanword retention is 10 of 11 unrestored P.Oxy. witness matches (6 of 6
   - `thomas.96`: static-gloss homograph error on `ⲛⲟⲉⲓⲕ` (`μοιχούς μεγάλους` "great adulterers" instead of `ἄρτους μεγάλους` "large loaves", and `φρέατος` instead of `ἀλεύρου`).
   - `thomas.111`: mistranslates `ⲙⲟⲩ` ("death") as `πρόσωπον` (`οὐ ὄψεται πρόσωπον`), plus `περιποιήσονται` for `ϭⲱⲗ`.
 
-Runtime inference bundle: `model-v5-s4-v1` (`mode=strict`, `active=True`, `verified_complete=True`, `degraded=False`, `generators=['v5_beam8', 'v4_beam', 'v5_sense_branch', 'v5_per_seed', 'v5_eps_sample']`, manifest SHA-256 `0e2335047b9ce0a696ec5936b8ea319ec1d79a52f873d64229f639ba71565ec8`).
+Runtime inference bundle: `model-v5-s4-v1` (`mode=strict`, `active=True`, `verified_complete=True`, `degraded=False`, `generators=['v5_beam8', 'v4_beam', 'v5_sense_branch', 'v5_per_seed', 'v5_eps_sample']`, manifest SHA-256 `cfe01ab464be9504a29834564074ca67e8ee12c209af612a5f5e3cd9539a504d`).
 
 ## 1. Intact NT Gospel Holdout Split (`41 verses`)
 

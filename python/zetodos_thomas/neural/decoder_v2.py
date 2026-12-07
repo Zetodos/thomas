@@ -346,6 +346,11 @@ class NeuralKoineDecoder:
         - ``s4_mode="degraded"`` explicitly opts into partial/ablation S4 loading
           and records missing components in ``decoder.s4_status``.
         - ``s4_mode="off"`` (or ``enable_s4=False``) disables S4 completely.
+
+        Public model-v5 commands pass ``s4_mode="strict"`` even when both
+        metadata files are missing. A ``None`` mode here stays off unless a
+        bundle marker is present, so experiment callers that pass
+        ``enable_s4=False`` or omit the mode on a bare directory are unchanged.
         """
         resolved_device = resolve_torch_device(device)
         tokenizer = BilingualTokenizer.load(model_dir / "tokenizer.model")
