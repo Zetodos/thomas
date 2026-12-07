@@ -9,7 +9,7 @@ This decode is the current `model-v5` engine (`--s4-mode strict`, verified compl
 - `data/generated/thomas-generated-v5.json` (`726,984` bytes, `4,088` tokens)
 - `data/generated/eval-report-v5.json`
 - `docs/benchmark-report-v5.md`
-- `data/mappings/model-v5/s4-runtime-manifest.json` (`model-v5-s4-v1`, 100 hash-verified artifacts across `model-v5`, sharded `morph-tagger`/`retrieval-tm`, `model-v1` aux, and `model-v4` aux)
+- `data/mappings/model-v5/s4-runtime-manifest.json` (`model-v5-s4-v1`, 118 hash-verified artifacts across `model-v5`, sharded `morph-tagger`/`retrieval-tm`, `model-v1` aux, and `model-v4` aux)
 - `data/mappings/model-v5/s4-promotion-provenance.json` (reproduction commands, input/output SHA-256 digests, 5-block CV & 2-passage sensitivity, live Challenge & Tier 1 diagnostics)
 
 The `#49` outputs remain in git history at `5a757ba` and the `#50` outputs remain at `f740a41`. They are not a second live copy.

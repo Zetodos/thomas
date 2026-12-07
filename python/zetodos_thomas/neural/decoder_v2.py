@@ -352,6 +352,40 @@ class NeuralKoineDecoder:
         bundle marker is present, so experiment callers that pass
         ``enable_s4=False`` or omit the mode on a bare directory are unchanged.
         """
+        from zetodos_thomas.neural.s4_selector import (
+            S4_MANIFEST_FILENAME,
+            S4_SELECTOR_FILENAME,
+            S4CandidateSelector,
+            S4RuntimeManifest,
+            S4RuntimeStatus,
+            verify_strict_s4_bundle,
+        )
+
+        has_s4_bundle = (model_dir / S4_MANIFEST_FILENAME).is_file() or (
+            model_dir / S4_SELECTOR_FILENAME
+        ).is_file()
+        eff_s4_mode: S4Mode
+        if s4_mode is not None:
+            eff_s4_mode = s4_mode
+        elif enable_s4 is False:
+            eff_s4_mode = "off"
+        elif enable_s4 is True:
+            eff_s4_mode = "strict"
+        else:
+            eff_s4_mode = "strict" if has_s4_bundle else "off"
+
+        preverified_manifest: tuple[S4RuntimeManifest, str] | None = None
+        if eff_s4_mode == "strict":
+            # Verify the complete bundle manifest BEFORE opening any weights or shards
+            # so missing metadata, tampered/extra shards, or unmaterialized LFS blobs
+            # fail closed immediately with S4BundleError.
+            preverified_manifest = verify_strict_s4_bundle(
+                model_dir,
+                v1_model_dir=v1_model_dir,
+                v4_model_dir=v4_model_dir,
+                verify_hashes=verify_s4_hashes,
+            )
+
         resolved_device = resolve_torch_device(device)
         tokenizer = BilingualTokenizer.load(model_dir / "tokenizer.model")
         cfg = Seq2SeqConfig.model_validate(
@@ -479,26 +513,6 @@ class NeuralKoineDecoder:
             decompose_compounds=getattr(cfg, "decompose_compounds", False),
             reverse_pure_coptic=getattr(cfg, "reverse_pure_coptic", False),
         )
-        from zetodos_thomas.neural.s4_selector import (
-            S4_MANIFEST_FILENAME,
-            S4_SELECTOR_FILENAME,
-            S4CandidateSelector,
-            S4RuntimeStatus,
-        )
-
-        has_s4_bundle = (model_dir / S4_MANIFEST_FILENAME).is_file() or (
-            model_dir / S4_SELECTOR_FILENAME
-        ).is_file()
-        eff_s4_mode: S4Mode
-        if s4_mode is not None:
-            eff_s4_mode = s4_mode
-        elif enable_s4 is False:
-            eff_s4_mode = "off"
-        elif enable_s4 is True:
-            eff_s4_mode = "strict"
-        else:
-            eff_s4_mode = "strict" if has_s4_bundle else "off"
-
         if eff_s4_mode == "off":
             decoder.s4_selector = None
             decoder.s4_status = S4RuntimeStatus(
@@ -521,6 +535,7 @@ class NeuralKoineDecoder:
                 exclude_synoptic_thomas=exclude_synoptic_thomas,
                 s4_mode=eff_s4_mode,
                 verify_hashes=verify_s4_hashes,
+                preverified_manifest=preverified_manifest,
             )
             decoder.s4_selector = selector
             decoder.s4_status = selector.status

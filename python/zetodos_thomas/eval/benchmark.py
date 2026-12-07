@@ -1440,39 +1440,28 @@ def run_full_evaluation(
     s4_status_dict: dict[str, object] | None = None
     if s4_mode == "strict":
         from zetodos_thomas.neural.s4_selector import (
-            S4_MANIFEST_FILENAME,
             S4BundleError,
-            S4RuntimeManifest,
+            verify_strict_s4_bundle,
         )
 
-        manifest_path = mdir / S4_MANIFEST_FILENAME
-        if not manifest_path.is_file():
-            raise S4BundleError(
-                f"Strict evaluation requires {manifest_path} before loading "
-                "the Coptic analyzer. Refusing to fall back to model-v1."
-            )
-        if not (mdir / "coptic-meta.json").is_file():
-            raise S4BundleError(
-                f"Strict evaluation requires {mdir / 'coptic-meta.json'}. "
-                "Refusing to fall back to model-v1."
-            )
-        manifest = S4RuntimeManifest.load_json(manifest_path)
-        bundle_errors = manifest.verify_bundle(
+        manifest, _manifest_sha = verify_strict_s4_bundle(
             mdir,
             v1_model_dir=v1_dir,
             verify_hashes=verify_s4_hashes,
-            allow_lfs_pointers=False,
         )
-        if bundle_errors:
-            joined = "\n  - ".join(bundle_errors)
+        coptic_names = manifest.coptic_analyzer_names()
+        if (
+            "coptic-meta.json" not in coptic_names
+            or not (mdir / "coptic-meta.json").is_file()
+        ):
             raise S4BundleError(
-                f"Strict evaluation refused an incomplete bundle before "
-                f"loading the Coptic analyzer:\n  - {joined}"
+                f"Strict evaluation requires manifest-verified Coptic analyzer shards "
+                f"in {mdir}. Refusing to fall back to model-v1."
             )
         coptic_analyzer = CopticAnalyzer.load_shards(
             mdir,
             strict=True,
-            expected_names=manifest.coptic_analyzer_names(),
+            expected_names=coptic_names,
         )
     else:
         analyzer_dir = mdir if (mdir / "coptic-meta.json").is_file() else v1_dir

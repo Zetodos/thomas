@@ -560,7 +560,7 @@ def promote_s4_bundle(
     )
 
     # 2. Load NT Dev 51 pairs and build/load unified-engine 5-generator dev pool
-    coptic_analyzer = CopticAnalyzer.load_shards(v5_dir)
+    coptic_analyzer = CopticAnalyzer.load_shards(v5_dir, strict=True)
     nt_dev_pairs = _load_nt_split_pairs(root, coptic_analyzer, PassageRole.DEV)
     assert_strict_nt_dev_only(
         [c.unit_id for c, _ in nt_dev_pairs], dev_ids, context="promote_s4_dev_pairs"

@@ -3107,7 +3107,7 @@
         "top3_content_lemma_recall": 0.7156
       }
     },
-    "eval_report_sha256": "26429a39dadbd60d9ba01babb453c153b81934144ab16ad05058ae8673ab21aa",
+    "eval_report_sha256": "e5675bf31e57e70366fda163d774da17df3a02e552799fb884a9e8fb51bed40f",
     "challenge_suite_46_diagnostic": {
       "scope_note": "Development diagnostic minimal-pair suite (46 probes across 6 categories), NOT an independent blind test.",
       "passed": 43,

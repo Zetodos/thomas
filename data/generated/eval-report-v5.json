@@ -16,7 +16,7 @@
       "v5_per_seed",
       "v5_eps_sample"
     ],
-    "manifest_sha256": "0e2335047b9ce0a696ec5936b8ea319ec1d79a52f873d64229f639ba71565ec8"
+    "manifest_sha256": "cfe01ab464be9504a29834564074ca67e8ee12c209af612a5f5e3cd9539a504d"
   },
   "nt_holdout": {
     "unit_count": 41,

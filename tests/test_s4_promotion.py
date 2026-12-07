@@ -19,6 +19,7 @@ from zetodos_thomas.align.lemma_aligner import (
     LexicalCandidate,
     LexicalTranslationModel,
 )
+from zetodos_thomas.eval.benchmark import run_full_evaluation
 from zetodos_thomas.experiments.bakeoff.promote_s4 import (
     PROMOTED_S4_FEATURES,
     PROMOTED_S4_GENERATORS,
@@ -1126,16 +1127,39 @@ def test_s4_strict_bundle_failures_and_explicit_degraded_off_modes(
     assert "coptic-meta.json" in manifest.coptic_analyzer_names()
     assert any(a.path == "../model-v4/reverse.safetensors" for a in manifest.artifacts)
 
-    # 1b. An extra forward weight is loaded by the decoder and must fail verify.
+    # 1b. Extra loaded weights/shards and shadow override files must fail verify
+    #     AND fail NeuralKoineDecoder.from_model_dir BEFORE opening any weights.
     extra_fwd = v5_dir / "forward-9.safetensors"
     extra_fwd.write_bytes(b"unexpected-forward")
     extra_errs = manifest.verify_bundle(
         v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
     )
     assert any("forward-9.safetensors" in err for err in extra_errs)
+    with pytest.raises(S4BundleError, match="forward-9"):
+        NeuralKoineDecoder.from_model_dir(
+            v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, s4_mode="strict"
+        )
     extra_fwd.unlink()
 
-    # 1c. Deleting or tampering a source-analyzer shard fails verification.
+    shadow_idiom = v5_dir / "idiom-valency.json"
+    shadow_idiom.write_text("{}", encoding="utf-8")
+    shadow_errs = manifest.verify_bundle(
+        v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
+    )
+    assert any("idiom-valency.json" in err for err in shadow_errs)
+    shadow_idiom.unlink()
+
+    extra_tagger = v5_dir / "morph-tagger-w-9.json.gz"
+    extra_tagger.write_bytes(b"unexpected-shard")
+    extra_mt_errs = manifest.verify_bundle(
+        v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
+    )
+    assert any("morph-tagger-w-9.json.gz" in err for err in extra_mt_errs)
+    extra_tagger.unlink()
+
+    # 1c. Deleting or tampering a source-analyzer shard fails verification AND
+    #     blocks NeuralKoineDecoder.from_model_dir and run_full_evaluation BEFORE
+    #     falling back to model-v1.
     groups_path = v5_dir / "coptic-groups-0.json"
     groups_bytes = groups_path.read_bytes()
     groups_path.unlink()
@@ -1143,6 +1167,10 @@ def test_s4_strict_bundle_failures_and_explicit_degraded_off_modes(
         v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
     )
     assert any("coptic-groups-0.json" in err for err in missing_groups)
+    with pytest.raises(S4BundleError, match="coptic-groups-0"):
+        NeuralKoineDecoder.from_model_dir(
+            v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, s4_mode="strict"
+        )
     groups_path.write_bytes(groups_bytes)
     meta_path = v5_dir / "coptic-meta.json"
     meta_bytes = meta_path.read_bytes()
@@ -1151,6 +1179,10 @@ def test_s4_strict_bundle_failures_and_explicit_degraded_off_modes(
         v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, verify_hashes=True
     )
     assert any("coptic-meta.json" in err for err in tampered)
+    with pytest.raises(S4BundleError, match="coptic-meta"):
+        NeuralKoineDecoder.from_model_dir(
+            v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir, s4_mode="strict"
+        )
     meta_path.write_bytes(meta_bytes)
 
     # 2. Tampering any manifest artifact fails verify_bundle AND strict loader
@@ -1254,8 +1286,24 @@ def test_public_v5_stays_strict_when_both_s4_metadata_files_are_gone(
     assert resolve_public_s4_mode(is_v5=True, requested=None) == "strict"
     assert resolve_public_s4_mode(is_v5=True, requested="off") == "off"
     assert resolve_public_s4_mode(is_v5=False, requested=None) is None
-    v5_dir = tmp_path / "model-v5"
-    v5_dir.mkdir()
+
+    # Even with a valid sibling model-v1 CopticAnalyzer present, public v5
+    # entrypoints (NeuralKoineDecoder strict & run_full_evaluation default)
+    # must fail closed with S4BundleError BEFORE loading weights or analyzer.
+    mappings_dir = tmp_path / "data" / "mappings"
+    v1_dir = mappings_dir / "model-v1"
+    v5_dir = mappings_dir / "model-v5"
+    v1_dir.mkdir(parents=True)
+    v5_dir.mkdir(parents=True)
+    (v1_dir / "coptic-meta.json").write_text("{}", encoding="utf-8")
+    (v5_dir / "seq2seq-config.json").write_text("{}", encoding="utf-8")
+
+    with pytest.raises(S4BundleError, match=r"s4-runtime-manifest\.json"):
+        NeuralKoineDecoder.from_model_dir(v5_dir, v1_model_dir=v1_dir, s4_mode="strict")
+
+    with pytest.raises(S4BundleError, match=r"s4-runtime-manifest\.json"):
+        run_full_evaluation(repo_root=tmp_path, model_dir=v5_dir)
+
     with pytest.raises(S4BundleError, match=r"s4-runtime-manifest\.json"):
         S4CandidateSelector.from_model_dir(
             v5_dir,
@@ -1285,6 +1333,103 @@ def test_strict_coptic_analyzer_rejects_missing_and_extra_shards(
         )
 
 
+def test_strict_eval_refuses_missing_or_tampered_analyzer_without_v1_fallback(
+    tmp_path: Path,
+) -> None:
+    """``run_full_evaluation`` verifies manifest BEFORE loading ``CopticAnalyzer``."""
+    mappings = tmp_path / "data" / "mappings"
+    v1_dir = mappings / "model-v1"
+    v4_dir = mappings / "model-v4"
+    v5_dir = mappings / "model-v5"
+    for d in (v1_dir, v4_dir, v5_dir):
+        d.mkdir(parents=True)
+
+    # Plant a sibling model-v1 Coptic analyzer that a buggy fallback might load
+    (v1_dir / "coptic-meta.json").write_text("{}", encoding="utf-8")
+    (v1_dir / "coptic-groups-0.json").write_text("{}", encoding="utf-8")
+    (v1_dir / "coptic-stems-0.json").write_text("{}", encoding="utf-8")
+    IdiomAndValencyTable().save_json(v1_dir / "idiom-valency.json")
+    for fname in (
+        "training-provenance.json",
+        "decoder-weights.json",
+        "ccl-loanwords.json",
+        "coptic-ud-0.json",
+        "greek-0.json",
+        "lemma-0.json",
+        "koine-lm-0.json",
+    ):
+        (v1_dir / fname).write_text("{}", encoding="utf-8")
+    for fname in (
+        "training-provenance.json",
+        "seq2seq-config.json",
+        "koine-lm-config.json",
+        "ccl-loanwords.json",
+        "native-gloss-hints.json",
+        "greek-0.json",
+        "lemma-0.json",
+    ):
+        (v4_dir / fname).write_text("{}", encoding="utf-8")
+    (v4_dir / "rerank-weights.json").write_text(
+        json.dumps({"use_v1_draft": True}), encoding="utf-8"
+    )
+    (v4_dir / "tokenizer.model").write_bytes(b"fake-spm-v4")
+    (v4_dir / "tokenizer.vocab").write_text("", encoding="utf-8")
+    (v4_dir / "forward-0.safetensors").write_bytes(b"fake-weights-v4")
+    (v4_dir / "reverse.safetensors").write_bytes(b"fake-rev-v4")
+    (v4_dir / "koine-lm.safetensors").write_bytes(b"fake-lm-v4")
+    for fname in (
+        "training-provenance.json",
+        "seq2seq-config.json",
+        "koine-lm-config.json",
+        "rerank-weights.json",
+        "ccl-loanwords.json",
+        "native-gloss-hints.json",
+        "coptic-ud-0.json",
+        "coptic-meta.json",
+        "coptic-groups-0.json",
+        "coptic-stems-0.json",
+        "greek-0.json",
+        "lemma-0.json",
+    ):
+        (v5_dir / fname).write_text("{}", encoding="utf-8")
+    (v5_dir / "tokenizer.model").write_bytes(b"fake-spm-v5")
+    (v5_dir / "tokenizer.vocab").write_text("", encoding="utf-8")
+    (v5_dir / "forward-0.safetensors").write_bytes(b"fake-weights-v5")
+    (v5_dir / "reverse.safetensors").write_bytes(b"fake-rev-v5")
+    (v5_dir / "koine-lm.safetensors").write_bytes(b"fake-lm-v5")
+
+    tagger, tm, _, _, _ = _build_mini_tagger_and_tm()
+    tagger.save_shards(v5_dir, prefix="morph-tagger", max_bytes=1500)
+    tm.save_shards(
+        v5_dir, prefix="retrieval-tm", max_bytes=4096, compact_for_runtime=True
+    )
+    S4SelectorConfig(
+        generators=["v5_beam8"],
+        feature_names=["v5_fwd_geom_n"],
+        feature_means={"v5_fwd_geom_n": -0.5},
+        feature_stds={"v5_fwd_geom_n": 0.5},
+        raw_weights={"v5_fwd_geom_n": 1.0},
+    ).save_json(v5_dir / S4_SELECTOR_FILENAME)
+    manifest = S4RuntimeManifest.build_for_dirs(
+        v5_dir, v1_model_dir=v1_dir, v4_model_dir=v4_dir
+    )
+    manifest.save_json(v5_dir / S4_MANIFEST_FILENAME)
+
+    # Deleting v5 coptic-meta.json must NOT fall back to v1 coptic-meta.json
+    meta_bytes = (v5_dir / "coptic-meta.json").read_bytes()
+    (v5_dir / "coptic-meta.json").unlink()
+    with pytest.raises(S4BundleError, match="coptic-meta"):
+        run_full_evaluation(repo_root=tmp_path, model_dir=v5_dir)
+    (v5_dir / "coptic-meta.json").write_bytes(meta_bytes)
+
+    # Extra unverified coptic-groups-9.json must also be rejected before loading
+    extra_grp = v5_dir / "coptic-groups-9.json"
+    extra_grp.write_text("{}", encoding="utf-8")
+    with pytest.raises(S4BundleError, match="coptic-groups-9"):
+        run_full_evaluation(repo_root=tmp_path, model_dir=v5_dir)
+    extra_grp.unlink()
+
+
 def test_committed_s4_manifest_and_provenance_integrity() -> None:
     """CI-safe verification of committed S4 bundle manifest & promotion provenance."""
     manifest_p = MODEL_V5_DIR / S4_MANIFEST_FILENAME
@@ -1295,6 +1440,9 @@ def test_committed_s4_manifest_and_provenance_integrity() -> None:
     manifest = S4RuntimeManifest.load_json(manifest_p)
     assert manifest.schema_version == "s4-runtime-manifest-v1"
     assert manifest.bundle_id == "model-v5-s4-v1"
+    assert len(manifest.artifacts) == 118
+    assert "coptic-meta.json" in manifest.coptic_analyzer_names()
+    assert any(a.path == "../model-v4/reverse.safetensors" for a in manifest.artifacts)
     components = {a.component for a in manifest.artifacts}
     assert components == {
         "v5_base",
@@ -1341,9 +1489,10 @@ def test_committed_s4_manifest_and_provenance_integrity() -> None:
     assert live["thomas_115"]["output_sha256"] == _sha(
         REPO_ROOT / "data/generated/thomas-generated-v5.json"
     )
-    assert live["eval_report_sha256"] == _sha(
-        REPO_ROOT / "data/generated/eval-report-v5.json"
-    )
+    eval_report_p = REPO_ROOT / "data/generated/eval-report-v5.json"
+    assert live["eval_report_sha256"] == _sha(eval_report_p)
+    eval_report_data = json.loads(eval_report_p.read_text(encoding="utf-8"))
+    assert eval_report_data["s4_runtime_status"]["manifest_sha256"] == _sha(manifest_p)
     assert "residual_failures" in live["challenge_suite_46_diagnostic"]
     t1 = live["tier1_ot_lxx_46_diagnostic"]
     assert t1["unit_count"] == 46

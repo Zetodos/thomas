@@ -18,7 +18,7 @@
 | [`data/generated/eval-report-v1.json`](../data/generated/eval-report-v1.json) – `eval-report-v5.json` | Machine-readable NT holdout + lacuna-aware P.Oxy. evaluation reports across model tracks `v1`–`v5` |
 | [`docs/benchmark-report.md`](benchmark-report.md) – [`benchmark-report-v5.md`](benchmark-report-v5.md) | Human-readable benchmark tables and side-by-side P.Oxy. comparisons across model tracks `v1`–`v5` |
 | `zetodos_thomas.eval.oracle` / `eval.challenge_suite` / `eval.semantic_verifier` | Evaluation-only development diagnostics: candidate oracle & 5-bucket error attribution, 46-probe minimal-pair challenge suite, 46-verse parallel-row-excluded (potentially monolingually exposed) OT × LXX diagnostic (`Tier 1`, `n=46`), and 21-pair adversarial semantic-verifier audit (local outputs stay under gitignored `data/experiments/**`) |
-| [`data/mappings/model-v5/s4-runtime-manifest.json`](../data/mappings/model-v5/s4-runtime-manifest.json) / [`s4-promotion-provenance.json`](../data/mappings/model-v5/s4-promotion-provenance.json) | Complete hash-verified S4 runtime bundle manifest (`model-v5-s4-v1`, 100 artifacts) and reproducible promotion/calibration provenance (`5-fold` contiguous-block CV + `2-fold` whole-passage sensitivity + live diagnostic digests) |
+| [`data/mappings/model-v5/s4-runtime-manifest.json`](../data/mappings/model-v5/s4-runtime-manifest.json) / [`s4-promotion-provenance.json`](../data/mappings/model-v5/s4-promotion-provenance.json) | Complete hash-verified S4 runtime bundle manifest (`model-v5-s4-v1`, 118 artifacts) and reproducible promotion/calibration provenance (`5-fold` contiguous-block CV + `2-fold` whole-passage sensitivity + live diagnostic digests) |
 
 ## Exposed Comparisons vs. Development Diagnostics
 

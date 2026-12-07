@@ -81,6 +81,7 @@ S4Mode = Literal["strict", "degraded", "off"]
 _LOADED_INVENTORY_GLOBS: dict[str, tuple[str, ...]] = {
     "v5_base": (
         "forward-*.safetensors",
+        "accent-uni-*.json",
         "greek-analyzer-*.json",
         "greek-paradigms-*.json",
         "lemma-align-*.json",
@@ -91,6 +92,7 @@ _LOADED_INVENTORY_GLOBS: dict[str, tuple[str, ...]] = {
     ),
     "v4_aux": (
         "forward-*.safetensors",
+        "accent-uni-*.json",
         "greek-analyzer-*.json",
         "greek-paradigms-*.json",
         "lemma-align-*.json",
@@ -104,10 +106,32 @@ _LOADED_INVENTORY_GLOBS: dict[str, tuple[str, ...]] = {
         "coptic-ud-*.json",
     ),
 }
-# Single files the decoder loads whenever they exist.
+# Single files the decoder or S4 loader consumes whenever they exist.
 _LOADED_IF_PRESENT: dict[str, tuple[str, ...]] = {
-    "v5_base": ("reverse.safetensors", "coptic-meta.json"),
-    "v4_aux": ("reverse.safetensors",),
+    "v5_base": (
+        "reverse.safetensors",
+        "koine-lm.safetensors",
+        "koine-lm-config.json",
+        "coptic-meta.json",
+        "greek-meta.json",
+        "greek-known-lemmas.json",
+        "native-gloss-hints.json",
+        "rerank-weights.json",
+        "idiom-valency.json",
+    ),
+    "v4_aux": (
+        "reverse.safetensors",
+        "koine-lm.safetensors",
+        "koine-lm-config.json",
+        "greek-meta.json",
+        "greek-known-lemmas.json",
+        "native-gloss-hints.json",
+        "rerank-weights.json",
+    ),
+    "v1_aux": (
+        "greek-meta.json",
+        "decoder-weights.json",
+    ),
 }
 
 
@@ -402,6 +426,19 @@ class S4RuntimeManifest(BaseModel):
                         f"[{component}] {name} is loaded when present but is "
                         "omitted from the verified manifest"
                     )
+        if model_dir.is_dir():
+            for component, pattern in (
+                ("morph_tagger", f"{self.morph_tagger_prefix}-*.json.gz"),
+                ("retrieval_tm", f"{self.retrieval_tm_prefix}-*.json.gz"),
+            ):
+                known = declared.get(component, set())
+                found = {p.name for p in model_dir.glob(pattern) if p.is_file()}
+                extra = sorted(found - known)
+                if extra:
+                    errors.append(
+                        f"[{component}] unexpected shard matching {pattern}: "
+                        f"{extra} (not in the verified manifest)"
+                    )
         return errors
 
     @classmethod
@@ -564,6 +601,66 @@ class S4RuntimeManifest(BaseModel):
             v4_aux_dir=v4_rel.as_posix(),
             artifacts=entries,
         )
+
+
+def verify_strict_s4_bundle(
+    model_dir: Path,
+    *,
+    v1_model_dir: Path | None = None,
+    v4_model_dir: Path | None = None,
+    verify_hashes: bool = True,
+) -> tuple[S4RuntimeManifest, str]:
+    """Fail-closed verification of ``s4-runtime-manifest.json`` before loading files.
+
+    Verifies manifest presence, selector presence, every declared artifact
+    (size + SHA-256, rejecting unmaterialized Git LFS pointers), and loaded-file
+    inventory (rejecting extra globbed shards or unverified override files).
+    Returns ``(manifest, manifest_sha256)``.
+    """
+    manifest_path = model_dir / S4_MANIFEST_FILENAME
+    if not manifest_path.is_file():
+        raise S4BundleError(
+            f"Strict S4 mode requires {manifest_path}, which is missing. "
+            "Run `uv run python -m zetodos_thomas.experiments.bakeoff.promote_s4` "
+            "to package the bundle, or pass `--s4-mode degraded` / `--s4-mode off` "
+            "explicitly."
+        )
+    manifest = S4RuntimeManifest.load_json(manifest_path)
+    manifest_sha = _sha256_file(manifest_path)
+    cfg_path = model_dir / manifest.selector_file
+    if not cfg_path.is_file():
+        raise S4BundleError(
+            f"Missing S4 selector config: {cfg_path}. Pass `--s4-mode off` to "
+            "run base model-v5 beam decoding without S4."
+        )
+    resolved_v1 = v1_model_dir
+    if resolved_v1 is None:
+        cand_v1 = (model_dir / manifest.v1_aux_dir).resolve()
+        if cand_v1.is_dir():
+            resolved_v1 = cand_v1
+    resolved_v4 = v4_model_dir
+    if resolved_v4 is None:
+        cand_v4 = (model_dir / manifest.v4_aux_dir).resolve()
+        if cand_v4.is_dir():
+            resolved_v4 = cand_v4
+
+    bundle_errors = manifest.verify_bundle(
+        model_dir,
+        v1_model_dir=resolved_v1,
+        v4_model_dir=resolved_v4,
+        verify_hashes=verify_hashes,
+        allow_lfs_pointers=False,
+    )
+    if bundle_errors:
+        joined = "\n  - ".join(bundle_errors)
+        raise S4BundleError(
+            f"Incomplete or invalid S4 runtime bundle "
+            f"'{manifest.bundle_id}' in {model_dir}:\n  - {joined}\n"
+            "Materialize missing Git LFS weights (`git lfs pull`) or "
+            "restore missing artifacts, or opt in explicitly with "
+            "`--s4-mode degraded` or `--s4-mode off`."
+        )
+    return manifest, manifest_sha
 
 
 def _softmax(scores: Sequence[float], tau: float) -> list[float]:
@@ -801,6 +898,7 @@ class S4CandidateSelector:
         exclude_synoptic_thomas: bool = False,
         s4_mode: S4Mode = "strict",
         verify_hashes: bool = True,
+        preverified_manifest: tuple[S4RuntimeManifest, str] | None = None,
     ) -> S4CandidateSelector:
         """Load S4 selector runtime bundle from ``model_dir``.
 
@@ -822,18 +920,25 @@ class S4CandidateSelector:
         missing_notes: list[str] = []
         manifest: S4RuntimeManifest | None = None
         manifest_sha: str | None = None
+        already_verified = False
 
-        if manifest_path.is_file():
+        if preverified_manifest is not None and s4_mode == "strict":
+            manifest, manifest_sha = preverified_manifest
+            cfg_path = model_dir / manifest.selector_file
+            already_verified = True
+        elif s4_mode == "strict":
+            manifest, manifest_sha = verify_strict_s4_bundle(
+                model_dir,
+                v1_model_dir=v1_model_dir,
+                v4_model_dir=v4_model_dir,
+                verify_hashes=verify_hashes,
+            )
+            cfg_path = model_dir / manifest.selector_file
+            already_verified = True
+        elif manifest_path.is_file():
             manifest = S4RuntimeManifest.load_json(manifest_path)
             manifest_sha = _sha256_file(manifest_path)
             cfg_path = model_dir / manifest.selector_file
-        elif s4_mode == "strict":
-            raise S4BundleError(
-                f"Strict S4 mode requires {manifest_path}, which is missing. "
-                "Run `uv run python -m zetodos_thomas.experiments.bakeoff.promote_s4` "
-                "to package the bundle, or pass `--s4-mode degraded` / `--s4-mode off` "
-                "explicitly."
-            )
         else:
             missing_notes.append(f"missing manifest: {S4_MANIFEST_FILENAME}")
 
@@ -864,7 +969,7 @@ class S4CandidateSelector:
             if cand_v4.is_dir():
                 resolved_v4 = cand_v4
 
-        if manifest is not None:
+        if manifest is not None and not already_verified:
             bundle_errors = manifest.verify_bundle(
                 model_dir,
                 v1_model_dir=resolved_v1,
@@ -873,15 +978,6 @@ class S4CandidateSelector:
                 allow_lfs_pointers=False,
             )
             if bundle_errors:
-                if s4_mode == "strict":
-                    joined = "\n  - ".join(bundle_errors)
-                    raise S4BundleError(
-                        f"Incomplete or invalid S4 runtime bundle "
-                        f"'{manifest.bundle_id}' in {model_dir}:\n  - {joined}\n"
-                        "Materialize missing Git LFS weights (`git lfs pull`) or "
-                        "restore missing artifacts, or opt in explicitly with "
-                        "`--s4-mode degraded` or `--s4-mode off`."
-                    )
                 missing_notes.extend(bundle_errors)
 
         config = S4SelectorConfig.load_json(cfg_path)
