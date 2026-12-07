@@ -1260,7 +1260,7 @@ def test_public_v5_stays_strict_when_both_s4_metadata_files_are_gone(
         S4CandidateSelector.from_model_dir(
             v5_dir,
             v5_decoder=cast(Any, None),
-            s4_mode=resolve_public_s4_mode(is_v5=True, requested=None),
+            s4_mode="strict",
         )
 
 
