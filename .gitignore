@@ -34,3 +34,4 @@ data/local/**
 !data/local/README.md
 data/downloads/**
 !data/downloads/README.md
+data/experiments/**

@@ -220,11 +220,12 @@ class SpanEvalSummary(BaseModel):
 
 
 class EvalReport(BaseModel):
-    """Complete Phase F offline evaluation report."""
+    """Complete offline evaluation report (NT holdout + P.Oxy. fragments)."""
 
     id: str = "eval-report-v1"
     model_id: str = "model-v1"
     synoptic_parallels_excluded: int | None = None
+    s4_runtime_status: dict[str, object] | None = None
     nt_holdout: NtHoldoutMetrics
     poxy_convergent: FragStratumMetrics
     poxy_convergent_non_synoptic: FragStratumMetrics | None = None
@@ -1268,14 +1269,31 @@ def format_benchmark_markdown(report: EvalReport) -> str:
         else "full canonical NT TRAIN (7,782 verses) included; zero Gospel of "
         "Thomas or P.Oxy. material in training"
     )
+    s4_line: list[str] = []
+    if report.s4_runtime_status:
+        st = report.s4_runtime_status
+        s4_line = [
+            (
+                f"Runtime inference bundle: `{st.get('bundle_id') or 'none'}` "
+                f"(`mode={st.get('mode')}`, `active={st.get('active')}`, "
+                f"`verified_complete={st.get('verified_complete')}`, "
+                f"`degraded={st.get('degraded')}`, "
+                f"`generators={st.get('active_generators')}`)."
+            ),
+            "",
+        ]
     lines = [
         f"# Benchmark Evaluation Report (`{report.model_id}`)",
         "",
-        "Offline, zero-leakage evaluation across 41 NT holdout verses "
+        "Offline, row-excluded evaluation across 41 NT holdout verses "
         f"and span-aligned P.Oxy. 1/654/655 papyri ({nt_policy_note}; "
         "zero curated Thomas idioms, zero CCL manual fallbacks, zero P.Oxy. "
-        "eval stem cribs, and zero CCL XML loaded by the evaluator).",
+        "eval stem cribs, and zero CCL XML loaded by the evaluator). "
+        "Note: NT holdout and P.Oxy. are tracked exposed development "
+        "comparisons across model iterations, not untouched blind tests "
+        "(see `docs/benchmark-holdouts.md`).",
         "",
+        *s4_line,
         "## 1. Intact NT Gospel Holdout Split (`41 verses`)",
         "",
         "### 1a. Primary Order-Preserving & Surface Metrics",
@@ -1407,20 +1425,67 @@ def run_full_evaluation(
     *,
     repo_root: Path,
     model_dir: Path | None = None,
+    s4_mode: str | None = None,
+    verify_s4_hashes: bool = True,
 ) -> EvalReport:
-    """Run complete NT holdout + P.Oxy. evaluation offline (model-v1 or model-v2)."""
+    """Run complete NT holdout + P.Oxy. evaluation offline (model-v1..model-v5)."""
+    from typing import Literal, cast
+
     v1_dir = repo_root / "data" / "mappings" / "model-v1"
     mdir = model_dir or v1_dir
     is_v2 = (mdir / "seq2seq-config.json").is_file()
-    analyzer_dir = mdir if (mdir / "coptic-meta.json").is_file() else v1_dir
-    coptic_analyzer = CopticAnalyzer.load_shards(analyzer_dir)
+    if mdir.name == "model-v5" and s4_mode is None:
+        s4_mode = "strict"
     decoder: DecoderProtocol
+    s4_status_dict: dict[str, object] | None = None
+    if s4_mode == "strict":
+        from zetodos_thomas.neural.s4_selector import (
+            S4BundleError,
+            verify_strict_s4_bundle,
+        )
+
+        manifest, _manifest_sha = verify_strict_s4_bundle(
+            mdir,
+            v1_model_dir=v1_dir,
+            verify_hashes=verify_s4_hashes,
+        )
+        coptic_names = manifest.coptic_analyzer_names()
+        if (
+            "coptic-meta.json" not in coptic_names
+            or not (mdir / "coptic-meta.json").is_file()
+        ):
+            raise S4BundleError(
+                f"Strict evaluation requires manifest-verified Coptic analyzer shards "
+                f"in {mdir}. Refusing to fall back to model-v1."
+            )
+        coptic_analyzer = CopticAnalyzer.load_shards(
+            mdir,
+            strict=True,
+            expected_names=coptic_names,
+        )
+    else:
+        analyzer_dir = mdir if (mdir / "coptic-meta.json").is_file() else v1_dir
+        coptic_analyzer = CopticAnalyzer.load_shards(analyzer_dir)
     if is_v2:
         from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
 
-        decoder = NeuralKoineDecoder.from_model_dir(
-            mdir, v1_model_dir=v1_dir, device="cpu"
+        typed_mode = (
+            cast(Literal["strict", "degraded", "off"], s4_mode)
+            if s4_mode is not None
+            else None
         )
+        nn_dec = NeuralKoineDecoder.from_model_dir(
+            mdir,
+            v1_model_dir=v1_dir,
+            device="cpu",
+            s4_mode=typed_mode,
+            verify_s4_hashes=verify_s4_hashes,
+        )
+        decoder = nn_dec
+        if nn_dec.s4_status is not None and (
+            nn_dec.s4_status.active or s4_mode is not None
+        ):
+            s4_status_dict = nn_dec.s4_status.model_dump(mode="json")
     else:
         decoder = KoineBeamDecoder.from_model_dir(mdir)
     nt = evaluate_nt_holdouts(
@@ -1449,6 +1514,7 @@ def run_full_evaluation(
         id=rep_id,
         model_id=model_id,
         synoptic_parallels_excluded=syn_excl,
+        s4_runtime_status=s4_status_dict,
         nt_holdout=nt,
         poxy_convergent=conv,
         poxy_convergent_non_synoptic=nonsyn,

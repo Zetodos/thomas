@@ -65,6 +65,15 @@ def eval_run(
         "--model",
         help="Model track to evaluate: v1, v2, v3, v4, or v5",
     ),
+    s4_mode: str | None = typer.Option(
+        None,
+        "--s4-mode",
+        help=(
+            "Explicit S4 selector mode for neural tracks: strict (hash-verified "
+            "complete bundle; default on model-v5), degraded (explicit ablation "
+            "with warning), or off (base beam decoder)"
+        ),
+    ),
 ) -> None:
     """Run NT Gospel holdouts + P.Oxy. 1/654/655 benchmark and emit reports."""
     root = require_repo_root(repo_root)
@@ -104,7 +113,40 @@ def eval_run(
         )
         raise typer.Exit(code=1)
 
-    report = run_full_evaluation(repo_root=root, model_dir=model_dir)
+    if s4_mode is not None and s4_mode not in {"strict", "degraded", "off"}:
+        typer.secho(
+            f"Invalid --s4-mode {s4_mode!r}; expected strict, degraded, or off",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(code=2)
+    from zetodos_thomas.neural.s4_selector import (
+        S4BundleError,
+        resolve_public_s4_mode,
+    )
+
+    try:
+        report = run_full_evaluation(
+            repo_root=root,
+            model_dir=model_dir,
+            s4_mode=resolve_public_s4_mode(is_v5=is_v5, requested=s4_mode),
+        )
+    except S4BundleError as exc:
+        typer.secho(f"S4 bundle error: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+    if report.s4_runtime_status is not None:
+        st = report.s4_runtime_status
+        if st.get("degraded"):
+            typer.secho(
+                f"WARNING: Evaluated DEGRADED S4 ({st.get('bundle_id')}): "
+                f"missing={st.get('missing_or_disabled_components')}",
+                fg=typer.colors.YELLOW,
+                err=True,
+            )
+        elif st.get("active"):
+            typer.echo(
+                f"S4 runtime bundle: {st.get('bundle_id')} "
+                f"(mode={st.get('mode')}, verified={st.get('verified_complete')})"
+            )
     json_path = report_out or (
         root
         / (

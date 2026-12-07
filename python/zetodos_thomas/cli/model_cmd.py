@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""``thomas model`` Typer subcommands: build & inspect offline model-v1."""
+"""``thomas model`` Typer subcommands: build & inspect offline models (v1-v5)."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ CCL_MANIFEST_REL = Path("data/manifests/ccl-ddglc-tei.json")
 
 model_app = typer.Typer(
     name="model",
-    help="Build and validate the frozen Coptic->Koine alignment & LM model.",
+    help="Build and validate offline Coptic->Koine alignment, LM, and neural models.",
     no_args_is_help=True,
 )
 
@@ -773,7 +773,6 @@ def build_model_v2(
         v1_decoder=v1_fast,
         weights=base_w,
         device="cpu",
-        inference_generation="legacy",
     )
     typer.echo("Tuning noisy-channel rerank weights strictly on NT DEV (51 verses)...")
     tuned_w = tune_rerank_weights_on_dev(decoder=dec, dev_units=bundle.nt_dev_units)
@@ -1574,7 +1573,6 @@ def build_model_v3(
         greekify_source=True,
         unaccented_target=unaccented_target,
         use_target_lang_tag=use_tgt_tag,
-        inference_generation="legacy",
     )
     typer.echo("Tuning noisy-channel rerank weights strictly on NT DEV (51 verses)...")
     tuned_w = tune_rerank_weights_on_dev(decoder=dec, dev_units=bundle.nt_dev_units)
@@ -2389,7 +2387,6 @@ def build_model_v4(
         unaccented_target=False,
         use_target_lang_tag=use_eng_multitask,
         canonicalize_preps=True,
-        inference_generation="legacy",
     )
     typer.echo(
         "Tuning faithfulness + coverage rerank weights strictly on NT DEV (51v)..."
@@ -2890,7 +2887,6 @@ def build_model_v5(
         explicit_morph_cues=explicit_morph_cues,
         decompose_compounds=decompose_compounds,
         reverse_pure_coptic=True,
-        inference_generation="v5",
     )
     (target_dir / "seq2seq-config.json").write_text(
         json.dumps(cfg.model_dump(mode="json"), indent=2) + "\n", encoding="utf-8"
@@ -3481,7 +3477,6 @@ def build_model_v5(
         explicit_morph_cues=explicit_morph_cues,
         decompose_compounds=decompose_compounds,
         reverse_pure_coptic=True,
-        inference_generation="v5",
     )
     typer.echo(
         "Tuning faithfulness + agreement + coverage rerank weights on NT DEV (51v)..."
@@ -3539,7 +3534,6 @@ def build_model_v5(
             "max_morphemes": tuned_w.max_morphemes,
             "min_tail_morphemes": tuned_w.min_tail_morphemes,
             "use_v1_draft": use_v1_draft,
-            "inference_generation": "v5",
             "reuse_disabled": True,
             "run_mode": "fresh",
             "effective_command": format_v5_command(

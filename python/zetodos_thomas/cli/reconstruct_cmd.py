@@ -69,6 +69,15 @@ def reconstruct_run(
         "--sandhi/--no-sandhi",
         help="Display deterministic Koine sandhi (οὐ→οὐκ/οὐχ, ἐκ→ἐξ) for --saying",
     ),
+    s4_mode: str | None = typer.Option(
+        None,
+        "--s4-mode",
+        help=(
+            "Explicit S4 selector mode for neural tracks: strict (hash-verified "
+            "complete bundle; default on model-v5), degraded (explicit ablation "
+            "with warning), or off (base beam decoder)"
+        ),
+    ),
 ) -> None:
     """Deterministically reconstruct Koine Greek for Thomas saying(s) offline."""
     if not saying and not all_sayings:
@@ -114,12 +123,45 @@ def reconstruct_run(
         raise typer.Exit(code=1)
 
     corpus = load_thomas_corpus(resolve_thomas_path(root))
+    if s4_mode is not None and s4_mode not in {"strict", "degraded", "off"}:
+        typer.secho(
+            f"Invalid --s4-mode {s4_mode!r}; expected strict, degraded, or off",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(code=2)
     if is_neural:
         from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
-
-        decoder_nn = NeuralKoineDecoder.from_model_dir(
-            model_dir, v1_model_dir=v1_dir, device="cpu"
+        from zetodos_thomas.neural.s4_selector import (
+            S4BundleError,
+            resolve_public_s4_mode,
         )
+
+        try:
+            decoder_nn = NeuralKoineDecoder.from_model_dir(
+                model_dir,
+                v1_model_dir=v1_dir,
+                device="cpu",
+                s4_mode=resolve_public_s4_mode(is_v5=is_v5, requested=s4_mode),
+            )
+        except S4BundleError as exc:
+            typer.secho(f"S4 bundle error: {exc}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1) from exc
+        if decoder_nn.s4_status is not None and decoder_nn.s4_status.active:
+            st = decoder_nn.s4_status
+            if st.degraded:
+                typer.secho(
+                    f"WARNING: Running DEGRADED S4 ({st.bundle_id}): "
+                    f"missing={st.missing_or_disabled_components}",
+                    fg=typer.colors.YELLOW,
+                    err=True,
+                )
+            else:
+                typer.echo(
+                    f"S4 runtime bundle: {st.bundle_id} "
+                    f"(mode={st.mode}, verified={st.verified_complete}, "
+                    f"generators={st.active_generators})",
+                    err=True,
+                )
         decoder: object = decoder_nn
     else:
         decoder = KoineBeamDecoder.from_model_dir(model_dir)
@@ -230,6 +272,11 @@ def reconstruct_inspect(
         "--sandhi/--no-sandhi",
         help="Also print deterministic Koine sandhi display text",
     ),
+    s4_mode: str | None = typer.Option(
+        None,
+        "--s4-mode",
+        help="Explicit S4 selector mode for neural tracks: strict, degraded, or off",
+    ),
     repo_root: Path | None = typer.Option(
         None,
         "--repo-root",
@@ -268,12 +315,29 @@ def reconstruct_inspect(
         typer.secho(f"Unknown Thomas saying id: {saying!r}", fg=typer.colors.RED)
         raise typer.Exit(code=1)
 
+    if s4_mode is not None and s4_mode not in {"strict", "degraded", "off"}:
+        typer.secho(
+            f"Invalid --s4-mode {s4_mode!r}; expected strict, degraded, or off",
+            fg=typer.colors.RED,
+        )
+        raise typer.Exit(code=2)
     if is_neural:
         from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
-
-        dec: object = NeuralKoineDecoder.from_model_dir(
-            model_dir, v1_model_dir=v1_dir, device="cpu"
+        from zetodos_thomas.neural.s4_selector import (
+            S4BundleError,
+            resolve_public_s4_mode,
         )
+
+        try:
+            dec: object = NeuralKoineDecoder.from_model_dir(
+                model_dir,
+                v1_model_dir=v1_dir,
+                device="cpu",
+                s4_mode=resolve_public_s4_mode(is_v5=is_v5, requested=s4_mode),
+            )
+        except S4BundleError as exc:
+            typer.secho(f"S4 bundle error: {exc}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1) from exc
     else:
         dec = KoineBeamDecoder.from_model_dir(model_dir)
 

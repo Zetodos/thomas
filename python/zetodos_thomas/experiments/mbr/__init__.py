@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Wave 2B: Quality-Aware Hybrid MBR, Clause Splicing & Round-Trip Verification."""
+
+from __future__ import annotations
+
+from zetodos_thomas.experiments.mbr.clause_splicer import (
+    ClauseSpliceConfig,
+    ClauseSpliceResult,
+    SplicedCandidateMeta,
+    extract_coptic_clauses,
+    find_greek_clause_boundaries,
+    generate_clause_splices,
+    splice_and_rescore_chunk,
+)
+from zetodos_thomas.experiments.mbr.roundtrip import (
+    GapPairDeltaRow,
+    RoundTripCandidateRecord,
+    RoundTripChunkRecord,
+    RoundTripFeatures,
+    batched_greedy_reverse_decode,
+    compute_roundtrip_features,
+    compute_roundtrip_gap_deltas,
+    count_serialized_coptic_negations,
+    extract_serialized_coptic_content_lemmas,
+    verify_chunk_roundtrip,
+)
+from zetodos_thomas.experiments.mbr.selector import (
+    CandidateAnalysis,
+    MbrCandidateScore,
+    MbrConfig,
+    MbrSelectionResult,
+    QualityAwareMbrSelector,
+    analyze_greek_candidate,
+    canonical_generator_family,
+    compute_hard_penalty,
+    compute_posterior_weights,
+    compute_utility_matrices,
+    koine_mbr_utility,
+    koine_mbr_utility_breakdown,
+    morph_tag_lcs_f1,
+    ordered_content_lemma_lcs_f1,
+    sentence_chrf_pp,
+)
+
+__all__ = [
+    "CandidateAnalysis",
+    "ClauseSpliceConfig",
+    "ClauseSpliceResult",
+    "GapPairDeltaRow",
+    "MbrCandidateScore",
+    "MbrConfig",
+    "MbrSelectionResult",
+    "QualityAwareMbrSelector",
+    "RoundTripCandidateRecord",
+    "RoundTripChunkRecord",
+    "RoundTripFeatures",
+    "SplicedCandidateMeta",
+    "analyze_greek_candidate",
+    "batched_greedy_reverse_decode",
+    "canonical_generator_family",
+    "compute_hard_penalty",
+    "compute_posterior_weights",
+    "compute_roundtrip_features",
+    "compute_roundtrip_gap_deltas",
+    "compute_utility_matrices",
+    "count_serialized_coptic_negations",
+    "extract_coptic_clauses",
+    "extract_serialized_coptic_content_lemmas",
+    "find_greek_clause_boundaries",
+    "generate_clause_splices",
+    "koine_mbr_utility",
+    "koine_mbr_utility_breakdown",
+    "morph_tag_lcs_f1",
+    "ordered_content_lemma_lcs_f1",
+    "sentence_chrf_pp",
+    "splice_and_rescore_chunk",
+    "verify_chunk_roundtrip",
+]

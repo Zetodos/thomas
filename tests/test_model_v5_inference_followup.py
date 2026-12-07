@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Zero-retrain v5 inference follow-ups. Legacy tracks stay on the old engine."""
+"""Zero-retrain v5 inference follow-ups (single unified inference engine)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ from zetodos_thomas.morphology.greek_inflector import (
 from zetodos_thomas.neural.constrained_beam import (
     ConstraintTrie,
     _strip_bare,
-    bind_legacy_inference,
     build_chunk_lexical_constraints,
     build_coptic_content_candidate_sets,
     build_missing_content_constraints,
@@ -26,7 +25,6 @@ from zetodos_thomas.neural.constrained_beam import (
     negation_count_penalty,
     pass1_min_keep_bank,
     propose_polarity_repairs,
-    reset_legacy_inference,
     satisfies_hard_loans,
     select_constrained_hypotheses,
     singular_name_surfaces,
@@ -62,19 +60,6 @@ def test_optional_pass1_bank_keeps_hard_loan_hypotheses() -> None:
         == 6
     )
     assert finished_hypothesis_bpe_len([1, 9, 8, 7, 2]) == 3
-    token = bind_legacy_inference(True)
-    try:
-        assert (
-            pass1_min_keep_bank(
-                n_constraints=4,
-                has_full=True,
-                has_repair=False,
-                n_optional=2,
-            )
-            == 4
-        )
-    finally:
-        reset_legacy_inference(token)
 
 
 def test_relative_hou_and_mepws_and_extra_negations() -> None:
@@ -86,14 +71,6 @@ def test_relative_hou_and_mepws_and_extra_negations() -> None:
     assert negation_count_penalty(2, 0) == 1.35 * 2
     assert negation_count_penalty(2, 1) == 0.15
     assert negation_count_penalty(1, 1) == 0.0
-    token = bind_legacy_inference(True)
-    try:
-        assert count_greek_negations(["οὗ"]) == 1
-        assert extract_coptic_negation_events(ms) == []
-        assert negation_count_penalty(0, 2) == 0.0
-        assert negation_count_penalty(2, 3) == 0.0
-    finally:
-        reset_legacy_inference(token)
 
 
 def test_optional_bank_returns_higher_scoring_lower_bank() -> None:
@@ -330,21 +307,6 @@ def test_gloss_vstat_floor_and_pass1_bpe_anchor(tmp_path: Path) -> None:
     )
     assert short_win and anchored
     assert anchored[0].min_step > short_win[0].min_step
-    token = bind_legacy_inference(True)
-    try:
-        ignored = build_missing_content_constraints(
-            long_ms,
-            existing_constraints=[],
-            predicted_greek_lemmas=[],
-            ccl_lexicon=ccl,
-            lexical_model=lex_n,
-            inflector=inf,
-            tokenizer=tok,
-            est_tgt_len=40,
-        )
-    finally:
-        reset_legacy_inference(token)
-    assert ignored[0].min_step == short_win[0].min_step
 
 
 def test_nprop_gloss_needs_transliteration_and_singular_forms(
@@ -421,18 +383,6 @@ def test_nprop_gloss_needs_transliteration_and_singular_forms(
         native_gloss_hints={"ⲥⲁⲗⲱⲙⲏ|N": "Σαλώμη"},
     )
     assert noun_only == []
-    token = bind_legacy_inference(True)
-    try:
-        legacy_cts = build_chunk_lexical_constraints(
-            ms,
-            ccl_lexicon=ccl,
-            inflector=inf,
-            tokenizer=tok,
-            native_gloss_hints={"ⲥⲁⲗⲱⲙⲏ|NPROP": "Σαλώμη"},
-        )
-    finally:
-        reset_legacy_inference(token)
-    assert legacy_cts == []
     cop = [
         _m(0, "ⲡⲉ", "ⲡⲉ", "COP"),
         _m(1, "ⲣⲱⲙⲉ", "ⲣⲱⲙⲉ", "N"),
@@ -474,8 +424,7 @@ def test_predicate_adjective_gaps_and_repairs() -> None:
         },
         known_lemmas={"μακαριος": ("μακάριος", "A-")},
     )
-    critic = KoineAgreementCritic(inf, inf, extended_predicates=True)
-    legacy = KoineAgreementCritic(inf, inf, extended_predicates=False)
+    critic = KoineAgreementCritic(inf, inf)
     anarthrous = ["μακαρία", "ἐστίν", "μοναχός"]
     dative = ["μακαρία", "ἐστίν", "τοῖς", "πτωχοῖς"]
     pronoun = ["ὑμεῖς", "μακαρία"]
@@ -492,8 +441,6 @@ def test_predicate_adjective_gaps_and_repairs() -> None:
     assert critic.detect_violations(["ὑμεῖς", "μακάριαι"]) == []
     assert not critic.detect_violations(["μακαρία", "ἐστίν", "ἡ", "γυνή"])
     assert not critic.detect_violations(["μακάριος", "ἐστίν", "τοῖς", "πτωχοῖς"])
-    assert not legacy.detect_violations(anarthrous)
-    assert not legacy.detect_violations(pronoun)
 
 
 def test_osin_and_aino_future_passive_parses() -> None:
@@ -509,14 +456,6 @@ def test_osin_and_aino_future_passive_parses() -> None:
         surface_analyses={},
         known_lemmas=known,
     )
-    legacy = GreekInflector(
-        paradigms={},
-        coarse_paradigms={},
-        lemma_genders={},
-        surface_analyses={},
-        known_lemmas=known,
-    )
-    legacy.engine_generation = "legacy"
     moods = {hit[1].mood for hit in inf.analyze_surface("τρυγῶσιν")}
     lemmas = {hit[0] for hit in inf.analyze_surface("τρυγῶσιν")}
     assert lemmas == {"τρυγάω"}
@@ -545,9 +484,6 @@ def test_osin_and_aino_future_passive_parses() -> None:
         pos="V-", person="3", tense="F", voice="P", mood="I", number="S"
     )
     assert _bare_greek_key(inf.inflect("ξηραίνω", feat)) == "ξηρανθησεται"
-    assert _bare_greek_key(legacy.inflect("ξηραίνω", feat)) == "ξηραινθησεται"
-    assert legacy.analyze_surface("τρυγῶσιν")[0][0] != "τρυγάω"
-    assert legacy.analyze_surface("ξηρανθήσεται")[0][0] != "ξηραίνω"
 
 
 def test_attested_osin_keeps_tense_and_adds_only_present_ambiguity() -> None:

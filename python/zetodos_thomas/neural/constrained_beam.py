@@ -13,7 +13,6 @@ Implements deterministic faithfulness guarantees for Coptic -> Koine decoding:
 
 from __future__ import annotations
 
-import contextvars
 import math
 import unicodedata
 from collections import defaultdict
@@ -37,27 +36,6 @@ from zetodos_thomas.neural.corpus import (
 from zetodos_thomas.neural.tokenizer import BilingualTokenizer
 from zetodos_thomas.neural.transformer import KoineSeq2SeqTransformer
 from zetodos_thomas.schemas.linguistic import CopticMorpheme
-
-# Legacy tracks set this so v5 beam/negation/window changes do not alter v1–v4.
-_LEGACY_INFERENCE: contextvars.ContextVar[bool] = contextvars.ContextVar(
-    "thomas_legacy_inference", default=False
-)
-
-
-def bind_legacy_inference(enabled: bool) -> contextvars.Token[bool]:
-    """Select the pre-v5 constrained-beam behavior for the current context."""
-    return _LEGACY_INFERENCE.set(enabled)
-
-
-def reset_legacy_inference(token: contextvars.Token[bool]) -> None:
-    """Restore the previous constrained-beam engine selection."""
-    _LEGACY_INFERENCE.reset(token)
-
-
-def legacy_inference() -> bool:
-    """Return True when the caller asked for pre-v5 beam behavior."""
-    return _LEGACY_INFERENCE.get()
-
 
 CONTENT_COPTIC_POS: frozenset[str] = frozenset(
     {"N", "NPROP", "V", "VSTAT", "VBD", "VIMP", "ADV", "NUM"}
@@ -137,18 +115,31 @@ def native_nprop_gloss_kind(coptic_form: str, greek_gloss: str) -> str:
     return "hard"
 
 
-def singular_name_surfaces(inflector: GreekInflector, lemma: str) -> list[str]:
+def singular_name_surfaces(
+    inflector: GreekInflector,
+    lemma: str,
+    *,
+    analyzer: GreekInflector | None = None,
+) -> list[str]:
     """Inflect a known individual in the singular only.
 
-    A matching lemma label is not retention: plural or unparseable lookalikes
-    such as a genitive plural are left out of the constraint.
+    Always retains the citation singular ``lemma`` itself (even if ``inflector``
+    was shard-loaded without ``_surface_analyses`` and would misparse ``-ους``
+    or ``-ων`` names like ``Ἰησοῦς`` / ``Σίμων`` as plural via suffix rules).
+    Plural lookalikes such as genitive plurals are filtered using ``analyzer``
+    (or ``inflector`` when no separate analyzer is passed).
     """
     forms = inflector.all_inflected_forms(lemma, pos="NPROP", max_forms=24)
+    bare_lemma = _strip_bare(lemma)
+    check_inf = analyzer if analyzer is not None else inflector
     kept: list[str] = []
     for form in forms:
+        if _strip_bare(form) == bare_lemma:
+            kept.append(form)
+            continue
         numbers = {
             mf.number
-            for _lem, mf, _lp in inflector.analyze_surface(form)
+            for _lem, mf, _lp in check_inf.analyze_surface(form)
             if mf.number in {"S", "P"}
         }
         if numbers == {"P"}:
@@ -182,7 +173,7 @@ def is_grammaticalized_prep_noun(morphemes: Sequence[CopticMorpheme], idx: int) 
     prev_pos = prev.pos if prev is not None else None
     # Demonstrative locative idiom `ⲡⲓ/ⲡⲉⲓ ⲥⲁ` ("here/there" -> ὧδε/ἐκεῖ),
     # never lexical `μέρος` or homonymous `κάλλος` ("beauty").
-    if not legacy_inference() and key == "ⲥⲁ" and prev_pos == "PDEM":
+    if key == "ⲥⲁ" and prev_pos == "PDEM":
         return True
     if key not in COMPOUND_PREP_NOUNS:
         return False
@@ -354,7 +345,7 @@ def count_spurious_phrase_repeats(
             excess += cnt - cap
     # Catch intra-chunk clause loops (>=4-word span repeating when Coptic has no
     # repeated 2-content-lemma bigram, even if an unrelated noun appears twice).
-    if not legacy_inference() and len(bare_w) >= 8:
+    if len(bare_w) >= 8:
         bi_counts: dict[tuple[str, str], int] = defaultdict(int)
         for i in range(len(c_seq) - 1):
             bi_counts[(c_seq[i], c_seq[i + 1])] += 1
@@ -406,20 +397,48 @@ _GREEK_NEG_BARE: frozenset[str] = frozenset(
 )
 _NEG_REPAIR_SURFACES: tuple[str, ...] = (
     "οὐ",
+    "οὐκ",
+    "οὐχ",
     "μή",
     "οὐδείς",
     "οὐδένα",
     "οὐδέν",
+    "οὐδενός",
+    "οὐδενί",
+    "οὐδεμία",
     "οὐδέ",
     "οὔτε",
     "οὐκέτι",
     "οὔπω",
     "οὐχί",
     "μηδείς",
+    "μηδένα",
     "μηδέν",
     "μηδέ",
     "μήτε",
 )
+
+
+def _ou_sandhi_variant(next_word: str) -> str:
+    """Return Koine sandhi form ``οὐ`` / ``οὐκ`` / ``οὐχ`` before ``next_word``."""
+    if not next_word:
+        return "οὐ"
+    nfd = unicodedata.normalize("NFD", next_word)
+    base_chars = [ch.lower() for ch in nfd if ch.isalpha()]
+    if not base_chars or base_chars[0] not in {"α", "ε", "η", "ι", "ο", "υ", "ω"}:
+        return "οὐ"
+    # Check rough breathing (U+0314) on the initial vowel/diphthong cluster
+    has_rough = False
+    alpha_seen = 0
+    for ch in nfd:
+        if ch.isalpha():
+            alpha_seen += 1
+            if alpha_seen > 2:
+                break
+        elif ch == "\u0314":
+            has_rough = True
+            break
+    return "οὐχ" if has_rough else "οὐκ"
 
 
 def extract_coptic_negation_events(
@@ -455,18 +474,14 @@ def extract_coptic_negation_events(
             if idx - last_neg_coord_idx <= 2:
                 continue
             events.append((idx, m.seq, "prohib"))
-        elif m.pos == "EXIST" and lem in (
-            {"ⲙⲛ", "ⲙⲙⲛ"}
-            if legacy_inference()
-            else {
-                "ⲙⲛ",
-                "ⲙⲙⲛ",
-                "ⲙⲛⲧⲉ",
-                "ⲙⲛⲧⲁ",
-                "ⲙⲙⲛⲧⲉ",
-                "ⲙⲙⲛⲧⲁ",
-            }
-        ):
+        elif m.pos == "EXIST" and lem in {
+            "ⲙⲛ",
+            "ⲙⲙⲛ",
+            "ⲙⲛⲧⲉ",
+            "ⲙⲛⲧⲁ",
+            "ⲙⲙⲛⲧⲉ",
+            "ⲙⲙⲛⲧⲁ",
+        }:
             last_neg_conj_idx = idx
             if idx - last_neg_coord_idx <= 2:
                 continue
@@ -476,9 +491,7 @@ def extract_coptic_negation_events(
                 continue
             if lem == "ⲁⲛ":
                 last_an_idx = idx
-                if idx - last_neg_conj_idx <= 6 or (
-                    not legacy_inference() and idx - last_neg_coord_idx <= 5
-                ):
+                if idx - last_neg_conj_idx <= 6 or idx - last_neg_coord_idx <= 5:
                     continue
             kind = "prohib" if lem in {"ⲙⲡⲣ", "ⲧⲙ"} else "indic"
             events.append((idx, m.seq, kind))
@@ -486,10 +499,10 @@ def extract_coptic_negation_events(
             kind = "prohib" if lem in {"ⲙⲏⲇⲉ", "ⲙⲏⲧⲉ"} else "indic"
             events.append((idx, m.seq, kind))
             last_neg_coord_idx = idx
-        elif not legacy_inference() and m.pos == "CONJ" and lem in {"ⲉⲓⲙⲏⲧⲓ", "ⲉⲓⲙⲏ"}:
+        elif m.pos == "CONJ" and lem in {"ⲉⲓⲙⲏⲧⲓ", "ⲉⲓⲙⲏ"}:
             events.append((idx, m.seq, "prohib"))
             last_neg_conj_idx = idx
-        elif not legacy_inference() and lem == "ⲙⲏⲡⲱⲥ":
+        elif lem == "ⲙⲏⲡⲱⲥ":
             # ``ⲙⲏⲡⲱⲥ`` ("lest") is one prohibitive negation, like Greek μήποτε.
             events.append((idx, m.seq, "prohib"))
             last_neg_conj_idx = idx
@@ -502,11 +515,7 @@ def _is_counted_greek_negation(word: str) -> bool:
     if bare not in _GREEK_NEG_BARE:
         return False
     # Circumflex ``οὗ`` is the relative/adverb, not proclitic ``οὐ``.
-    if (
-        not legacy_inference()
-        and bare == "ου"
-        and "\u0342" in unicodedata.normalize("NFD", word)
-    ):
+    if bare == "ου" and "\u0342" in unicodedata.normalize("NFD", word):
         return False
     return True
 
@@ -538,15 +547,9 @@ def negation_count_penalty(
 ) -> float:
     """Penalty when Greek negation count drifts from Coptic negation events.
 
-    Legacy tracks penalize only missing negations. v5 also penalizes extras.
-    A total inversion (Coptic negations, zero Greek) keeps the stronger weight.
+    Penalizes both missing and extra negations; a total inversion (Coptic
+    negations, zero Greek) keeps the stronger weight.
     """
-    if legacy_inference():
-        if n_coptic <= 0 or n_greek >= n_coptic:
-            return 0.0
-        if n_greek == 0:
-            return 1.35 * min(n_coptic, 2)
-        return (1.15 if strict else 0.15) * (n_coptic - n_greek)
     if n_greek == n_coptic:
         return 0.0
     if n_coptic > 0 and n_greek == 0:
@@ -603,7 +606,7 @@ def build_missing_negation_constraints(
 
     n_morphs = max(len(morphemes), 1)
     n_np = max(sum(1 for m in morphemes if m.pos != "PUNCT"), 1)
-    if est_tgt_len is not None and not legacy_inference():
+    if est_tgt_len is not None:
         est_tgt = max(int(est_tgt_len), 1)
     else:
         est_tgt = max(int(n_np * 0.85), 8)
@@ -746,7 +749,7 @@ def propose_polarity_repairs(
         in {"ⲡⲉϫⲉ", "ⲡⲉϫⲁ"}
         for k in range(min(m_idx, 3))
     )
-    if not legacy_inference() and has_opening_speech_intro and lo_w == 0:
+    if has_opening_speech_intro and lo_w == 0:
         _speech_verbs = frozenset(
             {"ειπεν", "ειπαν", "ειπον", "λεγει", "λεγουσιν", "λεγουσι"}
         )
@@ -783,18 +786,14 @@ def propose_polarity_repairs(
                 lo_w = s_idx
     m_obj = morphemes[m_idx]
     m_lem = normalize_coptic(m_obj.lemma or m_obj.norm).replace("\u2cff", "")
-    is_exist_neg = m_obj.pos == "EXIST" and m_lem in (
-        {"ⲙⲛ", "ⲙⲙⲛ"}
-        if legacy_inference()
-        else {
-            "ⲙⲛ",
-            "ⲙⲙⲛ",
-            "ⲙⲛⲧⲉ",
-            "ⲙⲛⲧⲁ",
-            "ⲙⲙⲛⲧⲉ",
-            "ⲙⲙⲛⲧⲁ",
-        }
-    )
+    is_exist_neg = m_obj.pos == "EXIST" and m_lem in {
+        "ⲙⲛ",
+        "ⲙⲙⲛ",
+        "ⲙⲛⲧⲉ",
+        "ⲙⲛⲧⲁ",
+        "ⲙⲙⲛⲧⲉ",
+        "ⲙⲙⲛⲧⲁ",
+    }
     rel_p = (m_idx + 0.5) / n_morphs
 
     parsed = [inflector.analyze_surface(w)[0] for w in words]
@@ -887,13 +886,20 @@ def propose_polarity_repairs(
     cands: list[list[str]] = []
     seen: set[tuple[str, ...]] = {tuple(words)}
     for _prio, _dist, idx, particle in proposals:
-        cand = [*words[:idx], particle, *words[idx:]]
-        key = tuple(cand)
-        if key not in seen:
-            seen.add(key)
-            cands.append(cand)
-            if len(cands) >= max_candidates:
-                break
+        variants: list[str] = []
+        if particle == "οὐ" and idx < n_w:
+            sandhi = _ou_sandhi_variant(words[idx])
+            if sandhi != "οὐ":
+                variants.append(sandhi)
+        variants.append(particle)
+        for p_surf in variants:
+            cand = [*words[:idx], p_surf, *words[idx:]]
+            key = tuple(cand)
+            if key not in seen:
+                seen.add(key)
+                cands.append(cand)
+                if len(cands) >= max_candidates:
+                    return cands
     return cands
 
 
@@ -1134,6 +1140,7 @@ def build_chunk_lexical_constraints(
     unaccented: bool = False,
     max_constraints: int | None = None,
     native_gloss_hints: Mapping[str, str] | None = None,
+    analyzer_inflector: GreekInflector | None = None,
 ) -> list[ConstraintTrie]:
     """Build BPE prefix tries for mandatory chunk loanwords, COP, & resumptive CREL.
 
@@ -1160,7 +1167,7 @@ def build_chunk_lexical_constraints(
         rel_p = (m_idx + 0.5) / n_morphs
         min_st = (
             0
-            if cur_prec_content == 0 or (not legacy_inference() and n_np <= 10)
+            if cur_prec_content == 0 or n_np <= 10
             else max(cur_prec_content, int((rel_p - 0.16) * est_tgt))
         )
 
@@ -1246,14 +1253,9 @@ def build_chunk_lexical_constraints(
 
         if m.pos not in _HARD_LOAN_POS:
             continue
-        g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy_inference())
+        g_hint = resolve_morpheme_loan_hint(m, ccl_lexicon)
         gloss_nprop = False
-        if (
-            not g_hint
-            and not legacy_inference()
-            and m.pos == "NPROP"
-            and native_gloss_hints
-        ):
+        if not g_hint and m.pos == "NPROP" and native_gloss_hints:
             norm_s = normalize_coptic(m.norm).replace("\u2cff", "")
             lem_s = normalize_coptic(m.lemma).replace("\u2cff", "")
             for key in dict.fromkeys(k for k in (lem_s, norm_s) if k):
@@ -1288,7 +1290,9 @@ def build_chunk_lexical_constraints(
         if gloss_nprop:
             # A corroborated proper name is one person: singular forms only.
             # Do not expand the lowercase common-noun paradigm into the plural.
-            surfaces = singular_name_surfaces(inflector, g_hint)
+            surfaces = singular_name_surfaces(
+                inflector, g_hint, analyzer=analyzer_inflector
+            )
         else:
             surfaces = inflector.all_inflected_forms(
                 g_hint, pos=g_pos, max_forms=96 if g_pos == "V-" else 48
@@ -1307,14 +1311,11 @@ def build_chunk_lexical_constraints(
                     inflector.all_inflected_forms(cap, pos="NPROP", max_forms=16)
                 )
 
-        if legacy_inference():
-            hard_min_st = min_st
-        else:
-            hard_min_st = (
-                0
-                if cur_prec_content == 0 or n_np <= 10
-                else max(0, int((rel_p - 0.35) * est_tgt))
-            )
+        hard_min_st = (
+            0
+            if cur_prec_content == 0 or n_np <= 10
+            else max(0, int((rel_p - 0.35) * est_tgt))
+        )
         trie = ConstraintTrie.from_surfaces(
             label=g_hint,
             lemma=g_hint,
@@ -1446,8 +1447,7 @@ def pass1_min_keep_bank(
     """Lowest finished bank kept after hard-loan filtering.
 
     Optional Pass-1 constraints (``εἰμί`` / ``ὅς``) must not drop a higher-scoring
-    hypothesis that already satisfies every hard loan. Legacy tracks keep the
-    full-bank requirement.
+    hypothesis that already satisfies every hard loan.
     """
     if has_full and has_repair and n_constraints > 6:
         min_keep = n_constraints - 1
@@ -1455,7 +1455,7 @@ def pass1_min_keep_bank(
         min_keep = n_constraints
     else:
         min_keep = 0
-    if not legacy_inference() and n_optional > 0:
+    if n_optional > 0:
         min_keep = max(0, min_keep - n_optional)
     return min_keep
 
@@ -1593,7 +1593,13 @@ def _apply_passive_match(
             best_dist = dist
             best_idx = c_idx
     if best_idx >= 0:
-        mask |= 1 << best_idx
+        ct_hit = constraints[best_idx]
+        if (
+            ct_hit.min_count <= 1
+            or _count_trie_words(seq, ct_hit.token_tuples, word_starts)
+            >= ct_hit.min_count
+        ):
+            mask |= 1 << best_idx
     return mask
 
 
@@ -1626,6 +1632,11 @@ def constrained_ensemble_beam_search(
 
     src_t = torch.tensor([src_ids], dtype=torch.long, device=device)
     encoded = [m.encode(src_t) for m in forward_models]
+    cross_kvs = [
+        m.precompute_cross_kv(mem)
+        for m, (mem, _spm) in zip(forward_models, encoded, strict=True)
+    ]
+    past_kvs: list[list[tuple[Tensor, Tensor]] | None] = [None for _ in forward_models]
     bos_id = tokenizer.bos_id
     eos_id = tokenizer.eos_id
     pad_id = tokenizer.pad_id
@@ -1647,8 +1658,6 @@ def constrained_ensemble_beam_search(
         """Allow forced injection near constraint source pos (passive always on)."""
         ct = constraints[c_idx]
         lo = ct.min_step
-        if lo == 0 and ct.rel_pos >= 0.08:
-            lo = max(2, int((ct.rel_pos - 0.16) * tgt_len_est) - 1)
         if cur_step < lo:
             return False
         if ct.max_step is not None and cur_step > ct.max_step:
@@ -1672,21 +1681,25 @@ def constrained_ensemble_beam_search(
     for step in range(max_new_tokens):
         if not active:
             break
-        cur_bsz = len(active)
         seq_len = len(active[0][0])
-        tgt_t = torch.tensor(
-            [item[0] for item in active], dtype=torch.long, device=device
+        last_toks = torch.tensor(
+            [item[0][-1] for item in active], dtype=torch.long, device=device
         )
 
         lp_list: list[Tensor] = []
-        for m, (mem, spm_mask) in zip(forward_models, encoded, strict=True):
-            logits, _ = m.decode(
-                tgt_t,
-                mem.expand(cur_bsz, -1, -1),
-                spm_mask.expand(cur_bsz, -1),
-                return_cross_attn=False,
+        step_kvs: list[list[tuple[Tensor, Tensor]]] = []
+        for m_idx, (m, (_mem, spm_mask), ckv) in enumerate(
+            zip(forward_models, encoded, cross_kvs, strict=True)
+        ):
+            logits, _hidden, new_pkv = m.decode_step(
+                last_toks,
+                step_idx=step,
+                cross_kv=ckv,
+                src_pad_mask=spm_mask,
+                past_self_kv=past_kvs[m_idx],
             )
-            lp_list.append(F.log_softmax(logits[:, -1, :], dim=-1))
+            step_kvs.append(new_pkv)
+            lp_list.append(F.log_softmax(logits, dim=-1))
 
         if n_models == 1:
             step_lp = lp_list[0]
@@ -1703,10 +1716,11 @@ def constrained_ensemble_beam_search(
         step_lp_cpu = step_lp.cpu()
 
         # Bucket candidate continuations by bank = popcount(mask) + (0.5 if active_c>=0)
-        next_free: dict[int, list[tuple[list[int], float, int, int, int]]] = (
+        # Item: (seq, raw_score, satisfied_mask, active_c, active_node, parent_b_i)
+        next_free: dict[int, list[tuple[list[int], float, int, int, int, int]]] = (
             defaultdict(list)
         )
-        next_inprog: dict[int, list[tuple[list[int], float, int, int, int]]] = (
+        next_inprog: dict[int, list[tuple[list[int], float, int, int, int, int]]] = (
             defaultdict(list)
         )
 
@@ -1719,7 +1733,14 @@ def constrained_ensemble_beam_search(
                 ct = constraints[act_c]
                 # 1. If at terminal node, complete word on word_start or EOS
                 if act_node in ct.terminals:
-                    done_mask = mask | (1 << act_c)
+                    if (
+                        ct.min_count <= 1
+                        or _count_trie_words(seq, ct.token_tuples, word_starts)
+                        >= ct.min_count
+                    ):
+                        done_mask = mask | (1 << act_c)
+                    else:
+                        done_mask = mask
                     done_bank = done_mask.bit_count()
                     for val, tid in zip(
                         top_vals_cpu[b_i], top_idx_cpu[b_i], strict=True
@@ -1741,7 +1762,7 @@ def constrained_ensemble_beam_search(
                         if _has_trigram_repeat(seq, itid):
                             continue
                         next_free[done_bank].append(
-                            ([*seq, itid], score + float(val), done_mask, -1, 0)
+                            ([*seq, itid], score + float(val), done_mask, -1, 0, b_i)
                         )
                     # Also allow immediately starting another unsatisfied constraint
                     if done_mask != full_mask and rem_steps >= 2:
@@ -1762,7 +1783,14 @@ def constrained_ensemble_beam_search(
                                 if _has_trigram_repeat(seq, rt):
                                     continue
                                 next_inprog[done_bank].append(
-                                    ([*seq, rt], score + r_lp, done_mask, c_j, nxt_n)
+                                    (
+                                        [*seq, rt],
+                                        score + r_lp,
+                                        done_mask,
+                                        c_j,
+                                        nxt_n,
+                                        b_i,
+                                    )
                                 )
 
                 # 2. Continue deeper inside the current constraint trie
@@ -1777,7 +1805,7 @@ def constrained_ensemble_beam_search(
                         if _has_trigram_repeat(seq, tid):
                             continue
                         next_inprog[bank_k].append(
-                            ([*seq, tid], score + c_lp, mask, act_c, nxt_n)
+                            ([*seq, tid], score + c_lp, mask, act_c, nxt_n, b_i)
                         )
                 continue
 
@@ -1839,7 +1867,7 @@ def constrained_ensemble_beam_search(
                     else mask
                 )
                 next_free[new_mask.bit_count()].append(
-                    ([*seq, itid], score + w_pen + float(val), new_mask, -1, 0)
+                    ([*seq, itid], score + w_pen + float(val), new_mask, -1, 0, b_i)
                 )
 
             # 2. Forced constraint injection (entering unsatisfied constraint trie
@@ -1867,19 +1895,20 @@ def constrained_ensemble_beam_search(
                                 closed_mask,
                                 c_j,
                                 nxt_n,
+                                b_i,
                             )
                         )
 
         # Balanced per-bank pruning (Post & Vilar DBA): EVERY populated bank 0..n_c
         # keeps guaranteed beam slots so early free decoding in bank 0 is NEVER
         # evicted by premature constraint injection!
-        new_active: list[tuple[list[int], float, int, int, int]] = []
+        new_active_p: list[tuple[list[int], float, int, int, int, int]] = []
         seen_states: set[tuple[tuple[int, ...], int, int, int]] = set()
 
         def _push(
-            cands: list[tuple[list[int], float, int, int, int]],
+            cands: list[tuple[list[int], float, int, int, int, int]],
             limit: int,
-            dest: list[tuple[list[int], float, int, int, int]],
+            dest: list[tuple[list[int], float, int, int, int, int]],
             seen: set[tuple[tuple[int, ...], int, int, int]],
             *,
             max_per_parent: int = 2,
@@ -1887,7 +1916,7 @@ def constrained_ensemble_beam_search(
             cands.sort(key=lambda item: _norm(item[1], len(item[0]) - 1), reverse=True)
             parent_counts: dict[tuple[int, ...], int] = defaultdict(int)
             added = 0
-            overflow: list[tuple[list[int], float, int, int, int]] = []
+            overflow: list[tuple[list[int], float, int, int, int, int]] = []
             for item in cands:
                 st_key = (tuple(item[0]), item[2], item[3], item[4])
                 if st_key in seen:
@@ -1915,7 +1944,7 @@ def constrained_ensemble_beam_search(
         # Constant-budget balanced per-bank pruning (Post & Vilar DBA):
         # keep total active beams bounded regardless of n_c while ALWAYS
         # keeping inprog_quota >= 2 so multi-constraint chunks never starve.
-        eff_max_beams = max(max_total_beams, 36)
+        eff_max_beams = max(max_total_beams, beam_size * 4, 36)
         populated_bks = sorted(
             {bk for bk, v in next_free.items() if v}
             | {bk for bk, v in next_inprog.items() if v},
@@ -1926,26 +1955,39 @@ def constrained_ensemble_beam_search(
         free_quota = max(2, min(base_quota, eff_max_beams // max(min(n_pop, 8) + 1, 2)))
         inprog_quota = 2
         for bk in populated_bks:
-            if len(new_active) >= eff_max_beams and bk not in {0, n_c}:
+            if len(new_active_p) >= eff_max_beams and bk not in {0, n_c}:
                 continue
-            rem_budget = max(2, eff_max_beams - len(new_active))
+            rem_budget = max(2, eff_max_beams - len(new_active_p))
             lim = min(
                 rem_budget,
                 max(free_quota, beam_size // 2) if bk in {0, n_c} else free_quota,
             )
             if next_free.get(bk):
-                _push(next_free[bk], lim, new_active, seen_states, max_per_parent=2)
+                _push(next_free[bk], lim, new_active_p, seen_states, max_per_parent=2)
             if bk < n_c and next_inprog.get(bk):
-                ip_lim = min(inprog_quota, max(2, eff_max_beams - len(new_active)))
+                ip_lim = min(inprog_quota, max(2, eff_max_beams - len(new_active_p)))
                 _push(
                     next_inprog[bk],
                     ip_lim,
-                    new_active,
+                    new_active_p,
                     seen_states,
                     max_per_parent=2,
                 )
 
-        active = new_active
+        if new_active_p:
+            parent_idx_t = torch.tensor(
+                [item[5] for item in new_active_p], dtype=torch.long, device=device
+            )
+            past_kvs = [
+                [
+                    (k.index_select(0, parent_idx_t), v.index_select(0, parent_idx_t))
+                    for k, v in pkv
+                ]
+                for pkv in step_kvs
+            ]
+        else:
+            past_kvs = [None for _ in forward_models]
+        active = [(s, sc, mk, ac, an) for s, sc, mk, ac, an, _ in new_active_p]
         # Early exit once full-constraint bank has ample high-scoring finished hyps
         full_fin = finished_by_bank.get(n_c, [])
         if len(full_fin) >= beam_size * 2:
@@ -2117,32 +2159,25 @@ def build_coptic_content_candidate_sets(
             continue
         cands: set[str] = set()
         if ccl_lexicon is not None:
-            gh = resolve_morpheme_loan_hint(m, ccl_lexicon, legacy=legacy_inference())
+            gh = resolve_morpheme_loan_hint(m, ccl_lexicon)
             if gh:
                 cands.add(_strip_bare(gh))
         if native_gloss_hints:
-            if legacy_inference():
-                gloss_keys: tuple[str, ...] = (
-                    f"{key_lem}|{m.pos}",
-                    key_lem,
-                    norm_s,
-                )
-            else:
-                c_pos_key = (
-                    "VS"
-                    if m.pos == "VSTAT"
-                    else "N"
-                    if m.pos == "NPROP"
-                    else "V"
-                    if m.pos in {"VBD", "VIMP"}
-                    else m.pos
-                )
-                gloss_keys = (
-                    f"{key_lem}|{c_pos_key}",
-                    f"{key_lem}|{m.pos}",
-                    key_lem,
-                    norm_s,
-                )
+            c_pos_key = (
+                "VS"
+                if m.pos == "VSTAT"
+                else "N"
+                if m.pos == "NPROP"
+                else "V"
+                if m.pos in {"VBD", "VIMP"}
+                else m.pos
+            )
+            gloss_keys: tuple[str, ...] = (
+                f"{key_lem}|{c_pos_key}",
+                f"{key_lem}|{m.pos}",
+                key_lem,
+                norm_s,
+            )
             for k_try in gloss_keys:
                 gl = native_gloss_hints.get(k_try)
                 if gl:
@@ -2342,7 +2377,7 @@ def build_missing_content_constraints(
     )
     n_morphs = max(len(morphemes), 1)
     n_np = max(sum(1 for x in morphemes if x.pos != "PUNCT"), 1)
-    if est_tgt_len is not None and not legacy_inference():
+    if est_tgt_len is not None:
         est_tgt = max(int(est_tgt_len), 1)
     else:
         est_tgt = max(int(n_np * 0.85), 8)
@@ -2431,7 +2466,7 @@ def build_missing_content_constraints(
                         top_bare_oov = _strip_bare(gl_oov)
                         if per_lemma_added[top_bare_oov] < 2:
                             rel_p_oov = (m_idx + 0.5) / n_morphs
-                            short_chunk = not legacy_inference() and n_np <= 10
+                            short_chunk = n_np <= 10
                             min_st_oov = (
                                 0
                                 if cur_prec_content == 0 or short_chunk
@@ -2483,12 +2518,7 @@ def build_missing_content_constraints(
             for h in hits[:3]
         )
         gloss_vstat = False
-        if (
-            not legacy_inference()
-            and m.pos == "VSTAT"
-            and native_gloss_hints
-            and top_prob >= 0.25
-        ):
+        if m.pos == "VSTAT" and native_gloss_hints and top_prob >= 0.25:
             for gk in (f"{key_lem}|VS", f"{key_lem}|V", f"{norm_s}|VS"):
                 gl = native_gloss_hints.get(gk)
                 if gl and _strip_bare(gl) == _strip_bare(top_lem):
@@ -2501,12 +2531,7 @@ def build_missing_content_constraints(
                 # mappings never force spurious nouns while keeping hapax nouns.
                 if top_prob < 0.08 or tot_cnt < 1.0:
                     continue
-                if (
-                    not legacy_inference()
-                    and tot_cnt >= 8.0
-                    and top_prob < 0.20
-                    and top3_prob < 0.45
-                ):
+                if tot_cnt >= 8.0 and top_prob < 0.20 and top3_prob < 0.45:
                     continue
             elif is_ptc_interj:
                 if top_prob < 0.50 or tot_cnt < 3.0:
@@ -2580,7 +2605,7 @@ def build_missing_content_constraints(
         rel_p = (m_idx + 0.5) / n_morphs
         min_st = (
             0
-            if cur_prec_content == 0 or (not legacy_inference() and n_np <= 10)
+            if cur_prec_content == 0 or n_np <= 10
             else max(cur_prec_content, int((rel_p - 0.16) * est_tgt))
         )
         if rel_p >= 0.70:

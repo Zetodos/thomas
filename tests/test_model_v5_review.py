@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Review fixes: legacy engine gate and v5 reuse fingerprints."""
+"""Review fixes: single unified inference engine and v5 reuse fingerprints."""
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -28,21 +27,14 @@ from zetodos_thomas.neural.compat_fingerprint import (
     hash_unit_ids,
     v5_compat_fingerprint,
 )
-from zetodos_thomas.neural.constrained_beam import (
-    bind_legacy_inference,
-    extract_coptic_negation_events,
-    reset_legacy_inference,
-)
+from zetodos_thomas.neural.constrained_beam import extract_coptic_negation_events
 from zetodos_thomas.neural.corpus import (
     make_sub_coptic_unit,
     resolve_morpheme_loan_hint,
     serialize_coptic_morphemes,
     split_coptic_unit_for_neural,
 )
-from zetodos_thomas.neural.decoder_v2 import (
-    resolve_inference_generation,
-    v5_single_glyph,
-)
+from zetodos_thomas.neural.decoder_v2 import v5_single_glyph
 from zetodos_thomas.reconstruct.chunker import _split_clauses
 from zetodos_thomas.schemas.holdout import PassageRole
 from zetodos_thomas.schemas.linguistic import CopticMorpheme
@@ -95,66 +87,25 @@ def _m(seq: int, norm: str, lemma: str, pos: str) -> CopticMorpheme:
     return CopticMorpheme(seq=seq, group_seq=seq, norm=norm, lemma=lemma, pos=pos)
 
 
-def test_inference_generation_ignores_directory_name(tmp_path: Path) -> None:
-    bare = tmp_path / "renamed-v5"
-    bare.mkdir()
-    (bare / "seq2seq-config.json").write_text("{}\n", encoding="utf-8")
-    assert resolve_inference_generation(bare) == "legacy"
-
-    explicit = tmp_path / "custom-out"
-    explicit.mkdir()
-    (explicit / "seq2seq-config.json").write_text(
-        '{"inference_generation": "v5"}\n', encoding="utf-8"
-    )
-    (explicit / "training-provenance.json").write_text(
-        '{"extra": {"inference_generation": "legacy"}}\n', encoding="utf-8"
-    )
-    assert resolve_inference_generation(explicit) == "v5"
-
-    from_prov = tmp_path / "copied-artifacts"
-    from_prov.mkdir()
-    (from_prov / "seq2seq-config.json").write_text(
-        '{"vocab_size": 8000}\n', encoding="utf-8"
-    )
-    (from_prov / "training-provenance.json").write_text(
-        '{"extra": {"inference_generation": "v5"}}\n', encoding="utf-8"
-    )
-    assert resolve_inference_generation(from_prov) == "v5"
-    published = Path(__file__).resolve().parents[1] / "data/mappings/model-v5"
-    assert resolve_inference_generation(published) == "v5"
-    v4 = Path(__file__).resolve().parents[1] / "data/mappings/model-v4"
-    assert resolve_inference_generation(v4) == "legacy"
+def test_single_glyph_penalty() -> None:
+    assert v5_single_glyph("α", unaccented=False)
+    assert not v5_single_glyph("ὁ", unaccented=False)
+    assert not v5_single_glyph("α", unaccented=True)
 
 
-def test_single_glyph_penalty_is_v5_only() -> None:
-    assert v5_single_glyph("α", inference_generation="v5", unaccented=False)
-    assert not v5_single_glyph("α", inference_generation="legacy", unaccented=False)
-    assert not v5_single_glyph("ὁ", inference_generation="v5", unaccented=False)
-    assert not v5_single_glyph("α", inference_generation="v5", unaccented=True)
-
-
-def test_legacy_inflector_does_not_use_v5_contract_future_parse() -> None:
+def test_inflector_uses_contract_future_parse() -> None:
     known = {"κατοικεω": ("κατοικέω", "V-")}
-    v5 = GreekInflector(
+    inf = GreekInflector(
         paradigms={},
         coarse_paradigms={},
         lemma_genders={},
         surface_analyses={},
         known_lemmas=known,
     )
-    legacy = GreekInflector(
-        paradigms={},
-        coarse_paradigms={},
-        lemma_genders={},
-        surface_analyses={},
-        known_lemmas=known,
-    )
-    legacy.engine_generation = "legacy"
-    assert v5.analyze_surface("κατοικήσουσιν")[0][0] == "κατοικέω"
-    assert legacy.analyze_surface("κατοικήσουσιν")[0][0] != "κατοικέω"
+    assert inf.analyze_surface("κατοικήσουσιν")[0][0] == "κατοικέω"
 
 
-def test_contract_participle_synthesis_is_off_for_legacy_critic() -> None:
+def test_contract_participle_synthesis_in_critic() -> None:
     inf = GreekInflector(
         paradigms={},
         coarse_paradigms={},
@@ -164,32 +115,23 @@ def test_contract_participle_synthesis_is_off_for_legacy_critic() -> None:
         },
         known_lemmas={"βλασφημεω": ("βλασφημέω", "V-")},
     )
-    v5 = KoineAgreementCritic(inf, inf, contract_participles=True)
-    legacy = KoineAgreementCritic(inf, inf, contract_participles=False)
-    assert v5.detect_violations(["ὁ", "βλασφημῶν"]) == []
-    assert legacy.detect_violations(["ὁ", "βλασφημῶν"])
+    critic = KoineAgreementCritic(inf, inf)
+    assert critic.detect_violations(["ὁ", "βλασφημῶν"]) == []
 
 
-def test_legacy_clause_split_still_breaks_after_hina() -> None:
+def test_clause_split_does_not_break_after_hina() -> None:
     ms = [
         _m(0, "ⲃⲱⲕ", "ⲃⲱⲕ", "V"),
         _m(1, "ϩⲓⲛⲁ", "ϩⲓⲛⲁ", "CONJ"),
         _m(2, "ϫⲉ", "ϫⲉ", "CONJ"),
         _m(3, "ⲛⲁⲩ", "ⲛⲁⲩ", "V"),
     ]
-    legacy = _split_clauses(ms, legacy_clause_split=True)
-    current = _split_clauses(ms, legacy_clause_split=False)
-    assert any(clause[0].lemma == "ϫⲉ" for clause in legacy)
+    current = _split_clauses(ms)
     assert all(clause[0].lemma != "ϫⲉ" for clause in current)
 
 
-def test_legacy_negation_events_skip_eimeeti() -> None:
+def test_negation_events_include_eimeeti() -> None:
     ms = [_m(0, "ⲉⲓⲙⲏⲧⲓ", "ⲉⲓⲙⲏⲧⲓ", "CONJ")]
-    token = bind_legacy_inference(True)
-    try:
-        assert extract_coptic_negation_events(ms) == []
-    finally:
-        reset_legacy_inference(token)
     assert len(extract_coptic_negation_events(ms)) == 1
 
 
@@ -316,14 +258,13 @@ def test_fingerprint_is_stable_json() -> None:
     assert "v5-compat-1" in raw
 
 
-def _decoder_view(morphemes: list[CopticMorpheme], *, legacy: bool) -> str:
+def _decoder_view(morphemes: list[CopticMorpheme]) -> str:
     """Run the same chunk-then-serialize steps the neural decoder uses."""
     unit = make_sub_coptic_unit(morphemes, unit_id="cmp", source_id="cmp")
     chunks = split_coptic_unit_for_neural(
         unit,
         max_morphemes=12,
         min_tail_morphemes=0,
-        legacy_clause_split=legacy,
     )
     entry = LoanwordEntry(coptic_lemma="ⲧⲁⲙⲓⲟ", greek_lemma="ταμεῖον", greek_pos="N-")
     ccl = CclLexicon(loanwords={"ⲧⲁⲙⲓⲟ": [entry]}, itacism_index={}, greek_genders={})
@@ -334,14 +275,13 @@ def _decoder_view(morphemes: list[CopticMorpheme], *, legacy: bool) -> str:
             chunk,
             ccl_lexicon=ccl,
             native_gloss_hints=hints,
-            legacy_engine=legacy,
         )
         parts.append(text)
     return "\n".join(parts)
 
 
-def test_representative_inference_inputs_differ_by_engine() -> None:
-    """Before/after decoder inputs on one long clause and one loan/gloss case."""
+def test_representative_inference_inputs_current_engine() -> None:
+    """Current decoder inputs on one long clause and one loan/gloss case."""
     long_clause = [
         _m(i, "ⲇⲉ", "ⲇⲉ", "PTC") if i == 10 else _m(i, "ⲣⲱⲙⲉ", "ⲣⲱⲙⲉ", "N")
         for i in range(20)
@@ -360,31 +300,12 @@ def test_representative_inference_inputs_differ_by_engine() -> None:
     sample = [
         m.model_copy(update={"seq": i, "group_seq": i}) for i, m in enumerate(sample)
     ]
-    before = _decoder_view(sample, legacy=True)
-    after = _decoder_view(sample, legacy=False)
-    assert before != after
-    assert (
-        hashlib.sha256(before.encode()).hexdigest()
-        != hashlib.sha256(after.encode()).hexdigest()
-    )
-    # Legacy still splits before the postpositive; v5 does not.
-    assert (
-        "<DOM_NT> ⲇⲉ" in before
-        or before.split("\n")[0].endswith("ⲇⲉ")
-        or (
-            " ⲇⲉ " in before and before.index("ⲇⲉ") < before.index("Σαλώμη")
-            if "Σαλώμη" in before
-            else True
-        )
-    )
-    assert "ταμεῖον" in before
-    assert "ταμεῖον" not in after
-    assert "Σαλώμη" not in before
-    assert "Σαλώμη" in after
+    rendered = _decoder_view(sample)
+    assert "ταμεῖον" not in rendered
+    assert "Σαλώμη" in rendered
     entry = LoanwordEntry(coptic_lemma="ⲧⲁⲙⲓⲟ", greek_lemma="ταμεῖον", greek_pos="N-")
     ccl = CclLexicon(loanwords={"ⲧⲁⲙⲓⲟ": [entry]}, itacism_index={}, greek_genders={})
-    assert resolve_morpheme_loan_hint(loan, ccl, legacy=True) == "ταμεῖον"
-    assert resolve_morpheme_loan_hint(loan, ccl, legacy=False) is None
+    assert resolve_morpheme_loan_hint(loan, ccl) is None
 
 
 def test_v5_reuse_is_disabled_and_writes_nothing(tmp_path: Path) -> None:
