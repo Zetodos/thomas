@@ -1,0 +1,178 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Fast unit tests for pure-PyTorch T5-Koine (PhilTa/GreTa) engine & leakage guards."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import torch
+
+from zetodos_thomas.neural.t5_koine.corpus_builder import (
+    _is_open_license,
+    load_open_scriptorium_literary_pairs,
+    restore_greek_casing_and_acute,
+)
+from zetodos_thomas.neural.t5_koine.decoder import interleave_model_candidates
+from zetodos_thomas.neural.t5_koine.model import PhilTaConfig, PhilTaT5Model
+from zetodos_thomas.neural.t5_koine.tokenizer import (
+    PhilTaTokenizer,
+    normalize_philta_text,
+)
+
+
+def test_t5_koine_tiny_model_rebalance_and_kv_cache_exact() -> None:
+    """Output-head rebalancing and KV-cached decoding match full forward."""
+    torch.manual_seed(0)
+    cfg = PhilTaConfig(
+        vocab_size=64,
+        d_model=32,
+        d_kv=8,
+        d_ff=64,
+        num_layers=2,
+        num_decoder_layers=2,
+        num_heads=4,
+        dropout_rate=0.0,
+    )
+    model = PhilTaT5Model(cfg).eval()
+    # Simulate Flax Adafactor 60,000x final_ln / lm_head ratio
+    with torch.no_grad():
+        model.decoder.final_layer_norm.weight.mul_(0.0037)
+        model.lm_head.weight.mul_(220.0)
+
+    inp = torch.tensor([[3, 12, 7, 1]], dtype=torch.long)
+    dec = torch.tensor([[0, 5, 9, 14]], dtype=torch.long)
+    with torch.no_grad():
+        logits_before, _ = model(input_ids=inp, decoder_input_ids=dec)
+        scale = model.rebalance_output_head()
+        assert scale > 100.0
+        logits_after, _ = model(input_ids=inp, decoder_input_ids=dec)
+    assert float((logits_before - logits_after).abs().max()) < 1e-4
+
+    # Verify incremental KV-cache step matches full decoder forward
+    with torch.no_grad():
+        enc = model.encode(inp)
+        past = None
+        step_logits = []
+        for t in range(dec.shape[1]):
+            l_t, past = model(
+                input_ids=inp,
+                decoder_input_ids=dec[:, t : t + 1],
+                encoder_outputs=enc,
+                past_key_values=past,
+                use_cache=True,
+            )
+            step_logits.append(l_t)
+        cat_logits = torch.cat(step_logits, dim=1)
+    assert float((logits_after - cat_logits).abs().max()) < 1e-4
+
+
+def test_t5_koine_resize_preserves_lm_head_scale_and_semantic_inits() -> None:
+    """Resizing preserves existing weights and scales warm-started lm_head rows."""
+    torch.manual_seed(1)
+    cfg = PhilTaConfig(
+        vocab_size=32,
+        d_model=16,
+        d_kv=4,
+        d_ff=32,
+        num_layers=1,
+        num_decoder_layers=1,
+        num_heads=4,
+        dropout_rate=0.0,
+    )
+    model = PhilTaT5Model(cfg).eval()
+    with torch.no_grad():
+        model.shared.weight.mul_(100.0)
+        model.lm_head.weight.mul_(5.0)
+    old_shared = model.shared.weight.clone()
+    old_lm_norm = float(model.lm_head.weight.detach().norm(dim=-1).mean())
+
+    init_vec = torch.ones(16, dtype=torch.float32) * 25.0
+    model.resize_token_embeddings(40, semantic_inits={35: init_vec})
+    assert model.config.vocab_size == 40
+    assert torch.allclose(model.shared.weight[:32], old_shared)
+    assert torch.allclose(model.shared.weight[35], init_vec)
+    new_lm_norm = float(model.lm_head.weight[35].detach().norm())
+    assert abs(new_lm_norm - old_lm_norm) / old_lm_norm < 1e-3
+
+
+def test_t5_koine_tokenizer_roundtrip_and_special_tokens() -> None:
+    """Tokenizer preserves inline <extra_id_N> and polytonic Greek pieces."""
+    pieces = [
+        ("<pad>", 0.0),
+        ("</s>", 0.0),
+        ("<unk>", 0.0),
+        ("\u2581\u03ba\u03b1\u1f76", -1.0),
+        ("\u2581\u03bb\u03cc\u03b3\u03bf\u03c2", -1.5),
+    ]
+    tok = PhilTaTokenizer(
+        pieces=pieces,
+        special_tokens={"<pad>": 0, "</s>": 1, "<unk>": 2, "<extra_id_0>": 5},
+        base_vocab_size=6,
+    )
+    assert normalize_philta_text("  Καὶ   ΛΟΓΟΣ ") == "καὶ λογος"
+    ids = tok.encode("<extra_id_0> καὶ λόγος", add_eos=True)
+    assert ids == [5, 3, 4, 1]
+    assert tok.decode(ids, skip_special_tokens=True) == "καὶ λόγος"
+
+
+def test_literary_loader_excludes_thomas_and_nc_even_under_thomas_repo(
+    tmp_path: Path,
+) -> None:
+    """Relative-path Thomas guard works even when parent path contains 'thomas'."""
+    lit_root = tmp_path / "thomas" / "scriptorium-sahidic-lit"
+    ok_dir = lit_root / "pistis-sophia"
+    ok_dir.mkdir(parents=True)
+    (ok_dir / "ok.tt").write_text(
+        '<meta license="CC-BY 4.0">'
+        '<translation translation="And Jesus spoke to his disciples.">'
+        '<norm pos="CONJ" norm="ⲁⲩⲱ">ⲁⲩⲱ</norm>'
+        '<norm pos="NPROP" norm="ⲓⲏⲥⲟⲩⲥ">ⲓⲏⲥⲟⲩⲥ</norm>'
+        '<norm pos="V" norm="ϣⲁϫⲉ">ϣⲁϫⲉ</norm>'
+        "</translation>",
+        encoding="utf-8",
+    )
+    nc_dir = lit_root / "nc-work"
+    nc_dir.mkdir(parents=True)
+    (nc_dir / "nc.tt").write_text(
+        '<meta license="CC-BY-NC-SA 4.0">'
+        '<translation translation="Forbidden non-commercial text.">'
+        '<norm pos="N" norm="ⲣⲱⲙⲉ">ⲣⲱⲙⲉ</norm>'
+        '<norm pos="N" norm="ϣⲏⲣⲉ">ϣⲏⲣⲉ</norm>'
+        '<norm pos="V" norm="ϫⲱ">ϫⲱ</norm>'
+        "</translation>",
+        encoding="utf-8",
+    )
+    th_dir = lit_root / "thomas-gospel"
+    th_dir.mkdir(parents=True)
+    (th_dir / "gospel.tt").write_text(
+        '<meta license="CC-BY 4.0">'
+        '<translation translation="Never include Thomas.">'
+        '<norm pos="N" norm="ⲣⲱⲙⲉ">ⲣⲱⲙⲉ</norm>'
+        '<norm pos="N" norm="ϣⲏⲣⲉ">ϣⲏⲣⲉ</norm>'
+        '<norm pos="V" norm="ϫⲱ">ϫⲱ</norm>'
+        "</translation>",
+        encoding="utf-8",
+    )
+    pairs, texts = load_open_scriptorium_literary_pairs(lit_root)
+    assert len(pairs) == 1
+    assert len(texts) == 1
+    assert "jesus spoke" in pairs[0][1]
+    assert not _is_open_license('<meta license="by-nc-sa">')
+    assert _is_open_license('<meta license="CC-BY-SA 4.0">')
+
+
+def test_restore_greek_casing_and_acute() -> None:
+    """Proper nouns capitalize and grave accents convert to acute cleanly."""
+    restored = restore_greek_casing_and_acute(
+        "εἶπεν δὲ ὁ ἰησοῦς πρὸς τὸν θεὸν",
+        proper_bare_lemmas={"ιησους"},
+    )
+    assert restored == "εἶπεν δέ ὁ Ἰησοῦς πρός τόν θεόν"
+
+
+def test_interleave_model_candidates_fair_pooling() -> None:
+    """Round-robin pooling gives heterogeneous architectures equal top-rank slots."""
+    philta_cands = ["a1", "a2", "shared", "a3"]
+    greta_cands = ["b1", "shared", "b2", "b3"]
+    pooled = interleave_model_candidates([philta_cands, greta_cands], max_pool=5)
+    assert pooled == ["a1", "b1", "a2", "shared", "b2"]

@@ -24,6 +24,7 @@ GENERATED_THOMAS_V2_REL = Path("data/generated/thomas-generated-v2.json")
 GENERATED_THOMAS_V3_REL = Path("data/generated/thomas-generated-v3.json")
 GENERATED_THOMAS_V4_REL = Path("data/generated/thomas-generated-v4.json")
 GENERATED_THOMAS_V5_REL = Path("data/generated/thomas-generated-v5.json")
+GENERATED_THOMAS_V6_REL = Path("data/generated/thomas-generated-v6.json")
 
 reconstruct_app = typer.Typer(
     name="reconstruct",
@@ -62,7 +63,7 @@ def reconstruct_run(
     model: str = typer.Option(
         "v1",
         "--model",
-        help="Model track: v1, v2, v3, v4, or v5",
+        help="Model track: v1, v2, v3, v4, v5, or v6",
     ),
     sandhi: bool = typer.Option(
         False,
@@ -86,6 +87,7 @@ def reconstruct_run(
 
     root = require_repo_root(repo_root)
     m_low = model.lower()
+    is_v6 = m_low in {"v6", "model-v6"}
     is_v5 = m_low in {"v5", "model-v5"}
     is_v4 = m_low in {"v4", "model-v4"}
     is_v3 = m_low in {"v3", "model-v3"}
@@ -103,24 +105,25 @@ def reconstruct_run(
         if is_v2
         else v1_dir
     )
-    marker = "seq2seq-config.json" if is_neural else "decoder-weights.json"
-    if not (model_dir / marker).is_file():
-        cmd = (
-            "thomas model build-v5"
-            if is_v5
-            else "thomas model build-v4"
-            if is_v4
-            else "thomas model build-v3"
-            if is_v3
-            else "thomas model build-v2"
-            if is_v2
-            else "thomas model build"
-        )
-        typer.secho(
-            f"Missing frozen model at {model_dir}; run `{cmd}` first",
-            fg=typer.colors.RED,
-        )
-        raise typer.Exit(code=1)
+    if not is_v6:
+        marker = "seq2seq-config.json" if is_neural else "decoder-weights.json"
+        if not (model_dir / marker).is_file():
+            cmd = (
+                "thomas model build-v5"
+                if is_v5
+                else "thomas model build-v4"
+                if is_v4
+                else "thomas model build-v3"
+                if is_v3
+                else "thomas model build-v2"
+                if is_v2
+                else "thomas model build"
+            )
+            typer.secho(
+                f"Missing frozen model at {model_dir}; run `{cmd}` first",
+                fg=typer.colors.RED,
+            )
+            raise typer.Exit(code=1)
 
     corpus = load_thomas_corpus(resolve_thomas_path(root))
     if s4_mode is not None and s4_mode not in {"strict", "degraded", "off"}:
@@ -129,7 +132,15 @@ def reconstruct_run(
             fg=typer.colors.RED,
         )
         raise typer.Exit(code=2)
-    if is_neural:
+    if is_v6:
+        from zetodos_thomas.neural.t5_koine.decoder import load_v6_ensemble_decoder
+
+        try:
+            decoder = load_v6_ensemble_decoder(repo_root=root, device="auto")
+        except FileNotFoundError as exc:
+            typer.secho(str(exc), fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1) from exc
+    elif is_neural:
         from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
         from zetodos_thomas.neural.s4_selector import (
             S4BundleError,
@@ -192,7 +203,9 @@ def reconstruct_run(
         return
 
     model_id = (
-        "model-v5"
+        "model-v6"
+        if is_v6
+        else "model-v5"
         if is_v5
         else "model-v4"
         if is_v4
@@ -202,12 +215,14 @@ def reconstruct_run(
         if is_v2
         else "model-v1"
     )
-    if is_neural:
+    if is_neural or is_v6:
         generated = decoder.decode_corpus(corpus.units, model_id=model_id)  # type: ignore[attr-defined]
     else:
         generated = decoder.decode_corpus(corpus.units)  # type: ignore[attr-defined]
     default_rel = (
-        GENERATED_THOMAS_V5_REL
+        GENERATED_THOMAS_V6_REL
+        if is_v6
+        else GENERATED_THOMAS_V5_REL
         if is_v5
         else GENERATED_THOMAS_V4_REL
         if is_v4

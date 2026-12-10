@@ -68,6 +68,8 @@ def test_committed_manifests_validate() -> None:
     ids = {m.id for m in manifests}
     assert ids == {
         "apostolic-fathers",
+        "bowphs-greta",
+        "bowphs-philta",
         "ccl-ddglc-tei",
         "copsahhorner",
         "dclp-poxy-1",
@@ -77,6 +79,7 @@ def test_committed_manifests_validate() -> None:
         "first1k-koine-prose",
         "morphgnt-sblgnt",
         "scriptorium-apophthegmata",
+        "scriptorium-sahidic-lit",
         "scriptorium-sahidic-ot",
         "strongs-greek",
         "swete-lxx",
