@@ -45,12 +45,20 @@ from zetodos_thomas.neural.t5_koine.corpus_builder import (
     build_trilingual_philta_dataset,
 )
 from zetodos_thomas.neural.t5_koine.decoder import (
+    V7_NOISY_CHANNEL_WEIGHTS,
     MultiModePhilTaMBRDecoder,
+    PhilTaDecoderAdapter,
     RerankWeights,
     _strip_bare,
     load_v6_ensemble_decoder,
+    load_v7_ensemble_decoder,
+    resolve_default_v7_model_dirs,
 )
-from zetodos_thomas.schemas.generated import GeneratedCorpus
+from zetodos_thomas.schemas.generated import (
+    GeneratedCorpus,
+    GeneratedToken,
+    GeneratedUnit,
+)
 from zetodos_thomas.schemas.linguistic import CopticUnit, GreekUnit
 
 
@@ -400,11 +408,94 @@ def run_full_philta_benchmark(
     }
 
 
+def _build_cached_t5_decoder(
+    *,
+    cache_path: Path,
+    weights: RerankWeights,
+    tok_helper: PhilTaDecoderAdapter,
+    inflector: GreekInflector,
+    max_morphemes: int = 72,
+    min_tail_morphemes: int = 12,
+) -> DecoderProtocol:
+    """Wrap a verified per-unit candidate-pool cache with live token alignment."""
+    raw_cache: dict[str, list[list[list[Any]]]] = json.loads(
+        cache_path.read_text(encoding="utf-8")
+    )
+
+    class _CachedT5Decoder:
+        def __init__(self) -> None:
+            self._unit_cache: dict[str, GeneratedUnit] = {}
+
+        def decode_unit(self, unit: CopticUnit) -> GeneratedUnit:
+            if unit.unit_id in self._unit_cache:
+                return self._unit_cache[unit.unit_id]
+            chunks = split_coptic_unit_for_neural(
+                unit,
+                max_morphemes=max_morphemes,
+                min_tail_morphemes=min_tail_morphemes,
+                enhanced_unpunctuated_splits=True,
+            )
+            cached_chunks = raw_cache[unit.unit_id]
+            all_tokens: list[GeneratedToken] = []
+            all_alts: list[str] = []
+            need_coptic_align = unit.unit_id.startswith("thomas.")
+            for ch_ms, rows in zip(chunks, cached_chunks, strict=True):
+                if not rows:
+                    continue
+                scored = [
+                    (
+                        weights.w_fwd * float(r[1])
+                        + weights.w_rev * float(r[2])
+                        + weights.w_mbr * float(r[3])
+                        + weights.w_ver * float(r[4])
+                        - weights.w_agree * float(r[5]),
+                        str(r[0]),
+                    )
+                    for r in rows
+                ]
+                scored.sort(key=lambda kv: -kv[0])
+                best_g = scored[0][1]
+                all_alts.append(best_g)
+                if need_coptic_align:
+                    for tok in tok_helper._build_chunk_tokens(ch_ms, best_g):
+                        all_tokens.append(
+                            tok.model_copy(update={"seq": len(all_tokens)})
+                        )
+                else:
+                    for wd in best_g.split():
+                        lem, mf, _ = inflector.analyze_surface(wd)[0]
+                        all_tokens.append(
+                            GeneratedToken(
+                                seq=len(all_tokens),
+                                surface=wd,
+                                lemma=lem,
+                                morph=mf,
+                                coptic_seqs=[],
+                            )
+                        )
+            full_text = " ".join(t.surface for t in all_tokens)
+            gu = GeneratedUnit(
+                unit_id=unit.unit_id,
+                coptic_source_id=unit.source_id,
+                coptic_text=unit.normalized_text,
+                greek_text=full_text,
+                tokens=all_tokens,
+                clause_alternatives=all_alts[:4],
+            )
+            self._unit_cache[unit.unit_id] = gu
+            return gu
+
+    return _CachedT5Decoder()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Calibrate, evaluate, and export official model-v6 T5-Koine reports"
+        description=(
+            "Calibrate, evaluate, and export official model-v6/v7 T5-Koine reports"
+        )
     )
     parser.add_argument("--repo-root", type=Path, default=None)
+    parser.add_argument("--model-track", choices=("v6", "v7"), default="v6")
     parser.add_argument("--model-dirs", type=Path, nargs="*", default=None)
     parser.add_argument("--device", type=str, default="auto")
     parser.add_argument("--beam-size", type=int, default=6)
@@ -414,41 +505,121 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--min-w-rev", type=float, default=0.85)
     parser.add_argument("--min-w-mbr", type=float, default=0.15)
     parser.add_argument("--min-w-ver", type=float, default=0.25)
+    parser.add_argument("--from-cache-json", type=Path, default=None)
     parser.add_argument("--eval-report-out", type=Path, default=None)
     parser.add_argument("--extended-out", type=Path, default=None)
     parser.add_argument("--generate-thomas-out", type=Path, default=None)
     args = parser.parse_args(argv)
 
     root = require_repo_root(args.repo_root)
+    is_v7 = args.model_track == "v7"
+    model_id = "model-v7" if is_v7 else "model-v6"
+    tag = "v7" if is_v7 else "v6"
+
     v5_dir = root / "data/mappings/model-v5"
     coptic_analyzer = CopticAnalyzer.load_shards(v5_dir)
     ccl_lexicon = CclLexicon.load_json(v5_dir / "ccl-loanwords.json")
     analyzer_inflector = load_analyzer_inflector(v5_dir)
+    from zetodos_thomas.align.lemma_aligner import LexicalTranslationModel
 
-    decoder = load_v6_ensemble_decoder(
-        repo_root=root,
-        model_dirs=args.model_dirs,
-        device=args.device,
-        beam_size=args.beam_size,
-        length_penalty=args.length_penalty,
-        max_morphemes=args.max_morphemes,
-    )
+    lexical_model = LexicalTranslationModel.load_shards(v5_dir)
     ds = build_trilingual_philta_dataset(
         repo_root=root,
         coptic_analyzer=coptic_analyzer,
         ccl_lexicon=ccl_lexicon,
         analyzer_inflector=analyzer_inflector,
+        lexical_model=lexical_model,
         use_blind_policy=True,
     )
-    if args.calibrate:
-        w = calibrate_mbr_weights_on_nt_dev(
-            decoder,
-            ds.nt_dev_units,
-            min_w_rev=args.min_w_rev,
-            min_w_mbr=args.min_w_mbr,
-            min_w_ver=args.min_w_ver,
+
+    weights = V7_NOISY_CHANNEL_WEIGHTS if is_v7 else RerankWeights()
+    live_decoder: MultiModePhilTaMBRDecoder | None = None
+    if args.from_cache_json is not None:
+        import torch
+
+        from zetodos_thomas.neural.t5_koine.model import PhilTaT5Model
+        from zetodos_thomas.neural.t5_koine.tokenizer import PhilTaTokenizer
+
+        cache_p = (
+            (root / args.from_cache_json).resolve()
+            if not args.from_cache_json.is_absolute()
+            else args.from_cache_json
         )
-        print(f"[v6] Calibrated weights on NT Dev (51): {w}", flush=True)
+        dirs = (
+            [Path(d).resolve() for d in args.model_dirs]
+            if args.model_dirs
+            else resolve_default_v7_model_dirs(root)
+        )
+        align_dir = dirs[0]
+        if args.device == "auto":
+            dev = torch.device(
+                "mps"
+                if torch.backends.mps.is_available()
+                else "cuda"
+                if torch.cuda.is_available()
+                else "cpu"
+            )
+        else:
+            dev = torch.device(args.device)
+        tok = PhilTaTokenizer.load_json(align_dir / "philta-tokenizer.json")
+        mdl = PhilTaT5Model.from_pretrained_safetensors(
+            align_dir, device=dev, dtype=torch.float32
+        )
+        mdl.eval()
+        meta_p = align_dir / "philta-meta.json"
+        meta_d = (
+            json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.is_file() else {}
+        )
+        tok_helper = PhilTaDecoderAdapter(
+            model=mdl,
+            tokenizer=tok,
+            analyzer_inflector=analyzer_inflector,
+            ccl_lexicon=ccl_lexicon,
+            proper_bare_lemmas=ds.proper_bare_lemmas,
+            lexical_model=lexical_model,
+            device=dev,
+            use_gram_sentinels=bool(meta_d.get("use_gram_sentinels", False)),
+            unified_script=bool(meta_d.get("unified_script", False)),
+            split_light_verbs=bool(meta_d.get("split_light_verbs", False)),
+        )
+        decoder: DecoderProtocol = _build_cached_t5_decoder(
+            cache_path=cache_p,
+            weights=weights,
+            tok_helper=tok_helper,
+            inflector=analyzer_inflector,
+            max_morphemes=args.max_morphemes,
+        )
+    else:
+        if is_v7:
+            live_decoder = load_v7_ensemble_decoder(
+                repo_root=root,
+                model_dirs=args.model_dirs,
+                device=args.device,
+                beam_size=args.beam_size,
+                length_penalty=args.length_penalty,
+                max_morphemes=args.max_morphemes,
+            )
+        else:
+            live_decoder = load_v6_ensemble_decoder(
+                repo_root=root,
+                model_dirs=args.model_dirs,
+                device=args.device,
+                beam_size=args.beam_size,
+                length_penalty=args.length_penalty,
+                max_morphemes=args.max_morphemes,
+            )
+        if args.calibrate:
+            weights = calibrate_mbr_weights_on_nt_dev(
+                live_decoder,
+                ds.nt_dev_units,
+                min_w_rev=args.min_w_rev,
+                min_w_mbr=args.min_w_mbr,
+                min_w_ver=args.min_w_ver,
+            )
+            print(f"[{tag}] Calibrated weights on NT Dev (51): {weights}", flush=True)
+        else:
+            weights = live_decoder.weights
+        decoder = live_decoder
 
     if args.eval_report_out is not None:
         nt_ho = evaluate_nt_holdouts(
@@ -462,8 +633,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             decoder=decoder,
         )
         report = EvalReport(
-            id="eval-report-v6",
-            model_id="model-v6",
+            id=f"eval-report-{tag}",
+            model_id=model_id,
             synoptic_parallels_excluded=0,
             s4_runtime_status=None,
             nt_holdout=nt_ho,
@@ -481,7 +652,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         out_p.parent.mkdir(parents=True, exist_ok=True)
         out_p.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
-        print(f"[v6] Wrote official EvalReport -> {out_p}", flush=True)
+        print(f"[{tag}] Wrote official EvalReport -> {out_p}", flush=True)
 
     if args.extended_out is not None:
         ext = run_full_philta_benchmark(
@@ -492,14 +663,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             nt_dev_units=ds.nt_dev_units,
             eval_blind_ot=True,
             max_blind_ot=120,
-            label="model-v6-noisy-channel-4m",
+            label=(
+                "model-v7-clean-6m-noisy-channel"
+                if is_v7
+                else "model-v6-noisy-channel-4m"
+            ),
         )
         ext["calibrated_weights"] = {
-            "w_fwd": decoder.weights.w_fwd,
-            "w_rev": decoder.weights.w_rev,
-            "w_mbr": decoder.weights.w_mbr,
-            "w_ver": decoder.weights.w_ver,
-            "w_agree": decoder.weights.w_agree,
+            "w_fwd": weights.w_fwd,
+            "w_rev": weights.w_rev,
+            "w_mbr": weights.w_mbr,
+            "w_ver": weights.w_ver,
+            "w_agree": weights.w_agree,
         }
         ext_p = (
             (root / args.extended_out).resolve()
@@ -510,18 +685,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         ext_p.write_text(
             json.dumps(ext, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-        print(f"[v6] Wrote extended benchmark -> {ext_p}", flush=True)
+        print(f"[{tag}] Wrote extended benchmark -> {ext_p}", flush=True)
 
     if args.generate_thomas_out is not None:
         thomas = load_thomas_corpus(resolve_thomas_path(root))
         gen_units = [decoder.decode_unit(u) for u in thomas.units]
         corp = GeneratedCorpus(
-            id="thomas-generated-v6",
+            id=f"thomas-generated-{tag}",
             title=(
                 "Generated Koine Greek for Gospel of Thomas "
+                "(model-v7 clean 6-model PhilTa+GreTa Noisy-Channel, Cat C)"
+                if is_v7
+                else "Generated Koine Greek for Gospel of Thomas "
                 "(model-v6 PhilTa+GreTa 4-model Noisy-Channel MBR, Cat C)"
             ),
-            model_id="model-v6",
+            model_id=model_id,
             units=gen_units,
         )
         g_p = (
@@ -530,10 +708,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             else args.generate_thomas_out
         )
         g_p.parent.mkdir(parents=True, exist_ok=True)
-        g_p.write_text(
-            corp.model_dump_json(exclude_none=True) + "\n", encoding="utf-8"
+        payload = corp.model_dump(mode="json", exclude_defaults=True)
+        serialized = (
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
         )
-        print(f"[v6] Wrote {len(gen_units)} Thomas sayings -> {g_p}", flush=True)
+        if len(serialized.encode("utf-8")) >= 1024 * 1024:
+            for u in payload.get("units", []):
+                u.pop("clause_alternatives", None)
+                u.pop("coptic_text", None)
+            serialized = (
+                json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+            )
+        g_p.write_text(serialized, encoding="utf-8")
+        print(
+            f"[{tag}] Wrote {len(gen_units)} Thomas sayings "
+            f"({g_p.stat().st_size} bytes) -> {g_p}",
+            flush=True,
+        )
     return 0
 
 

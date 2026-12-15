@@ -35,6 +35,10 @@ GRAM_VSTAT = "<extra_id_10>"  # VSTAT stative verbs (e.g. ⲟⲛϩ, ϣⲏⲡ, ϩ
 GRAM_NPROP = "<extra_id_11>"  # NPROP proper names (e.g. ⲥⲁⲗⲱⲙⲏ, ⲓⲁⲕⲱⲃⲟⲥ)
 GRAM_CREL = "<extra_id_12>"  # CREL relative converters (ⲉⲧ, ⲉⲛⲧ)
 GRAM_NOM_HOMO = "<extra_id_13>"  # High-ambiguity N homographs (ⲡⲉ, ϣⲉ, ϣⲱⲧⲉ)
+TASK_UNACC_TO_GRC = "<extra_id_14>"  # Unaccented lowercase Greek -> polytonic Koine
+TASK_LEX_COP_TO_GRC = "<extra_id_15>"  # Single-word Coptic -> Greek lexical anchor
+
+_DEMOTIC_RE = re.compile(r"[ϣϥϧϩϫϭϯ]")
 
 _METASPACE = "\u2581"
 _MULTI_SPACE_RE = re.compile(r" {2,}")
@@ -377,6 +381,117 @@ class PhilTaTokenizer:
                         merged_pieces.append((variant, -14.5))
                         existing.add(variant)
                         added.append((new_id, variant))
+
+        ext = PhilTaTokenizer(
+            pieces=merged_pieces,
+            special_tokens=self.special_tokens,
+            base_vocab_size=self.base_vocab_size,
+            pad_id=self.pad_id,
+            eos_id=self.eos_id,
+            unk_id=self.unk_id,
+        )
+        return ext, added
+
+    def extend_with_unified_coptic_corpus(
+        self,
+        unified_coptic_texts: Iterable[str],
+        *,
+        min_count: int = 8,
+        max_added: int = 2400,
+        exclude_greek_words: Iterable[str] = (),
+    ) -> tuple[PhilTaTokenizer, list[tuple[int, str]]]:
+        """Extend tokenizer cleanly for Greekified Coptic (24 Greek + 7 Demotic).
+
+        Preserves every pretrained Greek stem in the base vocabulary so Greek
+        loanwords (including Nag Hammadi light-verb prefixed verbs) reuse the
+        exact same subword representations as Ancient Greek text without
+        special-casing. Adds only:
+          1. Standalone and ``▁``-prefixed fallback tokens for the 7 Demotic letters,
+          2. High-frequency whole native Coptic morphemes (``▁word``) that are NOT
+             attested Greek words (``exclude_greek_words``), ensuring native words
+             like ``μουι`` ("lion") get clean dedicated tokens while Greek words
+             like ``δυναμις`` / ``χρημα`` / ``μερος`` stay in base Greek vocab.
+        """
+        from collections import Counter
+
+        greek_set = {
+            normalize_philta_text(w) for w in exclude_greek_words if w and w.strip()
+        }
+        word_counts: Counter[str] = Counter()
+        total_words = 0
+        for line in unified_coptic_texts:
+            norm = normalize_philta_text(line)
+            if not norm:
+                continue
+            for w in norm.split(" "):
+                if w:
+                    word_counts[w] += 1
+                    total_words += 1
+        if total_words == 0:
+            msg = "extend_with_unified_coptic_corpus requires non-empty Coptic texts"
+            raise ValueError(msg)
+
+        merged_pieces: list[tuple[str, float]] = [
+            (self._id_to_piece[i], self._id_to_score[i]) for i in range(self.vocab_size)
+        ]
+        existing = set(self._piece_to_id.keys())
+        added: list[tuple[int, str]] = []
+
+        # 1. Guarantee all 7 Demotic letters exist standalone & ▁-prefixed
+        for ch in "ϣϥϧϩϫϭϯ":
+            for variant in (ch, f"{_METASPACE}{ch}"):
+                if variant not in existing:
+                    new_id = len(merged_pieces)
+                    merged_pieces.append((variant, -11.5))
+                    existing.add(variant)
+                    added.append((new_id, variant))
+
+        # 2. Add frequent complete native Coptic morphemes without shadowing Greek words
+        denom = float(max(total_words, 1))
+        for word, cnt in word_counts.most_common():
+            if cnt < min_count or len(added) >= max_added:
+                break
+            piece = f"{_METASPACE}{word}"
+            if piece in existing:
+                continue
+            has_demotic = _DEMOTIC_RE.search(word) is not None
+            # Never shadow attested Greek words (keep them in base pretrained vocab!)
+            if not has_demotic and word in greek_set:
+                continue
+            # Never add short pure-Greek rho-initial fragments (e.g. ▁ρπ, ▁ρμ, ▁ρπε)
+            # that could hijack light-verb + Greek loan verbs!
+            if not has_demotic and word.startswith("ρ") and len(word) <= 3:
+                continue
+            # Also avoid shadowing long (>=5 char) pure-Greek words that the base
+            # tokenizer already parses cleanly as 1-2 Greek pieces (e.g. unattested
+            # Greek inflections like αναχωρει / διωκε / αρχει / παρατηρει).
+            if (
+                not has_demotic
+                and len(word) >= 5
+                and word.endswith(
+                    (
+                        "ει",
+                        "αζε",
+                        "ιζε",
+                        "ευε",
+                        "ος",
+                        "ης",
+                        "ον",
+                        "ια",
+                        "ις",
+                        "μα",
+                        "ας",
+                    )
+                )
+            ):
+                base_ids = self.encode(word, add_eos=False)
+                if base_ids and self.unk_id not in base_ids and len(base_ids) <= 4:
+                    continue
+            score = max(-10.5, min(-5.5, math.log(cnt / denom)))
+            new_id = len(merged_pieces)
+            merged_pieces.append((piece, score))
+            existing.add(piece)
+            added.append((new_id, piece))
 
         ext = PhilTaTokenizer(
             pieces=merged_pieces,

@@ -35,12 +35,14 @@ from zetodos_thomas.ingest.holdouts import (
     clean_nt_train_ids,
     load_nt_split,
 )
+from zetodos_thomas.ingest.koine_patristics import load_all_patristic_koine_sentences
 from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt, pair_horner_morphgnt
 from zetodos_thomas.ingest.normalize import normalize_coptic
 from zetodos_thomas.ingest.ot_swete import (
     _TT_NAME_RE,
     load_ot_swete_pairs,
     parse_ot_chapter_tt,
+    parse_swete_file,
 )
 from zetodos_thomas.ingest.paths import BLIND_SPLIT_V6_REL, resolve_nt_split_path
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
@@ -51,8 +53,13 @@ from zetodos_thomas.neural.corpus import (
     _ASCII_OCR_RE,
     _extract_clause_subpairs,
     _is_clean_greek_sentence,
+    degreekify_coptic,
+    greekify_coptic,
+    normalize_greek_for_model,
     normalize_greek_target,
     resolve_morpheme_loan_hint,
+    select_patristic_training_sentences,
+    strip_swete_superscripts,
 )
 from zetodos_thomas.neural.t5_koine.tokenizer import (
     GRAM_CREL,
@@ -69,6 +76,7 @@ from zetodos_thomas.neural.t5_koine.tokenizer import (
     TASK_COP_TO_GRC,
     TASK_ENG_TO_GRC,
     TASK_GRC_TO_COP,
+    TASK_UNACC_TO_GRC,
     PhilTaTokenizer,
 )
 from zetodos_thomas.schemas.holdout import PassageRole
@@ -175,6 +183,153 @@ def _append_gram_disambiguated(
         parts.append(norm)
 
 
+_COPTIC_STRIP_MARKS_RE = re.compile(r"[\u0304\u0305\ufe24-\ufe26\u2cff]")
+_ROUGH_BREATHING_MARK = "\u0314"
+_DEMOTIC_LETTERS = frozenset("ϣϥϧϩϫϭϯ")
+_LV_EXCLUDED_SHORT = frozenset(
+    {
+        "των",
+        "ανα",
+        "οτε",
+        "ατε",
+        "ναι",
+        "ωτε",
+        "ητε",
+        "αστε",
+        "ανη",
+        "οη",
+        "παι",
+        "επι",
+        "αμα",
+        "ωνε",
+        "πνα",
+        "κμμε",
+    }
+)
+
+
+def build_greek_light_verb_stems(
+    analyzer_inflector: GreekInflector | None,
+    ccl_lexicon: CclLexicon | None,
+) -> frozenset[str]:
+    """Build pure Greek content stem set for Coptic rho-/ti- decompounding."""
+    stems: set[str] = set()
+    if analyzer_inflector is not None:
+        for lem in analyzer_inflector._known_lemmas:
+            b = strip_greek_to_bare(lem)
+            if len(b) < 4:
+                continue
+            stems.add(b)
+            if b.endswith(("αω", "εω", "οω")) and len(b) >= 5:
+                root = b[:-2]
+                stems.update((root, root + "α", root + "ε", root + "ει", root + "ω"))
+            elif b.endswith("ομαι") and len(b) >= 6:
+                root = b[:-4]
+                stems.update((root, root + "ε", root + "ει"))
+            elif b.endswith("ω"):
+                root = b[:-1]
+                stems.update((root, root + "ε", root + "ει"))
+    if ccl_lexicon is not None:
+        for c_k, entries in ccl_lexicon._loanwords.items():
+            ck = _clean_coptic_norm(c_k, unified_script=True)
+            if len(ck) >= 3 and not any(ch in _DEMOTIC_LETTERS for ch in ck):
+                stems.add(ck)
+            for e in entries:
+                b = strip_greek_to_bare(e.greek_lemma)
+                if len(b) < 3:
+                    continue
+                stems.add(b)
+                if b.endswith(("αω", "εω", "οω")) and len(b) >= 4:
+                    root = b[:-2]
+                    stems.update((root + "α", root + "ε", root + "ει", root + "ω"))
+                elif b.endswith("ω") and len(b) >= 4:
+                    root = b[:-1]
+                    stems.update((root + "ε", root + "ει"))
+    stems.difference_update(_LV_EXCLUDED_SHORT)
+    return frozenset(stems)
+
+
+def split_coptic_light_verb(
+    word: str,
+    pos: str,
+    greek_lv_stems: frozenset[str] | None,
+) -> list[str]:
+    """Decompound Coptic rho-/ti- + Greek stem into ``[prefix, stem]``.
+
+    Implements the standard Coptic Scriptorium ``<morph>`` morphological split
+    uniformly across NT, OT, literary, and Nag Hammadi texts so Greek stems
+    always receive word-initial SentencePiece ``▁`` subwords without affecting
+    native Coptic words like ``ραστε``, ``ϯτων``, or ``ρϩοτε``.
+    """
+    if (
+        not greek_lv_stems
+        or pos not in {"V", "VIMP", "VSTAT", "N"}
+        or len(word) < 4
+        or word[0] not in {"ρ", "ϯ"}
+    ):
+        return [word]
+    stem = word[1:]
+    stem_no_h = stem[1:] if stem.startswith("ϩ") and len(stem) >= 4 else stem
+    if len(stem_no_h) < 3 or stem_no_h in _LV_EXCLUDED_SHORT:
+        return [word]
+    if any(ch in _DEMOTIC_LETTERS for ch in stem_no_h):
+        return [word]
+    cands = [stem_no_h]
+    if stem_no_h.endswith("ι"):
+        cands.append(stem_no_h[:-1] + "ει")
+    if stem_no_h.endswith("ει"):
+        cands.append(stem_no_h[:-2] + "εω")
+        cands.append(stem_no_h[:-2] + "ε")
+    if stem_no_h.endswith("ε"):
+        cands.append(stem_no_h[:-1] + "ω")
+        cands.append(stem_no_h[:-1] + "ομαι")
+    if stem_no_h.endswith("α"):
+        cands.append(stem_no_h + "ω")
+    if any(c in greek_lv_stems for c in cands):
+        return [word[0], stem]
+    return [word]
+
+
+def _greek_word_to_coptic_bare(word: str) -> str:
+    """Convert polytonic Greek word to bare lowercase with rough breathing as hori.
+
+    Implements the textbook Greek -> Coptic phonological correspondence where
+    Greek initial rough breathing (e.g. ``ἑρμηνεία``, ``ὅλως``, ``ἡμέρα``,
+    ``ὑβρίζω``) is spelled with Demotic hori (``ϩερμηνεια``, ``ϩολως``,
+    ``ϩημερα``, ``ϩυβριζω``).
+    """
+    nfd = unicodedata.normalize("NFD", word.lower())
+    base_seen = 0
+    has_rough = False
+    for ch in nfd:
+        if unicodedata.combining(ch):
+            if ch == _ROUGH_BREATHING_MARK and base_seen <= 2:
+                has_rough = True
+        else:
+            base_seen += 1
+            if base_seen > 2:
+                break
+    bare = strip_greek_to_bare(word)
+    if not bare:
+        return ""
+    if has_rough and bare[0] in {"α", "ε", "η", "ι", "ο", "υ", "ω"}:
+        return f"ϩ{bare}"
+    return bare
+
+
+def greek_sentence_to_coptic_bare(text: str) -> str:
+    """Map polytonic Greek sentence to unaccented Greek with rough breathing -> hori."""
+    return " ".join(w for tok in text.split() if (w := _greek_word_to_coptic_bare(tok)))
+
+
+def _clean_coptic_norm(raw: str, *, unified_script: bool = False) -> str:
+    """Normalize a Coptic morpheme and optionally unify its 24 Greek letters."""
+    norm = _COPTIC_STRIP_MARKS_RE.sub("", normalize_coptic(raw)).strip()
+    if not norm:
+        return ""
+    return greekify_coptic(norm) if unified_script else norm
+
+
 def format_coptic_for_philta(
     morphemes: Sequence[CopticMorpheme],
     *,
@@ -184,27 +339,36 @@ def format_coptic_for_philta(
     loan_drop_rng: random.Random | None = None,
     loan_drop_p: float = 0.0,
     use_gram_sentinels: bool = False,
+    unified_script: bool = False,
+    greek_lv_stems: frozenset[str] | None = None,
 ) -> str:
-    """Format clean morpheme-segmented native Sahidic Coptic (+ optional loans/POS).
+    """Format clean morpheme-segmented Sahidic Coptic (+ optional unified script).
 
-    Keeps native Sahidic Coptic clean in native Unicode (zero Greekification
-    false friends, zero static native ``<GLOSS>`` hints). Optionally attaches
-    ``<extra_id_7> greek_lemma`` ONLY for unambiguous CCL Greek loanwords, and
-    surgical grammatical sentinels ``<extra_id_8..13>`` for high-ambiguity POS.
+    When ``unified_script=True``, maps the 24 Greek-derived Coptic letters to
+    bare lowercase Greek (preserving the 7 Demotic letters ``ϣ ϥ ϧ ϩ ϫ ϭ ϯ``),
+    drops punctuation uniformly, and emits zero ``<extra_id_7>`` loanword or
+    ``<extra_id_8..13>`` POS sentinels so native and loanword tokens share one
+    consistent learning representation. When ``greek_lv_stems`` is also provided,
+    uniformly decompounds Coptic rho-/ti- + Greek stem compounds so every
+    Greek stem receives word-initial SentencePiece ``▁`` subwords.
     """
+    eff_drop_punct = True if unified_script else drop_punct
+    eff_drop_loans = True if unified_script else drop_loans
+    eff_gram = False if unified_script else use_gram_sentinels
     parts: list[str] = []
     for m in morphemes:
         if m.pos == "PUNCT":
-            if not drop_punct and m.norm.strip():
+            if not eff_drop_punct and m.norm.strip():
                 parts.append(m.norm.strip())
             continue
-        norm = normalize_coptic(m.norm).replace("\u2cff", "").strip()
+        norm = _clean_coptic_norm(m.norm, unified_script=unified_script)
         if not norm:
             continue
-        _append_gram_disambiguated(
-            parts, norm, m.pos, use_gram_sentinels=use_gram_sentinels
-        )
-        if ccl_lexicon is not None and not drop_loans:
+        if unified_script and greek_lv_stems is not None:
+            parts.extend(split_coptic_light_verb(norm, m.pos, greek_lv_stems))
+        else:
+            _append_gram_disambiguated(parts, norm, m.pos, use_gram_sentinels=eff_gram)
+        if ccl_lexicon is not None and not eff_drop_loans:
             loan_g = resolve_morpheme_loan_hint(m, ccl_lexicon, v6_compound_rules=True)
             if loan_g:
                 keep = True
@@ -338,6 +502,11 @@ class TrilingualPhilTaDataset:
     eng_grc_pairs: list[tuple[str, str]]
     coptic_vocab_texts: list[str]
     proper_bare_lemmas: set[str]
+    ot_dev: list[BitextRecord] = field(default_factory=list)
+    ot_dev_units: list[tuple[CopticUnit, GreekUnit]] = field(default_factory=list)
+    unacc_grc_pairs: list[tuple[str, str]] = field(default_factory=list)
+    greek_bare_vocab: set[str] = field(default_factory=set)
+    greek_lv_stems: frozenset[str] = frozenset()
     stats: dict[str, int] = field(default_factory=dict)
 
 
@@ -522,6 +691,8 @@ def load_open_scriptorium_literary_pairs(
     *,
     blind_policy: BlindExclusionPolicy | None = None,
     use_gram_sentinels: bool = False,
+    unified_script: bool = False,
+    greek_lv_stems: frozenset[str] | None = None,
 ) -> tuple[list[tuple[str, str]], list[str]]:
     """Load strictly CC-BY / CC-BY-SA non-biblical Sahidic Coptic <-> English pairs."""
     if not lit_root.is_dir():
@@ -574,16 +745,24 @@ def load_open_scriptorium_literary_pairs(
                 pos = attrs.get("pos", "")
                 if pos == "PUNCT":
                     continue
-                norm = (
-                    normalize_coptic(attrs.get("norm", ""))
-                    .replace("\u2cff", "")
-                    .strip()
+                norm = _clean_coptic_norm(
+                    attrs.get("norm", ""), unified_script=unified_script
                 )
                 if norm and not _ASCII_OCR_RE.search(norm) and "..." not in norm:
-                    cur_norms.append(norm)
-                    _append_gram_disambiguated(
-                        cur_tagged, norm, pos, use_gram_sentinels=use_gram_sentinels
-                    )
+                    if unified_script and greek_lv_stems is not None:
+                        split_toks = split_coptic_light_verb(norm, pos, greek_lv_stems)
+                        cur_norms.extend(split_toks)
+                        cur_tagged.extend(split_toks)
+                    else:
+                        cur_norms.append(norm)
+                        _append_gram_disambiguated(
+                            cur_tagged,
+                            norm,
+                            pos,
+                            use_gram_sentinels=(
+                                False if unified_script else use_gram_sentinels
+                            ),
+                        )
     return pairs, coptic_texts
 
 
@@ -663,12 +842,21 @@ def build_trilingual_philta_dataset(
     use_blind_policy: bool = True,
     exclude_synoptic_thomas: bool = False,
     use_gram_sentinels: bool = False,
+    unified_script: bool = False,
+    split_light_verbs: bool = False,
+    ot_dev_size: int = 0,
+    include_unacc_greek: bool = False,
 ) -> TrilingualPhilTaDataset:
     """Build complete zero-leakage trilingual + RAG dataset for PhilTa."""
     root = repo_root.resolve()
     downloads = root / "data" / "downloads"
     split_path = resolve_nt_split_path(root)
     split = load_nt_split(split_path)
+    lv_stems: frozenset[str] | None = (
+        build_greek_light_verb_stems(analyzer_inflector, ccl_lexicon)
+        if (unified_script and split_light_verbs)
+        else None
+    )
 
     blind_policy: BlindExclusionPolicy | None = None
     blind_split_path = root / BLIND_SPLIT_V6_REL
@@ -738,9 +926,18 @@ def build_trilingual_philta_dataset(
         )
         g_nat = format_greek_natural_lower(g_u)
         g_ref = normalize_greek_target(g_nat)
-        c_plain = format_coptic_for_philta(c_u.morphemes, ccl_lexicon=None)
+        c_plain = format_coptic_for_philta(
+            c_u.morphemes,
+            ccl_lexicon=None,
+            unified_script=unified_script,
+            greek_lv_stems=lv_stems,
+        )
         c_str = format_coptic_for_philta(
-            c_u.morphemes, ccl_lexicon=None, use_gram_sentinels=use_gram_sentinels
+            c_u.morphemes,
+            ccl_lexicon=None,
+            use_gram_sentinels=use_gram_sentinels,
+            unified_script=unified_script,
+            greek_lv_stems=lv_stems,
         )
         if not c_str or not g_nat:
             continue
@@ -762,6 +959,8 @@ def build_trilingual_philta_dataset(
                 sub.coptic_morphemes,
                 ccl_lexicon=None,
                 use_gram_sentinels=use_gram_sentinels,
+                unified_script=unified_script,
+                greek_lv_stems=lv_stems,
             )
             sub_g = sub.greek_target.lower()
             if sub_c and sub_g:
@@ -780,7 +979,12 @@ def build_trilingual_philta_dataset(
     nt_dev_units: list[tuple[CopticUnit, GreekUnit]] = []
     for c_u, (_, g_u) in zip(analyzed_dev_c, dev_raw, strict=True):
         g_nat = format_greek_natural_lower(g_u)
-        c_str = format_coptic_for_philta(c_u.morphemes, ccl_lexicon=None)
+        c_str = format_coptic_for_philta(
+            c_u.morphemes,
+            ccl_lexicon=None,
+            unified_script=unified_script,
+            greek_lv_stems=lv_stems,
+        )
         if c_str and g_nat:
             nt_dev.append(
                 BitextRecord(
@@ -806,11 +1010,7 @@ def build_trilingual_philta_dataset(
         blind_policy=blind_policy,
     )
 
-    ot_train: list[BitextRecord] = []
-    cop_eng_pairs: list[tuple[str, str]] = []
-    eng_grc_pairs: list[tuple[str, str]] = []
-    ot_seen_eng_uids: set[str] = set()
-
+    ot_candidates: list[tuple[CopticUnit, GreekUnit, BitextRecord, str]] = []
     for c_u, g_u in raw_ot_pairs:
         if any(
             "..." in m.norm or _ASCII_OCR_RE.search(m.norm)
@@ -830,28 +1030,86 @@ def build_trilingual_philta_dataset(
         n_cm = sum(1 for m in c_u.morphemes if m.pos != "PUNCT")
         if n_gw >= 6 and (n_cm / max(n_gw, 1) < 0.45 or n_cm / max(n_gw, 1) > 4.5):
             continue
-        c_plain = format_coptic_for_philta(c_u.morphemes, ccl_lexicon=None)
+        c_plain = format_coptic_for_philta(
+            c_u.morphemes,
+            ccl_lexicon=None,
+            unified_script=unified_script,
+            greek_lv_stems=lv_stems,
+        )
         c_str = format_coptic_for_philta(
-            c_u.morphemes, ccl_lexicon=None, use_gram_sentinels=use_gram_sentinels
+            c_u.morphemes,
+            ccl_lexicon=None,
+            use_gram_sentinels=use_gram_sentinels,
+            unified_script=unified_script,
+            greek_lv_stems=lv_stems,
         )
         if not c_str:
             continue
-        ot_train.append(
-            BitextRecord(
-                unit_id=g_u.unit_id,
-                domain="ot",
-                morphemes=tuple(c_u.morphemes),
-                coptic_clean=c_str,
-                greek_natural=g_nat,
-                greek_ref_acute=normalize_greek_target(g_nat),
-            )
+        rec = BitextRecord(
+            unit_id=g_u.unit_id,
+            domain="ot",
+            morphemes=tuple(c_u.morphemes),
+            coptic_clean=c_str,
+            greek_natural=g_nat,
+            greek_ref_acute=normalize_greek_target(g_nat),
         )
+        ot_candidates.append((c_u, g_u, rec, c_plain))
+
+    # Optional stratified held-out OT dev split carved strictly out of ot_train
+    # (disjoint from locked blind-eval-v6-v1.json) for unbiased multi-domain selection.
+    ot_dev_uid_set: set[str] = set()
+    if ot_dev_size > 0 and ot_candidates:
+        by_book: dict[str, list[int]] = defaultdict(list)
+        for idx, (_cu, gu, _rec, _cp) in enumerate(ot_candidates):
+            parts = gu.unit_id.split(".")
+            bk = parts[1] if len(parts) >= 2 else gu.unit_id
+            # Prefer clean medium-length verses (8..40 words) for reliable eval
+            if 6 <= len(_rec.greek_natural.split()) <= 36:
+                by_book[bk].append(idx)
+        books_sorted = sorted(by_book.keys())
+        per_book = max(1, math.ceil(ot_dev_size / max(len(books_sorted), 1)))
+        picked_idxs: list[int] = []
+        for bk in books_sorted:
+            idxs = by_book[bk]
+            if not idxs:
+                continue
+            step = max(1, len(idxs) // per_book)
+            picked_idxs.extend(idxs[::step][:per_book])
+        picked_idxs = sorted(set(picked_idxs))
+        if len(picked_idxs) > ot_dev_size:
+            stride = len(picked_idxs) / float(ot_dev_size)
+            picked_idxs = [picked_idxs[int(i * stride)] for i in range(ot_dev_size)]
+        for idx in picked_idxs:
+            ot_dev_uid_set.add(ot_candidates[idx][1].unit_id)
+
+    ot_train: list[BitextRecord] = []
+    ot_dev: list[BitextRecord] = []
+    ot_dev_units: list[tuple[CopticUnit, GreekUnit]] = []
+    cop_eng_pairs: list[tuple[str, str]] = []
+    eng_grc_pairs: list[tuple[str, str]] = []
+    ot_seen_eng_uids: set[str] = set(ot_dev_uid_set)
+
+    for c_u, g_u, rec, c_plain in ot_candidates:
+        if g_u.unit_id in ot_dev_uid_set:
+            ot_dev.append(
+                BitextRecord(
+                    unit_id=rec.unit_id,
+                    domain="ot_dev",
+                    morphemes=rec.morphemes,
+                    coptic_clean=rec.coptic_clean,
+                    greek_natural=rec.greek_natural,
+                    greek_ref_acute=rec.greek_ref_acute,
+                )
+            )
+            ot_dev_units.append((c_u, g_u))
+            continue
+        ot_train.append(rec)
         coptic_vocab_texts.append(c_plain)
         eng = ot_brenton.get(c_u.unit_id)
         if eng:
             ot_seen_eng_uids.add(c_u.unit_id)
-            cop_eng_pairs.append((c_str, eng.lower()))
-            eng_grc_pairs.append((eng.lower(), g_nat))
+            cop_eng_pairs.append((rec.coptic_clean, eng.lower()))
+            eng_grc_pairs.append((eng.lower(), rec.greek_natural))
 
     # Also add remaining clean Sahidic OT verses with Brenton English (e.g. Eccl)
     with zipfile.ZipFile(ot_zip) as archive:
@@ -875,11 +1133,18 @@ def build_trilingual_philta_dataset(
                     cu
                 ):
                     continue
-                c_plain = format_coptic_for_philta(cu.morphemes, ccl_lexicon=None)
+                c_plain = format_coptic_for_philta(
+                    cu.morphemes,
+                    ccl_lexicon=None,
+                    unified_script=unified_script,
+                    greek_lv_stems=lv_stems,
+                )
                 c_str = format_coptic_for_philta(
                     cu.morphemes,
                     ccl_lexicon=None,
                     use_gram_sentinels=use_gram_sentinels,
+                    unified_script=unified_script,
+                    greek_lv_stems=lv_stems,
                 )
                 if c_plain and len(c_plain.split()) >= 3:
                     coptic_vocab_texts.append(c_plain)
@@ -926,6 +1191,8 @@ def build_trilingual_philta_dataset(
         downloads / "scriptorium-sahidic-lit",
         blind_policy=blind_policy,
         use_gram_sentinels=use_gram_sentinels,
+        unified_script=unified_script,
+        greek_lv_stems=lv_stems,
     )
     lit_cop_eng_pairs: list[tuple[str, str]] = list(lit_pairs)
     cop_eng_pairs.extend(lit_pairs)
@@ -936,11 +1203,18 @@ def build_trilingual_philta_dataset(
     apop_eng_count = 0
     if ap_root.is_dir():
         for ap_u in load_apophthegmata_corpus(ap_root, blind_policy=blind_policy):
-            c_plain = format_coptic_for_philta(ap_u.coptic.morphemes, ccl_lexicon=None)
+            c_plain = format_coptic_for_philta(
+                ap_u.coptic.morphemes,
+                ccl_lexicon=None,
+                unified_script=unified_script,
+                greek_lv_stems=lv_stems,
+            )
             c_str = format_coptic_for_philta(
                 ap_u.coptic.morphemes,
                 ccl_lexicon=None,
                 use_gram_sentinels=use_gram_sentinels,
+                unified_script=unified_script,
+                greek_lv_stems=lv_stems,
             )
             if c_plain:
                 coptic_vocab_texts.append(c_plain)
@@ -957,7 +1231,7 @@ def build_trilingual_philta_dataset(
     for c_key, entries in sorted(ccl_lexicon._loanwords.items()):
         if not entries:
             continue
-        c_norm = normalize_coptic(c_key).replace("\u2cff", "").strip()
+        c_norm = _clean_coptic_norm(c_key, unified_script=unified_script)
         g_lem = entries[0].greek_lemma.strip().lower()
         if c_norm and g_lem and (c_norm, g_lem) not in seen_lex:
             seen_lex.add((c_norm, g_lem))
@@ -968,7 +1242,7 @@ def build_trilingual_philta_dataset(
     if lexical_model is not None:
         seen_nat: set[tuple[str, str]] = set(seen_lex)
         for c_lem, cands in sorted(lexical_model._by_lemma.items()):
-            c_norm = normalize_coptic(c_lem).replace("\u2cff", "").strip()
+            c_norm = _clean_coptic_norm(c_lem, unified_script=unified_script)
             if len(c_norm) < 2 or not cands:
                 continue
             top = cands[0]
@@ -984,17 +1258,116 @@ def build_trilingual_philta_dataset(
                     native_lex_cop_grc.append((c_norm, g_l))
 
     ccl_xml = downloads / "ccl-ddglc" / "Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
-    ccl_cop_eng = load_ccl_coptic_english_pairs(ccl_xml)
+    ccl_cop_eng_raw = load_ccl_coptic_english_pairs(ccl_xml)
+    ccl_cop_eng = [
+        (_clean_coptic_norm(c_l, unified_script=unified_script), en)
+        for c_l, en in ccl_cop_eng_raw
+        if _clean_coptic_norm(c_l, unified_script=unified_script)
+    ]
     cop_eng_pairs.extend(ccl_cop_eng)
 
     strongs_xml = downloads / "strongs-greek" / "strongsgreek.xml"
     strongs_eng_grc = load_strongs_english_greek_pairs(strongs_xml)
     eng_grc_pairs.extend(strongs_eng_grc)
 
+    # 6. Optional clean blind-screened unaccented -> polytonic Koine prose pairs
+    #    (Apostolic Fathers + Epictetus + Philo + unaligned Swete LXX).
+    #    Aligns unaccented Greek subwords with polytonic Koine through pure
+    #    general Greek diacritic restoration (zero special casing, zero leakage).
+    unacc_grc_pairs: list[tuple[str, str]] = []
+    if include_unacc_greek:
+        seen_bare: set[str] = {
+            strip_greek_to_bare(r.greek_natural)
+            for r in (*nt_train, *nt_dev, *ot_train, *ot_dev)
+        }
+        blocked_verses = [
+            normalize_greek_for_model(
+                " ".join(t.surface for t in u.tokens), unaccented=False
+            )
+            for uid, u in sorted(morphgnt_all.items())
+            if uid in excluded_nt
+        ]
+        raw_pat = load_all_patristic_koine_sentences(
+            downloads, apostolic_fathers_only=False
+        )
+        pat_selected = select_patristic_training_sentences(
+            raw_pat,
+            blocked_nt_verses=blocked_verses,
+            seen_greek=set(),
+            unaccented=False,
+            blind_policy=blind_policy,
+            strict_v6=True,
+        )
+        for g_txt in pat_selected:
+            n_w = len(g_txt.split())
+            if not (5 <= n_w <= 36) or not _is_clean_greek_sentence(
+                g_txt, strict_v6=True
+            ):
+                continue
+            bare_s = strip_greek_to_bare(g_txt)
+            if bare_s and bare_s not in seen_bare:
+                seen_bare.add(bare_s)
+                unacc_grc_pairs.append((bare_s, g_txt.lower()))
+
+        sw_data = swete_dir / "data" if (swete_dir / "data").is_dir() else swete_dir
+        if sw_data.is_dir():
+            for p in sorted(sw_data.glob("*.txt")):
+                if blind_policy is not None and blind_policy.is_excluded_swete_file(
+                    p.name
+                ):
+                    continue
+                parsed = parse_swete_file(
+                    p, swete_filename=p.name, v6_hygiene=True, blind_policy=blind_policy
+                )
+                for (ch, vs), words in parsed.items():
+                    raw_j = strip_swete_superscripts(" ".join(words))
+                    g_txt = normalize_greek_for_model(raw_j, unaccented=False)
+                    n_w = len(g_txt.split())
+                    if not (5 <= n_w <= 36) or not _is_clean_greek_sentence(
+                        g_txt, strict_v6=True
+                    ):
+                        continue
+                    if (
+                        blind_policy is not None
+                        and blind_policy.should_exclude_greek_text(
+                            g_txt, swete_ref=(p.name, ch, vs)
+                        )
+                    ):
+                        continue
+                    bare_s = strip_greek_to_bare(g_txt)
+                    if bare_s and bare_s not in seen_bare:
+                        seen_bare.add(bare_s)
+                        unacc_grc_pairs.append((bare_s, g_txt.lower()))
+
+    # 7. Clean train-derived bare Greek word set (for unified tokenizer hygiene:
+    #    ensures Greek words in Coptic reuse pretrained Greek base tokens while
+    #    native Egyptian words like μουι get dedicated Coptic tokens).
+    greek_bare_vocab: set[str] = set()
+    for rec in (*nt_train, *ot_train):
+        for w in rec.greek_natural.split():
+            b = strip_greek_to_bare(w)
+            if b:
+                greek_bare_vocab.add(b)
+    for bare_s, _poly_s in unacc_grc_pairs:
+        for w in bare_s.split():
+            if w:
+                greek_bare_vocab.add(w)
+    for _en, g_u_lem in strongs_eng_grc:
+        b = strip_greek_to_bare(g_u_lem)
+        if b:
+            greek_bare_vocab.add(b)
+    if analyzer_inflector is not None:
+        for bk in analyzer_inflector._known_lemmas:
+            if bk:
+                greek_bare_vocab.add(bk)
+                if len(bk) > 1 and bk.endswith("σ"):
+                    greek_bare_vocab.add(bk[:-1] + "ς")
+
     stats = {
         "nt_train": len(nt_train),
         "nt_dev": len(nt_dev),
         "ot_train": len(ot_train),
+        "ot_dev": len(ot_dev),
         "clause_aug": len(clause_aug),
         "window_aug": len(window_aug),
         "ccl_lex_cop_grc": len(ccl_lex_cop_grc),
@@ -1006,6 +1379,8 @@ def build_trilingual_philta_dataset(
         "strongs_eng_grc": len(strongs_eng_grc),
         "total_cop_eng": len(cop_eng_pairs),
         "total_eng_grc": len(eng_grc_pairs),
+        "unacc_grc_pairs": len(unacc_grc_pairs),
+        "greek_bare_vocab": len(greek_bare_vocab),
         "coptic_vocab_texts": len(coptic_vocab_texts),
     }
 
@@ -1014,6 +1389,8 @@ def build_trilingual_philta_dataset(
         nt_dev=nt_dev,
         nt_dev_units=nt_dev_units,
         ot_train=ot_train,
+        ot_dev=ot_dev,
+        ot_dev_units=ot_dev_units,
         clause_aug=clause_aug,
         window_aug=window_aug,
         ccl_lex_cop_grc=ccl_lex_cop_grc,
@@ -1021,8 +1398,11 @@ def build_trilingual_philta_dataset(
         lit_cop_eng_pairs=lit_cop_eng_pairs,
         cop_eng_pairs=cop_eng_pairs,
         eng_grc_pairs=eng_grc_pairs,
+        unacc_grc_pairs=unacc_grc_pairs,
+        greek_bare_vocab=greek_bare_vocab,
         coptic_vocab_texts=coptic_vocab_texts,
         proper_bare_lemmas=proper_bare,
+        greek_lv_stems=lv_stems or frozenset(),
         stats=stats,
     )
 
@@ -1061,13 +1441,20 @@ def build_semantic_coptic_inits(
 
     inits: dict[int, Tensor] = {}
     for new_id, piece in added_pieces:
-        bare = normalize_coptic(piece.lstrip("\u2581")).strip()
-        if len(bare) < 2:
+        raw_bare = normalize_coptic(piece.lstrip("\u2581")).strip()
+        if len(raw_bare) < 2:
             continue
+        # Support both native Coptic pieces and unified Greekified pieces
+        lookup_key = normalize_coptic(degreekify_coptic(raw_bare)).strip()
+        keys = (raw_bare, lookup_key) if lookup_key != raw_bare else (raw_bare,)
         vecs: list[tuple[Tensor, float]] = []
 
         # 1. CCL Greek loanword
-        entries = ccl_lexicon._loanwords.get(bare)
+        entries = None
+        for k in keys:
+            entries = ccl_lexicon._loanwords.get(k)
+            if entries:
+                break
         if entries:
             v = _mean_philta_vec(entries[0].greek_lemma)
             if v is not None:
@@ -1075,7 +1462,11 @@ def build_semantic_coptic_inits(
 
         # 2. LexicalTranslationModel top aligned Greek lemmas
         if lexical_model is not None:
-            cands = lexical_model._by_lemma.get(bare)
+            cands = None
+            for k in keys:
+                cands = lexical_model._by_lemma.get(k)
+                if cands:
+                    break
             if cands:
                 for cand in cands[:3]:
                     if cand.prob_g_given_c >= 0.08 and cand.greek_lemma:
@@ -1084,7 +1475,11 @@ def build_semantic_coptic_inits(
                             vecs.append((v, float(cand.prob_g_given_c) * 2.5))
 
         # 3. CCL English gloss
-        en = ccl_eng_map.get(bare)
+        en = None
+        for k in keys:
+            en = ccl_eng_map.get(k)
+            if en:
+                break
         if en:
             # Take first 4 content words of gloss
             short_en = " ".join(en.split()[:4])
@@ -1111,6 +1506,7 @@ __all__ = [
     "TASK_COP_TO_GRC",
     "TASK_ENG_TO_GRC",
     "TASK_GRC_TO_COP",
+    "TASK_UNACC_TO_GRC",
     "BitextRecord",
     "CopticLemmaRetriever",
     "TrilingualPhilTaDataset",

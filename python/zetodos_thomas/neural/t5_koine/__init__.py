@@ -12,6 +12,7 @@ from zetodos_thomas.neural.t5_koine.corpus_builder import (
     restore_greek_casing_and_acute,
 )
 from zetodos_thomas.neural.t5_koine.decoder import (
+    V7_NOISY_CHANNEL_WEIGHTS,
     CrossArchKoineMBRDecoder,
     MultiModePhilTaMBRDecoder,
     PhilTaDecoderAdapter,
@@ -20,13 +21,16 @@ from zetodos_thomas.neural.t5_koine.decoder import (
     build_greek_forbidden_mask,
     interleave_model_candidates,
     load_v6_ensemble_decoder,
+    load_v7_ensemble_decoder,
     resolve_default_v6_model_dirs,
+    resolve_default_v7_model_dirs,
     split_glued_greek_words,
 )
 from zetodos_thomas.neural.t5_koine.model import PhilTaConfig, PhilTaT5Model
 from zetodos_thomas.neural.t5_koine.tokenizer import PhilTaTokenizer
 
 __all__ = [
+    "V7_NOISY_CHANNEL_WEIGHTS",
     "BitextRecord",
     "CopticLemmaRetriever",
     "CrossArchKoineMBRDecoder",
@@ -45,7 +49,9 @@ __all__ = [
     "format_rag_source",
     "interleave_model_candidates",
     "load_v6_ensemble_decoder",
+    "load_v7_ensemble_decoder",
     "resolve_default_v6_model_dirs",
+    "resolve_default_v7_model_dirs",
     "restore_greek_casing_and_acute",
     "split_glued_greek_words",
 ]

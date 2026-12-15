@@ -35,10 +35,12 @@ from zetodos_thomas.neural.corpus import (
 from zetodos_thomas.neural.decoder_v2 import load_analyzer_inflector
 from zetodos_thomas.neural.t5_koine.corpus_builder import (
     CopticLemmaRetriever,
+    build_greek_light_verb_stems,
     build_trilingual_philta_dataset,
     format_coptic_for_philta,
     format_rag_source,
     restore_greek_casing_and_acute,
+    split_coptic_light_verb,
 )
 from zetodos_thomas.neural.t5_koine.model import PhilTaT5Model
 from zetodos_thomas.neural.t5_koine.tokenizer import (
@@ -57,7 +59,7 @@ from zetodos_thomas.schemas.linguistic import (
     GreekMorphFeatures,
 )
 
-_LATIN_OR_DIGIT_RE = re.compile(r"[A-Za-z0-9]")
+_NON_GREEK_OUT_RE = re.compile(r"[A-Za-z0-9\u2c80-\u2cff\u03e2-\u03ef]")
 
 
 def _strip_bare(word: str) -> str:
@@ -120,32 +122,93 @@ def build_greek_forbidden_mask(
             mask[i] = True
             continue
         piece = tokenizer.id_to_piece(i)
-        if _LATIN_OR_DIGIT_RE.search(piece):
+        if _NON_GREEK_OUT_RE.search(piece):
             mask[i] = True
     return mask.to(device)
 
 
+_GREEK_ACCENTS = frozenset({"\u0301", "\u0300", "\u0342"})
+_GREEK_BREATHINGS = frozenset({"\u0313", "\u0314"})
+_GREEK_DIPHTHONG_FIRST = frozenset({"α", "ε", "η", "ο", "υ", "ω"})
+
+
+def _count_greek_accents(word: str) -> int:
+    return sum(1 for ch in unicodedata.normalize("NFD", word) if ch in _GREEK_ACCENTS)
+
+
+def _has_greek_breathing(ch: str) -> bool:
+    return any(c in _GREEK_BREATHINGS for c in unicodedata.normalize("NFD", ch))
+
+
 def split_glued_greek_words(text: str, inflector: GreekInflector) -> str:
-    """Repair rare SentencePiece missing-space merges (e.g. ``τήνἑρμηνείαν``)."""
+    """Repair rare SentencePiece missing-space merges using Greek orthographic rules.
+
+    Never splits a valid single Greek word (e.g. ``ζώσης``, ``βαλεῖτε``,
+    ``κατακρινεῖτε``) merely because an inflected form is absent from the
+    finite Bible surface table. Only splits on unambiguous Greek word-boundary
+    violations:
+    1. Internal word-final sigma ``ς`` (``αὐτούςπειράσατε`` -> ``αὐτούς πειράσατε``).
+    2. Internal breathing mark past initial vowel/diphthong (``τήνἑρμηνείαν``).
+    3. Two accented syllables in an unknown token whose halves are both valid words.
+    """
+    # Rule 1: Word-final sigma ς never occurs mid-word in Greek.
+    pre_split: list[str] = []
+    for raw_w in text.split():
+        cur = raw_w
+        while "ς" in cur[:-1]:
+            idx = cur.index("ς")
+            pre_split.append(cur[: idx + 1])
+            cur = cur[idx + 1 :]
+        if cur:
+            pre_split.append(cur)
+
     out: list[str] = []
-    for w in text.split():
+    for w in pre_split:
         _, mf, _ = inflector.analyze_surface(w)[0]
         if mf.pos != "UNK" or len(w) < 5:
             out.append(w)
             continue
+
+        # Rule 2: Internal breathing mark past the initial vowel/diphthong (index >= 2).
+        breath_split: int | None = None
+        for idx in range(2, len(w)):
+            if _has_greek_breathing(w[idx]):
+                prev_bare = _strip_bare(w[idx - 1])
+                cur_bare = _strip_bare(w[idx])
+                if (
+                    idx >= 3
+                    and prev_bare in _GREEK_DIPHTHONG_FIRST
+                    and cur_bare in {"ι", "υ"}
+                ):
+                    breath_split = idx - 1
+                else:
+                    breath_split = idx
+                break
+        if breath_split is not None and breath_split >= 2:
+            left, right = w[:breath_split], w[breath_split:]
+            _, lmf, _ = inflector.analyze_surface(left)[0]
+            if lmf.pos != "UNK" or _count_greek_accents(left) >= 1:
+                out.extend((left, right))
+                continue
+
+        # Rule 3: Two separate accents inside an unknown token.
+        if _count_greek_accents(w) < 2:
+            out.append(w)
+            continue
+
         best_split: tuple[str, str] | None = None
-        best_score = -1.0
+        best_score = -math.inf
         for k in range(2, len(w) - 1):
             left, right = w[:k], w[k:]
+            if _count_greek_accents(left) < 1 or _count_greek_accents(right) < 1:
+                continue
             _, lmf, llp = inflector.analyze_surface(left)[0]
             if lmf.pos == "UNK":
                 continue
             _, rmf, rlp = inflector.analyze_surface(right)[0]
             if rmf.pos == "UNK":
                 continue
-            nfd_r0 = unicodedata.normalize("NFD", right[0])
-            has_br = any(ch in ("\u0313", "\u0314") for ch in nfd_r0)
-            sc = float(llp) + float(rlp) + (5.0 if has_br else 0.0)
+            sc = float(llp) + float(rlp)
             if sc > best_score:
                 best_score = sc
                 best_split = (left, right)
@@ -169,11 +232,12 @@ class PhilTaDecoderAdapter:
         proper_bare_lemmas: set[str] | None = None,
         retriever: CopticLemmaRetriever | None = None,
         verifier: BidirectionalSemanticVerifier | None = None,
+        lexical_model: LexicalTranslationModel | None = None,
         device: torch.device | str = "cpu",
         beam_size: int = 6,
-        length_penalty: float = 0.85,
+        length_penalty: float = 1.0,
         repetition_penalty: float = 1.05,
-        no_repeat_ngram_size: int = 4,
+        no_repeat_ngram_size: int = 5,
         use_rag: bool = True,
         rag_top_k: int = 2,
         use_reverse_rerank: bool = False,
@@ -182,6 +246,8 @@ class PhilTaDecoderAdapter:
         max_morphemes: int = 72,
         min_tail_morphemes: int = 12,
         use_gram_sentinels: bool = False,
+        unified_script: bool = False,
+        split_light_verbs: bool = False,
         rag_min_score: float = 0.24,
     ) -> None:
         self.model = model
@@ -191,19 +257,31 @@ class PhilTaDecoderAdapter:
         self.proper_bare_lemmas: set[str] = set(proper_bare_lemmas or ())
         self.retriever = retriever
         self.verifier = verifier
+        self.lexical_model = (
+            lexical_model
+            if lexical_model is not None
+            else (verifier.lexical_model if verifier is not None else None)
+        )
         self.device = torch.device(device)
         self.beam_size = beam_size
         self.length_penalty = length_penalty
         self.repetition_penalty = repetition_penalty
         self.no_repeat_ngram_size = no_repeat_ngram_size
-        self.use_rag = use_rag
-        self.rag_top_k = rag_top_k
+        self.use_rag = False if unified_script else use_rag
+        self.rag_top_k = 0 if unified_script else rag_top_k
         self.use_reverse_rerank = use_reverse_rerank
         self.w_rev = w_rev
         self.w_verifier = w_verifier
         self.max_morphemes = max_morphemes
         self.min_tail_morphemes = min_tail_morphemes
-        self.use_gram_sentinels = use_gram_sentinels
+        self.use_gram_sentinels = False if unified_script else use_gram_sentinels
+        self.unified_script = unified_script
+        self.split_light_verbs = bool(unified_script and split_light_verbs)
+        self._greek_lv_stems: frozenset[str] | None = (
+            build_greek_light_verb_stems(analyzer_inflector, ccl_lexicon)
+            if self.split_light_verbs
+            else None
+        )
         self.rag_min_score = rag_min_score
         self._greek_forbidden_mask = build_greek_forbidden_mask(tokenizer, self.device)
 
@@ -215,9 +293,11 @@ class PhilTaDecoderAdapter:
     ) -> tuple[str, list[str]]:
         c_str = format_coptic_for_philta(
             morphemes,
-            ccl_lexicon=self.ccl_lexicon,
-            drop_punct=False,
+            ccl_lexicon=None if self.unified_script else self.ccl_lexicon,
+            drop_punct=self.unified_script,
             use_gram_sentinels=self.use_gram_sentinels,
+            unified_script=self.unified_script,
+            greek_lv_stems=self._greek_lv_stems,
         )
         if not c_str:
             return "", []
@@ -309,7 +389,11 @@ class PhilTaDecoderAdapter:
         rev_scores: list[float] = [0.0] * len(cand_items)
         if self.use_reverse_rerank:
             c_plain = format_coptic_for_philta(
-                morphemes, ccl_lexicon=None, drop_punct=True
+                morphemes,
+                ccl_lexicon=None,
+                drop_punct=True,
+                unified_script=self.unified_script,
+                greek_lv_stems=self._greek_lv_stems,
             )
             tgt_ids = self.tokenizer.encode(c_plain, add_eos=True)
             rev_srcs = [
@@ -372,23 +456,29 @@ class PhilTaDecoderAdapter:
         """De-sinked upper-layer T5 cross-attention -> top-1 Coptic seq/word."""
         if not words or not morphemes:
             return [None] * len(words)
-        from zetodos_thomas.ingest.normalize import normalize_coptic
+        from zetodos_thomas.neural.t5_koine.corpus_builder import _clean_coptic_norm
 
         src_ids: list[int] = list(self.tokenizer.encode(TASK_COP_TO_GRC, add_eos=False))
         tok_to_seq: list[int | None] = [None] * len(src_ids)
         non_punct_seqs: list[int] = []
         for m in morphemes:
             if m.pos == "PUNCT":
-                if m.norm.strip():
+                if not self.unified_script and m.norm.strip():
                     p_ids = self.tokenizer.encode(m.norm.strip(), add_eos=False)
                     src_ids.extend(p_ids)
                     tok_to_seq.extend([None] * len(p_ids))
                 continue
-            norm = normalize_coptic(m.norm).replace("\u2cff", "").strip()
+            norm = _clean_coptic_norm(m.norm, unified_script=self.unified_script)
             if not norm:
                 continue
             non_punct_seqs.append(m.seq)
-            m_ids = self.tokenizer.encode(norm, add_eos=False)
+            if self.split_light_verbs and self._greek_lv_stems is not None:
+                m_txt = " ".join(
+                    split_coptic_light_verb(norm, m.pos, self._greek_lv_stems)
+                )
+            else:
+                m_txt = norm
+            m_ids = self.tokenizer.encode(m_txt, add_eos=False)
             src_ids.extend(m_ids)
             tok_to_seq.extend([m.seq] * len(m_ids))
         src_ids.append(self.tokenizer.eos_id)
@@ -432,11 +522,11 @@ class PhilTaDecoderAdapter:
                     if s_pos < len(tok_to_seq):
                         c_sq = tok_to_seq[s_pos]
                         if c_sq is not None:
-                            excess = max(0.0, float(weight) - 0.75 * col_mean[s_pos])
+                            excess = max(0.0, float(weight) - 0.55 * col_mean[s_pos])
                             if excess <= 0.0:
                                 continue
                             s_frac = seq_to_rel.get(c_sq, w_frac)
-                            mono_w = math.exp(-0.5 * ((s_frac - w_frac) / 0.30) ** 2)
+                            mono_w = math.exp(-0.5 * ((s_frac - w_frac) / 0.16) ** 2)
                             seq_mass[c_sq] = seq_mass.get(c_sq, 0.0) + excess * mono_w
             if seq_mass:
                 out.append(
@@ -470,9 +560,70 @@ class PhilTaDecoderAdapter:
                     loan_anchors.append((m.seq, bl, lg))
                     loan_bare_set.add(bl)
 
+        # Build monotonic sealed lexical translation anchor lookup (content lemmas only)
+        _func_anchor_skip = frozenset(
+            {
+                "και",
+                "δε",
+                "γαρ",
+                "ουν",
+                "αλλα",
+                "ο",
+                "η",
+                "το",
+                "αυτος",
+                "ουτος",
+                "εκεινος",
+                "ος",
+                "οστις",
+                "εγω",
+                "συ",
+                "εν",
+                "εις",
+                "εκ",
+                "επι",
+                "προς",
+                "οτι",
+                "ινα",
+                "ως",
+                "εαν",
+                "ει",
+                "ου",
+                "μη",
+                "ειμι",
+            }
+        )
+        lex_by_greek_bare: dict[str, list[tuple[int, float]]] = {}
+        if self.lexical_model is not None:
+            for m in morphemes:
+                if m.pos in {"PUNCT", "ART", "PREP", "CONJ", "PTC", "PPERS", "PPERO"}:
+                    continue
+                keys = [m.lemma, m.norm]
+                if m.norm.startswith("ϩⲓ") and len(m.norm) >= 5:
+                    keys.append(m.norm[2:])
+                seen_k: set[str] = set()
+                for ck in keys:
+                    if not ck or ck in seen_k:
+                        continue
+                    seen_k.add(ck)
+                    for cand in self.lexical_model._by_lemma.get(ck, ())[:4]:
+                        if cand.prob_g_given_c >= 0.25 and cand.greek_lemma:
+                            gb = _strip_bare(cand.greek_lemma)
+                            if len(gb) >= 3 and gb not in _func_anchor_skip:
+                                lex_by_greek_bare.setdefault(gb, []).append(
+                                    (m.seq, float(cand.prob_g_given_c))
+                                )
+
         used_loan_idxs: set[int] = set()
+        used_lex_seqs: set[int] = set()
         n_words = max(len(words), 1)
-        out_tokens: list[GeneratedToken] = []
+        seq_to_pos = {sq: idx for idx, sq in enumerate(chunk_seqs)}
+        n_src = max(len(chunk_seqs), 1)
+
+        # Pass 1: Assign high-confidence loan & sealed-IBM lexical anchors monotonically
+        parsed_words: list[tuple[str, str, GreekMorphFeatures, str]] = []
+        anchored_seqs: list[int | None] = [None] * len(words)
+        prev_anchor_pos = -1
         for w_idx, word in enumerate(words):
             lem, mf, _lp = self.inflector.analyze_surface(word)[0]
             bl = _strip_bare(lem)
@@ -492,6 +643,7 @@ class PhilTaDecoderAdapter:
                 else:
                     lem = word.lower()
                     mf = GreekMorphFeatures(pos="UNK")
+            parsed_words.append((word, lem, mf, bl))
 
             primary_seq: int | None = None
             for la_i, (m_seq, l_bare, _l_orig) in enumerate(loan_anchors):
@@ -503,14 +655,63 @@ class PhilTaDecoderAdapter:
                     primary_seq = m_seq
                     used_loan_idxs.add(la_i)
                     break
-            if primary_seq is None and w_idx < len(attn_seqs):
-                primary_seq = attn_seqs[w_idx]
+            if primary_seq is None and bl in lex_by_greek_bare:
+                w_frac = (w_idx + 0.5) / n_words
+                best_sc = -1e9
+                best_sq: int | None = None
+                for m_seq, prob in lex_by_greek_bare[bl]:
+                    if m_seq in used_lex_seqs or m_seq not in seq_to_pos:
+                        continue
+                    pos_m = seq_to_pos[m_seq]
+                    # Prefer monotonic forward progression over backward jumps
+                    mono_pen = (
+                        -2.5 * ((prev_anchor_pos - pos_m) / n_src)
+                        if prev_anchor_pos >= 0 and pos_m < prev_anchor_pos
+                        else -0.35 * abs((pos_m + 0.5) / n_src - w_frac)
+                    )
+                    if prev_anchor_pos >= 0 and pos_m >= prev_anchor_pos:
+                        step_d = pos_m - prev_anchor_pos
+                        mono_pen -= 0.08 * max(0, step_d - 4)
+                    sc = math.log(prob + 1e-4) + mono_pen
+                    if sc > best_sc:
+                        best_sc = sc
+                        best_sq = m_seq
+                if best_sq is not None:
+                    primary_seq = best_sq
+                    used_lex_seqs.add(best_sq)
+            if primary_seq is not None and primary_seq in seq_to_pos:
+                anchored_seqs[w_idx] = primary_seq
+                if seq_to_pos[primary_seq] >= prev_anchor_pos:
+                    prev_anchor_pos = seq_to_pos[primary_seq]
+
+        # Pass 2: Fill unanchored words using bounded cross-attention or interpolation
+        out_tokens: list[GeneratedToken] = []
+        for w_idx, (word, lem, mf, bl) in enumerate(parsed_words):
+            primary_seq = anchored_seqs[w_idx]
             if primary_seq is None:
-                frac_idx = min(
-                    len(chunk_seqs) - 1,
-                    int((w_idx / n_words) * len(chunk_seqs)),
-                )
-                primary_seq = chunk_seqs[frac_idx]
+                left_pos = 0
+                for j in range(w_idx - 1, -1, -1):
+                    if anchored_seqs[j] is not None:
+                        left_pos = seq_to_pos.get(anchored_seqs[j], 0)
+                        break
+                right_pos = n_src - 1
+                for j in range(w_idx + 1, len(words)):
+                    if anchored_seqs[j] is not None:
+                        right_pos = seq_to_pos.get(anchored_seqs[j], n_src - 1)
+                        break
+                if right_pos < left_pos:
+                    right_pos = left_pos
+                cand_attn = attn_seqs[w_idx] if w_idx < len(attn_seqs) else None
+                if (
+                    cand_attn is not None
+                    and cand_attn in seq_to_pos
+                    and left_pos <= seq_to_pos[cand_attn] <= right_pos
+                ):
+                    primary_seq = cand_attn
+                else:
+                    # Interpolate cleanly inside [left_pos, right_pos]
+                    mid_pos = (left_pos + right_pos) // 2
+                    primary_seq = chunk_seqs[min(n_src - 1, max(0, mid_pos))]
 
             prov = "L" if bl in loan_bare_set else "N"
             out_tokens.append(
@@ -571,11 +772,12 @@ class PhilTaDecoderAdapter:
         model_id: str = "model-v6",
     ) -> GeneratedCorpus:
         """Reconstruct a full sequence of ``CopticUnit`` into ``GeneratedCorpus``."""
+        suffix = model_id.removeprefix("model-")
         return GeneratedCorpus(
-            id="thomas-generated-v6",
+            id=f"thomas-generated-{suffix}",
             title=(
                 "Generated Koine Greek for Gospel of Thomas "
-                f"({model_id} PhilTa+GreTa Noisy-Channel MBR, Cat C)"
+                f"({model_id} PhilTa+GreTa Noisy-Channel, Cat C)"
             ),
             model_id=model_id,
             units=[self.decode_unit(u) for u in units],
@@ -726,6 +928,8 @@ class MultiModePhilTaMBRDecoder:
         max_morphemes: int = 72,
         min_tail_morphemes: int = 12,
         model_use_gram: Sequence[bool] | None = None,
+        model_unified_script: Sequence[bool] | None = None,
+        model_split_light_verbs: Sequence[bool] | None = None,
         rag_min_score: float = 0.24,
         max_pool: int = 20,
     ) -> None:
@@ -735,14 +939,43 @@ class MultiModePhilTaMBRDecoder:
             if model_use_gram is not None
             else [False] * len(self.models)
         )
+        self.model_unified_script = (
+            list(model_unified_script)
+            if model_unified_script is not None
+            else [False] * len(self.models)
+        )
+        self.model_split_light_verbs = (
+            list(model_split_light_verbs)
+            if model_split_light_verbs is not None
+            else [False] * len(self.models)
+        )
+        self._greek_lv_stems: frozenset[str] | None = (
+            build_greek_light_verb_stems(analyzer_inflector, ccl_lexicon)
+            if any(self.model_split_light_verbs)
+            else None
+        )
         self.rag_min_score = rag_min_score
         self.max_pool = max_pool
         if reverse_models is not None:
             self.reverse_models = list(reverse_models)
+            self.reverse_unified_script = (
+                list(self.model_unified_script)
+                if len(self.reverse_models) == len(self.models)
+                else [False] * len(self.reverse_models)
+            )
+            self.reverse_split_light_verbs = (
+                list(self.model_split_light_verbs)
+                if len(self.reverse_models) == len(self.models)
+                else [False] * len(self.reverse_models)
+            )
         elif reverse_model is not None and reverse_tokenizer is not None:
             self.reverse_models = [(reverse_model, reverse_tokenizer)]
+            self.reverse_unified_script = [self.model_unified_script[0]]
+            self.reverse_split_light_verbs = [self.model_split_light_verbs[0]]
         else:
             self.reverse_models = list(self.models)
+            self.reverse_unified_script = list(self.model_unified_script)
+            self.reverse_split_light_verbs = list(self.model_split_light_verbs)
         self.reverse_model = self.reverse_models[0][0]
         self.reverse_tokenizer = self.reverse_models[0][1]
         self.inflector = analyzer_inflector
@@ -767,8 +1000,11 @@ class MultiModePhilTaMBRDecoder:
             analyzer_inflector=analyzer_inflector,
             ccl_lexicon=ccl_lexicon,
             proper_bare_lemmas=proper_bare_lemmas,
+            verifier=verifier,
             device=device,
             use_gram_sentinels=self.model_use_gram[0],
+            unified_script=self.model_unified_script[0],
+            split_light_verbs=self.model_split_light_verbs[0],
         )
 
     def _pool_and_score_features(
@@ -790,10 +1026,30 @@ class MultiModePhilTaMBRDecoder:
             drop_punct=False,
             use_gram_sentinels=True,
         )
-        if not c_plain_q:
+        c_unified_q = format_coptic_for_philta(
+            morphemes,
+            ccl_lexicon=None,
+            drop_punct=True,
+            use_gram_sentinels=False,
+            unified_script=True,
+        )
+        c_unified_lv_q = (
+            format_coptic_for_philta(
+                morphemes,
+                ccl_lexicon=None,
+                drop_punct=True,
+                use_gram_sentinels=False,
+                unified_script=True,
+                greek_lv_stems=self._greek_lv_stems,
+            )
+            if self._greek_lv_stems is not None
+            else c_unified_q
+        )
+        if not c_plain_q and not c_unified_q:
             return []
 
         retrieved_demos_by_k: dict[int, list[Any]] = {}
+        any_non_unified = any(not u for u in self.model_unified_script)
         for k in self.rag_ks:
             retrieved_demos_by_k[k] = (
                 self.retriever.retrieve(
@@ -802,7 +1058,7 @@ class MultiModePhilTaMBRDecoder:
                     exclude_unit_id=exclude_unit_id,
                     min_score=self.rag_min_score,
                 )
-                if k > 0
+                if (k > 0 and any_non_unified)
                 else []
             )
 
@@ -812,80 +1068,127 @@ class MultiModePhilTaMBRDecoder:
 
         per_model_ranked: list[list[str]] = []
         per_model_prompts: list[list[str]] = []
-        for (mdl, tok), g_mask, use_g in zip(
-            self.models, self._greek_masks, self.model_use_gram, strict=True
+        for use_g, use_u, use_lv in zip(
+            self.model_use_gram,
+            self.model_unified_script,
+            self.model_split_light_verbs,
+            strict=True,
         ):
-            q_str = c_gram_q if use_g else c_plain_q
-            prompts: list[str] = []
-            seen_p: set[str] = set()
-            for k in self.rag_ks:
-                demos = retrieved_demos_by_k[k]
-                if demos and use_g:
-                    f_demos = [
-                        d
-                        if "<extra_id_" in d.coptic_clean
-                        else type(d)(
-                            unit_id=d.unit_id,
-                            domain=d.domain,
-                            morphemes=d.morphemes,
-                            coptic_clean=format_coptic_for_philta(
-                                d.morphemes,
-                                ccl_lexicon=None,
-                                use_gram_sentinels=True,
-                            ),
-                            greek_natural=d.greek_natural,
-                            greek_ref_acute=d.greek_ref_acute,
-                        )
-                        for d in demos
-                    ]
-                else:
-                    f_demos = demos
-                p_str = format_rag_source(q_str, f_demos)
-                if p_str not in seen_p:
-                    seen_p.add(p_str)
-                    prompts.append(p_str)
+            if use_u:
+                prompts = [
+                    format_rag_source(c_unified_lv_q if use_lv else c_unified_q, ())
+                ]
+            else:
+                q_str = c_gram_q if use_g else c_plain_q
+                prompts = []
+                seen_p: set[str] = set()
+                for k in self.rag_ks:
+                    demos = retrieved_demos_by_k[k]
+                    if demos and use_g:
+                        f_demos = [
+                            d
+                            if "<extra_id_" in d.coptic_clean
+                            else type(d)(
+                                unit_id=d.unit_id,
+                                domain=d.domain,
+                                morphemes=d.morphemes,
+                                coptic_clean=format_coptic_for_philta(
+                                    d.morphemes,
+                                    ccl_lexicon=None,
+                                    use_gram_sentinels=True,
+                                ),
+                                greek_natural=d.greek_natural,
+                                greek_ref_acute=d.greek_ref_acute,
+                            )
+                            for d in demos
+                        ]
+                    else:
+                        f_demos = demos
+                    p_str = format_rag_source(q_str, f_demos)
+                    if p_str not in seen_p:
+                        seen_p.add(p_str)
+                        prompts.append(p_str)
             per_model_prompts.append(prompts)
-            enc_seqs = [tok.encode(p, add_eos=True) for p in prompts]
+
+        # Group models sharing an identical tokenizer + prompt format so 2+ seeds
+        # of the same architecture decode via true token-level ensemble beam search.
+        family_groups: dict[tuple[Any, ...], list[int]] = {}
+        for m_idx, ((_mdl, tok), use_g, use_u, use_lv) in enumerate(
+            zip(
+                self.models,
+                self.model_use_gram,
+                self.model_unified_script,
+                self.model_split_light_verbs,
+                strict=True,
+            )
+        ):
+            sig = (
+                tok.vocab_size,
+                tok.base_vocab_size,
+                tuple(tok.id_to_piece(i) for i in range(min(16, tok.vocab_size))),
+                tuple(
+                    tok.id_to_piece(i)
+                    for i in range(max(0, tok.vocab_size - 16), tok.vocab_size)
+                ),
+                use_g,
+                use_u,
+                use_lv,
+            )
+            family_groups.setdefault(sig, []).append(m_idx)
+
+        for m_idxs in family_groups.values():
+            rep_idx = m_idxs[0]
+            rep_tok = self.models[rep_idx][1]
+            rep_mask = self._greek_masks[rep_idx]
+            prompts = per_model_prompts[rep_idx]
+            fam_models = [self.models[i][0] for i in m_idxs]
+            enc_seqs = [rep_tok.encode(p, add_eos=True) for p in prompts]
             max_l = max(len(s) for s in enc_seqs)
             inp = torch.full(
-                (len(enc_seqs), max_l), tok.pad_id, dtype=torch.long, device=self.device
+                (len(enc_seqs), max_l),
+                rep_tok.pad_id,
+                dtype=torch.long,
+                device=self.device,
             )
             for i, seq in enumerate(enc_seqs):
                 inp[i, : len(seq)] = torch.tensor(
                     seq, dtype=torch.long, device=self.device
                 )
-            mask = inp.ne(tok.pad_id).long()
+            mask = inp.ne(rep_tok.pad_id).long()
+            eff_beam = min(10, self.beam_size + 2 * (len(fam_models) - 1))
             if use_amp:
                 with torch.autocast(device_type=self.device.type, dtype=torch.bfloat16):
-                    hyps_batch = mdl.beam_search(
+                    hyps_batch = PhilTaT5Model.ensemble_beam_search(
+                        fam_models,
                         input_ids=inp,
                         attention_mask=mask,
-                        beam_size=self.beam_size,
+                        beam_size=eff_beam,
                         max_new_tokens=max_new,
                         min_new_tokens=1,
                         length_penalty=self.length_penalty,
                         repetition_penalty=1.05,
-                        no_repeat_ngram_size=4,
-                        allowed_vocab_limit=tok.base_vocab_size,
-                        forbidden_token_mask=g_mask,
+                        no_repeat_ngram_size=5,
+                        allowed_vocab_limit=rep_tok.base_vocab_size,
+                        forbidden_token_mask=rep_mask,
                     )
             else:
-                hyps_batch = mdl.beam_search(
+                hyps_batch = PhilTaT5Model.ensemble_beam_search(
+                    fam_models,
                     input_ids=inp,
                     attention_mask=mask,
-                    beam_size=self.beam_size,
+                    beam_size=eff_beam,
                     max_new_tokens=max_new,
                     min_new_tokens=1,
                     length_penalty=self.length_penalty,
                     repetition_penalty=1.05,
-                    no_repeat_ngram_size=4,
-                    allowed_vocab_limit=tok.base_vocab_size,
-                    forbidden_token_mask=g_mask,
+                    no_repeat_ngram_size=5,
+                    allowed_vocab_limit=rep_tok.base_vocab_size,
+                    forbidden_token_mask=rep_mask,
                 )
             mdl_best: dict[str, float] = {}
             for hyps in hyps_batch:
                 for toks, sc in hyps:
-                    raw_g = tok.decode(toks, skip_special_tokens=True)
+                    raw_g = rep_tok.decode(toks, skip_special_tokens=True)
                     if raw_g and (raw_g not in mdl_best or sc > mdl_best[raw_g]):
                         mdl_best[raw_g] = sc
             per_model_ranked.append(
@@ -920,12 +1223,31 @@ class MultiModePhilTaMBRDecoder:
         fwd_scores = [x / n_m for x in fwd_sum]
 
         c_plain = format_coptic_for_philta(morphemes, ccl_lexicon=None, drop_punct=True)
+        c_plain_u = format_coptic_for_philta(
+            morphemes, ccl_lexicon=None, drop_punct=True, unified_script=True
+        )
+        c_plain_u_lv = (
+            format_coptic_for_philta(
+                morphemes,
+                ccl_lexicon=None,
+                drop_punct=True,
+                unified_script=True,
+                greek_lv_stems=self._greek_lv_stems,
+            )
+            if self._greek_lv_stems is not None
+            else c_plain_u
+        )
         rev_sum = [0.0] * n_cands
-        for r_mdl, r_tok in self.reverse_models:
+        for (r_mdl, r_tok), r_u, r_lv in zip(
+            self.reverse_models,
+            self.reverse_unified_script,
+            self.reverse_split_light_verbs,
+            strict=True,
+        ):
             rel_r = _score_candidates_reverse(
                 model=r_mdl,
                 tokenizer=r_tok,
-                coptic_plain=c_plain,
+                coptic_plain=(c_plain_u_lv if r_lv else c_plain_u) if r_u else c_plain,
                 candidates=pooled_raw,
                 device=self.device,
                 length_penalty=self.length_penalty,
@@ -1017,11 +1339,12 @@ class MultiModePhilTaMBRDecoder:
         model_id: str = "model-v6",
     ) -> GeneratedCorpus:
         """Reconstruct a full sequence of ``CopticUnit`` into ``GeneratedCorpus``."""
+        suffix = model_id.removeprefix("model-")
         return GeneratedCorpus(
-            id="thomas-generated-v6",
+            id=f"thomas-generated-{suffix}",
             title=(
                 "Generated Koine Greek for Gospel of Thomas "
-                f"({model_id} PhilTa+GreTa Noisy-Channel MBR, Cat C)"
+                f"({model_id} PhilTa+GreTa Noisy-Channel, Cat C)"
             ),
             model_id=model_id,
             units=[self.decode_unit(u) for u in units],
@@ -1047,30 +1370,48 @@ def resolve_default_v6_model_dirs(repo_root: Path) -> list[Path]:
     return [p for p in exp_candidates if (p / "model.safetensors").is_file()]
 
 
-def load_v6_ensemble_decoder(
+def resolve_default_v7_model_dirs(repo_root: Path) -> list[Path]:
+    """Locate local v7 clean PhilTa+GreTa checkpoints (symmetric 6-model ensemble)."""
+    root = repo_root.resolve()
+    local_root = root / "data/local/model-v7"
+    if local_root.is_dir():
+        found = sorted(
+            p.parent for p in local_root.glob("*/model.safetensors") if p.is_file()
+        )
+        if found:
+            return found
+    exp_candidates = [
+        root / "data/experiments/philta_v7d_s42/best",
+        root / "data/experiments/philta_v7d_s137/best",
+        root / "data/experiments/philta_v7b_clean/best",
+        root / "data/experiments/greta_v7d_s42/best",
+        root / "data/experiments/greta_v7d_s137/best",
+        root / "data/experiments/greta_v7b_clean/best",
+    ]
+    return [p for p in exp_candidates if (p / "model.safetensors").is_file()]
+
+
+V7_NOISY_CHANNEL_WEIGHTS = RerankWeights(
+    w_fwd=1.0,
+    w_rev=0.40,
+    w_mbr=0.0,
+    w_ver=0.0,
+    w_agree=0.0,
+)
+
+
+def _load_t5_ensemble_decoder(
     *,
     repo_root: Path,
-    model_dirs: Sequence[Path] | None = None,
-    device: str = "auto",
-    weights: RerankWeights = RerankWeights(),
-    beam_size: int = 6,
-    length_penalty: float = 1.0,
-    max_morphemes: int = 72,
+    dirs: Sequence[Path],
+    device: str,
+    weights: RerankWeights,
+    beam_size: int,
+    length_penalty: float,
+    max_morphemes: int,
+    rag_ks: tuple[int, ...],
 ) -> MultiModePhilTaMBRDecoder:
-    """Load the sealed ``model-v6`` PhilTa+GreTa Cross-Arch MBR decoder offline."""
     root = repo_root.resolve()
-    dirs = (
-        [Path(d).resolve() for d in model_dirs]
-        if model_dirs
-        else resolve_default_v6_model_dirs(root)
-    )
-    if not dirs:
-        msg = (
-            "No local model-v6 checkpoints found under data/local/model-v6/ "
-            "or data/experiments/{philta,greta}_v{2,3}/best"
-        )
-        raise FileNotFoundError(msg)
-
     if device == "auto":
         if torch.backends.mps.is_available():
             dev = torch.device("mps")
@@ -1101,12 +1442,15 @@ def load_v6_ensemble_decoder(
         coptic_analyzer=coptic_analyzer,
         ccl_lexicon=ccl_lexicon,
         analyzer_inflector=analyzer_inflector,
+        lexical_model=lexical_model,
         use_blind_policy=True,
     )
     retriever = CopticLemmaRetriever([*ds.nt_train, *ds.ot_train])
 
     loaded: list[tuple[PhilTaT5Model, PhilTaTokenizer]] = []
     model_use_gram: list[bool] = []
+    model_unified_script: list[bool] = []
+    model_split_lv: list[bool] = []
     for p in dirs:
         tok = PhilTaTokenizer.load_json(p / "philta-tokenizer.json")
         mdl = PhilTaT5Model.from_pretrained_safetensors(
@@ -1115,16 +1459,12 @@ def load_v6_ensemble_decoder(
         mdl.eval()
         loaded.append((mdl, tok))
         meta_p = p / "philta-meta.json"
-        ug = (
-            bool(
-                json.loads(meta_p.read_text(encoding="utf-8")).get(
-                    "use_gram_sentinels", False
-                )
-            )
-            if meta_p.is_file()
-            else False
+        meta_d = (
+            json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.is_file() else {}
         )
-        model_use_gram.append(ug)
+        model_use_gram.append(bool(meta_d.get("use_gram_sentinels", False)))
+        model_unified_script.append(bool(meta_d.get("unified_script", False)))
+        model_split_lv.append(bool(meta_d.get("split_light_verbs", False)))
 
     return MultiModePhilTaMBRDecoder(
         models=loaded,
@@ -1139,8 +1479,86 @@ def load_v6_ensemble_decoder(
         beam_size=beam_size,
         length_penalty=length_penalty,
         max_morphemes=max_morphemes,
-        rag_ks=(2, 0),
+        rag_ks=rag_ks,
         model_use_gram=model_use_gram,
+        model_unified_script=model_unified_script,
+        model_split_light_verbs=model_split_lv,
+    )
+
+
+def load_v6_ensemble_decoder(
+    *,
+    repo_root: Path,
+    model_dirs: Sequence[Path] | None = None,
+    device: str = "auto",
+    weights: RerankWeights = RerankWeights(),
+    beam_size: int = 6,
+    length_penalty: float = 1.0,
+    max_morphemes: int = 72,
+) -> MultiModePhilTaMBRDecoder:
+    """Load the sealed ``model-v6`` PhilTa+GreTa Cross-Arch MBR decoder offline."""
+    root = repo_root.resolve()
+    dirs = (
+        [Path(d).resolve() for d in model_dirs]
+        if model_dirs
+        else resolve_default_v6_model_dirs(root)
+    )
+    if not dirs:
+        msg = (
+            "No local model-v6 checkpoints found under data/local/model-v6/ "
+            "or data/experiments/{philta,greta}_v{2,3}/best"
+        )
+        raise FileNotFoundError(msg)
+    return _load_t5_ensemble_decoder(
+        repo_root=root,
+        dirs=dirs,
+        device=device,
+        weights=weights,
+        beam_size=beam_size,
+        length_penalty=length_penalty,
+        max_morphemes=max_morphemes,
+        rag_ks=(2, 0),
+    )
+
+
+def load_v7_ensemble_decoder(
+    *,
+    repo_root: Path,
+    model_dirs: Sequence[Path] | None = None,
+    device: str = "auto",
+    weights: RerankWeights = V7_NOISY_CHANNEL_WEIGHTS,
+    beam_size: int = 6,
+    length_penalty: float = 1.0,
+    max_morphemes: int = 72,
+) -> MultiModePhilTaMBRDecoder:
+    """Load the sealed ``model-v7`` clean 6-model PhilTa+GreTa Noisy-Channel decoder.
+
+    Uses zero RAG (``rag_ks=(0,)``), zero ``<extra_id_7>`` hints, zero POS
+    sentinels, and pure 2-term Bayesian noisy-channel scoring
+    (``log P(grc|cop) + 0.40 log P(cop|grc)``, ``w_mbr=0, w_ver=0, w_agree=0``)
+    with automatic token-level ``ensemble_beam_search`` within same-vocab seed pairs.
+    """
+    root = repo_root.resolve()
+    dirs = (
+        [Path(d).resolve() for d in model_dirs]
+        if model_dirs
+        else resolve_default_v7_model_dirs(root)
+    )
+    if not dirs:
+        msg = (
+            "No local model-v7 checkpoints found under data/local/model-v7/ "
+            "or data/experiments/{philta,greta}_v7{d_s42,d_s137,b_clean}/best"
+        )
+        raise FileNotFoundError(msg)
+    return _load_t5_ensemble_decoder(
+        repo_root=root,
+        dirs=dirs,
+        device=device,
+        weights=weights,
+        beam_size=beam_size,
+        length_penalty=length_penalty,
+        max_morphemes=max_morphemes,
+        rag_ks=(0,),
     )
 
 

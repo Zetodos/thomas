@@ -287,9 +287,7 @@ def generate_verified_literary_distillation(
             )
 
         # Gate 1: Semantic verifier screening
-        passed_stage1: list[
-            tuple[str, CopticUnit, str, str, str, str, float, str]
-        ] = []
+        passed_stage1: list[tuple[str, CopticUnit, str, str, str, str, float, str]] = []
         for (src_tag, cu), hyps in zip(chunk, hyps_batch, strict=True):
             if not hyps:
                 continue
@@ -358,8 +356,7 @@ def generate_verified_literary_distillation(
                         "coptic_with_loans": c_with_loans,
                         "coptic_plain": c_plain,
                         "morphemes": [
-                            [m.norm, m.lemma, m.pos, m.lang or ""]
-                            for m in cu.morphemes
+                            [m.norm, m.lemma, m.pos, m.lang or ""] for m in cu.morphemes
                         ],
                         "greek_natural": g_nat,
                         "greek_cased": g_cased,

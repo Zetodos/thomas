@@ -36,11 +36,14 @@ from zetodos_thomas.neural.t5_koine.corpus_builder import (
     BitextRecord,
     CopticLemmaRetriever,
     TrilingualPhilTaDataset,
+    _clean_coptic_norm,
     build_semantic_coptic_inits,
     build_trilingual_philta_dataset,
     format_coptic_for_philta,
     format_rag_source,
+    greek_sentence_to_coptic_bare,
     make_task_pair,
+    split_coptic_light_verb,
 )
 from zetodos_thomas.neural.t5_koine.decoder import (
     PhilTaDecoderAdapter,
@@ -53,6 +56,7 @@ from zetodos_thomas.neural.t5_koine.tokenizer import (
     TASK_COP_TO_GRC,
     TASK_ENG_TO_GRC,
     TASK_GRC_TO_COP,
+    TASK_UNACC_TO_GRC,
     PhilTaTokenizer,
 )
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit, GreekUnit
@@ -62,14 +66,22 @@ def _score_nt_dev_sealed(
     decoder: PhilTaDecoderAdapter,
     pairs: Sequence[tuple[CopticUnit, GreekUnit]],
 ) -> tuple[float, float, float]:
-    """Sealed NT Dev (51) ordered content-lemma & surface F1 for checkpointing."""
+    """Sealed dev ordered content-lemma & surface F1 (handles MorphGNT & Swete)."""
     lm_m = lm_p = lm_g = 0
     sf_m = sf_p = sf_g = 0
     content_pos = {"N-", "V-", "A-", "D-"}
+    inflector = decoder.inflector
     for c_u, g_u in pairs:
         gen = decoder.decode_unit(c_u)
         p_lem = [_strip_bare(t.lemma) for t in gen.tokens if t.morph.pos in content_pos]
-        g_lem = [_strip_bare(t.lemma) for t in g_u.tokens if t.morph.pos in content_pos]
+        g_lem: list[str] = []
+        for t in g_u.tokens:
+            if t.morph.pos in content_pos:
+                g_lem.append(_strip_bare(t.lemma))
+            elif t.morph.pos == "UNK":
+                lem, mf, _ = inflector.analyze_surface(t.surface or t.normalized)[0]
+                if mf.pos in content_pos:
+                    g_lem.append(_strip_bare(lem))
         p_srf = [_strip_bare(t.surface) for t in gen.tokens if t.morph.pos != "X-"]
         g_srf = [
             _strip_bare(t.normalized or t.surface)
@@ -87,13 +99,580 @@ def _score_nt_dev_sealed(
     return 0.60 * lf1 + 0.40 * sf1, lf1, sf1
 
 
+@torch.no_grad()
+def _eval_records_nll(
+    *,
+    model: PhilTaT5Model,
+    tokenizer: PhilTaTokenizer,
+    records: Sequence[BitextRecord],
+    device: torch.device,
+) -> tuple[float, float]:
+    """Compute exact per-token NLL and perplexity on a BitextRecord slice."""
+    if not records:
+        return 0.0, 1.0
+    model.eval()
+    use_amp = device.type in {"mps", "cuda"}
+    tot_lp = 0.0
+    tot_tok = 0
+    for rec in records:
+        s_ids = tokenizer.encode(format_rag_source(rec.coptic_clean, ()), add_eos=True)
+        t_ids = tokenizer.encode(rec.greek_natural, add_eos=True)
+        if not s_ids or not t_ids:
+            continue
+        s_t = torch.tensor([s_ids], dtype=torch.long, device=device)
+        t_t = torch.tensor([t_ids], dtype=torch.long, device=device)
+        mask = torch.ones_like(s_t)
+        if use_amp:
+            with torch.autocast(device_type=device.type, dtype=torch.bfloat16):
+                lp = model.sequence_log_probs(
+                    input_ids=s_t, attention_mask=mask, labels=t_t
+                )
+        else:
+            lp = model.sequence_log_probs(
+                input_ids=s_t, attention_mask=mask, labels=t_t
+            )
+        tot_lp += float(lp[0].item())
+        tot_tok += len(t_ids)
+    nll = -tot_lp / float(max(tot_tok, 1))
+    return nll, math.exp(min(nll, 20.0))
+
+
 def resolve_device(requested: str = "auto") -> torch.device:
     req = requested.strip().lower()
-    if req in {"auto", "mps"} and torch.backends.mps.is_available():
+    if req == "mps":
+        if not torch.backends.mps.is_available():
+            msg = "MPS backend requested but unavailable"
+            raise RuntimeError(msg)
         return torch.device("mps")
-    if req in {"auto", "cuda"} and torch.cuda.is_available():
+    if req == "cuda":
+        if not torch.cuda.is_available():
+            msg = "CUDA backend requested but unavailable"
+            raise RuntimeError(msg)
         return torch.device("cuda")
+    if req == "auto":
+        if torch.backends.mps.is_available():
+            return torch.device("mps")
+        if torch.cuda.is_available():
+            return torch.device("cuda")
     return torch.device("cpu")
+
+
+def build_scale_invariant_adamw(
+    model: PhilTaT5Model,
+    *,
+    base_rel_lr: float = 1.0e-3,
+    enc_mult: float = 1.0,
+    cross_mult: float = 1.0,
+    dec_mult: float = 0.25,
+    new_embed_mult: float = 1.5,
+) -> torch.optim.AdamW:
+    """Scale-invariant differential-LR AdamW with ZERO raw weight decay.
+
+    Fixes the Flax-Adafactor weight-decay bug where unscaled ``lr * wd`` collapsed
+    high-RMS decoder tensors by up to 31x. Regularization is instead applied via
+    scale-invariant L2-SP anchoring toward pretrained weights ``theta_0``.
+    """
+    groups: list[dict[str, Any]] = []
+    seen_ids: set[int] = set()
+    for name, param in model.named_parameters():
+        if not param.requires_grad or id(param) in seen_ids:
+            continue
+        seen_ids.add(id(param))
+        rms = float(param.detach().float().pow(2).mean().sqrt().item())
+        scale = max(rms, 1e-3)
+        if ("shared" in name) or ("lm_head" in name):
+            mult = new_embed_mult
+        elif name.startswith("encoder."):
+            mult = enc_mult
+        elif "EncDecAttention" in name:
+            mult = cross_mult
+        else:
+            mult = dec_mult
+        lr = min(max(base_rel_lr * scale * mult, 1e-6), 0.15)
+        groups.append({"params": [param], "lr": lr, "weight_decay": 0.0})
+    return torch.optim.AdamW(groups, betas=(0.9, 0.98), eps=1e-8)
+
+
+def _snapshot_pretrained_anchors(
+    model: PhilTaT5Model,
+    *,
+    base_vocab_size: int,
+) -> dict[str, torch.Tensor]:
+    """Snapshot pretrained weights (bf16 on device) for scale-invariant L2-SP."""
+    anchors: dict[str, torch.Tensor] = {}
+    seen_ids: set[int] = set()
+    for name, param in model.named_parameters():
+        if not param.requires_grad or id(param) in seen_ids:
+            continue
+        seen_ids.add(id(param))
+        if ("shared" in name) or ("lm_head" in name):
+            anchors[name] = param.detach()[:base_vocab_size].to(torch.bfloat16).clone()
+        else:
+            anchors[name] = param.detach().to(torch.bfloat16).clone()
+    return anchors
+
+
+@torch.no_grad()
+def _apply_l2sp_anchor(
+    model: PhilTaT5Model,
+    anchors: dict[str, torch.Tensor],
+    *,
+    step_rate: float,
+    base_vocab_size: int,
+) -> None:
+    """Scale-invariant proximal pull toward pretrained Greek manifold ``theta_0``."""
+    if step_rate <= 0.0:
+        return
+    seen_ids: set[int] = set()
+    for name, param in model.named_parameters():
+        if not param.requires_grad or id(param) in seen_ids:
+            continue
+        seen_ids.add(id(param))
+        ref = anchors.get(name)
+        if ref is None:
+            continue
+        if ("shared" in name) or ("lm_head" in name):
+            sub = param.data[:base_vocab_size]
+            sub.add_(sub - ref.to(sub.dtype), alpha=-step_rate)
+        else:
+            param.data.add_(param.data - ref.to(param.dtype), alpha=-step_rate)
+
+
+_DEMOTIC_CHARS = frozenset("ϣϥϧϩϫϭϯ")
+_GREEK_LOAN_VERB_ENDINGS = ("ει", "αζε", "ιζε", "ευε", "υε", "α", "ε")
+
+
+def _format_record_with_sahidic_light_verb_aug(
+    rec: BitextRecord,
+    *,
+    rng: random.Random,
+    greek_bare_vocab: set[str],
+    greek_lv_stems: frozenset[str] | None = None,
+    aug_prob: float = 0.35,
+) -> str:
+    """Apply clean Southern/Nag-Hammadi Sahidic light-verb dialect augmentation.
+
+    Always preserves exact Coptic clause boundaries (no quotative dropping) and
+    applies uniform ``split_coptic_light_verb`` morphological spacing while
+    randomly exposing the encoder to spaced light-verb rho before borrowed Greek
+    verbs so bare and light-verb-prefixed Sahidic verbs share one representation.
+    """
+    if not rec.morphemes or rng.random() >= aug_prob:
+        return rec.coptic_clean
+    parts: list[str] = []
+    for m in rec.morphemes:
+        if m.pos == "PUNCT":
+            continue
+        w = _clean_coptic_norm(m.norm, unified_script=True)
+        if not w:
+            continue
+        split_toks = (
+            split_coptic_light_verb(w, m.pos, greek_lv_stems)
+            if greek_lv_stems is not None
+            else [w]
+        )
+        if len(split_toks) == 2:
+            parts.extend(split_toks)
+            continue
+        is_borrowed_v = (
+            m.pos == "V"
+            and len(w) >= 5
+            and not w.startswith("ρ")
+            and not any(ch in _DEMOTIC_CHARS for ch in w)
+            and (w in greek_bare_vocab or w.endswith(_GREEK_LOAN_VERB_ENDINGS))
+        )
+        if is_borrowed_v and rng.random() < 0.70:
+            parts.append("ρ")
+            parts.append(w)
+        else:
+            parts.append(w)
+    return " ".join(parts) if parts else rec.coptic_clean
+
+
+def _make_clean_v7_epoch_pairs(
+    *,
+    ds: TrilingualPhilTaDataset,
+    rng: random.Random,
+    skip_english: bool = False,
+    v7_bt_pairs: Sequence[tuple[str, str]] = (),
+) -> list[tuple[str, str]]:
+    """Build one clean, balanced, anti-overfitting unified-script epoch.
+
+    Synthesizes the proven v7b balanced training distribution with uniform
+    Coptic rho-/ti- morphological decompounding: zero RAG, zero <extra_id_7>
+    loanword hacks, zero noisy POS sentinels, zero synthetic BT.
+    """
+    pairs: list[tuple[str, str]] = []
+    gbv = ds.greek_bare_vocab
+    lv_stems = ds.greek_lv_stems if ds.greek_lv_stems else None
+
+    # 1. Balanced 1.5x NT + 1x ALL OT + 1x clauses + 3k windows
+    for rec in ds.nt_train:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec, rng=rng, greek_bare_vocab=gbv, greek_lv_stems=lv_stems, aug_prob=0.35
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in rng.sample(ds.nt_train, min(len(ds.nt_train), len(ds.nt_train) // 2)):
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec, rng=rng, greek_bare_vocab=gbv, greek_lv_stems=lv_stems, aug_prob=0.35
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in ds.ot_train:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec, rng=rng, greek_bare_vocab=gbv, greek_lv_stems=lv_stems, aug_prob=0.35
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in ds.clause_aug:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec, rng=rng, greek_bare_vocab=gbv, greek_lv_stems=lv_stems, aug_prob=0.35
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    if ds.window_aug:
+        for rec in rng.sample(ds.window_aug, min(len(ds.window_aug), 3000)):
+            c_s = _format_record_with_sahidic_light_verb_aug(
+                rec,
+                rng=rng,
+                greek_bare_vocab=gbv,
+                greek_lv_stems=lv_stems,
+                aug_prob=0.30,
+            )
+            pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+
+    if v7_bt_pairs:
+        bt_sample = rng.sample(list(v7_bt_pairs), min(len(v7_bt_pairs), 4500))
+        for c_bt, g_bt in bt_sample:
+            pairs.append(make_task_pair(TASK_COP_TO_GRC, c_bt, g_bt))
+
+    # 2. Proven modest in-task lexical anchors (exact v7b balance)
+    if ds.native_lex_cop_grc:
+        for c_l, g_l in rng.sample(
+            ds.native_lex_cop_grc, min(len(ds.native_lex_cop_grc), 1500)
+        ):
+            pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+    if ds.ccl_lex_cop_grc:
+        for c_l, g_l in rng.sample(
+            ds.ccl_lex_cop_grc, min(len(ds.ccl_lex_cop_grc), 1000)
+        ):
+            pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+
+    # 3. Clean blind-screened unaccented (+ deterministic rough-breathing hori) -> Koine
+    if ds.unacc_grc_pairs:
+        for bare_g, poly_g in rng.sample(
+            ds.unacc_grc_pairs, min(len(ds.unacc_grc_pairs), 4000)
+        ):
+            src_g = (
+                greek_sentence_to_coptic_bare(poly_g) if rng.random() < 0.50 else bare_g
+            )
+            pairs.append(make_task_pair(TASK_UNACC_TO_GRC, src_g, poly_g))
+
+    # 4. Gold-only balanced reverse grc -> cop (bidirectional grounding & noisy channel)
+    for rec in rng.sample(ds.nt_train, min(len(ds.nt_train), 3000)):
+        pairs.append(
+            make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+        )
+    if ds.ot_train:
+        for rec in rng.sample(ds.ot_train, min(len(ds.ot_train), 3000)):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+
+    # 5. Clean non-biblical literary Coptic <-> English <-> Greek bridge (PhilTa only)
+    if not skip_english:
+        if ds.lit_cop_eng_pairs:
+            for c_s, en_s in rng.sample(
+                ds.lit_cop_eng_pairs, min(len(ds.lit_cop_eng_pairs), 6000)
+            ):
+                pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        if ds.cop_eng_pairs:
+            for c_s, en_s in rng.sample(
+                ds.cop_eng_pairs, min(len(ds.cop_eng_pairs), 2000)
+            ):
+                pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        if ds.eng_grc_pairs:
+            for en_s, g_s in rng.sample(
+                ds.eng_grc_pairs, min(len(ds.eng_grc_pairs), 4000)
+            ):
+                pairs.append(make_task_pair(TASK_ENG_TO_GRC, en_s, g_s))
+
+    rng.shuffle(pairs)
+    return pairs
+
+
+def _run_clean_v7_stage(
+    *,
+    model: PhilTaT5Model,
+    tokenizer: PhilTaTokenizer,
+    ds: TrilingualPhilTaDataset,
+    anchors: dict[str, torch.Tensor],
+    ccl_lexicon: CclLexicon,
+    analyzer_inflector: GreekInflector,
+    device: torch.device,
+    stage_name: str,
+    epochs: int,
+    base_rel_lr: float,
+    enc_mult: float,
+    cross_mult: float,
+    dec_mult: float,
+    new_embed_mult: float,
+    base_embed_mult: float,
+    anchor_strength: float,
+    max_src_len: int,
+    max_tgt_len: int,
+    max_tokens: int,
+    max_batch: int,
+    grad_accum: int,
+    label_smoothing: float,
+    out_dir: Path,
+    seed: int,
+    best_val_score: float,
+    skip_english: bool,
+    v7_bt_pairs: Sequence[tuple[str, str]] = (),
+) -> float:
+    """Run one decoder-protected, scale-invariant L2-SP stage with multi-domain eval."""
+    rng = random.Random(seed)
+    optimizer = build_scale_invariant_adamw(
+        model,
+        base_rel_lr=base_rel_lr,
+        enc_mult=enc_mult,
+        cross_mult=cross_mult,
+        dec_mult=dec_mult,
+        new_embed_mult=new_embed_mult,
+    )
+    base_lrs = [float(g["lr"]) for g in optimizer.param_groups]
+    base_v = tokenizer.base_vocab_size
+    embed_base_ratio = max(0.0, min(1.0, base_embed_mult / max(new_embed_mult, 1e-8)))
+
+    probe_pairs = _make_clean_v7_epoch_pairs(
+        ds=ds,
+        rng=random.Random(seed),
+        skip_english=skip_english,
+        v7_bt_pairs=v7_bt_pairs,
+    )
+    est_batches_per_ep = max(1, len(probe_pairs) // max(max_batch // 2, 8))
+    total_opt_steps = max(1, (est_batches_per_ep * epochs) // max(grad_accum, 1))
+    warmup_steps = min(100, max(20, int(0.04 * total_opt_steps)))
+
+    pad_id = tokenizer.pad_id
+    eos_id = tokenizer.eos_id
+    use_amp = device.type in {"mps", "cuda"}
+    amp_dtype = torch.bfloat16
+    global_opt_step = 0
+
+    for ep in range(1, epochs + 1):
+        ep_t0 = time.perf_counter()
+        raw_pairs = _make_clean_v7_epoch_pairs(
+            ds=ds, rng=rng, skip_english=skip_english, v7_bt_pairs=v7_bt_pairs
+        )
+        encoded: list[tuple[list[int], list[int]]] = []
+        for s_txt, t_txt in raw_pairs:
+            s_ids = tokenizer.encode(s_txt, add_eos=True)
+            t_ids = tokenizer.encode(t_txt, add_eos=True)
+            if len(s_ids) > max_src_len:
+                s_ids = [*s_ids[: max_src_len - 1], eos_id]
+            if len(t_ids) > max_tgt_len:
+                t_ids = [*t_ids[: max_tgt_len - 1], eos_id]
+            if len(s_ids) >= 2 and len(t_ids) >= 2:
+                encoded.append((s_ids, t_ids))
+
+        batches = _pack_length_sorted_batches(
+            encoded, max_tokens=max_tokens, max_batch=max_batch, rng=rng
+        )
+        if ep == 1:
+            total_opt_steps = max(1, (len(batches) * epochs) // max(grad_accum, 1))
+            warmup_steps = min(100, max(20, int(0.04 * total_opt_steps)))
+
+        model.train()
+        optimizer.zero_grad(set_to_none=True)
+        loss_sum = 0.0
+        n_batches = 0
+        win_loss = 0.0
+        win_n = 0
+
+        for b_idx, batch in enumerate(batches):
+            bsz = len(batch)
+            ms = max(len(s) for s, _ in batch)
+            mt = max(len(t) for _, t in batch)
+            src_t = torch.full((bsz, ms), pad_id, dtype=torch.long, device=device)
+            lbl_t = torch.full((bsz, mt), -100, dtype=torch.long, device=device)
+            for i, (s_ids, t_ids) in enumerate(batch):
+                src_t[i, : len(s_ids)] = torch.tensor(
+                    s_ids, dtype=torch.long, device=device
+                )
+                lbl_t[i, : len(t_ids)] = torch.tensor(
+                    t_ids, dtype=torch.long, device=device
+                )
+            src_mask = src_t.ne(pad_id).long()
+
+            if use_amp:
+                with torch.autocast(device_type=device.type, dtype=amp_dtype):
+                    logits, _ = model(
+                        input_ids=src_t,
+                        attention_mask=src_mask,
+                        labels=lbl_t,
+                        use_cache=False,
+                    )
+                    loss = F.cross_entropy(
+                        logits.float().view(-1, logits.size(-1)),
+                        lbl_t.view(-1),
+                        ignore_index=-100,
+                        label_smoothing=label_smoothing,
+                    )
+            else:
+                logits, _ = model(
+                    input_ids=src_t,
+                    attention_mask=src_mask,
+                    labels=lbl_t,
+                    use_cache=False,
+                )
+                loss = F.cross_entropy(
+                    logits.float().view(-1, logits.size(-1)),
+                    lbl_t.view(-1),
+                    ignore_index=-100,
+                    label_smoothing=label_smoothing,
+                )
+
+            if not torch.isfinite(loss):
+                optimizer.zero_grad(set_to_none=True)
+                continue
+
+            loss_val = float(loss.item())
+            loss_sum += loss_val
+            n_batches += 1
+            win_loss += loss_val
+            win_n += 1
+            (loss / float(grad_accum)).backward()
+
+            if (b_idx + 1) % grad_accum == 0 or (b_idx + 1) == len(batches):
+                _clip_per_param_rms_grads(model, max_rms=1.0)
+                fac = _cosine_lr_factor(global_opt_step, total_opt_steps, warmup_steps)
+                for g, blr in zip(optimizer.param_groups, base_lrs, strict=True):
+                    g["lr"] = blr * fac
+                # Protect base Greek embedding & lm_head rows with exact lower step size
+                prev_emb_base = (
+                    model.shared.weight.data[:base_v].clone()
+                    if embed_base_ratio < 0.999
+                    else None
+                )
+                prev_lm_base = (
+                    model.lm_head.weight.data[:base_v].clone()
+                    if embed_base_ratio < 0.999
+                    else None
+                )
+                optimizer.step()
+                if prev_emb_base is not None:
+                    with torch.no_grad():
+                        model.shared.weight.data[:base_v].lerp_(
+                            prev_emb_base, 1.0 - embed_base_ratio
+                        )
+                if prev_lm_base is not None:
+                    with torch.no_grad():
+                        model.lm_head.weight.data[:base_v].lerp_(
+                            prev_lm_base, 1.0 - embed_base_ratio
+                        )
+                _apply_l2sp_anchor(
+                    model,
+                    anchors,
+                    step_rate=anchor_strength * base_rel_lr * fac,
+                    base_vocab_size=base_v,
+                )
+                optimizer.zero_grad(set_to_none=True)
+                global_opt_step += 1
+
+            if device.type == "mps" and (b_idx + 1) % 200 == 0:
+                torch.mps.empty_cache()
+
+            if (b_idx + 1) % 250 == 0 or (b_idx + 1) == 50:
+                elapsed = time.perf_counter() - ep_t0
+                rate = (b_idx + 1) / max(elapsed, 1e-3)
+                eta_s = (len(batches) - b_idx - 1) / max(rate, 1e-3)
+                print(
+                    f"  [{stage_name}] ep {ep}/{epochs} "
+                    f"step {b_idx + 1}/{len(batches)} "
+                    f"win_loss={win_loss / max(win_n, 1):.4f} "
+                    f"avg_loss={loss_sum / max(n_batches, 1):.4f} "
+                    f"({elapsed:.0f}s, eta={eta_s:.0f}s)",
+                    flush=True,
+                )
+                win_loss = 0.0
+                win_n = 0
+
+        # Multi-domain validation: NT_DEV (51) + carved-out OT_DEV (150) + NLL/PPL!
+        model.eval()
+        dev_adapter = PhilTaDecoderAdapter(
+            model=model,
+            tokenizer=tokenizer,
+            analyzer_inflector=analyzer_inflector,
+            ccl_lexicon=ccl_lexicon,
+            proper_bare_lemmas=ds.proper_bare_lemmas,
+            device=device,
+            beam_size=4,
+            use_rag=False,
+            rag_top_k=0,
+            use_reverse_rerank=False,
+            use_gram_sentinels=False,
+            unified_script=True,
+            split_light_verbs=bool(ds.greek_lv_stems),
+        )
+        nt_sc, nt_lf1, nt_sf1 = _score_nt_dev_sealed(dev_adapter, ds.nt_dev_units)
+        if ds.ot_dev_units:
+            ot_sc, ot_lf1, ot_sf1 = _score_nt_dev_sealed(dev_adapter, ds.ot_dev_units)
+            val_score = 0.50 * nt_sc + 0.50 * ot_sc
+        else:
+            ot_sc = ot_lf1 = ot_sf1 = 0.0
+            val_score = nt_sc
+
+        _tr_nll, tr_ppl = _eval_records_nll(
+            model=model, tokenizer=tokenizer, records=ds.nt_train[:80], device=device
+        )
+        _nt_nll, nt_ppl = _eval_records_nll(
+            model=model, tokenizer=tokenizer, records=ds.nt_dev, device=device
+        )
+        _ot_nll, ot_ppl = _eval_records_nll(
+            model=model, tokenizer=tokenizer, records=ds.ot_dev[:80], device=device
+        )
+
+        ep_s = time.perf_counter() - ep_t0
+        improved = val_score > best_val_score
+        if improved:
+            best_val_score = val_score
+            model.save_pretrained(out_dir / "best", bf16=True)
+            tokenizer.save_json(out_dir / "best" / "philta-tokenizer.json")
+            (out_dir / "best" / "philta-meta.json").write_text(
+                json.dumps(
+                    {
+                        "use_gram_sentinels": False,
+                        "unified_script": True,
+                        "split_light_verbs": bool(ds.greek_lv_stems),
+                        "drop_punct": True,
+                        "use_loans": False,
+                        "use_rag": False,
+                        "skip_english": skip_english,
+                    },
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+        avg_loss = loss_sum / max(n_batches, 1)
+        print(
+            f"[{stage_name}] ep {ep}/{epochs} loss={avg_loss:.4f} | "
+            f"PPL(tr={tr_ppl:.2f}, nt_dev={nt_ppl:.2f}, ot_dev={ot_ppl:.2f}) | "
+            f"NT_DEV={nt_sc:.4f} (lem={nt_lf1:.4f} srf={nt_sf1:.4f}) | "
+            f"OT_DEV={ot_sc:.4f} (lem={ot_lf1:.4f} srf={ot_sf1:.4f}) | "
+            f"MULTI={val_score:.4f} {'*BEST*' if improved else ''} ({ep_s:.0f}s)",
+            flush=True,
+        )
+        for c_u, g_u in ds.nt_dev_units[:1]:
+            pred_s = dev_adapter.decode_unit(c_u).greek_text
+            gold_s = g_u.normalized_text or " ".join(t.surface for t in g_u.tokens)
+            print(f"    NT_DEV {c_u.unit_id} GOLD: {gold_s}", flush=True)
+            print(f"    NT_DEV {c_u.unit_id} PRED: {pred_s}", flush=True)
+        for c_u, g_u in ds.ot_dev_units[:1]:
+            pred_s = dev_adapter.decode_unit(c_u).greek_text
+            gold_s = g_u.normalized_text or " ".join(t.surface for t in g_u.tokens)
+            print(f"    OT_DEV {c_u.unit_id} GOLD: {gold_s}", flush=True)
+            print(f"    OT_DEV {c_u.unit_id} PRED: {pred_s}", flush=True)
+    return best_val_score
 
 
 def build_rms_scaled_adamw(
@@ -600,6 +1179,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--skip-english", action="store_true")
     parser.add_argument("--eval-only", action="store_true")
     parser.add_argument("--no-blind-policy", action="store_true")
+    parser.add_argument(
+        "--clean-v7",
+        action="store_true",
+        help=(
+            "Run foundational clean v7 training: unified Greekified script, "
+            "zero <extra_id_7>/POS hacks, zero RAG, scale-invariant L2-SP "
+            "2-stage decoder-protected training, multi-domain NT+OT dev."
+        ),
+    )
+    parser.add_argument("--stage1-epochs", type=int, default=2)
+    parser.add_argument("--stage2-epochs", type=int, default=6)
+    parser.add_argument("--dropout", type=float, default=0.12)
+    parser.add_argument("--anchor-strength", type=float, default=0.03)
+    parser.add_argument("--ot-dev-size", type=int, default=150)
+    parser.add_argument("--v7-bt-path", type=Path, default=None)
     args = parser.parse_args(argv)
 
     root = require_repo_root(args.repo_root)
@@ -619,7 +1213,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     analyzer_inflector = load_analyzer_inflector(v5_dir)
     lexical_model = LexicalTranslationModel.load_shards(v5_dir)
 
-    print("[philta] Building zero-leakage trilingual + RAG dataset...", flush=True)
+    print("[philta] Building zero-leakage dataset...", flush=True)
     ds = build_trilingual_philta_dataset(
         repo_root=root,
         coptic_analyzer=coptic_analyzer,
@@ -627,7 +1221,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         analyzer_inflector=analyzer_inflector,
         lexical_model=lexical_model,
         use_blind_policy=not args.no_blind_policy,
-        use_gram_sentinels=args.gram_sentinels,
+        use_gram_sentinels=False if args.clean_v7 else args.gram_sentinels,
+        unified_script=args.clean_v7,
+        split_light_verbs=args.clean_v7,
+        ot_dev_size=args.ot_dev_size if args.clean_v7 else 0,
+        include_unacc_greek=args.clean_v7,
     )
     print(f"[philta] Dataset stats: {json.dumps(ds.stats, indent=2)}", flush=True)
 
@@ -639,6 +1237,160 @@ def main(argv: Sequence[str] | None = None) -> int:
         else args.base_model_dir
     )
     best_dir = out_dir / "best"
+
+    if args.clean_v7 and not args.eval_only:
+        print(
+            f"[v7-clean] Loading pretrained base model from {philta_base_dir}...",
+            flush=True,
+        )
+        base_tok = PhilTaTokenizer.from_hf_tokenizer_json(
+            philta_base_dir / "tokenizer.json"
+        )
+        ext_tok, added_pieces = base_tok.extend_with_unified_coptic_corpus(
+            ds.coptic_vocab_texts,
+            min_count=8,
+            max_added=2400,
+            exclude_greek_words=ds.greek_bare_vocab,
+        )
+        print(
+            f"[v7-clean] Unified tokenizer: {base_tok.vocab_size} -> "
+            f"{ext_tok.vocab_size} (+{len(added_pieces)} Demotic/native Coptic pieces)",
+            flush=True,
+        )
+        model = PhilTaT5Model.from_pretrained_safetensors(
+            philta_base_dir, device="cpu", dtype=torch.float32
+        )
+        reb_scale = model.rebalance_output_head()
+        print(
+            f"[v7-clean] Rebalanced output head (scale={reb_scale:.1f}x)",
+            flush=True,
+        )
+        ccl_xml = (
+            root / "data/downloads/ccl-ddglc/Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
+        )
+        from zetodos_thomas.neural.t5_koine.corpus_builder import (
+            load_ccl_coptic_english_pairs,
+        )
+
+        ccl_cop_eng = load_ccl_coptic_english_pairs(ccl_xml)
+        sem_inits, n_sem = build_semantic_coptic_inits(
+            added_pieces=added_pieces,
+            base_tokenizer=base_tok,
+            base_embeddings=model.shared.weight,
+            ccl_lexicon=ccl_lexicon,
+            lexical_model=lexical_model,
+            ccl_cop_eng=ccl_cop_eng,
+        )
+        print(
+            f"[v7-clean] Semantically initialized {n_sem}/{len(added_pieces)} Coptic "
+            "embeddings (exact L2-norm matched to base Greek space!)",
+            flush=True,
+        )
+        model.resize_token_embeddings(ext_tok.vocab_size, semantic_inits=sem_inits)
+        model.set_dropout(args.dropout)
+        model.to(device)
+
+        anchors = _snapshot_pretrained_anchors(
+            model, base_vocab_size=base_tok.vocab_size
+        )
+
+        v7_bt_pairs: list[tuple[str, str]] = []
+        if args.v7_bt_path is not None:
+            v7_bt_p = (
+                (root / args.v7_bt_path).resolve()
+                if not args.v7_bt_path.is_absolute()
+                else args.v7_bt_path
+            )
+            for raw_l in v7_bt_p.read_text(encoding="utf-8").splitlines():
+                if not raw_l.strip():
+                    continue
+                row = json.loads(raw_l)
+                c_bt = str(row.get("coptic_unified") or "").strip()
+                g_bt = str(row.get("greek_natural") or "").strip()
+                if c_bt and g_bt:
+                    v7_bt_pairs.append((c_bt, g_bt))
+            print(
+                f"[v7-clean] Loaded {len(v7_bt_pairs)} round-trip verified "
+                f"authentic-Koine BT pairs from {v7_bt_p}",
+                flush=True,
+            )
+
+        # Stage 1: Align Coptic encoder + cross-attention + new Coptic embeddings
+        # while protecting the pretrained Ancient Greek decoder & base embeddings!
+        best_val = -1.0
+        if args.stage1_epochs > 0:
+            best_val = _run_clean_v7_stage(
+                model=model,
+                tokenizer=ext_tok,
+                ds=ds,
+                anchors=anchors,
+                ccl_lexicon=ccl_lexicon,
+                analyzer_inflector=analyzer_inflector,
+                device=device,
+                stage_name="v7_stage1_align",
+                epochs=args.stage1_epochs,
+                base_rel_lr=args.base_rel_lr * 1.5,
+                enc_mult=1.0,
+                cross_mult=1.0,
+                dec_mult=0.10,
+                new_embed_mult=1.5,
+                base_embed_mult=0.05,
+                anchor_strength=args.anchor_strength,
+                max_src_len=256,
+                max_tgt_len=144,
+                max_tokens=args.max_tokens,
+                max_batch=args.max_batch,
+                grad_accum=args.grad_accum,
+                label_smoothing=0.08,
+                out_dir=out_dir,
+                seed=args.seed,
+                best_val_score=best_val,
+                skip_english=args.skip_english,
+                v7_bt_pairs=v7_bt_pairs,
+            )
+
+        # Stage 2: Gentle full-model adaptation with low decoder/base-embed LR
+        # and scale-invariant L2-SP anchoring toward pretrained Greek theta_0.
+        if args.stage2_epochs > 0:
+            if (best_dir / "model.safetensors").is_file():
+                model = PhilTaT5Model.from_pretrained_safetensors(
+                    best_dir, device=device, dtype=torch.float32
+                )
+                model.set_dropout(args.dropout)
+            best_val = _run_clean_v7_stage(
+                model=model,
+                tokenizer=ext_tok,
+                ds=ds,
+                anchors=anchors,
+                ccl_lexicon=ccl_lexicon,
+                analyzer_inflector=analyzer_inflector,
+                device=device,
+                stage_name="v7_stage2_adapt",
+                epochs=args.stage2_epochs,
+                base_rel_lr=args.base_rel_lr,
+                enc_mult=1.0,
+                cross_mult=1.0,
+                dec_mult=0.40,
+                new_embed_mult=1.0,
+                base_embed_mult=0.25,
+                anchor_strength=args.anchor_strength,
+                max_src_len=256,
+                max_tgt_len=144,
+                max_tokens=args.max_tokens,
+                max_batch=args.max_batch,
+                grad_accum=args.grad_accum,
+                label_smoothing=0.08,
+                out_dir=out_dir,
+                seed=args.seed + 100,
+                best_val_score=best_val,
+                skip_english=args.skip_english,
+                v7_bt_pairs=v7_bt_pairs,
+            )
+        print(
+            f"[v7-clean] Complete. Best multi-domain val={best_val:.4f} -> {best_dir}",
+            flush=True,
+        )
+        return 0
 
     bt_pairs: list[tuple[str, str]] = []
     bt_rev_pairs: list[tuple[str, str]] = []

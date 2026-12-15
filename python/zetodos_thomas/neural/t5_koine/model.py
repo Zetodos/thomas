@@ -590,6 +590,16 @@ class PhilTaT5Model(nn.Module):
         self.encoder.gradient_checkpointing = enabled
         self.decoder.gradient_checkpointing = enabled
 
+    def set_dropout(self, dropout_rate: float) -> None:
+        """Update dropout probability cleanly across all encoder/decoder modules."""
+        rate = float(dropout_rate)
+        self.config = self.config.model_copy(update={"dropout_rate": rate})
+        for mod in self.modules():
+            if isinstance(mod, nn.Dropout):
+                mod.p = rate
+            elif isinstance(mod, T5Attention):
+                mod.dropout = rate
+
     def shift_right(self, labels: Tensor) -> Tensor:
         """Shift target labels right by 1, prepending ``decoder_start_token_id``."""
         shifted = labels.new_zeros(labels.shape)
@@ -686,6 +696,8 @@ class PhilTaT5Model(nn.Module):
             new_emb.weight[:copy_n].copy_(old_emb[:copy_n])
             new_lm.weight[:copy_n].copy_(old_lm[:copy_n])
             if new_vocab_size > old_size:
+                emb_row_norm = old_emb.float().norm(dim=-1).mean().clamp(min=1.0)
+                lm_row_norm = old_lm.float().norm(dim=-1).mean().clamp(min=1.0)
                 gen = torch.Generator(device="cpu").manual_seed(42)
                 noise_e = torch.randn(
                     (new_vocab_size - old_size, d_model), generator=gen
@@ -693,25 +705,27 @@ class PhilTaT5Model(nn.Module):
                 noise_l = torch.randn(
                     (new_vocab_size - old_size, d_model), generator=gen
                 ).to(device=dev)
-                new_emb.weight[old_size:].copy_(
-                    (emb_mean + 0.25 * emb_std * noise_e).to(dtype)
+                raw_e = emb_mean + emb_std * noise_e
+                raw_e = raw_e * (
+                    emb_row_norm / raw_e.norm(dim=-1, keepdim=True).clamp(min=1e-6)
                 )
-                new_lm.weight[old_size:].copy_(
-                    (lm_mean + 0.25 * lm_std * noise_l).to(dtype)
+                raw_l = lm_mean + lm_std * noise_l
+                raw_l = raw_l * (
+                    lm_row_norm / raw_l.norm(dim=-1, keepdim=True).clamp(min=1e-6)
                 )
+                new_emb.weight[old_size:].copy_(raw_e.to(dtype))
+                new_lm.weight[old_size:].copy_(raw_l.to(dtype))
                 if semantic_inits:
-                    lm_row_norm = old_lm.float().norm(dim=-1).mean().clamp(min=1.0)
                     for tok_id, vec in semantic_inits.items():
                         if old_size <= tok_id < new_vocab_size:
+                            v_f = vec.float().to(device=dev)
+                            v_norm = v_f.norm().clamp(min=1e-6)
+                            # Exact L2-norm matching to base Greek embeddings!
                             new_emb.weight[tok_id].copy_(
-                                vec.to(device=dev, dtype=dtype)
+                                (v_f * (emb_row_norm / v_norm)).to(dtype)
                             )
-                            # Warm-start lm_head at exact PhilTa row-norm scale!
-                            v_norm = vec.float().norm().clamp(min=1e-6)
                             new_lm.weight[tok_id].copy_(
-                                (vec.float() * (lm_row_norm / v_norm)).to(
-                                    device=dev, dtype=dtype
-                                )
+                                (v_f * (lm_row_norm / v_norm)).to(dtype)
                             )
 
         self.shared = new_emb
@@ -892,9 +906,13 @@ class PhilTaT5Model(nn.Module):
             next_beam_parent_rows: list[int] = []
 
             all_done = True
+            cur_len = step + 1
+            bound_len = max_new_tokens if length_penalty > 0.0 else cur_len
+            bound_denom = float(max(bound_len, 1)) ** length_penalty
             for b in range(bsz):
                 kept = 0
                 base_row = b * beam_size
+                best_active_sc = -1e9
                 for c_idx in range(top_k):
                     sc = float(cand_scores[b, c_idx].item())
                     bm = int(cand_beams[b, c_idx].item())
@@ -906,6 +924,8 @@ class PhilTaT5Model(nn.Module):
                             norm_sc = sc / ((max(len(toks), 1)) ** length_penalty)
                             finished[b].append((toks, norm_sc))
                         continue
+                    if kept == 0:
+                        best_active_sc = sc
                     next_beam_scores.append(sc)
                     next_beam_tokens.append(tk)
                     next_beam_parent_rows.append(parent_row)
@@ -917,8 +937,16 @@ class PhilTaT5Model(nn.Module):
                     next_beam_tokens.append(eos_id)
                     next_beam_parent_rows.append(base_row)
                     kept += 1
+                if len(finished[b]) > beam_size:
+                    finished[b].sort(key=lambda x: -x[1])
+                    finished[b] = finished[b][:beam_size]
                 if len(finished[b]) < beam_size:
                     all_done = False
+                else:
+                    worst_fin = min(x[1] for x in finished[b])
+                    best_possible = best_active_sc / bound_denom
+                    if best_possible >= worst_fin:
+                        all_done = False
 
             parent_idx = torch.tensor(
                 next_beam_parent_rows, dtype=torch.long, device=device
@@ -952,6 +980,240 @@ class PhilTaT5Model(nn.Module):
                 break
 
         # Finalize any unfinished batches
+        results: list[list[tuple[list[int], float]]] = []
+        for b in range(bsz):
+            hyps = list(finished[b])
+            if not hyps:
+                base_row = b * beam_size
+                for k in range(beam_size):
+                    toks = sequences[base_row + k, 1:].tolist()
+                    sc = float(beam_scores[base_row + k].item())
+                    hyps.append((toks, sc / ((max(len(toks), 1)) ** length_penalty)))
+            hyps.sort(key=lambda x: -x[1])
+            results.append(hyps[:beam_size])
+        return results
+
+    @classmethod
+    @torch.no_grad()
+    def ensemble_beam_search(
+        cls,
+        models: Sequence[PhilTaT5Model],
+        input_ids: Tensor,
+        *,
+        attention_mask: Tensor | None = None,
+        beam_size: int = 6,
+        max_new_tokens: int = 128,
+        min_new_tokens: int = 1,
+        length_penalty: float = 1.0,
+        repetition_penalty: float = 1.0,
+        no_repeat_ngram_size: int = 0,
+        allowed_vocab_limit: int | None = None,
+        forbidden_token_mask: Tensor | None = None,
+        no_repeat_skip_ids: tuple[int, ...] = (3,),
+    ) -> list[list[tuple[list[int], float]]]:
+        """True token-level log-prob ensemble beam search over same-vocab models."""
+        if not models:
+            return []
+        if len(models) == 1:
+            return models[0].beam_search(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                beam_size=beam_size,
+                max_new_tokens=max_new_tokens,
+                min_new_tokens=min_new_tokens,
+                length_penalty=length_penalty,
+                repetition_penalty=repetition_penalty,
+                no_repeat_ngram_size=no_repeat_ngram_size,
+                allowed_vocab_limit=allowed_vocab_limit,
+                forbidden_token_mask=forbidden_token_mask,
+                no_repeat_skip_ids=no_repeat_skip_ids,
+            )
+        for m in models:
+            m.eval()
+        ref = models[0]
+        device = input_ids.device
+        bsz = input_ids.shape[0]
+        if attention_mask is None:
+            attention_mask = input_ids.ne(ref.config.pad_token_id).long()
+
+        enc_exps = [
+            m.encode(input_ids, attention_mask=attention_mask).repeat_interleave(
+                beam_size, dim=0
+            )
+            for m in models
+        ]
+        enc_mask_exp = attention_mask.repeat_interleave(beam_size, dim=0)
+
+        start_id = ref.config.decoder_start_token_id
+        eos_id = ref.config.eos_token_id
+        vocab_size = ref.config.vocab_size
+        inv_n = 1.0 / float(len(models))
+
+        dec_input = torch.full(
+            (bsz * beam_size, 1), start_id, dtype=torch.long, device=device
+        )
+        sequences = dec_input.clone()
+        beam_scores = torch.full(
+            (bsz, beam_size), -1e9, dtype=torch.float32, device=device
+        )
+        beam_scores[:, 0] = 0.0
+        beam_scores = beam_scores.view(-1)
+
+        finished: list[list[tuple[list[int], float]]] = [[] for _ in range(bsz)]
+        past_kvs: list[
+            list[tuple[tuple[Tensor, Tensor], tuple[Tensor, Tensor]]] | None
+        ] = [None] * len(models)
+
+        for step in range(max_new_tokens):
+            seen_per_row: list[Tensor | None] | None = None
+            if repetition_penalty != 1.0 and sequences.shape[1] > 1:
+                gen_so_far = sequences[:, 1:]
+                skip_set = set(no_repeat_skip_ids)
+                seen_per_row = []
+                for row_i in range(bsz * beam_size):
+                    seen_toks = gen_so_far[row_i].unique()
+                    if skip_set:
+                        keep_m = torch.ones_like(seen_toks, dtype=torch.bool)
+                        for sid in skip_set:
+                            keep_m &= seen_toks.ne(sid)
+                        seen_toks = seen_toks[keep_m]
+                    seen_per_row.append(seen_toks if seen_toks.numel() > 0 else None)
+
+            blocked_ngrams: list[tuple[int, int]] = []
+            if no_repeat_ngram_size >= 2 and sequences.shape[1] >= no_repeat_ngram_size:
+                ng = no_repeat_ngram_size
+                seq_cpu = sequences[:, 1:].tolist()
+                for row_i, toks in enumerate(seq_cpu):
+                    if len(toks) < ng - 1:
+                        continue
+                    prefix = tuple(toks[-(ng - 1) :])
+                    for k in range(len(toks) - ng + 1):
+                        if tuple(toks[k : k + ng - 1]) == prefix:
+                            blocked_ngrams.append((row_i, toks[k + ng - 1]))
+
+            avg_log_probs: Tensor | None = None
+            for m_idx, m in enumerate(models):
+                logits, pkv = m.forward(
+                    input_ids=input_ids,
+                    attention_mask=enc_mask_exp,
+                    decoder_input_ids=dec_input,
+                    encoder_outputs=enc_exps[m_idx],
+                    past_key_values=past_kvs[m_idx],
+                    use_cache=True,
+                )
+                past_kvs[m_idx] = pkv
+                step_logits = logits[:, -1, :].float()
+                if allowed_vocab_limit is not None and allowed_vocab_limit < vocab_size:
+                    step_logits[:, allowed_vocab_limit:] = -1e9
+                if forbidden_token_mask is not None:
+                    step_logits.masked_fill_(forbidden_token_mask, -1e9)
+                if step < min_new_tokens:
+                    step_logits[:, eos_id] = -1e9
+                if seen_per_row is not None:
+                    for row_i, seen_toks in enumerate(seen_per_row):
+                        if seen_toks is None:
+                            continue
+                        vals = step_logits[row_i, seen_toks]
+                        step_logits[row_i, seen_toks] = torch.where(
+                            vals > 0,
+                            vals / repetition_penalty,
+                            vals * repetition_penalty,
+                        )
+                for row_i, blk_tok in blocked_ngrams:
+                    step_logits[row_i, blk_tok] = -1e9
+                lp = F.log_softmax(step_logits, dim=-1)
+                avg_log_probs = (
+                    lp * inv_n if avg_log_probs is None else avg_log_probs + lp * inv_n
+                )
+            assert avg_log_probs is not None
+
+            next_scores = avg_log_probs + beam_scores.unsqueeze(-1)
+            next_scores = next_scores.view(bsz, beam_size * vocab_size)
+
+            top_k = min(2 * beam_size, beam_size * vocab_size)
+            cand_scores, cand_indices = torch.topk(next_scores, k=top_k, dim=-1)
+            cand_beams = cand_indices // vocab_size
+            cand_tokens = cand_indices % vocab_size
+
+            next_beam_scores: list[float] = []
+            next_beam_tokens: list[int] = []
+            next_beam_parent_rows: list[int] = []
+
+            all_done = True
+            cur_len = step + 1
+            bound_len = max_new_tokens if length_penalty > 0.0 else cur_len
+            bound_denom = float(max(bound_len, 1)) ** length_penalty
+            for b in range(bsz):
+                kept = 0
+                base_row = b * beam_size
+                best_active_sc = -1e9
+                for c_idx in range(top_k):
+                    sc = float(cand_scores[b, c_idx].item())
+                    bm = int(cand_beams[b, c_idx].item())
+                    tk = int(cand_tokens[b, c_idx].item())
+                    parent_row = base_row + bm
+                    if tk == eos_id:
+                        if bm < beam_size:
+                            toks = sequences[parent_row, 1:].tolist()
+                            norm_sc = sc / ((max(len(toks), 1)) ** length_penalty)
+                            finished[b].append((toks, norm_sc))
+                        continue
+                    if kept == 0:
+                        best_active_sc = sc
+                    next_beam_scores.append(sc)
+                    next_beam_tokens.append(tk)
+                    next_beam_parent_rows.append(parent_row)
+                    kept += 1
+                    if kept == beam_size:
+                        break
+                while kept < beam_size:
+                    next_beam_scores.append(-1e9)
+                    next_beam_tokens.append(eos_id)
+                    next_beam_parent_rows.append(base_row)
+                    kept += 1
+                if len(finished[b]) > beam_size:
+                    finished[b].sort(key=lambda x: -x[1])
+                    finished[b] = finished[b][:beam_size]
+                if len(finished[b]) < beam_size:
+                    all_done = False
+                else:
+                    worst_fin = min(x[1] for x in finished[b])
+                    if (best_active_sc / bound_denom) >= worst_fin:
+                        all_done = False
+
+            parent_idx = torch.tensor(
+                next_beam_parent_rows, dtype=torch.long, device=device
+            )
+            beam_scores = torch.tensor(
+                next_beam_scores, dtype=torch.float32, device=device
+            )
+            dec_input = torch.tensor(
+                next_beam_tokens, dtype=torch.long, device=device
+            ).unsqueeze(-1)
+            sequences = torch.cat(
+                [sequences.index_select(0, parent_idx), dec_input], dim=1
+            )
+
+            for m_idx in range(len(models)):
+                pkv = past_kvs[m_idx]
+                if pkv is not None:
+                    past_kvs[m_idx] = [
+                        (
+                            (
+                                sk.index_select(0, parent_idx),
+                                sv.index_select(0, parent_idx),
+                            ),
+                            (
+                                ck.index_select(0, parent_idx),
+                                cv.index_select(0, parent_idx),
+                            ),
+                        )
+                        for (sk, sv), (ck, cv) in pkv
+                    ]
+
+            if all_done:
+                break
+
         results: list[list[tuple[list[int], float]]] = []
         for b in range(bsz):
             hyps = list(finished[b])

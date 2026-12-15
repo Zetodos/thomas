@@ -25,6 +25,7 @@ GENERATED_THOMAS_V3_REL = Path("data/generated/thomas-generated-v3.json")
 GENERATED_THOMAS_V4_REL = Path("data/generated/thomas-generated-v4.json")
 GENERATED_THOMAS_V5_REL = Path("data/generated/thomas-generated-v5.json")
 GENERATED_THOMAS_V6_REL = Path("data/generated/thomas-generated-v6.json")
+GENERATED_THOMAS_V7_REL = Path("data/generated/thomas-generated-v7.json")
 
 reconstruct_app = typer.Typer(
     name="reconstruct",
@@ -63,7 +64,7 @@ def reconstruct_run(
     model: str = typer.Option(
         "v1",
         "--model",
-        help="Model track: v1, v2, v3, v4, v5, or v6",
+        help="Model track: v1, v2, v3, v4, v5, v6, or v7",
     ),
     sandhi: bool = typer.Option(
         False,
@@ -87,7 +88,9 @@ def reconstruct_run(
 
     root = require_repo_root(repo_root)
     m_low = model.lower()
+    is_v7 = m_low in {"v7", "model-v7"}
     is_v6 = m_low in {"v6", "model-v6"}
+    is_t5 = is_v6 or is_v7
     is_v5 = m_low in {"v5", "model-v5"}
     is_v4 = m_low in {"v4", "model-v4"}
     is_v3 = m_low in {"v3", "model-v3"}
@@ -105,7 +108,7 @@ def reconstruct_run(
         if is_v2
         else v1_dir
     )
-    if not is_v6:
+    if not is_t5:
         marker = "seq2seq-config.json" if is_neural else "decoder-weights.json"
         if not (model_dir / marker).is_file():
             cmd = (
@@ -132,7 +135,15 @@ def reconstruct_run(
             fg=typer.colors.RED,
         )
         raise typer.Exit(code=2)
-    if is_v6:
+    if is_v7:
+        from zetodos_thomas.neural.t5_koine.decoder import load_v7_ensemble_decoder
+
+        try:
+            decoder = load_v7_ensemble_decoder(repo_root=root, device="auto")
+        except FileNotFoundError as exc:
+            typer.secho(str(exc), fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1) from exc
+    elif is_v6:
         from zetodos_thomas.neural.t5_koine.decoder import load_v6_ensemble_decoder
 
         try:
@@ -203,7 +214,9 @@ def reconstruct_run(
         return
 
     model_id = (
-        "model-v6"
+        "model-v7"
+        if is_v7
+        else "model-v6"
         if is_v6
         else "model-v5"
         if is_v5
@@ -215,12 +228,14 @@ def reconstruct_run(
         if is_v2
         else "model-v1"
     )
-    if is_neural or is_v6:
+    if is_neural or is_t5:
         generated = decoder.decode_corpus(corpus.units, model_id=model_id)  # type: ignore[attr-defined]
     else:
         generated = decoder.decode_corpus(corpus.units)  # type: ignore[attr-defined]
     default_rel = (
-        GENERATED_THOMAS_V6_REL
+        GENERATED_THOMAS_V7_REL
+        if is_v7
+        else GENERATED_THOMAS_V6_REL
         if is_v6
         else GENERATED_THOMAS_V5_REL
         if is_v5
@@ -280,7 +295,7 @@ def reconstruct_inspect(
     model: str = typer.Option(
         "v1",
         "--model",
-        help="Model track: v1 (default), v2, v3, v4, or v5",
+        help="Model track: v1 (default), v2, v3, v4, v5, v6, or v7",
     ),
     sandhi: bool = typer.Option(
         False,
@@ -307,6 +322,8 @@ def reconstruct_inspect(
 
     root = require_repo_root(repo_root)
     m_low = model.lower()
+    is_v7 = m_low in {"v7", "model-v7"}
+    is_v6 = m_low in {"v6", "model-v6"}
     is_v5 = m_low in {"v5", "model-v5"}
     is_v4 = m_low in {"v4", "model-v4"}
     is_v3 = m_low in {"v3", "model-v3"}
@@ -336,7 +353,25 @@ def reconstruct_inspect(
             fg=typer.colors.RED,
         )
         raise typer.Exit(code=2)
-    if is_neural:
+    if is_v7:
+        from zetodos_thomas.neural.t5_koine.decoder import load_v7_ensemble_decoder
+
+        try:
+            dec: object = load_v7_ensemble_decoder(repo_root=root, device="auto")
+        except FileNotFoundError as exc:
+            typer.secho(str(exc), fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1) from exc
+        model_label = "model-v7"
+    elif is_v6:
+        from zetodos_thomas.neural.t5_koine.decoder import load_v6_ensemble_decoder
+
+        try:
+            dec = load_v6_ensemble_decoder(repo_root=root, device="auto")
+        except FileNotFoundError as exc:
+            typer.secho(str(exc), fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1) from exc
+        model_label = "model-v6"
+    elif is_neural:
         from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
         from zetodos_thomas.neural.s4_selector import (
             S4BundleError,
@@ -344,7 +379,7 @@ def reconstruct_inspect(
         )
 
         try:
-            dec: object = NeuralKoineDecoder.from_model_dir(
+            dec = NeuralKoineDecoder.from_model_dir(
                 model_dir,
                 v1_model_dir=v1_dir,
                 device="cpu",
@@ -353,8 +388,10 @@ def reconstruct_inspect(
         except S4BundleError as exc:
             typer.secho(f"S4 bundle error: {exc}", fg=typer.colors.RED, err=True)
             raise typer.Exit(code=1) from exc
+        model_label = model_dir.name
     else:
         dec = KoineBeamDecoder.from_model_dir(model_dir)
+        model_label = model_dir.name
 
     gen = dec.decode_unit(match)  # type: ignore[attr-defined]
     seq_to_toks: dict[int, list[str]] = {}
@@ -362,7 +399,7 @@ def reconstruct_inspect(
         for sq in tok.coptic_seqs:
             seq_to_toks.setdefault(sq, []).append(f"{tok.seq}:{tok.surface}")
 
-    typer.echo(f"=== {saying} ({model_dir.name}) ===")
+    typer.echo(f"=== {saying} ({model_label}) ===")
     typer.echo(f"COPTIC: {match.normalized_text}")
     typer.echo(f"GREEK : {gen.greek_text}")
     if sandhi:
