@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import html
 import math
 import re
 import unicodedata
@@ -145,9 +146,18 @@ _GREEK_PUNCT_STRIP = re.compile(
     r"^[\s·.,;;:!?()\[\]\"'«»—\-]+|[\s·.,;;:!?()\[\]\"'«»—\-]+$"
 )
 _GREEK_PUNCT_STRIP_V6 = re.compile(
-    r"^[\s·.,;;:!?()\[\]\"'«»—\-]+|[\s·.,;;:!?()\[\]\"'«»—\-]+$"
+    r"^[\s·.,;;:!?()\[\]\"'«»—\-<>*]+|[\s·.,;;:!?()\[\]\"'«»—\-<>*]+$"
 )
-_TRAILING_QUOTE_AFTER_PUNCT_RE = re.compile(r"[·.,;;:!?]+[’'»”]+$")
+_TRAILING_QUOTE_AFTER_PUNCT_RE = re.compile(r"[·.,;;:!?]+[’'»”*]+$")
+_LEADING_APOSTROPHE_IOTA_OCR_RE = re.compile(
+    r"^[’‘ʼ'][l1](?=[\u0370-\u03ff\u1f00-\u1fff])"
+)
+_UNDERDOT_CTRL_RE = re.compile(r"[\u0323\x81\x8d]+")
+_UPPER_LATIN_GREEK_LOOKALIKES = frozenset("ABEHIKMNOPTXYZ")
+_SWETE_SUBVERSE_RE = re.compile(r"^(\d+)[a-ds]$")
+_COPTIC_ASCII_O_RE = re.compile(
+    r"(?<=[\u2c80-\u2cff\u03e2-\u03ef])[oO]|[oO](?=[\u2c80-\u2cff\u03e2-\u03ef])"
+)
 _SUPERSCRIPT_RE = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+")
 _STANDALONE_APPARATUS_NUM_RE = re.compile(
     r"^[\)\(\[\{⁽]*[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]+[abᵃᵇª]?[\)\]\}\.,;·:]*$"
@@ -258,6 +268,9 @@ def _clean_swete_tokens_v6(raw_word: str, *, chapter: int, verse: int) -> list[s
         and (len(bare) >= 2 or bare == "V")
     ):
         return []
+    # Drop standalone 1-char ASCII uppercase Swete manuscript sigla (B, D, F, L...).
+    if len(bare) == 1 and bare.isascii() and bare.isupper():
+        return []
     # Drop standalone apparatus verse/stichos numbers (plain or superscript).
     if _STANDALONE_APPARATUS_NUM_RE.match(tok):
         return []
@@ -278,14 +291,24 @@ def _clean_swete_tokens_v6(raw_word: str, *, chapter: int, verse: int) -> list[s
         p = _LEADING_DIG_APPARATUS_RE.sub("", p)
         p = _SUPERSCRIPT_RE.sub("", p)
         p = _TRAILING_QUOTE_AFTER_PUNCT_RE.sub("", p)
+        p = _LEADING_APOSTROPHE_IOTA_OCR_RE.sub("Ἰ", p)
         if not p:
             continue
         if _GREEK_ALPHA_RE.search(p):
+            p = _UNDERDOT_CTRL_RE.sub("", p)
+            p = _nfc(p.translate(_LATIN_LOOKALIKES))
+            p = _GREEK_PUNCT_STRIP_V6.sub("", p)
+        elif (
+            len(p) >= 2
+            and p.isupper()
+            and p.isascii()
+            and all(ch in _UPPER_LATIN_GREEK_LOOKALIKES for ch in p)
+        ):
             p = _nfc(p.translate(_LATIN_LOOKALIKES))
             p = _GREEK_PUNCT_STRIP_V6.sub("", p)
         elif not _ASCII_LATIN_RE.search(p) and not _GREEK_PUNCT_STRIP_V6.sub("", p):
             continue
-        if not p:
+        if not p or all(ch in "’‘ʼ'" for ch in p):
             continue
         alpha_count = sum(1 for ch in p if ch.isalpha())
         if (
@@ -357,8 +380,10 @@ def parse_ot_chapter_tt(
         if not in_norm or current_verse is None:
             in_norm = False
             return
-        norm_val = _nfc(cur_attrs.get("norm", cur_orig))
-        lemma_val = _nfc(cur_attrs.get("lemma", norm_val))
+        norm_raw = html.unescape(cur_attrs.get("norm", cur_orig))
+        lemma_raw = html.unescape(cur_attrs.get("lemma", norm_raw))
+        norm_val = _nfc(_COPTIC_ASCII_O_RE.sub("ⲟ", norm_raw))
+        lemma_val = _nfc(_COPTIC_ASCII_O_RE.sub("ⲟ", lemma_raw))
         pos_val = cur_attrs.get("pos", "UNK")
         raw_tokens.append(
             _RawOtToken(
@@ -651,7 +676,15 @@ def parse_swete_file(
             chapter = int(parts[1])
             verse = int(parts[2])
         except ValueError:
-            continue
+            if v6_hygiene and not is_esther and parts[1].isdigit():
+                m_sub = _SWETE_SUBVERSE_RE.match(parts[2])
+                if m_sub is not None:
+                    chapter = int(parts[1])
+                    verse = int(m_sub.group(1))
+                else:
+                    continue
+            else:
+                continue
 
         if (
             blind_policy is not None
@@ -1621,6 +1654,73 @@ def load_ot_swete_pairs(
             matched_c_keys.add(key)
             matched_g_keys.add(key)
             pairs.append((c_unit, g_unit))
+
+        if v6_hygiene:
+            # Recover Swete merged chapter-tail verses (e.g. Exod 17:12-16) where Swete
+            # concatenates the remaining verses of a chapter under the last key.
+            max_g_vs_by_ch: dict[int, int] = {}
+            for ch, vs in greek:
+                if ch not in max_g_vs_by_ch or vs > max_g_vs_by_ch[ch]:
+                    max_g_vs_by_ch[ch] = vs
+            for ch, v_last in sorted(max_g_vs_by_ch.items()):
+                g_key = (ch, v_last)
+                if g_key in matched_g_keys:
+                    continue
+                g_words = greek[g_key]
+                if len(g_words) < 30:
+                    continue
+                tail_c_keys: list[tuple[int, int]] = []
+                vs_cur = v_last
+                while (ch, vs_cur) in coptic and (ch, vs_cur) not in matched_c_keys:
+                    tail_c_keys.append((ch, vs_cur))
+                    vs_cur += 1
+                if len(tail_c_keys) < 2:
+                    continue
+                tail_units = [coptic[k] for k in tail_c_keys]
+                if blind_policy is not None and any(
+                    blind_policy.should_exclude_coptic_unit(u) for u in tail_units
+                ):
+                    continue
+                merged_ms: list[CopticMorpheme] = []
+                for u in tail_units:
+                    for m in u.morphemes:
+                        merged_ms.append(m.model_copy(update={"seq": len(merged_ms)}))
+                if not merged_ms:
+                    continue
+                ratio = max(len(merged_ms), len(g_words)) / min(
+                    len(merged_ms), len(g_words)
+                )
+                if ratio > MAX_TOKEN_RATIO:
+                    continue
+                first_u = tail_units[0]
+                merged_u = first_u.model_copy(
+                    update={
+                        "original_text": " ".join(
+                            u.original_text for u in tail_units if u.original_text
+                        ),
+                        "normalized_text": " ".join(
+                            u.normalized_text for u in tail_units if u.normalized_text
+                        ),
+                        "morphemes": merged_ms,
+                    }
+                )
+                g_unit = _make_swete_greek_unit(
+                    merged_u, ch, v_last, g_words, v6_hygiene=True
+                )
+                raw_g_key = raw_key_map.get(g_key, g_key)
+                if not _pair_allowed_by_blind_policy(
+                    book=book,
+                    c_unit=merged_u,
+                    g_unit=g_unit,
+                    swete_fname=chosen_name,
+                    raw_g_key=raw_g_key,
+                    blind_policy=blind_policy,
+                ):
+                    continue
+                for k in tail_c_keys:
+                    matched_c_keys.add(k)
+                matched_g_keys.add(g_key)
+                pairs.append((merged_u, g_unit))
 
         if recover_versification:
             c_by_ch: dict[int, list[tuple[int, CopticUnit]]] = defaultdict(list)

@@ -37,6 +37,10 @@ GRAM_CREL = "<extra_id_12>"  # CREL relative converters (ⲉⲧ, ⲉⲛⲧ)
 GRAM_NOM_HOMO = "<extra_id_13>"  # High-ambiguity N homographs (ⲡⲉ, ϣⲉ, ϣⲱⲧⲉ)
 TASK_UNACC_TO_GRC = "<extra_id_14>"  # Unaccented lowercase Greek -> polytonic Koine
 TASK_LEX_COP_TO_GRC = "<extra_id_15>"  # Single-word Coptic -> Greek lexical anchor
+DIALECT_BOH = "<extra_id_16>"  # Cross-dialect Bohairic source marker (forward only)
+# Unattested lowercase Coptic Akhmimic khei (U+2CC9) isolating Bohairic false
+# friends from Sahidic embeddings (zero occurrences in Sahidic/Bohairic/Greek).
+BOH_FALSE_FRIEND_PREFIX = "\u2cc9"
 
 _DEMOTIC_RE = re.compile(r"[ϣϥϧϩϫϭϯ]")
 
@@ -399,6 +403,13 @@ class PhilTaTokenizer:
         min_count: int = 8,
         max_added: int = 2400,
         exclude_greek_words: Iterable[str] = (),
+        extra_coptic_lemmas: Iterable[str] = (),
+        keep_native_words: Iterable[str] = (),
+        bohairic_coptic_texts: Iterable[str] = (),
+        max_bohairic_added: int = 0,
+        bohairic_min_count: int = 8,
+        ensure_extra_pieces: Iterable[str] = (),
+        skip_extra_words: Iterable[str] = (),
     ) -> tuple[PhilTaTokenizer, list[tuple[int, str]]]:
         """Extend tokenizer cleanly for Greekified Coptic (24 Greek + 7 Demotic).
 
@@ -410,12 +421,24 @@ class PhilTaTokenizer:
           2. High-frequency whole native Coptic morphemes (``▁word``) that are NOT
              attested Greek words (``exclude_greek_words``), ensuring native words
              like ``μουι`` ("lion") get clean dedicated tokens while Greek words
-             like ``δυναμις`` / ``χρημα`` / ``μερος`` stay in base Greek vocab.
+             like ``δυναμις`` / ``χρημα`` / ``μερος`` stay in base Greek vocab,
+             with ``keep_native_words`` preventing native Egyptian words ending in
+             Greek-like suffixes (e.g. ``μεευε``, ``τουνος``, ``ροεις``, ``ουοει``)
+             from being falsely skipped by the Greek-suffix heuristic,
+          3. Optional attested native CCL lemmas (``extra_coptic_lemmas``) so rare
+             concrete Coptic nouns (e.g. ``βαϣορ``, ``αβω``, ``ϭλμαι``) receive
+             dedicated unshattered tokens with Day-0 semantic initialization.
         """
         from collections import Counter
 
         greek_set = {
             normalize_philta_text(w) for w in exclude_greek_words if w and w.strip()
+        }
+        native_set = {
+            normalize_philta_text(w) for w in keep_native_words if w and w.strip()
+        }
+        skip_extra_set = {
+            normalize_philta_text(w) for w in skip_extra_words if w and w.strip()
         }
         word_counts: Counter[str] = Counter()
         total_words = 0
@@ -437,8 +460,8 @@ class PhilTaTokenizer:
         existing = set(self._piece_to_id.keys())
         added: list[tuple[int, str]] = []
 
-        # 1. Guarantee all 7 Demotic letters exist standalone & ▁-prefixed
-        for ch in "ϣϥϧϩϫϭϯ":
+        # 1. Guarantee all 7 Demotic letters + Coptic sou (ⲋ) + isolation prefix (ⳉ)
+        for ch in f"ϣϥϧϩϫϭϯⲋ{BOH_FALSE_FRIEND_PREFIX}":
             for variant in (ch, f"{_METASPACE}{ch}"):
                 if variant not in existing:
                     new_id = len(merged_pieces)
@@ -446,25 +469,27 @@ class PhilTaTokenizer:
                     existing.add(variant)
                     added.append((new_id, variant))
 
-        # 2. Add frequent complete native Coptic morphemes without shadowing Greek words
-        denom = float(max(total_words, 1))
-        for word, cnt in word_counts.most_common():
-            if cnt < min_count or len(added) >= max_added:
-                break
-            piece = f"{_METASPACE}{word}"
-            if piece in existing:
+        for raw_req in ensure_extra_pieces:
+            req_w = normalize_philta_text(raw_req)
+            if not req_w or " " in req_w:
                 continue
+            piece = f"{_METASPACE}{req_w}"
+            if piece not in existing:
+                new_id = len(merged_pieces)
+                merged_pieces.append((piece, -7.5))
+                existing.add(piece)
+                added.append((new_id, piece))
+
+        def _should_skip_word(word: str) -> bool:
+            if word.startswith(BOH_FALSE_FRIEND_PREFIX):
+                return False
             has_demotic = _DEMOTIC_RE.search(word) is not None
-            # Never shadow attested Greek words (keep them in base pretrained vocab!)
             if not has_demotic and word in greek_set:
-                continue
-            # Never add short pure-Greek rho-initial fragments (e.g. ▁ρπ, ▁ρμ, ▁ρπε)
-            # that could hijack light-verb + Greek loan verbs!
+                return True
             if not has_demotic and word.startswith("ρ") and len(word) <= 3:
-                continue
-            # Also avoid shadowing long (>=5 char) pure-Greek words that the base
-            # tokenizer already parses cleanly as 1-2 Greek pieces (e.g. unattested
-            # Greek inflections like αναχωρει / διωκε / αρχει / παρατηρει).
+                return True
+            if not has_demotic and word in native_set:
+                return False
             if (
                 not has_demotic
                 and len(word) >= 5
@@ -486,12 +511,74 @@ class PhilTaTokenizer:
             ):
                 base_ids = self.encode(word, add_eos=False)
                 if base_ids and self.unk_id not in base_ids and len(base_ids) <= 4:
-                    continue
+                    return True
+            return False
+
+        # 2. Add frequent complete native Coptic morphemes without shadowing Greek words
+        # Reserve headroom for explicit attested rare lemmas (extra_coptic_lemmas)
+        # and optional cross-dialect Bohairic whole words so Sahidic slots stay intact.
+        sah_budget = max(len(added), max_added - max(0, max_bohairic_added))
+        extra_list = [w for w in extra_coptic_lemmas if w and w.strip()]
+        reserved_extra = min(len(extra_list), sah_budget // 3) if extra_list else 0
+        corpus_cap = max(len(added), sah_budget - reserved_extra)
+        denom = float(max(total_words, 1))
+        for word, cnt in word_counts.most_common():
+            if cnt < min_count or len(added) >= corpus_cap:
+                break
+            piece = f"{_METASPACE}{word}"
+            if piece in existing or _should_skip_word(word):
+                continue
             score = max(-10.5, min(-5.5, math.log(cnt / denom)))
             new_id = len(merged_pieces)
             merged_pieces.append((piece, score))
             existing.add(piece)
             added.append((new_id, piece))
+
+        # 3. Add rare attested native CCL lemmas (unshattered whole-word tokens)
+        for raw_lem in extra_list:
+            if len(added) >= sah_budget:
+                break
+            word = normalize_philta_text(raw_lem)
+            if not word or " " in word or len(word) < 2 or word in skip_extra_set:
+                continue
+            piece = f"{_METASPACE}{word}"
+            if piece in existing or _should_skip_word(word):
+                continue
+            new_id = len(merged_pieces)
+            merged_pieces.append((piece, -10.2))
+            existing.add(piece)
+            added.append((new_id, piece))
+
+        # 4. Optional high-frequency Bohairic whole words (never displacing Sahidic)
+        if max_bohairic_added > 0:
+            boh_counts: Counter[str] = Counter()
+            boh_total = 0
+            for line in bohairic_coptic_texts:
+                norm = normalize_philta_text(line)
+                if not norm:
+                    continue
+                for w in norm.split(" "):
+                    if w:
+                        boh_counts[w] += 1
+                        boh_total += 1
+            boh_denom = float(max(boh_total, 1))
+            boh_added = 0
+            for word, cnt in boh_counts.most_common():
+                if (
+                    cnt < bohairic_min_count
+                    or boh_added >= max_bohairic_added
+                    or len(added) >= max_added
+                ):
+                    break
+                piece = f"{_METASPACE}{word}"
+                if piece in existing or _should_skip_word(word):
+                    continue
+                score = max(-10.5, min(-6.0, math.log(cnt / boh_denom)))
+                new_id = len(merged_pieces)
+                merged_pieces.append((piece, score))
+                existing.add(piece)
+                added.append((new_id, piece))
+                boh_added += 1
 
         ext = PhilTaTokenizer(
             pieces=merged_pieces,

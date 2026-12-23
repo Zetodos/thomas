@@ -608,6 +608,36 @@ class PhilTaT5Model(nn.Module):
         shifted.masked_fill_(shifted == -100, self.config.pad_token_id)
         return shifted
 
+    def apply_decoder_word_dropout(
+        self,
+        decoder_input_ids: Tensor,
+        labels: Tensor,
+        *,
+        drop_prob: float,
+        drop_token_id: int = 2,
+        min_target_tokens: int = 4,
+    ) -> Tensor:
+        """Mask random non-BOS, non-pad decoder inputs during training.
+
+        Breaks target-side autoregressive LM momentum on multi-token sequences
+        (leaving single-word lexical anchors with ``< min_target_tokens`` tokens
+        untouched) so the decoder must attend to encoder cross-attention for
+        every source word. Always a no-op during ``eval()`` or ``drop_prob <= 0``.
+        """
+        if not self.training or drop_prob <= 0.0 or decoder_input_ids.shape[1] <= 1:
+            return decoder_input_ids
+        drop_mask = (
+            torch.rand(decoder_input_ids.shape, device=decoder_input_ids.device)
+            < drop_prob
+        )
+        drop_mask[:, 0] = False
+        drop_mask &= decoder_input_ids.ne(self.config.pad_token_id)
+        drop_mask &= decoder_input_ids.ne(self.config.eos_token_id)
+        if min_target_tokens > 1:
+            valid_lens = labels.ne(-100).sum(dim=1, keepdim=True)
+            drop_mask &= valid_lens >= min_target_tokens
+        return decoder_input_ids.masked_fill(drop_mask, drop_token_id)
+
     def encode(self, input_ids: Tensor, attention_mask: Tensor | None = None) -> Tensor:
         enc_out, _ = self.encoder(input_ids, attention_mask=attention_mask)
         return enc_out
@@ -624,6 +654,8 @@ class PhilTaT5Model(nn.Module):
         past_key_values: Sequence[tuple[tuple[Tensor, Tensor], tuple[Tensor, Tensor]]]
         | None = None,
         use_cache: bool = False,
+        decoder_word_dropout: float = 0.0,
+        decoder_drop_token_id: int = 2,
     ) -> tuple[
         Tensor,
         list[tuple[tuple[Tensor, Tensor], tuple[Tensor, Tensor]]] | None,
@@ -635,6 +667,13 @@ class PhilTaT5Model(nn.Module):
                 msg = "Must provide either decoder_input_ids or labels"
                 raise ValueError(msg)
             decoder_input_ids = self.shift_right(labels)
+            if self.training and decoder_word_dropout > 0.0:
+                decoder_input_ids = self.apply_decoder_word_dropout(
+                    decoder_input_ids,
+                    labels,
+                    drop_prob=decoder_word_dropout,
+                    drop_token_id=decoder_drop_token_id,
+                )
 
         dec_out, presents = self.decoder(
             decoder_input_ids,

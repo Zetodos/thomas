@@ -31,10 +31,12 @@ from zetodos_thomas.ingest.paths import require_repo_root
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
 from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
+from zetodos_thomas.neural.corpus import greekify_coptic
 from zetodos_thomas.neural.decoder_v2 import load_analyzer_inflector
 from zetodos_thomas.neural.t5_koine.corpus_builder import (
     BitextRecord,
     CopticLemmaRetriever,
+    SahidicCanonicalizer,
     TrilingualPhilTaDataset,
     _clean_coptic_norm,
     build_semantic_coptic_inits,
@@ -44,6 +46,8 @@ from zetodos_thomas.neural.t5_koine.corpus_builder import (
     greek_sentence_to_coptic_bare,
     make_task_pair,
     split_coptic_light_verb,
+    split_oov_derivational_prefix,
+    split_oov_ji_light_verb,
 )
 from zetodos_thomas.neural.t5_koine.decoder import (
     PhilTaDecoderAdapter,
@@ -52,10 +56,12 @@ from zetodos_thomas.neural.t5_koine.decoder import (
 )
 from zetodos_thomas.neural.t5_koine.model import PhilTaT5Model
 from zetodos_thomas.neural.t5_koine.tokenizer import (
+    DIALECT_BOH,
     TASK_COP_TO_ENG,
     TASK_COP_TO_GRC,
     TASK_ENG_TO_GRC,
     TASK_GRC_TO_COP,
+    TASK_LEX_COP_TO_GRC,
     TASK_UNACC_TO_GRC,
     PhilTaTokenizer,
 )
@@ -117,6 +123,44 @@ def _eval_records_nll(
     for rec in records:
         s_ids = tokenizer.encode(format_rag_source(rec.coptic_clean, ()), add_eos=True)
         t_ids = tokenizer.encode(rec.greek_natural, add_eos=True)
+        if not s_ids or not t_ids:
+            continue
+        s_t = torch.tensor([s_ids], dtype=torch.long, device=device)
+        t_t = torch.tensor([t_ids], dtype=torch.long, device=device)
+        mask = torch.ones_like(s_t)
+        if use_amp:
+            with torch.autocast(device_type=device.type, dtype=torch.bfloat16):
+                lp = model.sequence_log_probs(
+                    input_ids=s_t, attention_mask=mask, labels=t_t
+                )
+        else:
+            lp = model.sequence_log_probs(
+                input_ids=s_t, attention_mask=mask, labels=t_t
+            )
+        tot_lp += float(lp[0].item())
+        tot_tok += len(t_ids)
+    nll = -tot_lp / float(max(tot_tok, 1))
+    return nll, math.exp(min(nll, 20.0))
+
+
+@torch.no_grad()
+def _eval_reverse_nll(
+    *,
+    model: PhilTaT5Model,
+    tokenizer: PhilTaTokenizer,
+    records: Sequence[BitextRecord],
+    device: torch.device,
+) -> tuple[float, float]:
+    """Compute exact per-token reverse ``grc -> cop`` NLL and perplexity."""
+    if not records:
+        return 0.0, 1.0
+    model.eval()
+    use_amp = device.type in {"mps", "cuda"}
+    tot_lp = 0.0
+    tot_tok = 0
+    for rec in records:
+        s_ids = tokenizer.encode(f"{TASK_GRC_TO_COP} {rec.greek_natural}", add_eos=True)
+        t_ids = tokenizer.encode(rec.coptic_clean, add_eos=True)
         if not s_ids or not t_ids:
             continue
         s_t = torch.tensor([s_ids], dtype=torch.long, device=device)
@@ -242,51 +286,692 @@ _DEMOTIC_CHARS = frozenset("ϣϥϧϩϫϭϯ")
 _GREEK_LOAN_VERB_ENDINGS = ("ει", "αζε", "ιζε", "ευε", "υε", "α", "ε")
 
 
+def _rotating_slice[T](
+    items: Sequence[T],
+    count: int,
+    epoch_idx: int,
+    *,
+    shuffle_seed: int = 1009,
+) -> list[T]:
+    """Deterministic uniformly-mixed epoch rotation guaranteeing 100% coverage."""
+    n = len(items)
+    if n == 0 or count <= 0:
+        return []
+    if count >= n:
+        return list(items)
+    perm = list(items)
+    random.Random(shuffle_seed).shuffle(perm)
+    start = (epoch_idx * count) % n
+    end = start + count
+    if end <= n:
+        return perm[start:end]
+    return [*perm[start:], *perm[: end - n]]
+
+
 def _format_record_with_sahidic_light_verb_aug(
     rec: BitextRecord,
     *,
     rng: random.Random,
     greek_bare_vocab: set[str],
     greek_lv_stems: frozenset[str] | None = None,
+    canonicalizer: SahidicCanonicalizer | None = None,
     aug_prob: float = 0.35,
+    itacism_prob: float = 0.0,
+    split_oov_derivational: bool = False,
+    deriv_aug_prob: float = 0.0,
 ) -> str:
-    """Apply clean Southern/Nag-Hammadi Sahidic light-verb dialect augmentation.
+    """Apply clean Southern/Nag-Hammadi Sahidic light-verb & derivational aug.
 
     Always preserves exact Coptic clause boundaries (no quotative dropping) and
-    applies uniform ``split_coptic_light_verb`` morphological spacing while
-    randomly exposing the encoder to spaced light-verb rho before borrowed Greek
-    verbs so bare and light-verb-prefixed Sahidic verbs share one representation.
+    applies uniform ``SahidicCanonicalizer`` + ``split_coptic_light_verb``
+    morphological spacing while randomly exposing the encoder to spaced
+    light-verb rho before borrowed Greek verbs, optional mild Greek loan
+    itacism, and (in v11) split compositional ``ⲣⲉϥ-``/``ⲙⲛⲧ-``/``ⲁⲧ-``
+    derivational compounds so rare/OOV compounds compose cleanly at inference.
     """
-    if not rec.morphemes or rng.random() >= aug_prob:
+    if not rec.morphemes:
+        return rec.coptic_clean
+    do_lv_aug = rng.random() < aug_prob
+    has_deriv = deriv_aug_prob > 0.0 and any(
+        m.norm.startswith(("ⲣⲉϥ", "ⲙⲛⲧ", "ⲁⲧ")) for m in rec.morphemes
+    )
+    if not do_lv_aug and not has_deriv:
         return rec.coptic_clean
     parts: list[str] = []
     for m in rec.morphemes:
         if m.pos == "PUNCT":
             continue
-        w = _clean_coptic_norm(m.norm, unified_script=True)
-        if not w:
+        raw_c = _clean_coptic_norm(m.norm, unified_script=False)
+        if not raw_c:
             continue
-        split_toks = (
-            split_coptic_light_verb(w, m.pos, greek_lv_stems)
-            if greek_lv_stems is not None
-            else [w]
-        )
-        if len(split_toks) == 2:
-            parts.extend(split_toks)
-            continue
-        is_borrowed_v = (
-            m.pos == "V"
-            and len(w) >= 5
-            and not w.startswith("ρ")
-            and not any(ch in _DEMOTIC_CHARS for ch in w)
-            and (w in greek_bare_vocab or w.endswith(_GREEK_LOAN_VERB_ENDINGS))
-        )
-        if is_borrowed_v and rng.random() < 0.70:
-            parts.append("ρ")
-            parts.append(w)
+        if canonicalizer is not None:
+            raw_l = _clean_coptic_norm(m.lemma, unified_script=False)
+            raw_c = canonicalizer.canonicalize(raw_c, raw_l, m.pos)
+        if split_oov_derivational:
+            if deriv_aug_prob > 0.0 and rng.random() < deriv_aug_prob:
+                deriv_pieces = split_oov_derivational_prefix(
+                    raw_c, m.pos, canonicalizer, max_compound_freq=10**9
+                )
+            else:
+                deriv_pieces = split_oov_derivational_prefix(
+                    raw_c, m.pos, canonicalizer
+                )
         else:
-            parts.append(w)
+            deriv_pieces = [raw_c]
+        raw_pieces: list[str] = []
+        for dp in deriv_pieces:
+            raw_pieces.extend(split_oov_ji_light_verb(dp, m.pos, canonicalizer))
+        for rp in raw_pieces:
+            w = greekify_coptic(rp)
+            if not w:
+                continue
+            if (
+                do_lv_aug
+                and itacism_prob > 0.0
+                and len(w) >= 5
+                and not any(ch in _DEMOTIC_CHARS for ch in w)
+                and w in greek_bare_vocab
+                and rng.random() < itacism_prob
+            ):
+                if "ει" in w:
+                    w = w.replace("ει", "ι", 1)
+                elif "ι" in w:
+                    w = w.replace("ι", "ει", 1)
+            split_toks = (
+                split_coptic_light_verb(w, m.pos, greek_lv_stems)
+                if greek_lv_stems is not None
+                else [w]
+            )
+            if len(split_toks) == 2:
+                parts.extend(split_toks)
+                continue
+            is_borrowed_v = (
+                do_lv_aug
+                and m.pos == "V"
+                and len(w) >= 5
+                and not w.startswith("ρ")
+                and not any(ch in _DEMOTIC_CHARS for ch in w)
+                and (w in greek_bare_vocab or w.endswith(_GREEK_LOAN_VERB_ENDINGS))
+            )
+            if is_borrowed_v and rng.random() < 0.70:
+                parts.append("ρ")
+                parts.append(w)
+            else:
+                parts.append(w)
     return " ".join(parts) if parts else rec.coptic_clean
+
+
+def _make_clean_v10_epoch_pairs(
+    *,
+    ds: TrilingualPhilTaDataset,
+    rng: random.Random,
+    epoch_idx: int,
+    skip_english: bool = False,
+    taper_start_epoch: int = 6,
+    split_oov_derivational: bool = False,
+    deriv_aug_prob: float = 0.0,
+) -> list[tuple[str, str]]:
+    """Build one clean v10/v11 epoch on the expanded 44k Sahidic + Bohairic corpus.
+
+    Extends v9c with zero-leakage cross-dialect Bohairic NT+OT (prefixed with
+    ``DIALECT_BOH`` inside ``TASK_COP_TO_GRC`` so Koine decoder weights are 100%
+    shared while the encoder cleanly distinguishes Bohairic phonology), tapered
+    during the final cosine-tail polish epochs. Reverse ``TASK_GRC_TO_COP`` stays
+    100% pure Sahidic so noisy-channel scoring is never diluted by Bohairic forms.
+    In v11, ``split_oov_derivational`` + ``deriv_aug_prob`` also expose split
+    compositional ``ⲣⲉϥ-``/``ⲙⲛⲧ-``/``ⲁⲧ-`` nouns during forward training.
+    """
+    pairs: list[tuple[str, str]] = []
+    gbv = ds.greek_bare_vocab
+    lv_stems = ds.greek_lv_stems if ds.greek_lv_stems else None
+    canon = ds.sahidic_canonicalizer
+
+    # 1a. Core Sahidic -> Koine: 1.5x NT + 1x ALL recovered OT + 1x clauses + 3k win
+    for rec in ds.nt_train:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+            split_oov_derivational=split_oov_derivational,
+            deriv_aug_prob=deriv_aug_prob,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in _rotating_slice(
+        ds.nt_train, len(ds.nt_train) // 2, epoch_idx, shuffle_seed=101
+    ):
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+            split_oov_derivational=split_oov_derivational,
+            deriv_aug_prob=deriv_aug_prob,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in ds.ot_train:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+            split_oov_derivational=split_oov_derivational,
+            deriv_aug_prob=deriv_aug_prob,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in ds.clause_aug:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+            split_oov_derivational=split_oov_derivational,
+            deriv_aug_prob=deriv_aug_prob,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in _rotating_slice(ds.window_aug, 3000, epoch_idx, shuffle_seed=102):
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.25,
+            itacism_prob=0.08,
+            split_oov_derivational=split_oov_derivational,
+            deriv_aug_prob=deriv_aug_prob * 0.8,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+
+    # 1b. Cross-dialect Bohairic -> Koine (rotating 100% coverage, tapered on polish)
+    in_polish = epoch_idx >= taper_start_epoch
+    boh_nt_n = 1000 if in_polish else 3200
+    boh_ot_n = 2000 if in_polish else 5400
+    for rec in _rotating_slice(ds.boh_nt_train, boh_nt_n, epoch_idx, shuffle_seed=151):
+        pairs.append(
+            make_task_pair(
+                TASK_COP_TO_GRC, f"{DIALECT_BOH} {rec.coptic_clean}", rec.greek_natural
+            )
+        )
+    for rec in _rotating_slice(ds.boh_ot_train, boh_ot_n, epoch_idx, shuffle_seed=152):
+        pairs.append(
+            make_task_pair(
+                TASK_COP_TO_GRC, f"{DIALECT_BOH} {rec.coptic_clean}", rec.greek_natural
+            )
+        )
+
+    # 2a. Clean in-task lexical anchors
+    for c_l, g_l in _rotating_slice(
+        ds.native_lex_cop_grc, 1200, epoch_idx, shuffle_seed=201
+    ):
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_lex_cop_grc, 1200, epoch_idx, shuffle_seed=202
+    ):
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in ds.ccl_bridged_cop_grc:
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+
+    # 2b. Dedicated lexical grounding task (<extra_id_15>)
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_lex_cop_grc, 2000, epoch_idx, shuffle_seed=204
+    ):
+        pairs.append(make_task_pair(TASK_LEX_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in ds.ccl_bridged_cop_grc:
+        pairs.append(make_task_pair(TASK_LEX_COP_TO_GRC, c_l, g_l))
+
+    # 3. Clean blind-screened unaccented (+ deterministic rough-breathing hori) -> Koine
+    for bare_g, poly_g in _rotating_slice(
+        ds.unacc_grc_pairs, 3000, epoch_idx, shuffle_seed=301
+    ):
+        src_g = greek_sentence_to_coptic_bare(poly_g) if rng.random() < 0.50 else bare_g
+        pairs.append(make_task_pair(TASK_UNACC_TO_GRC, src_g, poly_g))
+
+    # 4. 100% pure-Sahidic reverse grc -> cop (ZERO Bohairic dilution!)
+    for rec in ds.nt_train:
+        pairs.append(
+            make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+        )
+    for rec in _rotating_slice(ds.ot_train, 9500, epoch_idx, shuffle_seed=401):
+        pairs.append(
+            make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+        )
+    for rec in ds.clause_aug:
+        pairs.append(
+            make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+        )
+    for c_l, g_l in _rotating_slice(
+        ds.native_lex_cop_grc, 600, epoch_idx, shuffle_seed=402
+    ):
+        pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_lex_cop_grc, 600, epoch_idx, shuffle_seed=403
+    ):
+        pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_bridged_cop_grc, 400, epoch_idx, shuffle_seed=404
+    ):
+        pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+
+    # 5. Clean literary + OT Brenton + rare CCL Coptic <-> English <-> Greek (PhilTa)
+    if not skip_english:
+        for c_s, en_s in _rotating_slice(
+            ds.lit_cop_eng_pairs, 4000, epoch_idx, shuffle_seed=501
+        ):
+            pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        if ds.ot_cop_eng_pairs:
+            for c_s, en_s in _rotating_slice(
+                ds.ot_cop_eng_pairs, 1500, epoch_idx, shuffle_seed=503
+            ):
+                pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        for c_s, en_s in _rotating_slice(
+            ds.ccl_cop_eng_pairs, 2500, epoch_idx, shuffle_seed=502
+        ):
+            pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        for en_s, g_s in _rotating_slice(
+            ds.eng_grc_pairs, 3000, epoch_idx, shuffle_seed=504
+        ):
+            pairs.append(make_task_pair(TASK_ENG_TO_GRC, en_s, g_s))
+
+    rng.shuffle(pairs)
+    return pairs
+
+
+def _make_clean_v9_epoch_pairs(
+    *,
+    ds: TrilingualPhilTaDataset,
+    rng: random.Random,
+    epoch_idx: int,
+    skip_english: bool = False,
+    forward_focus: bool = False,
+) -> list[tuple[str, str]]:
+    """Build one clean v9 epoch: systemic lexicon hygiene + balanced forward/reverse.
+
+    Combines every verified v8 gain (generalized Sahidic canonicalization,
+    unshattered rare-word vocab, 100% rotating CCL + POS-verified CCL x Strong's
+    bridge, strong bidirectional reverse channel) with:
+      1. Zero homograph/grammar-jargon poisoning in ``ccl_cop_eng_pairs``,
+         ``ccl_lex_cop_grc``, and ``native_lex_cop_grc``.
+      2. Stronger pure-forward ``TASK_COP_TO_GRC`` gradient share (~50% PhilTa /
+         ~59% GreTa in ``v9``; ~64% / ~73% in ``v9f``) and ~18% leaner epochs.
+    """
+    pairs: list[tuple[str, str]] = []
+    gbv = ds.greek_bare_vocab
+    lv_stems = ds.greek_lv_stems if ds.greek_lv_stems else None
+    canon = ds.sahidic_canonicalizer
+
+    # 1. Forward cop -> grc: 1.5x (2x in v9f) NT + 1x OT + 1x clauses + 3k win
+    for rec in ds.nt_train:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    extra_nt = (
+        ds.nt_train
+        if forward_focus
+        else _rotating_slice(
+            ds.nt_train, len(ds.nt_train) // 2, epoch_idx, shuffle_seed=101
+        )
+    )
+    for rec in extra_nt:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in ds.ot_train:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in ds.clause_aug:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in _rotating_slice(ds.window_aug, 3000, epoch_idx, shuffle_seed=102):
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.25,
+            itacism_prob=0.08,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+
+    # 2a. Clean in-task lexical anchors (ALL clean bridged + rotating clean native/loan)
+    for c_l, g_l in _rotating_slice(
+        ds.native_lex_cop_grc, 1200, epoch_idx, shuffle_seed=201
+    ):
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_lex_cop_grc, 1200, epoch_idx, shuffle_seed=202
+    ):
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in ds.ccl_bridged_cop_grc:
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+
+    # 2b. Dedicated lexical grounding task (<extra_id_15>): 100% clean CCL & bridged
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_lex_cop_grc, 1600 if forward_focus else 2000, epoch_idx, shuffle_seed=204
+    ):
+        pairs.append(make_task_pair(TASK_LEX_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in ds.ccl_bridged_cop_grc:
+        pairs.append(make_task_pair(TASK_LEX_COP_TO_GRC, c_l, g_l))
+
+    # 3. Clean blind-screened unaccented (+ deterministic rough-breathing hori) -> Koine
+    for bare_g, poly_g in _rotating_slice(
+        ds.unacc_grc_pairs, 3500, epoch_idx, shuffle_seed=301
+    ):
+        src_g = greek_sentence_to_coptic_bare(poly_g) if rng.random() < 0.50 else bare_g
+        pairs.append(make_task_pair(TASK_UNACC_TO_GRC, src_g, poly_g))
+
+    # 4. Reverse grc -> cop (strong 21.6k/ep in v9 with full OT; 8.4k/ep in v9f)
+    if forward_focus:
+        for rec in _rotating_slice(ds.nt_train, 3500, epoch_idx, shuffle_seed=400):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for rec in _rotating_slice(ds.ot_train, 3500, epoch_idx, shuffle_seed=401):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for rec in _rotating_slice(ds.clause_aug, 1000, epoch_idx, shuffle_seed=405):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for c_l, g_l in _rotating_slice(
+            ds.ccl_bridged_cop_grc, 400, epoch_idx, shuffle_seed=404
+        ):
+            pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+    else:
+        for rec in ds.nt_train:
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for rec in _rotating_slice(ds.ot_train, 9000, epoch_idx, shuffle_seed=401):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for rec in ds.clause_aug:
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for c_l, g_l in _rotating_slice(
+            ds.native_lex_cop_grc, 600, epoch_idx, shuffle_seed=402
+        ):
+            pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+        for c_l, g_l in _rotating_slice(
+            ds.ccl_lex_cop_grc, 600, epoch_idx, shuffle_seed=403
+        ):
+            pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+        for c_l, g_l in _rotating_slice(
+            ds.ccl_bridged_cop_grc, 400, epoch_idx, shuffle_seed=404
+        ):
+            pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+
+    # 5. Clean literary + OT Brenton + rare CCL Coptic <-> English <-> Greek (PhilTa)
+    if not skip_english:
+        for c_s, en_s in _rotating_slice(
+            ds.lit_cop_eng_pairs,
+            4000 if forward_focus else 5000,
+            epoch_idx,
+            shuffle_seed=501,
+        ):
+            pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        if not forward_focus and ds.ot_cop_eng_pairs:
+            for c_s, en_s in _rotating_slice(
+                ds.ot_cop_eng_pairs, 1500, epoch_idx, shuffle_seed=503
+            ):
+                pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        for c_s, en_s in _rotating_slice(
+            ds.ccl_cop_eng_pairs,
+            1800 if forward_focus else 2500,
+            epoch_idx,
+            shuffle_seed=502,
+        ):
+            pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        for en_s, g_s in _rotating_slice(
+            ds.eng_grc_pairs,
+            2500 if forward_focus else 3500,
+            epoch_idx,
+            shuffle_seed=504,
+        ):
+            pairs.append(make_task_pair(TASK_ENG_TO_GRC, en_s, g_s))
+
+    rng.shuffle(pairs)
+    return pairs
+
+
+def _make_clean_v8_epoch_pairs(
+    *,
+    ds: TrilingualPhilTaDataset,
+    rng: random.Random,
+    epoch_idx: int,
+    skip_english: bool = False,
+    forward_focus: bool = False,
+) -> list[tuple[str, str]]:
+    """Build one clean v8 root-cause epoch with full CCL rotation & symmetric reverse.
+
+    Fixes every verified v7 structural gap without Thomas special-casing:
+      1. Sahidic/Subakhmimic canonicalized Coptic (authentic ``ⲙⲙⲛ`` negative
+         existential, regular labial assimilation, OOV phonological variants).
+      2. 100% deterministic rotating coverage of CCL loanwords, POS-verified
+         rare native CCL x Strong's Greek pairs (via both ``<extra_id_15>`` and
+         modest ``<extra_id_0>`` anchors), and CCL Coptic -> English glosses.
+      3. Full-strength symmetric reverse ``TASK_GRC_TO_COP`` (~23.7k/epoch:
+         1x NT + 10k rotating OT + 1x clauses + 2.5k reverse lexicon) so pure
+         Bayesian noisy-channel scoring reliably rejects biblical hallucinations
+         and dropped clauses/negations.
+    """
+    pairs: list[tuple[str, str]] = []
+    gbv = ds.greek_bare_vocab
+    lv_stems = ds.greek_lv_stems if ds.greek_lv_stems else None
+    canon = ds.sahidic_canonicalizer
+
+    # 1. Forward Coptic -> Koine Greek: 1.5x NT + 1x ALL OT + 1x clauses + 3k windows
+    for rec in ds.nt_train:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in _rotating_slice(
+        ds.nt_train, len(ds.nt_train) // 2, epoch_idx, shuffle_seed=101
+    ):
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in ds.ot_train:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in ds.clause_aug:
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.30,
+            itacism_prob=0.10,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+    for rec in _rotating_slice(ds.window_aug, 3000, epoch_idx, shuffle_seed=102):
+        c_s = _format_record_with_sahidic_light_verb_aug(
+            rec,
+            rng=rng,
+            greek_bare_vocab=gbv,
+            greek_lv_stems=lv_stems,
+            canonicalizer=canon,
+            aug_prob=0.25,
+            itacism_prob=0.08,
+        )
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_s, rec.greek_natural))
+
+    # 2a. Modest in-task lexical anchors (rotating 100% coverage without length skew)
+    for c_l, g_l in _rotating_slice(
+        ds.native_lex_cop_grc, 1500, epoch_idx, shuffle_seed=201
+    ):
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_lex_cop_grc, 1500, epoch_idx, shuffle_seed=202
+    ):
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_bridged_cop_grc, 600, epoch_idx, shuffle_seed=203
+    ):
+        pairs.append(make_task_pair(TASK_COP_TO_GRC, c_l, g_l))
+
+    # 2b. Dedicated lexical grounding task (<extra_id_15>): 100% CCL & rare bridged
+    #     coverage across epochs for both PhilTa and pure-Greek GreTa!
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_lex_cop_grc, 2000 if forward_focus else 3500, epoch_idx, shuffle_seed=204
+    ):
+        pairs.append(make_task_pair(TASK_LEX_COP_TO_GRC, c_l, g_l))
+    for c_l, g_l in _rotating_slice(
+        ds.ccl_bridged_cop_grc, 1000, epoch_idx, shuffle_seed=205
+    ):
+        pairs.append(make_task_pair(TASK_LEX_COP_TO_GRC, c_l, g_l))
+
+    # 3. Clean blind-screened unaccented (+ deterministic rough-breathing hori) -> Koine
+    for bare_g, poly_g in _rotating_slice(
+        ds.unacc_grc_pairs, 3500 if forward_focus else 4000, epoch_idx, shuffle_seed=301
+    ):
+        src_g = greek_sentence_to_coptic_bare(poly_g) if rng.random() < 0.50 else bare_g
+        pairs.append(make_task_pair(TASK_UNACC_TO_GRC, src_g, poly_g))
+
+    # 4. Reverse grc -> cop (full-strength 23.7k/ep in v8; balanced 8.5k/ep in v8f)
+    if forward_focus:
+        for rec in _rotating_slice(ds.nt_train, 3500, epoch_idx, shuffle_seed=400):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for rec in _rotating_slice(ds.ot_train, 3500, epoch_idx, shuffle_seed=401):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for rec in _rotating_slice(ds.clause_aug, 1000, epoch_idx, shuffle_seed=405):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for c_l, g_l in _rotating_slice(
+            ds.ccl_bridged_cop_grc, 500, epoch_idx, shuffle_seed=404
+        ):
+            pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+    else:
+        for rec in ds.nt_train:
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for rec in _rotating_slice(ds.ot_train, 10000, epoch_idx, shuffle_seed=401):
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for rec in ds.clause_aug:
+            pairs.append(
+                make_task_pair(TASK_GRC_TO_COP, rec.greek_natural, rec.coptic_clean)
+            )
+        for c_l, g_l in _rotating_slice(
+            ds.native_lex_cop_grc, 1000, epoch_idx, shuffle_seed=402
+        ):
+            pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+        for c_l, g_l in _rotating_slice(
+            ds.ccl_lex_cop_grc, 1000, epoch_idx, shuffle_seed=403
+        ):
+            pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+        for c_l, g_l in _rotating_slice(
+            ds.ccl_bridged_cop_grc, 500, epoch_idx, shuffle_seed=404
+        ):
+            pairs.append(make_task_pair(TASK_GRC_TO_COP, g_l, c_l))
+
+    # 5. Clean literary + 100% rotating CCL Coptic <-> English <-> Greek (PhilTa only)
+    if not skip_english:
+        for c_s, en_s in _rotating_slice(
+            ds.lit_cop_eng_pairs,
+            4000 if forward_focus else 6000,
+            epoch_idx,
+            shuffle_seed=501,
+        ):
+            pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        for c_s, en_s in _rotating_slice(
+            ds.ccl_cop_eng_pairs,
+            2000 if forward_focus else 3500,
+            epoch_idx,
+            shuffle_seed=502,
+        ):
+            pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        if not forward_focus:
+            for c_s, en_s in _rotating_slice(
+                ds.cop_eng_pairs, 2000, epoch_idx, shuffle_seed=503
+            ):
+                pairs.append(make_task_pair(TASK_COP_TO_ENG, c_s, en_s))
+        for en_s, g_s in _rotating_slice(
+            ds.eng_grc_pairs,
+            2500 if forward_focus else 4000,
+            epoch_idx,
+            shuffle_seed=504,
+        ):
+            pairs.append(make_task_pair(TASK_ENG_TO_GRC, en_s, g_s))
+
+    rng.shuffle(pairs)
+    return pairs
 
 
 def _make_clean_v7_epoch_pairs(
@@ -427,6 +1112,16 @@ def _run_clean_v7_stage(
     best_val_score: float,
     skip_english: bool,
     v7_bt_pairs: Sequence[tuple[str, str]] = (),
+    v8_mode: bool = False,
+    v9_mode: bool = False,
+    v10_mode: bool = False,
+    v8_forward_focus: bool = False,
+    epoch_offset: int = 0,
+    v10_taper_start_epoch: int = 6,
+    split_oov_derivational: bool = False,
+    deriv_aug_prob: float = 0.0,
+    decoder_word_dropout: float = 0.0,
+    isolate_bohairic_false_friends: bool = False,
 ) -> float:
     """Run one decoder-protected, scale-invariant L2-SP stage with multi-domain eval."""
     rng = random.Random(seed)
@@ -442,12 +1137,41 @@ def _run_clean_v7_stage(
     base_v = tokenizer.base_vocab_size
     embed_base_ratio = max(0.0, min(1.0, base_embed_mult / max(new_embed_mult, 1e-8)))
 
-    probe_pairs = _make_clean_v7_epoch_pairs(
-        ds=ds,
-        rng=random.Random(seed),
-        skip_english=skip_english,
-        v7_bt_pairs=v7_bt_pairs,
-    )
+    def _build_pairs(ep_i: int, pair_rng: random.Random) -> list[tuple[str, str]]:
+        if v10_mode:
+            return _make_clean_v10_epoch_pairs(
+                ds=ds,
+                rng=pair_rng,
+                epoch_idx=ep_i,
+                skip_english=skip_english,
+                taper_start_epoch=v10_taper_start_epoch,
+                split_oov_derivational=split_oov_derivational,
+                deriv_aug_prob=deriv_aug_prob,
+            )
+        if v9_mode:
+            return _make_clean_v9_epoch_pairs(
+                ds=ds,
+                rng=pair_rng,
+                epoch_idx=ep_i,
+                skip_english=skip_english,
+                forward_focus=v8_forward_focus,
+            )
+        if v8_mode:
+            return _make_clean_v8_epoch_pairs(
+                ds=ds,
+                rng=pair_rng,
+                epoch_idx=ep_i,
+                skip_english=skip_english,
+                forward_focus=v8_forward_focus,
+            )
+        return _make_clean_v7_epoch_pairs(
+            ds=ds,
+            rng=pair_rng,
+            skip_english=skip_english,
+            v7_bt_pairs=v7_bt_pairs,
+        )
+
+    probe_pairs = _build_pairs(epoch_offset, random.Random(seed))
     est_batches_per_ep = max(1, len(probe_pairs) // max(max_batch // 2, 8))
     total_opt_steps = max(1, (est_batches_per_ep * epochs) // max(grad_accum, 1))
     warmup_steps = min(100, max(20, int(0.04 * total_opt_steps)))
@@ -460,9 +1184,7 @@ def _run_clean_v7_stage(
 
     for ep in range(1, epochs + 1):
         ep_t0 = time.perf_counter()
-        raw_pairs = _make_clean_v7_epoch_pairs(
-            ds=ds, rng=rng, skip_english=skip_english, v7_bt_pairs=v7_bt_pairs
-        )
+        raw_pairs = _build_pairs(epoch_offset + ep - 1, rng)
         encoded: list[tuple[list[int], list[int]]] = []
         for s_txt, t_txt in raw_pairs:
             s_ids = tokenizer.encode(s_txt, add_eos=True)
@@ -487,6 +1209,17 @@ def _run_clean_v7_stage(
         n_batches = 0
         win_loss = 0.0
         win_n = 0
+        ep_abs = epoch_offset + ep - 1
+        ep_dec_drop = (
+            decoder_word_dropout * 0.5
+            if (
+                decoder_word_dropout > 0.0
+                and v10_mode
+                and ep_abs >= v10_taper_start_epoch
+            )
+            else decoder_word_dropout
+        )
+        unk_id = tokenizer.unk_id
 
         for b_idx, batch in enumerate(batches):
             bsz = len(batch)
@@ -510,6 +1243,8 @@ def _run_clean_v7_stage(
                         attention_mask=src_mask,
                         labels=lbl_t,
                         use_cache=False,
+                        decoder_word_dropout=ep_dec_drop,
+                        decoder_drop_token_id=unk_id,
                     )
                     loss = F.cross_entropy(
                         logits.float().view(-1, logits.size(-1)),
@@ -523,6 +1258,8 @@ def _run_clean_v7_stage(
                     attention_mask=src_mask,
                     labels=lbl_t,
                     use_cache=False,
+                    decoder_word_dropout=ep_dec_drop,
+                    decoder_drop_token_id=unk_id,
                 )
                 loss = F.cross_entropy(
                     logits.float().view(-1, logits.size(-1)),
@@ -612,6 +1349,8 @@ def _run_clean_v7_stage(
             use_gram_sentinels=False,
             unified_script=True,
             split_light_verbs=bool(ds.greek_lv_stems),
+            canonicalizer=ds.sahidic_canonicalizer,
+            split_oov_derivational=split_oov_derivational,
         )
         nt_sc, nt_lf1, nt_sf1 = _score_nt_dev_sealed(dev_adapter, ds.nt_dev_units)
         if ds.ot_dev_units:
@@ -630,6 +1369,9 @@ def _run_clean_v7_stage(
         _ot_nll, ot_ppl = _eval_records_nll(
             model=model, tokenizer=tokenizer, records=ds.ot_dev[:80], device=device
         )
+        _rev_nll, rev_ppl = _eval_reverse_nll(
+            model=model, tokenizer=tokenizer, records=ds.nt_dev, device=device
+        )
 
         ep_s = time.perf_counter() - ep_t0
         improved = val_score > best_val_score
@@ -637,16 +1379,27 @@ def _run_clean_v7_stage(
             best_val_score = val_score
             model.save_pretrained(out_dir / "best", bf16=True)
             tokenizer.save_json(out_dir / "best" / "philta-tokenizer.json")
+            if ds.sahidic_canonicalizer is not None:
+                ds.sahidic_canonicalizer.save_json(
+                    out_dir / "best" / "sahidic-canon.json"
+                )
             (out_dir / "best" / "philta-meta.json").write_text(
                 json.dumps(
                     {
                         "use_gram_sentinels": False,
                         "unified_script": True,
                         "split_light_verbs": bool(ds.greek_lv_stems),
+                        "sahidic_canon": ds.sahidic_canonicalizer is not None,
                         "drop_punct": True,
                         "use_loans": False,
                         "use_rag": False,
                         "skip_english": skip_english,
+                        "include_bohairic": v10_mode,
+                        "split_oov_derivational": split_oov_derivational,
+                        "isolate_bohairic_false_friends": (
+                            isolate_bohairic_false_friends
+                        ),
+                        "decoder_word_dropout": decoder_word_dropout,
                     },
                     indent=2,
                 )
@@ -655,8 +1408,10 @@ def _run_clean_v7_stage(
             )
         avg_loss = loss_sum / max(n_batches, 1)
         print(
-            f"[{stage_name}] ep {ep}/{epochs} loss={avg_loss:.4f} | "
-            f"PPL(tr={tr_ppl:.2f}, nt_dev={nt_ppl:.2f}, ot_dev={ot_ppl:.2f}) | "
+            f"[{stage_name}] ep {ep}/{epochs} loss={avg_loss:.4f} "
+            f"(dec_drop={ep_dec_drop:.2f}) | "
+            f"PPL(tr={tr_ppl:.2f}, nt={nt_ppl:.2f}, "
+            f"ot={ot_ppl:.2f}, rev={rev_ppl:.2f}) | "
             f"NT_DEV={nt_sc:.4f} (lem={nt_lf1:.4f} srf={nt_sf1:.4f}) | "
             f"OT_DEV={ot_sc:.4f} (lem={ot_lf1:.4f} srf={ot_sf1:.4f}) | "
             f"MULTI={val_score:.4f} {'*BEST*' if improved else ''} ({ep_s:.0f}s)",
@@ -1188,6 +1943,65 @@ def main(argv: Sequence[str] | None = None) -> int:
             "2-stage decoder-protected training, multi-domain NT+OT dev."
         ),
     )
+    parser.add_argument(
+        "--clean-v8",
+        action="store_true",
+        help=(
+            "Run clean v8 root-cause training: SahidicCanonicalizer, unshattered "
+            "rare-word tokenizer + CCL x Strong's bridge, 100%% rotating CCL "
+            "coverage, and full-strength symmetric reverse channel."
+        ),
+    )
+    parser.add_argument(
+        "--clean-v8f",
+        action="store_true",
+        help=(
+            "Run forward-focused v8 sibling (~64-74%% forward gradient share, "
+            "4000-piece unified tokenizer + full CCL bridge + SahidicCanonicalizer) "
+            "for multi-recipe 6-model clean v8 ensembling."
+        ),
+    )
+    parser.add_argument(
+        "--clean-v9",
+        action="store_true",
+        help=(
+            "Run clean v9 training: systemic lexicon hygiene across all 3 lexicon "
+            "tables + semantic inits, generalized EXIST/PPERO/VSTAT canonicalization, "
+            "fixed CCL x Strong's bridge, and higher forward gradient share."
+        ),
+    )
+    parser.add_argument(
+        "--clean-v9f",
+        action="store_true",
+        help=(
+            "Run forward-focused v9 sibling (~64-73%% forward share, 4000-piece "
+            "unified tokenizer, full lexicon hygiene) for 6-model clean v9 ensembling."
+        ),
+    )
+    parser.add_argument(
+        "--clean-v10",
+        action="store_true",
+        help=(
+            "Run clean v10 training on the expanded 44,203-verse Sahidic + Bohairic "
+            "corpus (dialect-tagged forward Bohairic with cosine-tail Sahidic taper "
+            "and 100%% pure-Sahidic reverse channel)."
+        ),
+    )
+    parser.add_argument(
+        "--clean-v11",
+        action="store_true",
+        help=(
+            "Run clean v11 training: v10 44k Sahidic+Bohairic corpus + decoder input "
+            "word dropout (0.20 -> 0.10 taper) + train-only cross-dialect false-friend "
+            "isolation + productive Sahidic ref-/mnt-/at- prefix splitting."
+        ),
+    )
+    parser.add_argument(
+        "--decoder-word-dropout",
+        type=float,
+        default=None,
+        help="Override decoder word dropout probability (0.20 in --clean-v11).",
+    )
     parser.add_argument("--stage1-epochs", type=int, default=2)
     parser.add_argument("--stage2-epochs", type=int, default=6)
     parser.add_argument("--dropout", type=float, default=0.12)
@@ -1213,6 +2027,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     analyzer_inflector = load_analyzer_inflector(v5_dir)
     lexical_model = LexicalTranslationModel.load_shards(v5_dir)
 
+    is_v11 = bool(args.clean_v11)
+    is_v10 = bool(args.clean_v10 or is_v11)
+    is_v9 = bool(args.clean_v9 or args.clean_v9f)
+    is_v8 = bool(args.clean_v8 or args.clean_v8f)
+    is_v8_plus = bool(is_v8 or is_v9 or is_v10)
+    is_fwd_focus = bool(args.clean_v8f or args.clean_v9f)
+    is_clean = bool(args.clean_v7 or is_v8_plus)
+    dec_word_drop = (
+        float(args.decoder_word_dropout)
+        if args.decoder_word_dropout is not None
+        else (0.20 if is_v11 else 0.0)
+    )
     print("[philta] Building zero-leakage dataset...", flush=True)
     ds = build_trilingual_philta_dataset(
         repo_root=root,
@@ -1221,11 +2047,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         analyzer_inflector=analyzer_inflector,
         lexical_model=lexical_model,
         use_blind_policy=not args.no_blind_policy,
-        use_gram_sentinels=False if args.clean_v7 else args.gram_sentinels,
-        unified_script=args.clean_v7,
-        split_light_verbs=args.clean_v7,
-        ot_dev_size=args.ot_dev_size if args.clean_v7 else 0,
-        include_unacc_greek=args.clean_v7,
+        use_gram_sentinels=False if is_clean else args.gram_sentinels,
+        unified_script=is_clean,
+        split_light_verbs=is_clean,
+        ot_dev_size=args.ot_dev_size if is_clean else 0,
+        include_unacc_greek=is_clean,
+        use_sahidic_canon=is_v8_plus,
+        include_bohairic=is_v10,
+        split_oov_derivational=is_v11,
+        isolate_bohairic_false_friends=is_v11,
     )
     print(f"[philta] Dataset stats: {json.dumps(ds.stats, indent=2)}", flush=True)
 
@@ -1238,22 +2068,63 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     best_dir = out_dir / "best"
 
-    if args.clean_v7 and not args.eval_only:
+    if is_clean and not args.eval_only:
+        tag = (
+            "v11-clean"
+            if is_v11
+            else (
+                "v10-clean"
+                if is_v10
+                else (
+                    "v9f-clean"
+                    if args.clean_v9f
+                    else (
+                        "v9-clean"
+                        if args.clean_v9
+                        else (
+                            "v8f-clean"
+                            if args.clean_v8f
+                            else ("v8-clean" if args.clean_v8 else "v7-clean")
+                        )
+                    )
+                )
+            )
+        )
         print(
-            f"[v7-clean] Loading pretrained base model from {philta_base_dir}...",
+            f"[{tag}] Loading pretrained base model from {philta_base_dir}...",
             flush=True,
         )
         base_tok = PhilTaTokenizer.from_hf_tokenizer_json(
             philta_base_dir / "tokenizer.json"
         )
+        boh_vocab_texts = (
+            [r.coptic_clean for r in (*ds.boh_nt_train, *ds.boh_ot_train)]
+            if is_v10
+            else ()
+        )
         ext_tok, added_pieces = base_tok.extend_with_unified_coptic_corpus(
             ds.coptic_vocab_texts,
-            min_count=8,
-            max_added=2400,
+            min_count=3 if is_fwd_focus else (2 if is_v8_plus else 8),
+            max_added=(
+                6400
+                if is_v11
+                else (
+                    6250
+                    if is_v10
+                    else (4000 if is_fwd_focus else (5500 if is_v8_plus else 2400))
+                )
+            ),
             exclude_greek_words=ds.greek_bare_vocab,
+            extra_coptic_lemmas=ds.ccl_native_lemmas if is_v8_plus else (),
+            keep_native_words=ds.ccl_native_words if is_v8_plus else (),
+            bohairic_coptic_texts=boh_vocab_texts,
+            max_bohairic_added=900 if is_v11 else (750 if is_v10 else 0),
+            bohairic_min_count=8,
+            ensure_extra_pieces=("ρεϥ", "μντ", "ατ") if is_v11 else (),
+            skip_extra_words=ds.skip_extra_deriv_words if is_v11 else (),
         )
         print(
-            f"[v7-clean] Unified tokenizer: {base_tok.vocab_size} -> "
+            f"[{tag}] Unified tokenizer: {base_tok.vocab_size} -> "
             f"{ext_tok.vocab_size} (+{len(added_pieces)} Demotic/native Coptic pieces)",
             flush=True,
         )
@@ -1262,7 +2133,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         reb_scale = model.rebalance_output_head()
         print(
-            f"[v7-clean] Rebalanced output head (scale={reb_scale:.1f}x)",
+            f"[{tag}] Rebalanced output head (scale={reb_scale:.1f}x)",
             flush=True,
         )
         ccl_xml = (
@@ -1272,17 +2143,37 @@ def main(argv: Sequence[str] | None = None) -> int:
             load_ccl_coptic_english_pairs,
         )
 
-        ccl_cop_eng = load_ccl_coptic_english_pairs(ccl_xml)
+        # Pure-Greek GreTa (--skip-english) initializes strictly from Ancient Greek
+        # (cleaned CCL loans + NT/OT alignments + POS-verified CCL x Strong's bridge),
+        # avoiding noisy English subword fragmentation in a pure Greek base vocab.
+        ccl_cop_eng_init = (
+            ()
+            if (is_v8_plus and args.skip_english)
+            else (
+                ds.ccl_cop_eng_pairs
+                if is_v8_plus
+                else load_ccl_coptic_english_pairs(ccl_xml)
+            )
+        )
         sem_inits, n_sem = build_semantic_coptic_inits(
             added_pieces=added_pieces,
             base_tokenizer=base_tok,
             base_embeddings=model.shared.weight,
             ccl_lexicon=ccl_lexicon,
             lexical_model=lexical_model,
-            ccl_cop_eng=ccl_cop_eng,
+            ccl_cop_eng=ccl_cop_eng_init,
+            ccl_bridged_cop_grc=ds.ccl_bridged_cop_grc if is_v8_plus else (),
+            ccl_lex_cop_grc=ds.ccl_lex_cop_grc if is_v8_plus else None,
+            corpus_pos=(
+                ds.sahidic_canonicalizer.corpus_pos
+                if (is_v8_plus and ds.sahidic_canonicalizer is not None)
+                else None
+            ),
+            norm_to_dominant_lemma=(ds.norm_to_dominant_lemma if is_v8_plus else None),
+            boh_false_friend_lemmas=(ds.boh_false_friends if is_v11 else None),
         )
         print(
-            f"[v7-clean] Semantically initialized {n_sem}/{len(added_pieces)} Coptic "
+            f"[{tag}] Semantically initialized {n_sem}/{len(added_pieces)} Coptic "
             "embeddings (exact L2-norm matched to base Greek space!)",
             flush=True,
         )
@@ -1295,7 +2186,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
 
         v7_bt_pairs: list[tuple[str, str]] = []
-        if args.v7_bt_path is not None:
+        if args.v7_bt_path is not None and not is_v8_plus:
             v7_bt_p = (
                 (root / args.v7_bt_path).resolve()
                 if not args.v7_bt_path.is_absolute()
@@ -1310,7 +2201,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if c_bt and g_bt:
                     v7_bt_pairs.append((c_bt, g_bt))
             print(
-                f"[v7-clean] Loaded {len(v7_bt_pairs)} round-trip verified "
+                f"[{tag}] Loaded {len(v7_bt_pairs)} round-trip verified "
                 f"authentic-Koine BT pairs from {v7_bt_p}",
                 flush=True,
             )
@@ -1318,6 +2209,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         # Stage 1: Align Coptic encoder + cross-attention + new Coptic embeddings
         # while protecting the pretrained Ancient Greek decoder & base embeddings!
         best_val = -1.0
+        st_prefix = (
+            "v11"
+            if is_v11
+            else (
+                "v10"
+                if is_v10
+                else (
+                    "v9f"
+                    if args.clean_v9f
+                    else (
+                        "v9"
+                        if args.clean_v9
+                        else (
+                            "v8f"
+                            if args.clean_v8f
+                            else ("v8" if args.clean_v8 else "v7")
+                        )
+                    )
+                )
+            )
+        )
+        v10_taper_start = max(
+            args.stage1_epochs + 1, args.stage1_epochs + args.stage2_epochs - 2
+        )
         if args.stage1_epochs > 0:
             best_val = _run_clean_v7_stage(
                 model=model,
@@ -1327,7 +2242,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ccl_lexicon=ccl_lexicon,
                 analyzer_inflector=analyzer_inflector,
                 device=device,
-                stage_name="v7_stage1_align",
+                stage_name=f"{st_prefix}_stage1_align",
                 epochs=args.stage1_epochs,
                 base_rel_lr=args.base_rel_lr * 1.5,
                 enc_mult=1.0,
@@ -1347,6 +2262,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 best_val_score=best_val,
                 skip_english=args.skip_english,
                 v7_bt_pairs=v7_bt_pairs,
+                v8_mode=is_v8,
+                v9_mode=is_v9,
+                v10_mode=is_v10,
+                v8_forward_focus=is_fwd_focus,
+                epoch_offset=0,
+                v10_taper_start_epoch=v10_taper_start,
+                split_oov_derivational=is_v11,
+                deriv_aug_prob=0.50 if is_v11 else 0.0,
+                decoder_word_dropout=dec_word_drop,
+                isolate_bohairic_false_friends=is_v11,
             )
 
         # Stage 2: Gentle full-model adaptation with low decoder/base-embed LR
@@ -1365,7 +2290,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ccl_lexicon=ccl_lexicon,
                 analyzer_inflector=analyzer_inflector,
                 device=device,
-                stage_name="v7_stage2_adapt",
+                stage_name=f"{st_prefix}_stage2_adapt",
                 epochs=args.stage2_epochs,
                 base_rel_lr=args.base_rel_lr,
                 enc_mult=1.0,
@@ -1385,9 +2310,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                 best_val_score=best_val,
                 skip_english=args.skip_english,
                 v7_bt_pairs=v7_bt_pairs,
+                v8_mode=is_v8,
+                v9_mode=is_v9,
+                v10_mode=is_v10,
+                v8_forward_focus=is_fwd_focus,
+                epoch_offset=args.stage1_epochs,
+                v10_taper_start_epoch=v10_taper_start,
+                split_oov_derivational=is_v11,
+                deriv_aug_prob=0.50 if is_v11 else 0.0,
+                decoder_word_dropout=dec_word_drop,
+                isolate_bohairic_false_friends=is_v11,
             )
         print(
-            f"[v7-clean] Complete. Best multi-domain val={best_val:.4f} -> {best_dir}",
+            f"[{tag}] Complete. Best multi-domain val={best_val:.4f} -> {best_dir}",
             flush=True,
         )
         return 0

@@ -4,6 +4,7 @@
 from zetodos_thomas.neural.t5_koine.corpus_builder import (
     BitextRecord,
     CopticLemmaRetriever,
+    SahidicCanonicalizer,
     TrilingualPhilTaDataset,
     build_semantic_coptic_inits,
     build_trilingual_philta_dataset,
@@ -40,6 +41,7 @@ __all__ = [
     "PhilTaT5Model",
     "PhilTaTokenizer",
     "RerankWeights",
+    "SahidicCanonicalizer",
     "T5KoineDecoder",
     "TrilingualPhilTaDataset",
     "build_greek_forbidden_mask",

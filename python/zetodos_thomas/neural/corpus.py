@@ -274,6 +274,9 @@ def _is_greek_alpha_char(ch: str) -> bool:
     return (0x0370 <= o <= 0x03E1) or (0x03F0 <= o <= 0x03FF) or (0x1F00 <= o <= 0x1FFF)
 
 
+_GREEK_ELISION_CHARS = frozenset({"\u02bc", "\u1fbd", "\u1fbf"})
+
+
 def _is_clean_greek_sentence(text: str, *, strict_v6: bool = False) -> bool:
     """Reject Swete/Patristic OCR lines with ASCII/digits, ALL-CAPS, or v6 garbage."""
     if not text or _ASCII_OCR_RE.search(text):
@@ -285,7 +288,11 @@ def _is_clean_greek_sentence(text: str, *, strict_v6: bool = False) -> bool:
         if _V6_OCR_GARBAGE_RE.search(text):
             return False
         for ch in text:
-            if ch.isalpha() and not _is_greek_alpha_char(ch):
+            if (
+                ch.isalpha()
+                and not _is_greek_alpha_char(ch)
+                and ch not in _GREEK_ELISION_CHARS
+            ):
                 return False
     return True
 

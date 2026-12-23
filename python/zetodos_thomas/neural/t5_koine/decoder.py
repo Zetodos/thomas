@@ -29,18 +29,21 @@ from zetodos_thomas.morphology.greek_tagger import KoineMorphTagger
 from zetodos_thomas.morphology.semantic_verifier import BidirectionalSemanticVerifier
 from zetodos_thomas.neural.constrained_beam import assign_bound_group_coptic_seqs
 from zetodos_thomas.neural.corpus import (
+    greekify_coptic,
     resolve_morpheme_loan_hint,
     split_coptic_unit_for_neural,
 )
 from zetodos_thomas.neural.decoder_v2 import load_analyzer_inflector
 from zetodos_thomas.neural.t5_koine.corpus_builder import (
     CopticLemmaRetriever,
+    SahidicCanonicalizer,
     build_greek_light_verb_stems,
     build_trilingual_philta_dataset,
     format_coptic_for_philta,
     format_rag_source,
     restore_greek_casing_and_acute,
     split_coptic_light_verb,
+    split_oov_derivational_prefix,
 )
 from zetodos_thomas.neural.t5_koine.model import PhilTaT5Model
 from zetodos_thomas.neural.t5_koine.tokenizer import (
@@ -248,6 +251,8 @@ class PhilTaDecoderAdapter:
         use_gram_sentinels: bool = False,
         unified_script: bool = False,
         split_light_verbs: bool = False,
+        canonicalizer: SahidicCanonicalizer | None = None,
+        split_oov_derivational: bool = False,
         rag_min_score: float = 0.24,
     ) -> None:
         self.model = model
@@ -277,6 +282,12 @@ class PhilTaDecoderAdapter:
         self.use_gram_sentinels = False if unified_script else use_gram_sentinels
         self.unified_script = unified_script
         self.split_light_verbs = bool(unified_script and split_light_verbs)
+        self.canonicalizer: SahidicCanonicalizer | None = (
+            canonicalizer if self.unified_script else None
+        )
+        self.split_oov_derivational = bool(
+            self.unified_script and split_oov_derivational
+        )
         self._greek_lv_stems: frozenset[str] | None = (
             build_greek_light_verb_stems(analyzer_inflector, ccl_lexicon)
             if self.split_light_verbs
@@ -298,6 +309,8 @@ class PhilTaDecoderAdapter:
             use_gram_sentinels=self.use_gram_sentinels,
             unified_script=self.unified_script,
             greek_lv_stems=self._greek_lv_stems,
+            canonicalizer=self.canonicalizer,
+            split_oov_derivational=self.split_oov_derivational,
         )
         if not c_str:
             return "", []
@@ -394,6 +407,8 @@ class PhilTaDecoderAdapter:
                 drop_punct=True,
                 unified_script=self.unified_script,
                 greek_lv_stems=self._greek_lv_stems,
+                canonicalizer=self.canonicalizer,
+                split_oov_derivational=self.split_oov_derivational,
             )
             tgt_ids = self.tokenizer.encode(c_plain, add_eos=True)
             rev_srcs = [
@@ -468,16 +483,28 @@ class PhilTaDecoderAdapter:
                     src_ids.extend(p_ids)
                     tok_to_seq.extend([None] * len(p_ids))
                 continue
-            norm = _clean_coptic_norm(m.norm, unified_script=self.unified_script)
-            if not norm:
+            raw_cop = _clean_coptic_norm(m.norm, unified_script=False)
+            if not raw_cop:
                 continue
+            if self.canonicalizer is not None:
+                raw_lem = _clean_coptic_norm(m.lemma, unified_script=False)
+                raw_cop = self.canonicalizer.canonicalize(raw_cop, raw_lem, m.pos)
+            raw_parts = (
+                split_oov_derivational_prefix(raw_cop, m.pos, self.canonicalizer)
+                if (self.unified_script and self.split_oov_derivational)
+                else [raw_cop]
+            )
             non_punct_seqs.append(m.seq)
-            if self.split_light_verbs and self._greek_lv_stems is not None:
-                m_txt = " ".join(
-                    split_coptic_light_verb(norm, m.pos, self._greek_lv_stems)
-                )
-            else:
-                m_txt = norm
+            m_toks: list[str] = []
+            for rp in raw_parts:
+                norm = greekify_coptic(rp) if self.unified_script else rp
+                if self.split_light_verbs and self._greek_lv_stems is not None:
+                    m_toks.extend(
+                        split_coptic_light_verb(norm, m.pos, self._greek_lv_stems)
+                    )
+                else:
+                    m_toks.append(norm)
+            m_txt = " ".join(m_toks)
             m_ids = self.tokenizer.encode(m_txt, add_eos=False)
             src_ids.extend(m_ids)
             tok_to_seq.extend([m.seq] * len(m_ids))
@@ -930,6 +957,12 @@ class MultiModePhilTaMBRDecoder:
         model_use_gram: Sequence[bool] | None = None,
         model_unified_script: Sequence[bool] | None = None,
         model_split_light_verbs: Sequence[bool] | None = None,
+        model_canonicalizers: Sequence[SahidicCanonicalizer | None] | None = None,
+        model_split_oov_derivational: Sequence[bool] | None = None,
+        reverse_unified_script: Sequence[bool] | None = None,
+        reverse_split_light_verbs: Sequence[bool] | None = None,
+        reverse_canonicalizers: Sequence[SahidicCanonicalizer | None] | None = None,
+        reverse_split_oov_derivational: Sequence[bool] | None = None,
         rag_min_score: float = 0.24,
         max_pool: int = 20,
     ) -> None:
@@ -949,33 +982,93 @@ class MultiModePhilTaMBRDecoder:
             if model_split_light_verbs is not None
             else [False] * len(self.models)
         )
-        self._greek_lv_stems: frozenset[str] | None = (
-            build_greek_light_verb_stems(analyzer_inflector, ccl_lexicon)
-            if any(self.model_split_light_verbs)
-            else None
+        self.model_canonicalizers: list[SahidicCanonicalizer | None] = (
+            list(model_canonicalizers)
+            if model_canonicalizers is not None
+            else [None] * len(self.models)
+        )
+        self.model_split_oov_derivational: list[bool] = (
+            list(model_split_oov_derivational)
+            if model_split_oov_derivational is not None
+            else [False] * len(self.models)
         )
         self.rag_min_score = rag_min_score
         self.max_pool = max_pool
         if reverse_models is not None:
             self.reverse_models = list(reverse_models)
             self.reverse_unified_script = (
-                list(self.model_unified_script)
-                if len(self.reverse_models) == len(self.models)
-                else [False] * len(self.reverse_models)
+                list(reverse_unified_script)
+                if reverse_unified_script is not None
+                else (
+                    list(self.model_unified_script)
+                    if len(self.reverse_models) == len(self.models)
+                    else [False] * len(self.reverse_models)
+                )
             )
             self.reverse_split_light_verbs = (
-                list(self.model_split_light_verbs)
-                if len(self.reverse_models) == len(self.models)
-                else [False] * len(self.reverse_models)
+                list(reverse_split_light_verbs)
+                if reverse_split_light_verbs is not None
+                else (
+                    list(self.model_split_light_verbs)
+                    if len(self.reverse_models) == len(self.models)
+                    else [False] * len(self.reverse_models)
+                )
+            )
+            self.reverse_canonicalizers: list[SahidicCanonicalizer | None] = (
+                list(reverse_canonicalizers)
+                if reverse_canonicalizers is not None
+                else (
+                    list(self.model_canonicalizers)
+                    if len(self.reverse_models) == len(self.models)
+                    else [None] * len(self.reverse_models)
+                )
+            )
+            self.reverse_split_oov_derivational: list[bool] = (
+                list(reverse_split_oov_derivational)
+                if reverse_split_oov_derivational is not None
+                else (
+                    list(self.model_split_oov_derivational)
+                    if len(self.reverse_models) == len(self.models)
+                    else [False] * len(self.reverse_models)
+                )
             )
         elif reverse_model is not None and reverse_tokenizer is not None:
             self.reverse_models = [(reverse_model, reverse_tokenizer)]
-            self.reverse_unified_script = [self.model_unified_script[0]]
-            self.reverse_split_light_verbs = [self.model_split_light_verbs[0]]
+            self.reverse_unified_script = (
+                list(reverse_unified_script)
+                if reverse_unified_script is not None
+                else [self.model_unified_script[0]]
+            )
+            self.reverse_split_light_verbs = (
+                list(reverse_split_light_verbs)
+                if reverse_split_light_verbs is not None
+                else [self.model_split_light_verbs[0]]
+            )
+            self.reverse_canonicalizers = (
+                list(reverse_canonicalizers)
+                if reverse_canonicalizers is not None
+                else [self.model_canonicalizers[0]]
+            )
+            self.reverse_split_oov_derivational = (
+                list(reverse_split_oov_derivational)
+                if reverse_split_oov_derivational is not None
+                else [self.model_split_oov_derivational[0]]
+            )
         else:
             self.reverse_models = list(self.models)
             self.reverse_unified_script = list(self.model_unified_script)
             self.reverse_split_light_verbs = list(self.model_split_light_verbs)
+            self.reverse_canonicalizers = list(self.model_canonicalizers)
+            self.reverse_split_oov_derivational = list(
+                self.model_split_oov_derivational
+            )
+        self._greek_lv_stems: frozenset[str] | None = (
+            build_greek_light_verb_stems(analyzer_inflector, ccl_lexicon)
+            if (
+                any(self.model_split_light_verbs) or any(self.reverse_split_light_verbs)
+            )
+            else None
+        )
         self.reverse_model = self.reverse_models[0][0]
         self.reverse_tokenizer = self.reverse_models[0][1]
         self.inflector = analyzer_inflector
@@ -1005,6 +1098,8 @@ class MultiModePhilTaMBRDecoder:
             use_gram_sentinels=self.model_use_gram[0],
             unified_script=self.model_unified_script[0],
             split_light_verbs=self.model_split_light_verbs[0],
+            canonicalizer=self.model_canonicalizers[0],
+            split_oov_derivational=self.model_split_oov_derivational[0],
         )
 
     def _pool_and_score_features(
@@ -1033,18 +1128,6 @@ class MultiModePhilTaMBRDecoder:
             use_gram_sentinels=False,
             unified_script=True,
         )
-        c_unified_lv_q = (
-            format_coptic_for_philta(
-                morphemes,
-                ccl_lexicon=None,
-                drop_punct=True,
-                use_gram_sentinels=False,
-                unified_script=True,
-                greek_lv_stems=self._greek_lv_stems,
-            )
-            if self._greek_lv_stems is not None
-            else c_unified_q
-        )
         if not c_plain_q and not c_unified_q:
             return []
 
@@ -1066,17 +1149,43 @@ class MultiModePhilTaMBRDecoder:
         max_new = min(160, max(28, int(n_non_punct * 2.2) + 20))
         use_amp = self.device.type in {"mps", "cuda"}
 
+        unified_q_cache: dict[tuple[bool, int, bool], str] = {}
+
+        def _get_unified_q(
+            use_lv: bool,
+            canon: SahidicCanonicalizer | None,
+            use_deriv: bool,
+        ) -> str:
+            key = (use_lv, id(canon) if canon is not None else 0, use_deriv)
+            cached = unified_q_cache.get(key)
+            if cached is not None:
+                return cached
+            val = format_coptic_for_philta(
+                morphemes,
+                ccl_lexicon=None,
+                drop_punct=True,
+                use_gram_sentinels=False,
+                unified_script=True,
+                greek_lv_stems=self._greek_lv_stems if use_lv else None,
+                canonicalizer=canon,
+                split_oov_derivational=use_deriv,
+            )
+            unified_q_cache[key] = val
+            return val
+
         per_model_ranked: list[list[str]] = []
         per_model_prompts: list[list[str]] = []
-        for use_g, use_u, use_lv in zip(
+        for use_g, use_u, use_lv, canon, use_deriv in zip(
             self.model_use_gram,
             self.model_unified_script,
             self.model_split_light_verbs,
+            self.model_canonicalizers,
+            self.model_split_oov_derivational,
             strict=True,
         ):
             if use_u:
                 prompts = [
-                    format_rag_source(c_unified_lv_q if use_lv else c_unified_q, ())
+                    format_rag_source(_get_unified_q(use_lv, canon, use_deriv), ())
                 ]
             else:
                 q_str = c_gram_q if use_g else c_plain_q
@@ -1110,17 +1219,11 @@ class MultiModePhilTaMBRDecoder:
                         prompts.append(p_str)
             per_model_prompts.append(prompts)
 
-        # Group models sharing an identical tokenizer + prompt format so 2+ seeds
+        # Group models sharing an identical tokenizer + exact prompt strings so 2+ seeds
         # of the same architecture decode via true token-level ensemble beam search.
         family_groups: dict[tuple[Any, ...], list[int]] = {}
-        for m_idx, ((_mdl, tok), use_g, use_u, use_lv) in enumerate(
-            zip(
-                self.models,
-                self.model_use_gram,
-                self.model_unified_script,
-                self.model_split_light_verbs,
-                strict=True,
-            )
+        for m_idx, ((_mdl, tok), p_list) in enumerate(
+            zip(self.models, per_model_prompts, strict=True)
         ):
             sig = (
                 tok.vocab_size,
@@ -1130,9 +1233,7 @@ class MultiModePhilTaMBRDecoder:
                     tok.id_to_piece(i)
                     for i in range(max(0, tok.vocab_size - 16), tok.vocab_size)
                 ),
-                use_g,
-                use_u,
-                use_lv,
+                tuple(p_list),
             )
             family_groups.setdefault(sig, []).append(m_idx)
 
@@ -1223,31 +1324,20 @@ class MultiModePhilTaMBRDecoder:
         fwd_scores = [x / n_m for x in fwd_sum]
 
         c_plain = format_coptic_for_philta(morphemes, ccl_lexicon=None, drop_punct=True)
-        c_plain_u = format_coptic_for_philta(
-            morphemes, ccl_lexicon=None, drop_punct=True, unified_script=True
-        )
-        c_plain_u_lv = (
-            format_coptic_for_philta(
-                morphemes,
-                ccl_lexicon=None,
-                drop_punct=True,
-                unified_script=True,
-                greek_lv_stems=self._greek_lv_stems,
-            )
-            if self._greek_lv_stems is not None
-            else c_plain_u
-        )
         rev_sum = [0.0] * n_cands
-        for (r_mdl, r_tok), r_u, r_lv in zip(
+        for (r_mdl, r_tok), r_u, r_lv, r_canon, r_deriv in zip(
             self.reverse_models,
             self.reverse_unified_script,
             self.reverse_split_light_verbs,
+            self.reverse_canonicalizers,
+            self.reverse_split_oov_derivational,
             strict=True,
         ):
+            c_rev_tgt = _get_unified_q(r_lv, r_canon, r_deriv) if r_u else c_plain
             rel_r = _score_candidates_reverse(
                 model=r_mdl,
                 tokenizer=r_tok,
-                coptic_plain=(c_plain_u_lv if r_lv else c_plain_u) if r_u else c_plain,
+                coptic_plain=c_rev_tgt,
                 candidates=pooled_raw,
                 device=self.device,
                 length_penalty=self.length_penalty,
@@ -1451,6 +1541,8 @@ def _load_t5_ensemble_decoder(
     model_use_gram: list[bool] = []
     model_unified_script: list[bool] = []
     model_split_lv: list[bool] = []
+    model_canonicalizers: list[SahidicCanonicalizer | None] = []
+    model_split_deriv: list[bool] = []
     for p in dirs:
         tok = PhilTaTokenizer.load_json(p / "philta-tokenizer.json")
         mdl = PhilTaT5Model.from_pretrained_safetensors(
@@ -1465,6 +1557,13 @@ def _load_t5_ensemble_decoder(
         model_use_gram.append(bool(meta_d.get("use_gram_sentinels", False)))
         model_unified_script.append(bool(meta_d.get("unified_script", False)))
         model_split_lv.append(bool(meta_d.get("split_light_verbs", False)))
+        model_split_deriv.append(bool(meta_d.get("split_oov_derivational", False)))
+        canon_p = p / "sahidic-canon.json"
+        model_canonicalizers.append(
+            SahidicCanonicalizer.load_json(canon_p)
+            if bool(meta_d.get("sahidic_canon", False)) and canon_p.is_file()
+            else None
+        )
 
     return MultiModePhilTaMBRDecoder(
         models=loaded,
@@ -1483,6 +1582,8 @@ def _load_t5_ensemble_decoder(
         model_use_gram=model_use_gram,
         model_unified_script=model_unified_script,
         model_split_light_verbs=model_split_lv,
+        model_canonicalizers=model_canonicalizers,
+        model_split_oov_derivational=model_split_deriv,
     )
 
 
