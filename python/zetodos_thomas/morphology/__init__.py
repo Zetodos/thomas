@@ -4,7 +4,6 @@
 from zetodos_thomas.morphology.agreement import KoineAgreementCritic
 from zetodos_thomas.morphology.greek_inflector import (
     GreekInflector,
-    realize_greek_tokens,
 )
 
-__all__ = ["GreekInflector", "KoineAgreementCritic", "realize_greek_tokens"]
+__all__ = ["GreekInflector", "KoineAgreementCritic"]

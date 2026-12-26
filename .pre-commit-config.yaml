@@ -61,7 +61,7 @@ repos:
       - id: coverage-leakage-guards
         name: coverage floor for zero-leakage guards
         entry: >-
-          uv run coverage report --fail-under=68
+          uv run coverage report --fail-under=69
           --include=*/ingest/holdouts.py,*/ingest/blind_split.py,*/schemas/holdout.py
         language: system
         pass_filenames: false

@@ -752,14 +752,6 @@ def _choose_swete_text_with_name(
     return (best_name, best) if best_name else ("", {})
 
 
-def _choose_swete_text(
-    coptic: dict[tuple[int, int], CopticUnit],
-    candidates: dict[str, dict[tuple[int, int], list[str]]],
-) -> dict[tuple[int, int], list[str]]:
-    _, best = _choose_swete_text_with_name(coptic, candidates)
-    return best
-
-
 _COPTIC_TO_GREEK_FOLD: dict[str, str] = {
     "ⲁ": "α",
     "ⲃ": "β",
@@ -1383,9 +1375,6 @@ def swete_raw_chapter_ranges_for_ot_chapters(
                 run_prev = v
         ranges.append((fname, raw_ch, run_start, run_prev))
     return ranges
-
-
-map_ot_holdout_to_swete_refs = swete_raw_refs_for_ot_chapters
 
 
 def _recover_chapter_pairs_dp(

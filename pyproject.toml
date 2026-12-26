@@ -134,7 +134,7 @@ branch = true
 skip_covered = true
 skip_empty = true
 precision = 1
-fail_under = 58
+fail_under = 61
 exclude_also = ["if TYPE_CHECKING:", "if __name__ == .__main__.:"]
 
 [tool.ty.environment]

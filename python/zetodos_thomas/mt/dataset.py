@@ -375,38 +375,6 @@ def make_stage1_epoch_examples(
     return out
 
 
-def build_stage1_koine_alignment_examples(
-    *,
-    repo_root: Path,
-    blind_policy: BlindExclusionPolicy,
-    koine_inventory: KoineLoanInventory,
-    seed: int = 42,
-    val_size: int = 500,
-) -> tuple[list[Seq2SeqExample], list[Seq2SeqExample]]:
-    """Build Stage-1 unaccented + ``ϩ`` + ``ρ <V>`` -> polytonic Koine dataset."""
-    train_raw, val_raw, verb_bare = collect_stage1_koine_sentences(
-        repo_root=repo_root,
-        blind_policy=blind_policy,
-        seed=seed,
-        val_size=val_size,
-    )
-    train_ex = make_stage1_epoch_examples(
-        raw_sentences=train_raw,
-        verb_bare=verb_bare,
-        koine_inventory=koine_inventory,
-        epoch_seed=seed,
-        include_loan_pairs=True,
-    )
-    val_ex = make_stage1_epoch_examples(
-        raw_sentences=val_raw,
-        verb_bare=verb_bare,
-        koine_inventory=None,
-        epoch_seed=seed + 999,
-        include_loan_pairs=False,
-    )
-    return train_ex, val_ex
-
-
 def build_v2_dataset_bundle(
     *,
     repo_root: Path,

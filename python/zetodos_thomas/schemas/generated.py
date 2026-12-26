@@ -40,13 +40,3 @@ class GeneratedUnit(BaseModel):
     greek_text: str
     tokens: list[GeneratedToken] = Field(default_factory=list)
     clause_alternatives: list[str] = Field(default_factory=list)
-
-
-class GeneratedCorpus(BaseModel):
-    """Complete deterministic reconstruction collection (e.g. Thomas 0-114)."""
-
-    id: str
-    title: str
-    model_id: str
-    schema_version: str = "1"
-    units: list[GeneratedUnit] = Field(default_factory=list)

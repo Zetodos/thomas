@@ -140,7 +140,6 @@ class HoldoutValidationError(ValueError):
     """Invalid holdout / split / omission / divergence artifact."""
 
 
-SPLIT_REL = Path("data/training/splits/nt-split-v1.json")
 OMISSION_REL = Path("data/evidence/omissions/john-8-pa-omission-fixture-v3.json")
 DIVERGENCE_REL = Path(
     "data/evidence/divergences/greek-thomas-fragment-divergences-v1.json"
@@ -203,18 +202,6 @@ def greek_token_ngrams(text: str, order: int = GREEK_NGRAM_ORDER) -> set[str]:
     if len(tokens) < order:
         return set()
     return {" ".join(tokens[i : i + order]) for i in range(len(tokens) - order + 1)}
-
-
-def shares_greek_token_ngram(
-    text: str,
-    blocked: Collection[str],
-    *,
-    order: int = GREEK_NGRAM_ORDER,
-) -> bool:
-    """Return True if ``text`` shares any normalized Greek n-gram with ``blocked``."""
-    if not blocked or not text:
-        return False
-    return bool(greek_token_ngrams(text, order=order).intersection(blocked))
 
 
 def cross_split_greek_ngram_leaks(
@@ -379,21 +366,6 @@ def clean_nt_train_ids(
     if exclude_synoptic_thomas:
         return train_ids - SYNOPTIC_THOMAS_PARALLEL_EXCLUSIONS
     return train_ids
-
-
-def all_excluded_nt_ids(
-    split: NtCorpusSplit,
-    *,
-    include_dev: bool = True,
-    exclude_synoptic_thomas: bool = False,
-) -> set[str]:
-    """Return NT unit IDs excluded from training (holdout + optional dev/Synoptic)."""
-    excluded = _unit_ids_by_role(split, PassageRole.HOLDOUT)
-    if include_dev:
-        excluded |= _unit_ids_by_role(split, PassageRole.DEV)
-    if exclude_synoptic_thomas:
-        excluded |= SYNOPTIC_THOMAS_PARALLEL_EXCLUSIONS
-    return excluded
 
 
 def assert_clean_training_unit(

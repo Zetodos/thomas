@@ -15,7 +15,6 @@ Fixes two bugs in the legacy saying-level substring loanword metric:
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -302,8 +301,3 @@ def audit_loanwords_per_occurrence(
         dilley_all_total=dc_tot + df_tot,
         misses=tuple(misses),
     )
-
-
-def summarize_loanword_misses(report: LoanwordAuditReport) -> dict[str, int]:
-    """Count misses grouped by category."""
-    return dict(Counter(m.category for m in report.misses))

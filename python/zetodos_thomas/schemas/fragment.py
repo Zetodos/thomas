@@ -88,16 +88,6 @@ class FragmentLine(BaseModel):
             t.text for t in self.tokens if t.kind is FragmentLayerKind.SURVIVING
         )
 
-    @property
-    def restoration_text(self) -> str:
-        return "".join(
-            t.text for t in self.tokens if t.kind is FragmentLayerKind.RESTORATION
-        )
-
-    @property
-    def lacuna_count(self) -> int:
-        return sum(1 for t in self.tokens if t.kind is FragmentLayerKind.LACUNA)
-
 
 class FragmentTranscription(BaseModel):
     """One manuscript transcription imported under a source manifest."""

@@ -51,7 +51,6 @@ from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
 _DEMOTIC_NON_H_RE = re.compile(r"[ϣϥϧϫϭϯ]")
 _GREEK_ALPHA_ONLY_RE = re.compile(r"^[α-ως]+$")
 _ROUGH_BREATHING = "\u0314"
-_GREEK_VOWELS = frozenset({"α", "ε", "η", "ι", "ο", "υ", "ω"})
 
 
 def has_initial_rough_breathing(polytonic_word: str) -> bool:
@@ -368,20 +367,6 @@ def harvest_koine_loan_inventory(
         coptic_verb_stems=frozenset(coptic_stems),
         bare_greek_words=frozenset(bare_words),
     )
-
-
-# General Sahidic grammatical clause frames for compositional `ρ <V> <verb>` training
-# (teaches the model to conjugate ANY unseen Greek loan verb in tense/person/mood!).
-_SAHIDIC_VERB_FRAMES: tuple[tuple[str, str, str], ...] = (
-    # (coptic_prefix, greek_prefix, slot_hint)
-    ("α τετν", "", "2pl_aor"),
-    ("τετν να", "", "2pl_fut"),
-    ("ϥ να", "", "3sg_fut"),
-    ("σε να", "", "3pl_fut"),
-    ("ε ν να", "", "1pl_fut"),
-    ("αρι", "", "imp"),
-    ("μπρ", "μὴ", "neg_imp"),
-)
 
 
 def build_koine_loan_training_pairs(

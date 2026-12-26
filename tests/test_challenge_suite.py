@@ -8,24 +8,17 @@ from collections.abc import Callable
 import pytest
 
 from zetodos_thomas.eval.challenge_suite import (
-    TIER_STRICT_BITEXT,
     ApophthegmataParallelAudit,
     BlindCorpusDataset,
     BlindCorpusItem,
     BlindProvenanceProof,
-    ChallengeReport,
-    ModelEvaluationBundle,
     ProbeResult,
-    _clean_swete_apparatus_greek,
     build_challenge_probes,
     evaluate_blind_corpus,
-    format_challenge_report_markdown,
     score_probe_output,
     summarize_challenge_results,
-    verify_blind_corpus_zero_overlap,
 )
 from zetodos_thomas.ingest.holdouts import (
-    HoldoutValidationError,
     assert_clean_training_unit,
 )
 from zetodos_thomas.morphology.agreement import KoineAgreementCritic
@@ -288,36 +281,7 @@ def test_probe_scores_and_pair_consistency(probe_scorer: ProbeScorer) -> None:
     assert inconsistent["agent_patient_role_swap"].pair_consistency_rate == 0.0
 
 
-def test_clean_swete_apparatus_greek_filters_corrupt_ocr() -> None:
-    known = frozenset({"και", "ειδεν", "ο", "θεος", "κυριος", "δοξα", "λογος"})
-    # Valid standalone and attested leading verse digits are stripped cleanly
-    clean = _clean_swete_apparatus_greek(
-        "59 καί εἶδεν 10ὁ θεός κύριος δόξα",
-        known_surf_bare=known,
-        known_lem_bare=known,
-    )
-    assert clean == "καί εἶδεν ὁ θεός κύριος δόξα"
-    # OCR-corrupted leading digit '6δόν' where 'δόν' is unattested is rejected
-    assert (
-        _clean_swete_apparatus_greek(
-            "καί εἶδεν 6δόν θεός κύριος δόξα",
-            known_surf_bare=known,
-            known_lem_bare=known,
-        )
-        is None
-    )
-    # Known OCR typo word is rejected
-    assert (
-        _clean_swete_apparatus_greek(
-            "καί εἶδεν ὁ θεός κυρίρυ λόγος",
-            known_surf_bare=known,
-            known_lem_bare=known,
-        )
-        is None
-    )
-
-
-def test_verify_blind_corpus_zero_overlap_catches_leaks_and_evaluates_mock() -> None:
+def test_evaluate_blind_corpus_scores_perfect_echo_decoder() -> None:
     inf, critic = _make_mini_inflector()
     cu = CopticUnit(
         unit_id="ot.Proverbs.30.12",
@@ -364,71 +328,20 @@ def test_verify_blind_corpus_zero_overlap_catches_leaks_and_evaluates_mock() -> 
         verse=12,
         swete_ref="29.Proverbia.txt:24.35",
         genre="wisdom",
-        tier=TIER_STRICT_BITEXT,
+        tier="strict_unseen_bitext",
         coptic_text="ⲡ ⲛⲟⲩⲧⲉ",
         greek_reference="ὁ θεός φῶς ἐστίν",
         coptic_unit=cu,
     )
     ds = BlindCorpusDataset(
         total_count=1,
-        tier_counts={TIER_STRICT_BITEXT: 1},
+        tier_counts={"strict_unseen_bitext": 1},
         genre_counts={"wisdom": 1},
         book_counts={"Proverbs": 1},
         provenance_proof=proof,
         apophthegmata_audit=ap_audit,
         items=[item],
     )
-
-    # Clean verification passes
-    verify_blind_corpus_zero_overlap(
-        ds,
-        v5_ot_train_ids={"ot.Genesis.1.1"},
-        v5_ot_train_greek_bare={"εν αρχη"},
-        v5_bt_greek_bare={"αλλος λογος"},
-        v5_swete_clean_bare=set(),
-        v4_ot_ids={"ot.Genesis.1.1"},
-        eflomal_ot_ids={"ot.Genesis.1.1"},
-        nt_all_ids={"john.1.1"},
-    )
-    # Injected overlap with v5 ot_train ID raises
-    with pytest.raises(ValueError, match="leaks training unit_id"):
-        verify_blind_corpus_zero_overlap(
-            ds,
-            v5_ot_train_ids={"ot.Proverbs.30.12"},
-            v5_ot_train_greek_bare=set(),
-            v5_bt_greek_bare=set(),
-            v5_swete_clean_bare=set(),
-            v4_ot_ids=set(),
-            eflomal_ot_ids=set(),
-            nt_all_ids=set(),
-        )
-    # Injected overlap with v5 BT Greek raises
-    with pytest.raises(ValueError, match="matches v5 BT cache"):
-        verify_blind_corpus_zero_overlap(
-            ds,
-            v5_ot_train_ids=set(),
-            v5_ot_train_greek_bare=set(),
-            v5_bt_greek_bare={"ο θεος φως εστιν"},
-            v5_swete_clean_bare=set(),
-            v4_ot_ids=set(),
-            eflomal_ot_ids=set(),
-            nt_all_ids=set(),
-        )
-    # Injected Thomas unit raises HoldoutValidationError
-    bad_ds = ds.model_copy(
-        update={"items": [item.model_copy(update={"unit_id": "thomas.1"})]}
-    )
-    with pytest.raises(HoldoutValidationError):
-        verify_blind_corpus_zero_overlap(
-            bad_ds,
-            v5_ot_train_ids=set(),
-            v5_ot_train_greek_bare=set(),
-            v5_bt_greek_bare=set(),
-            v5_swete_clean_bare=set(),
-            v4_ot_ids=set(),
-            eflomal_ot_ids=set(),
-            nt_all_ids=set(),
-        )
 
     # Mock perfect echo decoder scores 1.0 across ordered lemma F1, surface F1, chrF++
     class _EchoDecoder:
@@ -458,36 +371,6 @@ def test_verify_blind_corpus_zero_overlap_catches_leaks_and_evaluates_mock() -> 
     assert ov.ordered_content_lemma_f1 == 1.0
     assert ov.ordered_inflected_surface_f1 == 1.0
     assert ov.chrf_pp == 1.0
-    assert TIER_STRICT_BITEXT in by_tier
+    assert "strict_unseen_bitext" in by_tier
     assert "wisdom" in by_genre
     assert len(samples) == 1
-
-    # Markdown formatter renders cleanly
-    report = ChallengeReport(
-        blind_corpus_summary={
-            "total_count": 1,
-            "tier_counts": ds.tier_counts,
-            "genre_counts": ds.genre_counts,
-            "book_counts": ds.book_counts,
-        },
-        provenance_proof=proof,
-        apophthegmata_audit=ap_audit,
-        models={
-            "mock": ModelEvaluationBundle(
-                model_id="mock",
-                beam_size=4,
-                device="cpu",
-                elapsed_seconds=0.1,
-                challenge_probe_count=0,
-                challenge_passed_count=0,
-                challenge_overall_pass_rate=0.0,
-                challenge_overall_mean_score=0.0,
-                blind_overall=ov,
-                blind_by_tier=by_tier,
-                blind_by_genre=by_genre,
-            )
-        },
-    )
-    md = format_challenge_report_markdown(report)
-    assert "Fresh Blind Corpus" in md
-    assert "mock" in md

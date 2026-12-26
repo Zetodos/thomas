@@ -318,53 +318,6 @@ class CclLexicon:
             source_sha256=digest,
         )
 
-    def canonicalize_greek_lemmas(
-        self,
-        canonical_by_bare: dict[str, str],
-        *,
-        canonicalize_euo_verbs: bool = False,
-    ) -> int:
-        """Normalize CCL Greek lemma accents in-place against zero-holdout MorphGNT."""
-        updated = 0
-        new_lw: dict[str, list[LoanwordEntry]] = {}
-        new_ita: dict[str, list[LoanwordEntry]] = defaultdict(list)
-        for surf, entries in self._loanwords.items():
-            fixed_entries: list[LoanwordEntry] = []
-            for e in entries:
-                canon = _resolve_canonical_greek(
-                    e.greek_lemma,
-                    canonical_by_bare,
-                    canonicalize_euo_verbs=canonicalize_euo_verbs,
-                )
-                if canon != e.greek_lemma:
-                    updated += 1
-                    e = LoanwordEntry(
-                        coptic_lemma=e.coptic_lemma,
-                        greek_lemma=canon,
-                        greek_pos=e.greek_pos,
-                        gender=e.gender,
-                        source=e.source,
-                    )
-                if e not in fixed_entries:
-                    fixed_entries.append(e)
-            new_lw[surf] = fixed_entries
-            ita = _itacism_coptic_key(surf)
-            for e in fixed_entries:
-                if e not in new_ita[ita]:
-                    new_ita[ita].append(e)
-        self._loanwords = new_lw
-        self._itacism = dict(new_ita)
-        new_genders: dict[str, str] = {}
-        for gl, gnd in self._greek_genders.items():
-            canon = _resolve_canonical_greek(
-                gl,
-                canonical_by_bare,
-                canonicalize_euo_verbs=canonicalize_euo_verbs,
-            )
-            new_genders.setdefault(canon, gnd)
-        self._greek_genders = new_genders
-        return updated
-
     def resolve(
         self,
         *,
@@ -449,10 +402,6 @@ class CclLexicon:
                     _append_list(entries, f_pos)
 
         return hits
-
-    def greek_gender(self, greek_lemma: str) -> str | None:
-        """Return DDGLC/CCL recorded grammatical gender if known."""
-        return self._greek_genders.get(_nfc(greek_lemma))
 
     def save_json(self, path: Path) -> None:
         """Persist compact loanword lookup (< 1024 KiB)."""

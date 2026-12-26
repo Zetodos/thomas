@@ -106,29 +106,3 @@ def read_verse(
         normalized_text=normalize_coptic(original),
         sequence=sequence,
     )
-
-
-def load_coptic_verses(
-    sword_root: Path,
-    book: str,
-    chapter: int,
-    verse_from: int,
-    verse_to: int,
-    *,
-    source_id: str = "copsahhorner",
-) -> list[TextUnit]:
-    """Load a contiguous verse range from a local CopSahHorner install."""
-    bible = open_module(sword_root)
-    units: list[TextUnit] = []
-    for verse in range(verse_from, verse_to + 1):
-        units.append(
-            read_verse(
-                bible,
-                book,
-                chapter,
-                verse,
-                source_id=source_id,
-                sequence=len(units),
-            )
-        )
-    return units

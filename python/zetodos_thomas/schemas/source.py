@@ -153,23 +153,3 @@ class TextUnit(BaseModel):
         default=UnitKind.VERSE,
         description="Structural kind; default verse keeps JAK-24 pilot valid",
     )
-
-
-class ParallelUnit(BaseModel):
-    """Greek-Sahidic verse pair for pilot alignment."""
-
-    unit_id: str
-    greek: TextUnit
-    sahidic: TextUnit
-    notes: str = ""
-
-
-class PilotCorpus(BaseModel):
-    """Small redistributable Greek-Sahidic pilot excerpt."""
-
-    id: str
-    title: str
-    greek_source_id: str
-    sahidic_source_id: str
-    units: list[ParallelUnit]
-    notes: str = ""

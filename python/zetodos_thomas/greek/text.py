@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import defaultdict
-from collections.abc import Collection, Sequence
+from collections.abc import Sequence
 
 from zetodos_thomas.ingest.normalize import normalize_coptic
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, GreekUnit
@@ -130,24 +130,6 @@ def is_clean_greek_sentence(text: str, *, strict_v6: bool = False) -> bool:
             ):
                 return False
     return True
-
-
-def normalize_greek_sentence_casing(
-    text: str, *, proper_bare_lemmas: Collection[str] | None = None
-) -> str:
-    """Lowercase non-proper sentence-initial Greek word to match MorphGNT casing."""
-    toks = text.split()
-    if not toks:
-        return text
-    w0 = toks[0]
-    if not w0 or not w0[0].isupper():
-        return text
-    if proper_bare_lemmas is not None:
-        b0 = strip_greek_to_bare(w0)
-        if b0 in proper_bare_lemmas or b0.replace("ς", "σ") in proper_bare_lemmas:
-            return text
-    low0 = unicodedata.normalize("NFC", w0[0].lower() + w0[1:])
-    return " ".join([low0, *toks[1:]])
 
 
 def normalize_greek_target(text: str) -> str:
