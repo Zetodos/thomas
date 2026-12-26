@@ -109,6 +109,7 @@ Quality & zero-leakage checks:
 uv run ruff check .
 uv run ruff format --check .
 uv run ty check
-uv run pytest
+uv run pytest -m "not corpus" --cov   # fast suite + coverage floor (commit hook, CI)
+uv run pytest -m corpus               # real corpora in data/downloads (pre-push hook)
 find python tests -name '*.py' -exec uv run python scripts/check_spdx_headers.py {} +
 ```

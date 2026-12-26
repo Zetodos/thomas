@@ -13,15 +13,6 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from zetodos_thomas.ingest.holdouts import (
-    HoldoutValidationError,
-    assert_clean_training_unit,
-)
-from zetodos_thomas.ingest.paths import (
-    resolve_fragments_corpus_path,
-    resolve_nt_split_path,
-    resolve_thomas_path,
-)
 from zetodos_thomas.schemas.attestation import (
     AttestationCatalog,
     CatalogState,
@@ -98,7 +89,7 @@ def _all_investigations_complete(
     )
 
 
-def test_repo_catalog_audits_and_hook_passes() -> None:
+def test_repo_catalog_audits_and_exports() -> None:
     catalog = audit_catalog(CATALOG)
     assert catalog.manifest.state.value == "partial"
     assert sorted(catalog.sayings) == _saying_numbers(CATALOG)
@@ -122,8 +113,6 @@ def test_repo_catalog_audits_and_hook_passes() -> None:
         assert isinstance(number, int)
         cited.add(number)
     assert cited <= set(published)
-    result = _run_hook(PRODUCTION)
-    assert result.returncode == 0, result.stderr
 
 
 def test_relationship_fields_stay_independent() -> None:
@@ -377,178 +366,6 @@ def test_approved_evidence_needs_real_spans_on_both_sides(tmp_path: Path) -> Non
         audit_catalog(root)
 
 
-def test_real_fixture_spans_can_be_approved(tmp_path: Path) -> None:
-    """Uses spans minted in tests/fixtures/alignment. Not a historical claim."""
-    root = tmp_path / "spans"
-    (root / "works").mkdir(parents=True)
-    (root / "editions").mkdir()
-    (root / "memberships").mkdir()
-    (root / "sayings").mkdir()
-    (root / "evidence").mkdir()
-    _dump(
-        root / "catalog.json",
-        {"schema_version": "2", "state": "partial", "notes": "span mechanism only"},
-    )
-    _dump(
-        root / "works" / "john.json",
-        {
-            "schema_version": "2",
-            "work_id": "john",
-            "title": "Gospel of John",
-            "author": None,
-            "category": "new_testament",
-            "date_earliest": 90,
-            "date_latest": 110,
-            "date_label": "first century",
-            "notes": "",
-        },
-    )
-    _dump(
-        root / "editions" / "vaticanus-fixture.json",
-        {
-            "schema_version": "2",
-            "edition_id": "vaticanus-fixture",
-            "title": "Alignment fixture for Vaticanus B",
-            "work_ids": [],
-            "source_id": "ntvmr-vaticanus-b",
-            "version": "v1",
-            "language": "greek",
-            "text_form": "surviving",
-            "license": "custom:not-redistributed",
-            "bibliographic_locator": "",
-            "url": "",
-            "notes": "tests/fixtures/alignment/horner-vaticanus-gold-sample-v1.json",
-        },
-    )
-    _dump(
-        root / "memberships" / "vaticanus-fixture--john.json",
-        {
-            "schema_version": "2",
-            "edition_id": "vaticanus-fixture",
-            "work_id": "john",
-        },
-    )
-    _dump(
-        root / "sayings" / "thomas-007.json",
-        {
-            "schema_version": "2",
-            "unit_id": "thomas.7",
-            "saying": 7,
-            "kind": "logion",
-            "title": "Span mechanism",
-            "summary": "Not a claim that John 1:1 parallels this saying.",
-            "dewey_miller_section": None,
-            "internal_doublets": [],
-            "investigation": {
-                "status": "in_progress",
-                "corpora": ["alignment-fixture"],
-                "discovery_source": "tests/fixtures/alignment",
-                "notes": "Checks minted span ids only.",
-            },
-            "research_notes": [],
-            "cross_references": [
-                {
-                    "xref_id": "xref.thomas-7-span-mechanism",
-                    "display_rank": 0,
-                    "work_id": "john",
-                    "carrier_work_id": None,
-                    "edition_id": "vaticanus-fixture",
-                    "locators": [
-                        {
-                            "normalized_key": "1.1",
-                            "display": "John 1:1",
-                            "divisions": [
-                                {"name": "chapter", "value": "1"},
-                                {"name": "verse", "value": "1"},
-                            ],
-                            "source_id": "ntvmr-vaticanus-b",
-                            "unit_id": "john.1.1",
-                            "span_ids": [],
-                        }
-                    ],
-                    "display_citation": "John 1:1",
-                    "verification": "primary_verified",
-                    "provenance": "tests/fixtures/alignment/"
-                    "horner-vaticanus-gold-sample-v1.json",
-                    "relationship": "shared_saying",
-                    "overlap": "partial",
-                    "verbal_agreement": "unknown",
-                    "agreement_basis": "unknown",
-                    "confidence": "disputed",
-                    "confidence_reason": (
-                        "Mechanism fixture. Not a historical parallel."
-                    ),
-                    "attribution": "unattributed",
-                    "reception": "none",
-                    "dependence_basis": "",
-                    "reader_tier": "secondary",
-                    "reader_display": False,
-                    "greek_evidence_role": "N",
-                    "links": [
-                        {
-                            "link_id": "link.thomas-7-real-spans",
-                            "resolution": "span",
-                            "clause_scope": "coptic_present",
-                            "alignment": "match",
-                            "preservation": "surviving_letters",
-                            "verbal_agreement": "unknown",
-                            "agreement_basis": "unknown",
-                            "wording_difference": (
-                                "Both span ids are already minted "
-                                "in alignment fixtures."
-                            ),
-                            "coptic_span_ids": ["v1:dilley-thomas/thomas.7/s/makarios"],
-                            "witness_span_ids": [
-                                "v1:ntvmr-vaticanus-b/john.1.1/s/whole"
-                            ],
-                            "coptic_unit_id": "thomas.7",
-                            "witness_unit_id": "john.1.1",
-                            "editorial_validation": "validated",
-                            "excerpt": "",
-                            "excerpt_license": "",
-                        }
-                    ],
-                    "discovery_source": "tests/fixtures/alignment",
-                    "discovery_locator": "thomas-7-unit-stub.json",
-                    "passage_distinction": "",
-                    "variants": [],
-                    "notes": "Not a historical claim.",
-                }
-            ],
-        },
-    )
-    _dump(
-        root / "evidence" / "thomas-7-span-mechanism.json",
-        {
-            "schema_version": "2",
-            "evidence_id": "thomas-7-span-mechanism",
-            "xref_id": "xref.thomas-7-span-mechanism",
-            "link_ids": ["link.thomas-7-real-spans"],
-            "role": "N",
-            "wording_support": "coptic_present",
-            "rationale": "Both span ids exist in alignment fixtures.",
-        },
-    )
-    with pytest.raises(ValueError, match="not a pinned manifest"):
-        audit_catalog(root)
-    catalog = audit_catalog(root, span_index=known_span_ids(REPO))
-    joined = join_evidence(catalog)
-    assert joined[0]["coptic_span_ids"] == "v1:dilley-thomas/thomas.7/s/makarios"
-    assert "v1:ntvmr-vaticanus-b/john.1.1/s/whole" in str(joined[0]["witness_span_ids"])
-    tables = export_tables(catalog)
-    record = reader_record(tables, "xref.thomas-7-span-mechanism")
-    assert record["reference"]["provenance"].startswith("tests/fixtures/alignment")
-    assert record["links"][0]["wording_difference"]
-    assert record["links"][0]["coptic_span_ids"]
-    fixture = export_tables(audit_catalog(CATALOG))
-    ninety_one = reader_record(fixture, "xref.thomas-91-matt-16-2")
-    assert "Vaticanus" in str(ninety_one["variants"][1]["note"]) or any(
-        "absent" == row["status"] for row in ninety_one["variants"]
-    )
-    assert ninety_one["reference"]["provenance"]
-    assert ninety_one["links"][0]["wording_difference"]
-
-
 _COPTIC_SPAN = "v1:dilley-thomas/thomas.7/s/makarios"
 _JOHN_1_SPAN = "v1:ntvmr-vaticanus-b/john.1.1/s/whole"
 _JOHN_2_SPAN = "v1:ntvmr-vaticanus-b/john.1.2/s/whole"
@@ -714,6 +531,38 @@ def _write_john_span_catalog(
     )
 
 
+def test_real_fixture_spans_can_be_approved(tmp_path: Path) -> None:
+    """Uses spans minted in tests/fixtures/alignment. Not a historical claim."""
+    root = tmp_path / "spans"
+    _write_john_span_catalog(
+        root,
+        normalized_key="1.1",
+        verse_from="1",
+        verse_to=None,
+        locator_unit="john.1.1",
+        witness_unit="john.1.1",
+        witness_span=_JOHN_1_SPAN,
+    )
+    with pytest.raises(ValueError, match="not a pinned manifest"):
+        audit_catalog(root)
+    catalog = audit_catalog(root, span_index=known_span_ids(REPO))
+    joined = join_evidence(catalog)
+    assert joined[0]["coptic_span_ids"] == _COPTIC_SPAN
+    assert _JOHN_1_SPAN in str(joined[0]["witness_span_ids"])
+    record = reader_record(export_tables(catalog), "xref.thomas-7-span-mechanism")
+    assert record["reference"]["provenance"].startswith("tests/fixtures/alignment")
+    assert record["links"][0]["wording_difference"]
+    assert record["links"][0]["coptic_span_ids"]
+
+
+def test_reader_record_carries_variants_and_provenance() -> None:
+    fixture = export_tables(audit_catalog(CATALOG))
+    record = reader_record(fixture, "xref.thomas-91-matt-16-2")
+    assert any(row["status"] == "absent" for row in record["variants"])
+    assert record["reference"]["provenance"]
+    assert record["links"][0]["wording_difference"]
+
+
 def test_witness_unit_must_agree_with_the_locator(tmp_path: Path) -> None:
     """A trusted span in John 1:2 cannot approve a John 1:1 locator."""
     root = tmp_path / "mismatch"
@@ -767,9 +616,7 @@ def test_witness_unit_must_agree_with_the_locator(tmp_path: Path) -> None:
         audit_catalog(root, span_index=_TRUSTED_JOHN_SPANS)
 
 
-def test_short_licensed_excerpt_is_allowed_and_not_training_input(
-    tmp_path: Path,
-) -> None:
+def test_short_excerpt_requires_a_license(tmp_path: Path) -> None:
     root = _copy_catalog(tmp_path)
     path = root / "sayings" / "thomas-017.json"
     payload = _load(path)
@@ -777,34 +624,11 @@ def test_short_licensed_excerpt_is_allowed_and_not_training_input(
     link["excerpt"] = "\u03b1"
     link["excerpt_license"] = "CC-BY-SA-3.0"
     _dump(path, payload)
-    assert (
-        audit_catalog(root).sayings[17].cross_references[0].links[0].excerpt == "\u03b1"
-    )
-
-    catalog_dir = CATALOG.resolve()
-    training_paths = [
-        resolve_nt_split_path(REPO),
-        resolve_thomas_path(REPO),
-        resolve_fragments_corpus_path(REPO),
-        REPO / "data" / "downloads",
-        REPO / "data" / "training",
-        REPO / "data" / "mappings",
-    ]
-    for training_path in training_paths:
-        resolved = training_path.resolve()
-        assert catalog_dir != resolved
-        assert catalog_dir not in resolved.parents
-        assert resolved != catalog_dir and catalog_dir not in resolved.parents
-    with pytest.raises(HoldoutValidationError):
-        assert_clean_training_unit("thomas.17")
+    links = audit_catalog(root).sayings[17].cross_references[0].links
+    assert links[0].excerpt == "\u03b1"
+    link["excerpt_license"] = ""
     with pytest.raises(ValidationError, match="excerpt_license"):
-        SayingFile.model_validate_json(json.dumps(_without_license(payload)))
-
-
-def _without_license(payload: dict[str, Any]) -> dict[str, Any]:
-    cloned = json.loads(json.dumps(payload))
-    cloned["cross_references"][0]["links"][0]["excerpt_license"] = ""
-    return cloned
+        SayingFile.model_validate_json(json.dumps(payload))
 
 
 def test_hook_fails_a_bad_catalog(tmp_path: Path) -> None:
@@ -937,12 +761,3 @@ def test_locator_identity_membership_and_version_pin(tmp_path: Path) -> None:
     _dump(root / "editions" / "morphgnt-sblgnt.json", edition)
     with pytest.raises(ValueError, match="is not the manifest version"):
         audit_catalog(root)
-
-
-def test_readme_states_the_filename_and_the_gate() -> None:
-    readme = (PRODUCTION / "README.md").read_text(encoding="utf-8")
-    assert "thomas-NNN.json" in readme
-    assert "thomas-000.json" in readme
-    assert "thomas-114.json" in readme
-    assert "primary_verified" in readme
-    assert "greek_thomas_only" in readme

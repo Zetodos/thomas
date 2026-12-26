@@ -6,6 +6,12 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 
+from zetodos_thomas.greek.text import (
+    format_greek_natural_lower,
+)
+from zetodos_thomas.greek.text import (
+    is_clean_greek_sentence as _is_clean_greek_sentence,
+)
 from zetodos_thomas.ingest.bohairic_bible import (
     load_bohairic_nt_pairs,
     load_bohairic_ot_pairs,
@@ -15,8 +21,6 @@ from zetodos_thomas.ingest.ot_swete import (
     parse_ot_chapter_tt,
     parse_swete_file,
 )
-from zetodos_thomas.neural.corpus import _is_clean_greek_sentence
-from zetodos_thomas.neural.t5_koine.corpus_builder import format_greek_natural_lower
 from zetodos_thomas.schemas.linguistic import GreekMorphFeatures, GreekToken, GreekUnit
 
 

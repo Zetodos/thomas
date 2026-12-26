@@ -42,7 +42,7 @@ For `model-v6` and later tracks, [`data/training/splits/blind-eval-v6-v1.json`](
 
 ## Strict Zero-Leakage Enforcements
 
-Enforced automatically in code and CI (`tests/test_leakage_boundaries.py`, `tests/test_holdouts.py`, `tests/test_s4_promotion.py`):
+Enforced automatically in code and CI (`tests/test_leakage_boundaries.py`, `tests/test_holdouts.py`):
 
 1. **Fragment Blindness:** Sealed runtime packages `morphology`, `lexicon`, `align`, `reconstruct`, and `neural` may never import `eval` or `fragments`, and may never reference `greek-thomas-fragments`, `fragment-clause-map`, `dclp/`, or any gated corpus literal (`sahidica`, `ntaeg`, `bohairica`, `ud_coptic`, `coptic_scriptorium_mark`).
 2. **NT Split & Synoptic Controls:** All 41 `holdout` verses and 51 `dev` verses are excluded from all training, alignment, tagger, retrieval-TM, and LM artifacts (`assert_clean_training_unit`). `model-v1` additionally scrubs `train` verses sharing a Greek 5-gram with `holdout`/`dev` Synoptic passages; neural `model-v3`–`model-v5` train on the canonical 7,782-verse NT `train` split with an opt-in `exclude_synoptic_thomas=True` ablation (`63` Synoptic Thomas parallels) and exact runtime masking inside `BilingualRetrievalIndex` (`retrieval-tm-*.json.gz`).
@@ -55,5 +55,5 @@ Validation commands:
 ```bash
 uv run thomas sources validate
 uv run thomas eval run --model v5
-uv run pytest tests/test_leakage_boundaries.py tests/test_holdouts.py tests/test_blind_eval_v6.py tests/test_eval_lacuna.py tests/test_s4_promotion.py
+uv run pytest tests/test_leakage_boundaries.py tests/test_holdouts.py tests/test_blind_eval_v6.py tests/test_eval_lacuna.py
 ```

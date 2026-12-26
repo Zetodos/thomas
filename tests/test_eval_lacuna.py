@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from zetodos_thomas.eval.benchmark import (
     _NOMINA_SACRA,
     _aggregate_frag_stratum,
@@ -124,6 +126,32 @@ def test_lacuna_only_words_excluded_and_truncated_prefix_scored_fairly() -> None
     assert summary.surviving_char_f1_itacism == 1.0
 
 
+_POXY_MORPHOLOGY_CASES = (
+    ("γεινώσκοντας", ("γινώσκω", "V-")),
+    ("οἰκοδομημένη", ("οἰκοδομέω", "V-")),
+    ("ἐστηριγμένη", ("στηρίζω", "V-")),
+    ("νηστεύσομεν", ("νηστεύω", "V-")),
+    ("παυσάσθω", ("παύω", "V-")),
+    ("ἕλκοντες", ("ἕλκω", "V-")),
+    ("θεθαμμένον", ("θάπτω", "V-")),
+    ("ὄψεώς", ("ὄψις", "N-")),
+    ("προσθείη", ("προστίθημι", "V-")),
+)
+
+
+def _assert_resolves_poxy_morphology(lemmatiser: _AttestedGreekLemmatiser) -> None:
+    for surface, expected in _POXY_MORPHOLOGY_CASES:
+        fw = FragmentWord(
+            word_index=0,
+            line_id="main.1",
+            surviving_text=surface,
+            restored_text="",
+            full_editorial_word=surface,
+            is_truncated=False,
+        )
+        assert lemmatiser.resolve_word(fw) == expected
+
+
 def test_stage9_attested_lemmatiser_poxy_morphology() -> None:
     inf = GreekInflector(
         paradigms={},
@@ -143,43 +171,14 @@ def test_stage9_attested_lemmatiser_poxy_morphology() -> None:
         },
     )
     lem = _AttestedGreekLemmatiser(exact_map={}, ita_map={}, inflector=inf)
-    cases = (
-        ("γεινώσκοντας", ("γινώσκω", "V-")),
-        ("οἰκοδομημένη", ("οἰκοδομέω", "V-")),
-        ("ἐστηριγμένη", ("στηρίζω", "V-")),
-        ("νηστεύσομεν", ("νηστεύω", "V-")),
-        ("παυσάσθω", ("παύω", "V-")),
-        ("ἕλκοντες", ("ἕλκω", "V-")),
-        ("θεθαμμένον", ("θάπτω", "V-")),
-        ("ὄψεώς", ("ὄψις", "N-")),
-        ("προσθείη", ("προστίθημι", "V-")),
-    )
-    for surface, expected in cases:
-        fw = FragmentWord(
-            word_index=0,
-            line_id="main.1",
-            surviving_text=surface,
-            restored_text="",
-            full_editorial_word=surface,
-            is_truncated=False,
-        )
-        assert lem.resolve_word(fw) == expected
+    _assert_resolves_poxy_morphology(lem)
 
-    morphgnt_dir = (
-        Path(__file__).resolve().parents[1] / "data" / "downloads" / "morphgnt-sblgnt"
+
+@pytest.mark.corpus
+def test_morphgnt_attested_lemmatiser_poxy_morphology(morphgnt_dir: Path) -> None:
+    _assert_resolves_poxy_morphology(
+        _AttestedGreekLemmatiser.from_morphgnt(morphgnt_dir)
     )
-    if morphgnt_dir.is_dir():
-        real_lem = _AttestedGreekLemmatiser.from_morphgnt(morphgnt_dir)
-        for surface, expected in cases:
-            fw = FragmentWord(
-                word_index=0,
-                line_id="main.1",
-                surviving_text=surface,
-                restored_text="",
-                full_editorial_word=surface,
-                is_truncated=False,
-            )
-            assert real_lem.resolve_word(fw) == expected
 
 
 def test_order_sensitive_lcs_surviving_only_and_zero_loanword_none() -> None:

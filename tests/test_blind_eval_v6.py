@@ -3,25 +3,19 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import zipfile
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
 
-from zetodos_thomas.cli.app import app
 from zetodos_thomas.eval.challenge_suite import (
     load_locked_blind_v6_corpus,
     verify_model_v6_zero_exposure,
 )
-from zetodos_thomas.experiments.knn_mt.datastore import (
-    DOMAIN_NT,
-    DatastoreSourceExample,
-    validate_datastore_example,
-)
-from zetodos_thomas.experiments.pbsmt.phrase_extractor import FactoredPhraseTable
-from zetodos_thomas.experiments.retrieval_tm.index import BilingualRetrievalIndex
 from zetodos_thomas.ingest.apophthegmata import load_apophthegmata_corpus
 from zetodos_thomas.ingest.blind_split import resolve_blind_exclusion_policy
 from zetodos_thomas.ingest.holdouts import (
@@ -41,68 +35,14 @@ from zetodos_thomas.schemas.holdout import (
     ApopHoldoutSpec,
     BlindEvalSplit,
     BlindSplitIntegrity,
+    OTChapterRange,
     OTHoldoutSpec,
-)
-from zetodos_thomas.schemas.linguistic import (
-    CopticMorpheme,
-    CopticUnit,
-    GreekMorphFeatures,
-    GreekToken,
-    GreekUnit,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BLIND_SPLIT_PATH = REPO_ROOT / BLIND_SPLIT_V6_REL
-DOWNLOADS_DIR = REPO_ROOT / "data" / "downloads"
-_HAS_LOCAL_DOWNLOADS = (
-    (DOWNLOADS_DIR / "sahidic-ot" / "sahidic.ot_TT.zip").is_file()
-    and (DOWNLOADS_DIR / "lxx-swete").is_dir()
-    and (DOWNLOADS_DIR / "apophthegmata-patrum").is_dir()
-)
 
 _COPTIC_OR_GREEK_RE = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff\u2c80-\u2cff]")
-
-
-def _sample_coptic(unit_id: str, text: str = "ⲡ ϣⲁϫⲉ") -> CopticUnit:
-    toks = text.split()
-    return CopticUnit(
-        unit_id=unit_id,
-        source_id="copsahhorner",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text=text,
-        normalized_text=text,
-        morphemes=[
-            CopticMorpheme(group_seq=i, norm=t, lemma=t, pos="N")
-            for i, t in enumerate(toks)
-        ],
-    )
-
-
-def _sample_greek(unit_id: str, text: str) -> GreekUnit:
-    toks = text.split()
-    return GreekUnit(
-        unit_id=unit_id,
-        source_id="morphgnt-sblgnt",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text=text,
-        normalized_text=text,
-        tokens=[
-            GreekToken(
-                id=f"{unit_id}.{i}",
-                unit_id=unit_id,
-                seq=i,
-                surface=w,
-                normalized=w,
-                lemma=w,
-                morph=GreekMorphFeatures.from_morphgnt("N-", "----NSM-"),
-            )
-            for i, w in enumerate(toks)
-        ],
-    )
 
 
 def test_committed_blind_split_v6_is_valid_and_contains_zero_raw_text() -> None:
@@ -159,6 +99,111 @@ def test_validate_blind_split_enforces_multi_recension_completeness(
         validate_blind_split_artifact(bad_path, book_to_swete=BOOK_TO_SWETE_V6)
 
 
+def _tt(words: str) -> str:
+    """One-verse SCRIPTORIUM ``.tt`` document with one bound group per word."""
+    groups = "\n".join(
+        f'<orig_group orig_group="{w}">\n'
+        f'<norm xml:id="u{i}" pos="N" lemma="{w}" norm="{w}">\n</norm>\n</orig_group>'
+        for i, w in enumerate(words.split())
+    )
+    return f'<verse_n verse_n="1">\n{groups}\n</verse_n>\n'
+
+
+def _digest(values: Iterable[str]) -> str:
+    return hashlib.sha256("\n".join(sorted(values)).encode()).hexdigest()
+
+
+def test_resolved_policy_blocks_held_out_text_and_detects_corpus_drift(
+    tmp_path: Path,
+) -> None:
+    """Synthetic end-to-end: resolve, leak-screen every corpus, reject tampering."""
+    ruth = "ⲁⲥϣⲱⲡⲉ ϩⲛⲛⲉϩⲟⲟⲩ ⲛⲛⲉⲕⲣⲓⲧⲏⲥ ⲁⲩϩⲉⲃⲱⲱⲛ ϣⲱⲡⲉ"
+    zip_path = tmp_path / "sahidic-ot" / "sahidic.ot_TT.zip"
+    swete_data = tmp_path / "lxx-swete" / "data"
+    ap_dir = tmp_path / "apophthegmata-patrum"
+    for directory in (zip_path.parent, swete_data, ap_dir):
+        directory.mkdir(parents=True)
+    with zipfile.ZipFile(zip_path, "w") as zf:
+        zf.writestr("08_Ruth_01.tt", _tt(ruth))
+        zf.writestr("20_Proverbs_01.tt", _tt("ⲙⲡⲁⲣϩⲟⲓⲙⲓⲁ ⲛⲥⲟⲗⲟⲙⲱⲛ"))
+        zf.writestr("20_Proverbs_30.tt", _tt("ⲛⲁϣⲁϫⲉ ⲡⲁϣⲏⲣⲉ"))
+        # Not held out itself, but quotes the held-out Ruth verse
+        zf.writestr("01_Genesis_01.tt", _tt(f"ⲁⲩⲱ {ruth}"))
+    ruth_swete = swete_data / "10.Ruth.txt"
+    ruth_words = "καὶ ἐγένετο ἐν τῷ κρίνειν".split()
+    ruth_swete.write_text(
+        "".join(f"10.1.1 {w}\n" for w in ruth_words), encoding="utf-8"
+    )
+    (swete_data / "29.Proverbia.txt").write_text(
+        "29.1.1 παροιμίαι\n29.24.24 τοὺς\n29.24.24 λόγους\n",
+        encoding="utf-8",
+    )
+    (ap_dir / "AP.001.held.tt").write_text(_tt("ⲁϥϫⲟⲟⲥ ⲛϭⲓⲁⲡⲁ"), encoding="utf-8")
+    (ap_dir / "AP.002.free.tt").write_text(_tt("ⲁϥⲟⲩⲱϣⲃ ⲛϭⲓⲡϩⲗⲗⲟ"), encoding="utf-8")
+
+    split_path = tmp_path / "split.json"
+
+    def resolve(
+        integrity: BlindSplitIntegrity, *, verify: bool
+    ) -> BlindExclusionPolicy:
+        split = BlindEvalSplit(
+            id="blind-synthetic",
+            title="Synthetic split",
+            purpose="Test policy resolution",
+            ot_holdout=OTHoldoutSpec(
+                whole_books=["Ruth"],
+                chapter_ranges=[
+                    OTChapterRange(book="Proverbs", chapter_start=30, chapter_end=30)
+                ],
+                excluded_swete_files=["10.Ruth.txt"],
+            ),
+            apophthegmata_holdout=ApopHoldoutSpec(excluded_doc_ids=["AP.001.held"]),
+            integrity=integrity,
+        )
+        split_path.write_text(split.model_dump_json(), encoding="utf-8")
+        return resolve_blind_exclusion_policy(
+            split_path, downloads_dir=tmp_path, verify_integrity=verify
+        )
+
+    unlocked = BlindSplitIntegrity(
+        resolved_ot_unit_count=2,
+        resolved_apop_unit_count=1,
+        resolved_swete_ref_count=2,
+        ot_unit_ids_sha256=_digest(["ot.Ruth.1.1", "ot.Proverbs.30.1"]),
+        apop_unit_ids_sha256="0" * 64,
+        swete_refs_sha256=_digest(["10.Ruth.txt:1.1", "29.Proverbia.txt:24.24"]),
+        blocked_greek_5grams_sha256=_digest(["και εγενετο εν τω κρινειν"]),
+        blocked_coptic_bound_5grams_sha256="0" * 64,
+    )
+    draft = resolve(unlocked, verify=False)
+    apop_ids = [u for u in draft.excluded_unit_ids if not u.startswith("ot.")]
+    assert len(apop_ids) == 1
+    locked = unlocked.model_copy(
+        update={
+            "apop_unit_ids_sha256": _digest(apop_ids),
+            "blocked_coptic_bound_5grams_sha256": _digest(
+                draft.blocked_coptic_bound_5grams
+            ),
+        }
+    )
+    policy = resolve(locked, verify=True)
+
+    ot = load_sahidic_ot_chapters(zip_path, include_unmapped=True, blind_policy=policy)
+    kept = {unit.unit_id for verses in ot.values() for unit in verses.values()}
+    assert kept == {"ot.Proverbs.1.1"}
+    assert parse_swete_file(ruth_swete, v6_hygiene=True, blind_policy=policy) == {}
+    ap_units = load_apophthegmata_corpus(ap_dir, blind_policy=policy)
+    assert len(ap_units) == 1
+    assert "AP.002.free" in ap_units[0].coptic.unit_id
+
+    ruth_swete.write_text(
+        ruth_swete.read_text(encoding="utf-8").replace("κρίνειν", "κρίνων"),
+        encoding="utf-8",
+    )
+    with pytest.raises(HoldoutValidationError, match="blocked_greek_5grams_sha256"):
+        resolve(locked, verify=True)
+
+
 def test_verify_model_v6_zero_exposure_checks_hash_and_forbids_legacy_aux(
     tmp_path: Path,
 ) -> None:
@@ -205,93 +250,15 @@ def test_verify_model_v6_zero_exposure_checks_hash_and_forbids_legacy_aux(
         verify_model_v6_zero_exposure(model_dir, repo_root=REPO_ROOT)
 
 
-def test_experiment_builders_enforce_blind_policy_refusals() -> None:
-    """Retrieval TM, kNN datastore, and PBSMT refuse blind-policy violations."""
-    policy = BlindExclusionPolicy(
-        split_id="synthetic-blind",
-        excluded_ot_books=frozenset({"Ruth"}),
-        blocked_greek_5grams=frozenset({"εν αρχη ην ο λογοσ"}),
-    )
-    c_clean = _sample_coptic("john.1.1")
-    g_blocked = _sample_greek("john.1.1", "ἐν ἀρχῇ ἦν ὁ λόγος")
-
-    # 1. BilingualRetrievalIndex refuses blocked Greek 5-gram in NT or patristics
-    with pytest.raises(HoldoutValidationError):
-        BilingualRetrievalIndex.build_from_bitext(
-            nt_pairs=[(c_clean, g_blocked)],
-            ot_pairs=[],
-            blind_policy=policy,
-            precomputed_alignments=[[(0, 0)]],
-        )
-    with pytest.raises(HoldoutValidationError):
-        BilingualRetrievalIndex.build_from_bitext(
-            nt_pairs=[(_sample_coptic("john.1.2"), _sample_greek("john.1.2", "λόγος"))],
-            ot_pairs=[],
-            extra_greek_sentences=[("af.1", "apostolic-fathers", "ἐν ἀρχῇ ἦν ὁ λόγος")],
-            blind_policy=policy,
-            precomputed_alignments=[[(0, 0)]],
-        )
-
-    # 2. kNN datastore validator refuses blocked Greek 5-gram and held-out OT book
-    ex_bad_g = DatastoreSourceExample(
-        unit_id="john.1.1",
-        source_id="morphgnt-sblgnt",
-        domain_id=DOMAIN_NT,
-        domain_tag="<DOM_NT>",
-        is_synoptic=False,
-        morphemes=tuple(c_clean.morphemes),
-        greek_target="ἐν ἀρχῇ ἦν ὁ λόγος",
-    )
-    with pytest.raises(HoldoutValidationError):
-        validate_datastore_example(ex_bad_g, blind_policy=policy)
-
-    ex_bad_ot = DatastoreSourceExample(
-        unit_id="ot.Ruth.1.1",
-        source_id="scriptorium-sahidic-ot",
-        domain_id=DOMAIN_NT,
-        domain_tag="<DOM_OT>",
-        is_synoptic=False,
-        morphemes=tuple(c_clean.morphemes),
-        greek_target="καὶ ἐγένετο",
-    )
-    with pytest.raises(HoldoutValidationError):
-        validate_datastore_example(ex_bad_ot, blind_policy=policy)
-
-    # 3. FactoredPhraseTable refuses blocked Greek 5-gram
-    with pytest.raises(HoldoutValidationError):
-        FactoredPhraseTable.build_from_bitext(
-            nt_pairs=[(c_clean, g_blocked)],
-            ot_pairs=[],
-            blind_policy=policy,
-            precomputed_alignments=[[(0, 0)]],
-        )
-
-
-def test_build_v6_cli_refuses_missing_blind_split(tmp_path: Path) -> None:
-    """``thomas model build-v6`` must exit non-zero when --blind-split is missing."""
-    runner = CliRunner()
-    missing = tmp_path / "missing-blind-split.json"
-    result = runner.invoke(
-        app,
-        [
-            "model",
-            "build-v6",
-            "--blind-split",
-            str(missing),
-            "--out-dir",
-            str(tmp_path / "out"),
-        ],
-    )
-    assert result.exit_code == 1
-    assert "missing locked blind split" in result.output
-
-
-@pytest.mark.skipif(not _HAS_LOCAL_DOWNLOADS, reason="Local pinned downloads absent")
-def test_local_blind_v6_end_to_end_zero_exposure_across_corpora() -> None:
+@pytest.mark.corpus
+def test_local_blind_v6_end_to_end_zero_exposure_across_corpora(
+    ot_zip: Path,
+    swete_dir: Path,
+    apophthegmata_dir: Path,
+    blind_policy_v6: BlindExclusionPolicy,
+) -> None:
     """Verify cryptographic digests & 0-overlap across OT, Swete, and Apophthegmata."""
-    policy = resolve_blind_exclusion_policy(
-        BLIND_SPLIT_PATH, downloads_dir=DOWNLOADS_DIR, verify_integrity=True
-    )
+    policy = blind_policy_v6
     assert len(policy.excluded_ot_books) == 5
     assert len(policy.excluded_apop_doc_ids) == 99
     assert len(policy.blocked_greek_5grams) > 5000
@@ -309,7 +276,6 @@ def test_local_blind_v6_end_to_end_zero_exposure_across_corpora() -> None:
     assert len({it.book for it in blind_items}) == 9
 
     # 2. Filtered Sahidic OT has ZERO held-out books, chapters, or Coptic n-grams
-    ot_zip = DOWNLOADS_DIR / "sahidic-ot" / "sahidic.ot_TT.zip"
     filtered_ot = load_sahidic_ot_chapters(
         ot_zip, include_unmapped=True, blind_policy=policy
     )
@@ -320,7 +286,6 @@ def test_local_blind_v6_end_to_end_zero_exposure_across_corpora() -> None:
             assert not policy.should_exclude_coptic_unit(unit)
 
     # 3. Filtered OT x Swete pairs have ZERO overlap on Coptic or Greek side
-    swete_dir = DOWNLOADS_DIR / "lxx-swete"
     filtered_pairs = load_ot_swete_pairs(
         tt_zip=ot_zip,
         swete_dir=swete_dir,
@@ -334,6 +299,9 @@ def test_local_blind_v6_end_to_end_zero_exposure_across_corpora() -> None:
         assert not policy.should_exclude_greek_text(
             g_u.normalized_text, unit_id=g_u.unit_id
         )
+    # Neighbours of the transposed Proverbs 30-31 / Wisdom 7-9 blocks survive
+    filtered_ids = {c_u.unit_id for c_u, _ in filtered_pairs}
+    assert {"ot.Proverbs.24.23", "ot.Wisdom.11.7"} <= filtered_ids
 
     # 4. Filtered Swete monolingual files have ZERO held-out files/refs/5-grams
     sw_data = swete_dir / "data" if (swete_dir / "data").is_dir() else swete_dir
@@ -347,9 +315,7 @@ def test_local_blind_v6_end_to_end_zero_exposure_across_corpora() -> None:
             assert not policy.has_blocked_greek_overlap(" ".join(words))
 
     # 5. Filtered Apophthegmata excludes ALL 99 Greek-parallel docs & keeps non-parallel
-    ap_units = load_apophthegmata_corpus(
-        DOWNLOADS_DIR / "apophthegmata-patrum", blind_policy=policy
-    )
+    ap_units = load_apophthegmata_corpus(apophthegmata_dir, blind_policy=policy)
     assert len(ap_units) > 50
     for ap_u in ap_units:
         assert not policy.should_exclude_coptic_unit(ap_u.coptic)

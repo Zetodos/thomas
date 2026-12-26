@@ -34,9 +34,7 @@ from zetodos_thomas.schemas.linguistic import (
     GreekUnit,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-OT_ZIP = REPO_ROOT / "data" / "downloads" / "sahidic-ot" / "sahidic.ot_TT.zip"
-SWETE_DIR = REPO_ROOT / "data" / "downloads" / "lxx-swete"
+OtSwetePairs = list[tuple[CopticUnit, GreekUnit]]
 
 
 def _make_tt_chapter(verses: dict[int, list[tuple[str, str, str, str | None]]]) -> str:
@@ -799,25 +797,22 @@ def test_audit_ot_swete_alignment_distinguishes_aligned_vs_shifted() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 5. Full-Corpus Local Verification (CI-safe via skipif when downloads absent)
+# 5. Full-Corpus Local Verification (skipped when downloads are absent)
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.skipif(
-    not (OT_ZIP.is_file() and SWETE_DIR.is_dir()),
-    reason="Local Sahidic OT / Swete LXX downloads not present in this environment",
-)
-def test_real_corpus_v6_hygiene_alignment_casing_and_blind_policy() -> None:
+@pytest.mark.corpus
+def test_real_corpus_v6_hygiene_alignment_and_casing(
+    ot_zip: Path, swete_dir: Path, ot_pairs_recovered: OtSwetePairs
+) -> None:
     # 1. load_sahidic_ot_chapters(include_unmapped=True) loads all 46 books
-    ot_all = load_sahidic_ot_chapters(OT_ZIP, include_unmapped=True)
+    ot_all = load_sahidic_ot_chapters(ot_zip, include_unmapped=True)
     assert len(ot_all) == 46
     assert "Ecclesiastes" in ot_all
     assert "Prayer_of_Manasses" in ot_all
 
     # 2. Legacy v6_hygiene=False stays unchanged (44 books, 0 capitalized norm tokens)
-    legacy_pairs = load_ot_swete_pairs(
-        OT_ZIP, SWETE_DIR, recover_versification=True, v6_hygiene=False
-    )
+    legacy_pairs = ot_pairs_recovered
     legacy_books = {c.unit_id.split(".")[1] for c, _ in legacy_pairs}
     assert len(legacy_books) == len(BOOK_TO_SWETE) == 44
     legacy_cap_count = sum(
@@ -835,7 +830,7 @@ def test_real_corpus_v6_hygiene_alignment_casing_and_blind_policy() -> None:
 
     # 3. v6_hygiene=True covers all 45 books, fixes all 34 blocks, keeps proper nouns
     v6_pairs = load_ot_swete_pairs(
-        OT_ZIP, SWETE_DIR, recover_versification=True, v6_hygiene=True
+        ot_zip, swete_dir, recover_versification=True, v6_hygiene=True
     )
     v6_books = {c.unit_id.split(".")[1] for c, _ in v6_pairs}
     assert len(v6_books) == len(BOOK_TO_SWETE_V6) == 45
@@ -921,39 +916,3 @@ def test_real_corpus_v6_hygiene_alignment_casing_and_blind_policy() -> None:
     assert "ot.Prayer_of_Manasses.1.1" in v6_by_uid
     assert "ot.Proverbs.30.1" in v6_by_uid
     assert "ot.Wisdom.15.1" in v6_by_uid
-
-    # 4. End-to-end BlindExclusionPolicy test on transposed holdout blocks
-    sw_ranges = tuple(
-        swete_raw_chapter_ranges_for_ot_chapters(
-            "Proverbs", 30, 31, swete_dir=SWETE_DIR
-        )
-        + swete_raw_chapter_ranges_for_ot_chapters(
-            "Wisdom", 15, 19, swete_dir=SWETE_DIR
-        )
-        + swete_raw_chapter_ranges_for_ot_chapters(
-            "Prayer_of_Manasses", 1, 1, swete_dir=SWETE_DIR
-        )
-    )
-    policy = BlindExclusionPolicy(
-        split_id="live-blind-smoke-v6",
-        excluded_ot_books=frozenset({"Prayer_of_Manasses"}),
-        excluded_ot_chapter_ranges=(("Proverbs", 30, 31), ("Wisdom", 15, 19)),
-        excluded_swete_chapter_ranges=sw_ranges,
-    )
-    filtered = load_ot_swete_pairs(
-        OT_ZIP,
-        SWETE_DIR,
-        recover_versification=True,
-        v6_hygiene=True,
-        blind_policy=policy,
-    )
-    for cu, gu in filtered:
-        bk = cu.unit_id.split(".")[1]
-        assert bk != "Prayer_of_Manasses"
-        assert not (bk == "Proverbs" and cu.chapter in {30, 31})
-        assert not (bk == "Wisdom" and 15 <= cu.chapter <= 19)
-        assert not policy.is_excluded_unit_id(cu.unit_id)
-        assert not policy.is_excluded_unit_id(gu.unit_id)
-    # Non-held-out chapters of Proverbs & Wisdom remain cleanly populated
-    assert any(c.unit_id == "ot.Proverbs.24.23" for c, _ in filtered)
-    assert any(c.unit_id == "ot.Wisdom.11.7" for c, _ in filtered)

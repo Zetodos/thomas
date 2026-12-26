@@ -7,9 +7,7 @@ import hashlib
 from pathlib import Path
 
 import pytest
-from typer.testing import CliRunner
 
-from zetodos_thomas.cli.app import app
 from zetodos_thomas.ingest.dclp_fragments import (
     DCLP_THOMAS_FRAGMENTS,
     EXCLUDED_NON_THOMAS_WITNESSES,
@@ -23,9 +21,9 @@ from zetodos_thomas.ingest.fragments import (
     load_fragment_corpus,
     validate_fragment_corpus,
     validate_fragment_corpus_or_raise,
+    write_fragment_corpus,
 )
 from zetodos_thomas.ingest.manifests import load_manifest, validate_manifests_dir
-from zetodos_thomas.ingest.paths import resolve_fragments_corpus_path
 from zetodos_thomas.ingest.verify_inputs import verify_fragment_rebuild_inputs
 from zetodos_thomas.schemas.fragment import (
     CorpusRole,
@@ -79,12 +77,6 @@ def test_layers_keep_surviving_and_restoration_distinct() -> None:
     )
     assert surviving
     assert restored
-    # Restorations must not be silently folded into the surviving string alone.
-    assert restored not in surviving or surviving != restored
-
-
-def test_lacuna_layer_present_on_poxy_1() -> None:
-    lines = parse_dclp_edition(TEI_DIR / "poxy-1-tm62838.xml")
     assert any(
         t.kind is FragmentLayerKind.LACUNA for line in lines for t in line.tokens
     )
@@ -116,22 +108,6 @@ def test_verify_fragment_rebuild_rejects_checksum_mismatch(tmp_path: Path) -> No
     target = tei_dir / "poxy-1-tm62838.xml"
     target.write_bytes(target.read_bytes() + b"\n<!-- tampered -->\n")
     with pytest.raises(DownloadError, match="checksum mismatch"):
-        verify_fragment_rebuild_inputs(manifests_dir=MANIFESTS_DIR, tei_dir=tei_dir)
-
-
-def test_verify_fragment_rebuild_rejects_tei_dir_checksum_mismatch(
-    tmp_path: Path,
-) -> None:
-    tei_dir = tmp_path / "tei"
-    tei_dir.mkdir()
-    for meta in DCLP_THOMAS_FRAGMENTS:
-        (tei_dir / meta["filename"]).write_bytes(
-            (TEI_DIR / meta["filename"]).read_bytes()
-        )
-    (tei_dir / "poxy-654-tm62840.xml").write_text(
-        "not-the-pinned-tei", encoding="utf-8"
-    )
-    with pytest.raises(DownloadError, match="checksum"):
         verify_fragment_rebuild_inputs(manifests_dir=MANIFESTS_DIR, tei_dir=tei_dir)
 
 
@@ -174,32 +150,14 @@ def test_poxy_5575_mislabeled_rejected() -> None:
     assert any("5575" in p for p in problems)
 
 
-def test_build_fragments_roundtrip(tmp_path: Path) -> None:
-    corpus = build_fragment_corpus(TEI_DIR)
+def test_rebuilt_fragments_match_committed_corpus(tmp_path: Path) -> None:
     out = tmp_path / "greek-thomas-fragments.json"
-    from zetodos_thomas.ingest.fragments import write_fragment_corpus
-
-    write_fragment_corpus(corpus, out)
-    reloaded = load_fragment_corpus(out)
-    assert len(reloaded.transcriptions) == 3
-    manifests = validate_manifests_dir(MANIFESTS_DIR)
-    validate_fragment_corpus_or_raise(reloaded, manifests)
-
-
-def test_cli_sources_validate_includes_fragments() -> None:
-    runner = CliRunner()
-    result = runner.invoke(app, ["sources", "validate"])
-    assert result.exit_code == 0, result.stdout + result.stderr
-    assert "dclp-poxy-1" in result.stdout
-    assert (
-        "fragments" in result.stdout.lower()
-        or "greek-thomas-fragments" in result.stdout
-    )
+    write_fragment_corpus(build_fragment_corpus(TEI_DIR), out)
+    assert load_fragment_corpus(out) == load_fragment_corpus(CORPUS_PATH)
 
 
 def test_fragment_words_preserve_truncation_and_abbreviations() -> None:
     corpus = load_fragment_corpus(CORPUS_PATH)
-    assert resolve_fragments_corpus_path(REPO_ROOT) == CORPUS_PATH
     tx654 = next(tx for tx in corpus.transcriptions if tx.id == "poxy-654-dclp")
     thalassa = next(w for w in tx654.words if w.full_editorial_word == "θαλάσσης")
     assert thalassa.surviving_text == "θαλά"

@@ -32,18 +32,25 @@ from zetodos_thomas.ingest.paths import (
     resolve_nt_split_path,
     resolve_thomas_path,
 )
-from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
-from zetodos_thomas.reconstruct.decoder import KoineBeamDecoder
 from zetodos_thomas.schemas.evidence import FragmentClauseMap, FragmentClauseSpan
 from zetodos_thomas.schemas.fragment import FragmentCorpus, FragmentWord
 from zetodos_thomas.schemas.generated import GeneratedToken, GeneratedUnit
 from zetodos_thomas.schemas.holdout import PassageRole
 from zetodos_thomas.schemas.linguistic import CopticUnit, GreekMorphFeatures, GreekUnit
+from zetodos_thomas.schemas.source import TextUnit
+
+
+class CopticAnalyzerProtocol(Protocol):
+    """Minimal analyzer interface returning morpheme-segmented Coptic units."""
+
+    def analyze_units(
+        self, units: Sequence[CopticUnit | TextUnit]
+    ) -> list[CopticUnit]: ...
 
 
 class DecoderProtocol(Protocol):
-    """Minimal common decoder interface shared by model-v1 and model-v2."""
+    """Minimal decoder interface translating a CopticUnit to a GeneratedUnit."""
 
     def decode_unit(self, unit: CopticUnit) -> GeneratedUnit: ...
 
@@ -411,7 +418,7 @@ def evaluate_nt_holdouts(
     *,
     repo_root: Path,
     model_dir: Path,
-    coptic_analyzer: CopticAnalyzer,
+    coptic_analyzer: CopticAnalyzerProtocol,
     decoder: DecoderProtocol,
 ) -> NtHoldoutMetrics:
     """Run intact 41-verse NT Gospel holdout evaluation (no Thomas leakage)."""
@@ -1421,73 +1428,16 @@ def format_benchmark_markdown(report: EvalReport) -> str:
     return "\n".join(lines)
 
 
-def run_full_evaluation(
+def evaluate_decoder(
     *,
     repo_root: Path,
+    coptic_analyzer: CopticAnalyzerProtocol,
+    decoder: DecoderProtocol,
+    model_id: str,
     model_dir: Path | None = None,
-    s4_mode: str | None = None,
-    verify_s4_hashes: bool = True,
 ) -> EvalReport:
-    """Run complete NT holdout + P.Oxy. evaluation offline (model-v1..model-v5)."""
-    from typing import Literal, cast
-
-    v1_dir = repo_root / "data" / "mappings" / "model-v1"
-    mdir = model_dir or v1_dir
-    is_v2 = (mdir / "seq2seq-config.json").is_file()
-    if mdir.name == "model-v5" and s4_mode is None:
-        s4_mode = "strict"
-    decoder: DecoderProtocol
-    s4_status_dict: dict[str, object] | None = None
-    if s4_mode == "strict":
-        from zetodos_thomas.neural.s4_selector import (
-            S4BundleError,
-            verify_strict_s4_bundle,
-        )
-
-        manifest, _manifest_sha = verify_strict_s4_bundle(
-            mdir,
-            v1_model_dir=v1_dir,
-            verify_hashes=verify_s4_hashes,
-        )
-        coptic_names = manifest.coptic_analyzer_names()
-        if (
-            "coptic-meta.json" not in coptic_names
-            or not (mdir / "coptic-meta.json").is_file()
-        ):
-            raise S4BundleError(
-                f"Strict evaluation requires manifest-verified Coptic analyzer shards "
-                f"in {mdir}. Refusing to fall back to model-v1."
-            )
-        coptic_analyzer = CopticAnalyzer.load_shards(
-            mdir,
-            strict=True,
-            expected_names=coptic_names,
-        )
-    else:
-        analyzer_dir = mdir if (mdir / "coptic-meta.json").is_file() else v1_dir
-        coptic_analyzer = CopticAnalyzer.load_shards(analyzer_dir)
-    if is_v2:
-        from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
-
-        typed_mode = (
-            cast(Literal["strict", "degraded", "off"], s4_mode)
-            if s4_mode is not None
-            else None
-        )
-        nn_dec = NeuralKoineDecoder.from_model_dir(
-            mdir,
-            v1_model_dir=v1_dir,
-            device="cpu",
-            s4_mode=typed_mode,
-            verify_s4_hashes=verify_s4_hashes,
-        )
-        decoder = nn_dec
-        if nn_dec.s4_status is not None and (
-            nn_dec.s4_status.active or s4_mode is not None
-        ):
-            s4_status_dict = nn_dec.s4_status.model_dump(mode="json")
-    else:
-        decoder = KoineBeamDecoder.from_model_dir(mdir)
+    """Run complete NT holdout + P.Oxy. evaluation for any v2 decoder."""
+    mdir = model_dir or (repo_root / "data" / "mappings" / model_id)
     nt = evaluate_nt_holdouts(
         repo_root=repo_root,
         model_dir=mdir,
@@ -1498,7 +1448,6 @@ def run_full_evaluation(
         repo_root=repo_root,
         decoder=decoder,
     )
-    model_id = mdir.name
     rep_id = (
         f"eval-report-{model_id.removeprefix('model-')}"
         if model_id.startswith("model-")
@@ -1514,7 +1463,7 @@ def run_full_evaluation(
         id=rep_id,
         model_id=model_id,
         synoptic_parallels_excluded=syn_excl,
-        s4_runtime_status=s4_status_dict,
+        s4_runtime_status=None,
         nt_holdout=nt,
         poxy_convergent=conv,
         poxy_convergent_non_synoptic=nonsyn,

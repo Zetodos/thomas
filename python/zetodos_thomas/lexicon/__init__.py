@@ -1,12 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Lexicon, DDGLC loanwords, and Coptic multiword idioms."""
+"""CCL/DDGLC loanword & multi-sense lexicon utilities."""
 
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon, LoanwordEntry
-from zetodos_thomas.lexicon.idioms import CopticIdiomRule, IdiomAndValencyTable
 
 __all__ = [
     "CclLexicon",
-    "CopticIdiomRule",
-    "IdiomAndValencyTable",
     "LoanwordEntry",
 ]

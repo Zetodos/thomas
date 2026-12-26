@@ -28,6 +28,7 @@ thomas = "zetodos_thomas.cli.app:app"
 dev = [
     "pre-commit>=4.0",
     "pytest>=8.3",
+    "pytest-cov>=7.0",
     "pysword>=0.2.8",
     "ruff>=0.9",
     "ty>=0.0.1",
@@ -95,12 +96,11 @@ select = [
 "tests/**" = ["ANN", "RUF001", "RUF003"]
 "python/zetodos_thomas/cli/**" = ["B008", "RUF001"]
 "python/zetodos_thomas/ingest/**" = ["RUF001"]
+"python/zetodos_thomas/coptic/**" = ["RUF001", "RUF002", "RUF003"]
+"python/zetodos_thomas/greek/**" = ["RUF001", "RUF002", "RUF003"]
 "python/zetodos_thomas/morphology/**" = ["RUF001", "RUF003"]
-"python/zetodos_thomas/align/**" = ["RUF001"]
-"python/zetodos_thomas/integrations/aligners/**" = ["RUF001"]
-"python/zetodos_thomas/lexicon/**" = ["RUF001", "RUF003"]
-"python/zetodos_thomas/reconstruct/**" = ["RUF001", "RUF003"]
-"python/zetodos_thomas/neural/**" = ["RUF001", "RUF003"]
+"python/zetodos_thomas/lexicon/**" = ["RUF001", "RUF002", "RUF003"]
+"python/zetodos_thomas/mt/**" = ["RUF001", "RUF002", "RUF003"]
 "python/zetodos_thomas/eval/**" = ["RUF001", "RUF003"]
 "python/zetodos_thomas/schemas/**" = ["RUF001"]
 
@@ -110,7 +110,22 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-q"]
+addopts = ["-q", "--strict-markers"]
+markers = [
+    "corpus: needs gitignored data/downloads; runs on pre-push, not on commit or in CI",
+]
+
+# Measured by the fast suite (`-m "not corpus"`), so local and CI numbers agree.
+[tool.coverage.run]
+source = ["zetodos_thomas"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = true
+skip_empty = true
+precision = 1
+fail_under = 58
+exclude_also = ["if TYPE_CHECKING:", "if __name__ == .__main__.:"]
 
 [tool.ty.environment]
 python-version = "3.12"

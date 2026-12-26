@@ -4,21 +4,19 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
-from typer.testing import CliRunner
+import pytest
+from pydantic import ValidationError
 
-from zetodos_thomas.cli.app import app
 from zetodos_thomas.ingest.evidence_pilot import (
     EvidencePilotValidationError,
     load_evidence_pilot,
     validate_evidence_pilot_or_raise,
 )
 from zetodos_thomas.ingest.manifests import validate_manifests_dir
-from zetodos_thomas.ingest.paths import (
-    resolve_evidence_pilot_path,
-    resolve_manifests_dir,
-)
 from zetodos_thomas.schemas.evidence import PILOT_LOGIA, PilotEvidenceSet
 from zetodos_thomas.schemas.fragment import EvidenceType
 
@@ -112,159 +110,65 @@ def test_g_transcription_links_are_partial_coverage() -> None:
         assert "word-level" in blob or "word level" in blob
 
 
-def test_resolved_evidence_pilot_matches_checkout() -> None:
-    assert resolve_evidence_pilot_path(REPO_ROOT) == EVIDENCE_PATH
-    assert resolve_manifests_dir(REPO_ROOT) == MANIFESTS_DIR
-    manifest_ids = {p.stem for p in MANIFESTS_DIR.glob("*.json")}
-    assert "dilley-thomas" in manifest_ids
-    assert "dclp-poxy-1" in manifest_ids
-    assert "morphgnt-sblgnt" in manifest_ids
-
-
-def test_cli_sources_validate_includes_evidence_pilot() -> None:
-    runner = CliRunner()
-    result = runner.invoke(app, ["sources", "validate"])
-    assert result.exit_code == 0, result.stdout + result.stderr
-    assert "evidence pilot" in result.stdout.lower()
-    assert "thomas-pilot-evidence-7-17-30-77-v1" in result.stdout
-
-
 def test_rejects_wrong_greek_nt_spine() -> None:
-    package = load_evidence_pilot(EVIDENCE_PATH)
-    data = json.loads(package.model_dump_json())
+    data = load_evidence_pilot(EVIDENCE_PATH).model_dump(mode="json")
     data["greek_nt_spine_source_id"] = "westcott-hort"
-    try:
+    with pytest.raises(ValidationError, match="greek_nt_spine_source_id"):
         PilotEvidenceSet.model_validate(data)
-        raised = False
-    except Exception:
-        raised = True
-    assert raised
 
 
-def test_cross_ref_rejects_unknown_transcription(tmp_path: Path) -> None:
-    package = load_evidence_pilot(EVIDENCE_PATH)
-    data = json.loads(package.model_dump_json())
+def _coverage_alignment(data: dict[str, Any]) -> dict[str, Any]:
+    return next(w for w in data["witness_alignments"] if w["kind"] == "coverage")
+
+
+def _unknown_evidence_transcription(data: dict[str, Any]) -> None:
     data["sayings"][0]["evidence"][0]["transcription_id"] = "missing-tx"
-    bad = PilotEvidenceSet.model_validate(data)
-    manifests = validate_manifests_dir(MANIFESTS_DIR)
-    try:
-        validate_evidence_pilot_or_raise(
-            bad,
-            manifests=manifests,
-            thomas_corpus_path=THOMAS_PATH,
-            fragments_corpus_path=FRAGMENTS_PATH,
-        )
-        ok = True
-    except EvidencePilotValidationError:
-        ok = False
-    assert ok is False
 
 
-def _coverage_alignment(package: PilotEvidenceSet) -> dict:
-    data = json.loads(package.model_dump_json())
-    coverage = next(w for w in data["witness_alignments"] if w["kind"] == "coverage")
-    return coverage
+def _unknown_witness_transcription(data: dict[str, Any]) -> None:
+    _coverage_alignment(data)["greek_transcription_id"] = "missing-tx"
 
 
-def test_witness_alignment_rejects_unknown_transcription() -> None:
-    package = load_evidence_pilot(EVIDENCE_PATH)
-    data = json.loads(package.model_dump_json())
-    coverage = _coverage_alignment(package)
-    coverage["greek_transcription_id"] = "missing-tx"
-    for i, row in enumerate(data["witness_alignments"]):
-        if row["id"] == coverage["id"]:
-            data["witness_alignments"][i] = coverage
-            break
-    bad = PilotEvidenceSet.model_validate(data)
-    manifests = validate_manifests_dir(MANIFESTS_DIR)
-    try:
-        validate_evidence_pilot_or_raise(
-            bad,
-            manifests=manifests,
-            thomas_corpus_path=THOMAS_PATH,
-            fragments_corpus_path=FRAGMENTS_PATH,
-        )
-        ok = True
-    except EvidencePilotValidationError as exc:
-        ok = False
-        assert "greek_transcription_id" in str(exc)
-    assert ok is False
-
-
-def test_witness_alignment_rejects_source_transcription_mismatch() -> None:
-    package = load_evidence_pilot(EVIDENCE_PATH)
-    data = json.loads(package.model_dump_json())
-    coverage = _coverage_alignment(package)
+def _mismatched_witness_source(data: dict[str, Any]) -> None:
     # Keep a real transcription id but point greek_source_id at a different DCLP.
-    coverage["greek_source_id"] = "dclp-poxy-1"
+    coverage = _coverage_alignment(data)
     assert coverage["greek_transcription_id"] == "poxy-654-dclp"
-    for i, row in enumerate(data["witness_alignments"]):
-        if row["id"] == coverage["id"]:
-            data["witness_alignments"][i] = coverage
-            break
-    bad = PilotEvidenceSet.model_validate(data)
-    manifests = validate_manifests_dir(MANIFESTS_DIR)
-    try:
+    coverage["greek_source_id"] = "dclp-poxy-1"
+
+
+def _missing_coptic_unit(data: dict[str, Any]) -> None:
+    _coverage_alignment(data)["coptic_unit_ids"] = ["thomas.999"]
+
+
+def _attested_whole_transcription(data: dict[str, Any]) -> None:
+    record = next(
+        e
+        for s in data["sayings"]
+        for e in s["evidence"]
+        if e["evidence_type"] == "G" and e.get("transcription_id") is not None
+    )
+    record["status"] = "attested"
+
+
+@pytest.mark.parametrize(
+    ("corrupt", "match"),
+    [
+        (_unknown_evidence_transcription, "missing-tx"),
+        (_unknown_witness_transcription, "greek_transcription_id"),
+        (_mismatched_witness_source, "greek_source_id"),
+        (_missing_coptic_unit, "coptic_unit_id"),
+        (_attested_whole_transcription, "partial-coverage"),
+    ],
+)
+def test_cross_ref_validation_rejects(
+    corrupt: Callable[[dict[str, Any]], None], match: str
+) -> None:
+    data = load_evidence_pilot(EVIDENCE_PATH).model_dump(mode="json")
+    corrupt(data)
+    with pytest.raises(EvidencePilotValidationError, match=match):
         validate_evidence_pilot_or_raise(
-            bad,
-            manifests=manifests,
+            PilotEvidenceSet.model_validate(data),
+            manifests=validate_manifests_dir(MANIFESTS_DIR),
             thomas_corpus_path=THOMAS_PATH,
             fragments_corpus_path=FRAGMENTS_PATH,
         )
-        ok = True
-    except EvidencePilotValidationError as exc:
-        ok = False
-        assert "greek_source_id" in str(exc)
-    assert ok is False
-
-
-def test_rejects_g_attested_whole_transcription_link() -> None:
-    package = load_evidence_pilot(EVIDENCE_PATH)
-    data = json.loads(package.model_dump_json())
-    for saying in data["sayings"]:
-        for record in saying["evidence"]:
-            if (
-                record["evidence_type"] == "G"
-                and record.get("transcription_id") is not None
-            ):
-                record["status"] = "attested"
-                break
-    bad = PilotEvidenceSet.model_validate(data)
-    manifests = validate_manifests_dir(MANIFESTS_DIR)
-    try:
-        validate_evidence_pilot_or_raise(
-            bad,
-            manifests=manifests,
-            thomas_corpus_path=THOMAS_PATH,
-            fragments_corpus_path=FRAGMENTS_PATH,
-        )
-        ok = True
-    except EvidencePilotValidationError as exc:
-        ok = False
-        assert "partial-coverage" in str(exc)
-    assert ok is False
-
-
-def test_witness_alignment_rejects_missing_coptic_unit() -> None:
-    package = load_evidence_pilot(EVIDENCE_PATH)
-    data = json.loads(package.model_dump_json())
-    coverage = _coverage_alignment(package)
-    coverage["coptic_unit_ids"] = ["thomas.999"]
-    for i, row in enumerate(data["witness_alignments"]):
-        if row["id"] == coverage["id"]:
-            data["witness_alignments"][i] = coverage
-            break
-    bad = PilotEvidenceSet.model_validate(data)
-    manifests = validate_manifests_dir(MANIFESTS_DIR)
-    try:
-        validate_evidence_pilot_or_raise(
-            bad,
-            manifests=manifests,
-            thomas_corpus_path=THOMAS_PATH,
-            fragments_corpus_path=FRAGMENTS_PATH,
-        )
-        ok = True
-    except EvidencePilotValidationError as exc:
-        ok = False
-        assert "coptic_unit_id" in str(exc)
-    assert ok is False

@@ -13,9 +13,6 @@ from zetodos_thomas.morphology.greek_inflector import (
 )
 from zetodos_thomas.schemas.linguistic import GreekMorphFeatures
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-MORPHGNT_DIR = REPO_ROOT / "data" / "downloads" / "morphgnt-sblgnt"
-
 
 def test_realize_greek_tokens_sandhi_and_punct() -> None:
     assert realize_greek_tokens(["οὐ", "εὑρίσκει"]) == "οὐχ εὑρίσκει"
@@ -109,10 +106,9 @@ def test_oov_regular_koine_inflection_rules() -> None:
     )
 
 
-def test_morphgnt_empirical_irregular_verbs_and_gender() -> None:
-    if not MORPHGNT_DIR.is_dir():
-        pytest.skip("MorphGNT not downloaded in this test environment")
-    inf = GreekInflector.build(morphgnt_dir=MORPHGNT_DIR)
+@pytest.mark.corpus
+def test_morphgnt_empirical_irregular_verbs_and_gender(morphgnt_dir: Path) -> None:
+    inf = GreekInflector.build(morphgnt_dir=morphgnt_dir)
 
     assert inf.inflect(
         "λέγω",

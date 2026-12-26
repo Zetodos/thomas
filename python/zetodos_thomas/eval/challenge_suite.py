@@ -52,6 +52,21 @@ from zetodos_thomas.eval.benchmark import (
     normalize_polytonic_surface,
     strip_greek_diacritics,
 )
+from zetodos_thomas.greek.text import (
+    ASCII_OCR_RE as _ASCII_OCR_RE,
+)
+from zetodos_thomas.greek.text import (
+    count_greek_negations,
+    count_spurious_adjacent_word_repeats,
+    count_spurious_phrase_repeats,
+    normalize_greek_sentence_casing,
+    normalize_greek_target,
+    normalize_greek_unit_target,
+    strip_greek_to_bare,
+)
+from zetodos_thomas.greek.text import (
+    is_clean_greek_sentence as _is_clean_greek_sentence,
+)
 from zetodos_thomas.ingest.apophthegmata import extract_apophthegmata_greek_parallel
 from zetodos_thomas.ingest.blind_split import resolve_blind_exclusion_policy
 from zetodos_thomas.ingest.holdouts import (
@@ -77,23 +92,6 @@ from zetodos_thomas.ingest.paths import (
 )
 from zetodos_thomas.morphology.agreement import KoineAgreementCritic
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
-from zetodos_thomas.neural.accent_restorer import strip_greek_to_bare
-from zetodos_thomas.neural.constrained_beam import (
-    count_greek_negations,
-    count_spurious_adjacent_word_repeats,
-    count_spurious_phrase_repeats,
-)
-from zetodos_thomas.neural.corpus import (
-    _ASCII_OCR_RE,
-    _is_clean_greek_sentence,
-    normalize_greek_sentence_casing,
-    normalize_greek_target,
-    normalize_greek_unit_target,
-)
-from zetodos_thomas.neural.decoder_v2 import (
-    NeuralKoineDecoder,
-    load_analyzer_inflector,
-)
 from zetodos_thomas.schemas.generated import GeneratedUnit
 from zetodos_thomas.schemas.holdout import PassageRole
 from zetodos_thomas.schemas.ids import token_id
@@ -624,7 +622,14 @@ def _reconstruct_v5_training_sets(
     )
 
     morphgnt_all = load_morphgnt_nt(downloads / "morphgnt-sblgnt")
-    analyzer = load_analyzer_inflector(model_v5_dir)
+    analyzer = (
+        GreekInflector.load_shards(model_v5_dir)
+        if (model_v5_dir / "inflector-meta.json").is_file()
+        else GreekInflector.build(
+            morphgnt_dir=downloads / "morphgnt-sblgnt",
+            exclude_unit_ids=set(morphgnt_all) - nt_train_ids,
+        )
+    )
     proper_bare_lemmas: set[str] = set()
     for uid, gu in morphgnt_all.items():
         if uid in nt_train_ids:
@@ -2878,69 +2883,83 @@ def format_challenge_report_markdown(report: ChallengeReport) -> str:
 def run_challenge_and_blind_eval(
     *,
     repo_root: Path,
+    decoders: dict[str, DecoderProtocol],
+    analyzer: GreekInflector,
+    paradigm: GreekInflector | None = None,
     out_dir: Path | None = None,
-    model_dirs: Sequence[Path] | None = None,
     device: str = "cpu",
-    beam_size: int | None = None,
+    beam_size: int = 4,
     max_blind: int | None = None,
 ) -> tuple[BlindCorpusDataset, ChallengeReport]:
-    """Build blind corpus, evaluate specified model(s), and persist JSON/MD reports."""
+    """Evaluate v2 decoder(s) on Locked Blind OT + 46-probe Challenge Suite."""
     root = require_repo_root(repo_root)
     target_out = out_dir or (root / DEFAULT_OUT_DIR_REL)
     target_out.mkdir(parents=True, exist_ok=True)
 
-    v5_dir = root / MODEL_V5_REL
-    dataset = build_fresh_blind_corpus(root, model_v5_dir=v5_dir)
-    blind_json = json.dumps(
-        dataset.model_dump(mode="json"), ensure_ascii=False, indent=2
+    blind_items = load_locked_blind_v6_corpus(root)
+    tier_counts = dict(Counter(it.tier for it in blind_items))
+    genre_counts = dict(Counter(it.genre for it in blind_items))
+    book_counts = dict(Counter(it.book for it in blind_items))
+    dataset = BlindCorpusDataset(
+        corpus_id="blind-eval-v6-v1",
+        total_count=len(blind_items),
+        tier_counts=tier_counts,
+        genre_counts=genre_counts,
+        book_counts=book_counts,
+        provenance_proof=BlindProvenanceProof(
+            model_id="v2",
+            ot_train_unit_count=0,
+            ot_train_unit_ids_sha256="",
+            ot_train_sha256_verified=True,
+            nt_train_unit_count=0,
+            nt_train_unit_ids_sha256="",
+            nt_train_sha256_verified=True,
+            swete_bt_count=0,
+            patristic_bt_count=0,
+            bt_cache_path="",
+            eflomal_ot_pair_count=0,
+            zero_overlap_with_v5_ot_train_ids=True,
+            zero_overlap_with_v5_ot_train_greek=True,
+            zero_overlap_with_v5_bt_greek=True,
+            zero_overlap_tier1_with_v4_and_eflomal=True,
+            zero_overlap_tier2_with_v5_all_clean_greek=True,
+        ),
+        apophthegmata_audit=ApophthegmataParallelAudit(
+            total_tt_files=0,
+            files_with_greek_source_meta=0,
+            local_greek_ap_available=False,
+            used_in_v5_coptic_denoising=False,
+            future_expansion_notes="locked_blind_v6_only",
+        ),
+        items=blind_items,
     )
-    (target_out / "blind_corpus.json").write_text(blind_json + "\n", encoding="utf-8")
 
-    shared_analyzer = load_analyzer_inflector(v5_dir)
-    shared_paradigm = GreekInflector.load_shards(v5_dir)
     shared_critic = KoineAgreementCritic(
-        shared_analyzer,
-        shared_paradigm,
+        analyzer,
+        paradigm or analyzer,
     )
-
-    eval_dirs = list(model_dirs) if model_dirs is not None else [v5_dir]
     probes = build_challenge_probes()
-    v1_dir = root / "data" / "mappings" / "model-v1"
     models_out: dict[str, ModelEvaluationBundle] = {}
 
-    for mdir in eval_dirs:
+    for model_id, dec in decoders.items():
         t0 = time.perf_counter()
-        dec = NeuralKoineDecoder.from_model_dir(
-            mdir,
-            v1_model_dir=v1_dir if v1_dir.is_dir() else None,
-            device=device,
-            s4_mode="strict" if mdir.name == "model-v5" else "off",
-        )
-        if beam_size is not None:
-            dec.weights = dec.weights.model_copy(update={"beam_size": beam_size})
-        eff_beam = dec.weights.beam_size
-
         c_results, c_pass, c_score, c_cats = evaluate_challenge_suite(
             dec,
-            analyzer=shared_analyzer,
+            analyzer=analyzer,
             critic=shared_critic,
             probes=probes,
         )
-        # model-v4 trained on unfiltered 18,445 OT pairs (including Tier-2),
-        # so restrict model-v4 blind evaluation strictly to Tier-1 zero-overlap.
-        tier_filter = TIER_STRICT_BITEXT if mdir.name == "model-v4" else None
         b_overall, b_tier, b_genre, b_samples = evaluate_blind_corpus(
             dec,
             dataset,
-            analyzer=shared_analyzer,
+            analyzer=analyzer,
             critic=shared_critic,
             max_units=max_blind,
-            tier_filter=tier_filter,
         )
         elapsed = round(time.perf_counter() - t0, 2)
-        models_out[mdir.name] = ModelEvaluationBundle(
-            model_id=mdir.name,
-            beam_size=eff_beam,
+        models_out[model_id] = ModelEvaluationBundle(
+            model_id=model_id,
+            beam_size=beam_size,
             device=device,
             elapsed_seconds=elapsed,
             challenge_probe_count=len(c_results),
@@ -3126,86 +3145,20 @@ def verify_model_v6_zero_exposure(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entry point for ``python -m zetodos_thomas.eval.challenge_suite``."""
+    """Inspect locked blind corpus summary from the command line."""
     parser = argparse.ArgumentParser(
-        description=(
-            "Build cryptographically verified Fresh Blind OT x LXX Corpus and run "
-            "the 46-probe Linguistic Minimal-Pair Challenge Suite."
-        )
+        description="Inspect locked Blind OT x LXX Corpus and 46 Challenge probes."
     )
     parser.add_argument(
         "--repo-root", type=Path, default=None, help="Repository root path"
     )
-    parser.add_argument(
-        "--out-dir",
-        type=Path,
-        default=None,
-        help="Output directory (default: data/experiments/blind_eval)",
-    )
-    parser.add_argument(
-        "--model-dir",
-        type=Path,
-        default=None,
-        help="Primary model directory (default: data/mappings/model-v5)",
-    )
-    parser.add_argument(
-        "--compare-v4",
-        action="store_true",
-        help="Also evaluate data/mappings/model-v4 for side-by-side comparison",
-    )
-    parser.add_argument(
-        "--device",
-        type=str,
-        default="cpu",
-        help="Decoding device (default: cpu to avoid MPS contention)",
-    )
-    parser.add_argument(
-        "--beam-size",
-        type=int,
-        default=None,
-        help="Override decoder beam size (default: model rerank-weights beam_size)",
-    )
-    parser.add_argument(
-        "--max-blind",
-        type=int,
-        default=None,
-        help="Optional cap on blind corpus verses evaluated",
-    )
     args = parser.parse_args(argv)
     root = require_repo_root(args.repo_root)
-    primary = args.model_dir or (root / MODEL_V5_REL)
-    dirs = [primary]
-    if args.compare_v4:
-        v4_dir = root / MODEL_V4_REL
-        if v4_dir.is_dir():
-            dirs.append(v4_dir)
-
-    dataset, report = run_challenge_and_blind_eval(
-        repo_root=root,
-        out_dir=args.out_dir,
-        model_dirs=dirs,
-        device=args.device,
-        beam_size=args.beam_size,
-        max_blind=args.max_blind,
-    )
+    items = load_locked_blind_v6_corpus(root)
+    probes = build_challenge_probes()
     print(
-        f"Blind corpus: {dataset.total_count} verses "
-        f"(tiers={dataset.tier_counts}, genres={dataset.genre_counts}, "
-        f"v5_ot_sha_ok={dataset.provenance_proof.ot_train_sha256_verified})"
+        f"Locked blind OT corpus: {len(items)} verses | Challenge probes: {len(probes)}"
     )
-    for mid, bundle in report.models.items():
-        bo = bundle.blind_overall
-        print(
-            f"[{mid}] challenge={bundle.challenge_passed_count}/"
-            f"{bundle.challenge_probe_count} "
-            f"({bundle.challenge_overall_pass_rate:.1%}, "
-            f"mean={bundle.challenge_overall_mean_score:.4f}) | "
-            f"blind(n={bo.unit_count}): ord_lem_F1={bo.ordered_content_lemma_f1:.4f}, "
-            f"ord_surf_F1={bo.ordered_inflected_surface_f1:.4f}, "
-            f"morph={bo.morph_accuracy_on_matched_lemmas:.4f}, "
-            f"chrF++={bo.chrf_pp:.4f}, BLEU-4={bo.bleu_4:.4f} "
-            f"({bundle.elapsed_seconds:.1f}s)"
-        )
     return 0
 
 

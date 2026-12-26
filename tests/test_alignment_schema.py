@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -114,241 +113,110 @@ def test_thomas_unit_stub_fixture() -> None:
     assert len(set(rights)) < len(rights)
 
 
-def test_rejects_dangling_token_in_span() -> None:
-    unit = TextUnit(
+def _unit(text: str, *, unit_id: str = "john.1.1") -> TextUnit:
+    book, chapter, verse = unit_id.split(".")
+    return TextUnit(
         source_id="ntvmr-vaticanus-b",
-        unit_id="john.1.1",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text="εν αρχη",
-        normalized_text="εν αρχη",
+        unit_id=unit_id,
+        book=book,
+        chapter=int(chapter),
+        verse=int(verse),
+        original_text=text,
+        normalized_text=text,
     )
-    tokens = whitespace_tokens(unit)
-    span = Span(
-        id=span_id(unit.source_id, unit.unit_id, "bad"),
+
+
+def _span(
+    unit: TextUnit,
+    local: str,
+    token_ids: list[str],
+    *,
+    kind: SpanKind = SpanKind.CONTIGUOUS,
+    exclusive_group: str | None = None,
+) -> Span:
+    return Span(
+        id=span_id(unit.source_id, unit.unit_id, local),
         source_id=unit.source_id,
         unit_id=unit.unit_id,
-        kind=SpanKind.CONTIGUOUS,
-        token_ids=[tokens[0].id, "v1:ntvmr-vaticanus-b/john.1.1/t/99"],
+        kind=kind,
+        token_ids=token_ids,
+        exclusive_group=exclusive_group,
     )
-    with pytest.raises(ValidationError, match="dangling token"):
+
+
+@pytest.mark.parametrize(
+    ("kind", "groups", "match"),
+    [
+        (SpanKind.CONTIGUOUS, [[0, 99]], "dangling token"),
+        (SpanKind.CONTIGUOUS, [[2, 0, 1]], "out of order"),
+        (SpanKind.DISCONTINUOUS, [[2, 0]], "out of order"),
+        (SpanKind.CONTIGUOUS, [[0, 2]], "non-contiguous"),
+        (SpanKind.CONTIGUOUS, [[0, 1], [1, 2]], "illegal overlap"),
+    ],
+)
+def test_rejects_malformed_spans(
+    kind: SpanKind, groups: list[list[int]], match: str
+) -> None:
+    unit = _unit("α β γ")
+    spans = [
+        _span(
+            unit,
+            f"s{n}",
+            [token_id(unit.source_id, unit.unit_id, i) for i in group],
+            kind=kind,
+            exclusive_group="cover" if len(groups) > 1 else None,
+        )
+        for n, group in enumerate(groups)
+    ]
+    with pytest.raises(ValidationError, match=match):
         AlignmentDocument(
             id="bad",
             title="bad",
             text_units=[unit],
-            tokens=tokens,
-            spans=[span],
-        )
-
-
-def test_rejects_mismatched_token_id_scheme_or_sequence() -> None:
-    unit = TextUnit(
-        source_id="ntvmr-vaticanus-b",
-        unit_id="john.1.1",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text="εν",
-        normalized_text="εν",
-    )
-    with pytest.raises(ValidationError, match="scheme"):
-        AlignmentDocument(
-            id="v0",
-            title="v0",
-            text_units=[unit],
-            tokens=[
-                Token(
-                    id="v0:ntvmr-vaticanus-b/john.1.1/t/0",
-                    source_id=unit.source_id,
-                    unit_id=unit.unit_id,
-                    sequence=0,
-                    surface="εν",
-                    normalized="εν",
-                )
-            ],
-        )
-    with pytest.raises(ValidationError, match="sequence"):
-        AlignmentDocument(
-            id="seq",
-            title="seq",
-            text_units=[unit],
-            tokens=[
-                Token(
-                    id=token_id(unit.source_id, unit.unit_id, 0),
-                    source_id=unit.source_id,
-                    unit_id=unit.unit_id,
-                    sequence=1,  # disagrees with id …/t/0
-                    surface="εν",
-                    normalized="εν",
-                )
-            ],
-        )
-
-
-def test_rejects_out_of_order_span_token_ids() -> None:
-    unit = TextUnit(
-        source_id="ntvmr-vaticanus-b",
-        unit_id="john.1.1",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text="α β γ",
-        normalized_text="α β γ",
-    )
-    tokens = whitespace_tokens(unit)
-    # Contiguous membership but wrong stored order: [t/2, t/0, t/1]
-    with pytest.raises(ValidationError, match="out of order"):
-        AlignmentDocument(
-            id="order",
-            title="order",
-            text_units=[unit],
-            tokens=tokens,
-            spans=[
-                Span(
-                    id=span_id(unit.source_id, unit.unit_id, "scrambled"),
-                    source_id=unit.source_id,
-                    unit_id=unit.unit_id,
-                    kind=SpanKind.CONTIGUOUS,
-                    token_ids=[tokens[2].id, tokens[0].id, tokens[1].id],
-                )
-            ],
-        )
-    # Reversed discontinuous span
-    with pytest.raises(ValidationError, match="out of order"):
-        AlignmentDocument(
-            id="rev",
-            title="rev",
-            text_units=[unit],
-            tokens=tokens,
-            spans=[
-                Span(
-                    id=span_id(unit.source_id, unit.unit_id, "reversed"),
-                    source_id=unit.source_id,
-                    unit_id=unit.unit_id,
-                    kind=SpanKind.DISCONTINUOUS,
-                    token_ids=[tokens[2].id, tokens[0].id],
-                )
-            ],
-        )
-
-
-def test_rejects_illegal_exclusive_overlap() -> None:
-    unit = TextUnit(
-        source_id="copsahhorner",
-        unit_id="john.1.1",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text="ⲁ ⲃ ⲅ",
-        normalized_text="ⲁ ⲃ ⲅ",
-    )
-    tokens = whitespace_tokens(unit)
-    spans = [
-        Span(
-            id=span_id(unit.source_id, unit.unit_id, "a"),
-            source_id=unit.source_id,
-            unit_id=unit.unit_id,
-            kind=SpanKind.CONTIGUOUS,
-            token_ids=[tokens[0].id, tokens[1].id],
-            exclusive_group="cover",
-        ),
-        Span(
-            id=span_id(unit.source_id, unit.unit_id, "b"),
-            source_id=unit.source_id,
-            unit_id=unit.unit_id,
-            kind=SpanKind.CONTIGUOUS,
-            token_ids=[tokens[1].id, tokens[2].id],
-            exclusive_group="cover",
-        ),
-    ]
-    with pytest.raises(ValidationError, match="illegal overlap"):
-        AlignmentDocument(
-            id="overlap",
-            title="overlap",
-            text_units=[unit],
-            tokens=tokens,
+            tokens=whitespace_tokens(unit),
             spans=spans,
         )
 
 
-def test_rejects_contiguous_with_gap() -> None:
-    unit = TextUnit(
-        source_id="ntvmr-vaticanus-b",
-        unit_id="john.1.1",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text="α β γ",
-        normalized_text="α β γ",
+@pytest.mark.parametrize(
+    ("bad_id", "sequence", "match"),
+    [
+        ("v0:ntvmr-vaticanus-b/john.1.1/t/0", 0, "scheme"),
+        (token_id("ntvmr-vaticanus-b", "john.1.1", 0), 1, "sequence"),
+    ],
+)
+def test_rejects_mismatched_token_id_scheme_or_sequence(
+    bad_id: str, sequence: int, match: str
+) -> None:
+    unit = _unit("εν")
+    token = whitespace_tokens(unit)[0].model_copy(
+        update={"id": bad_id, "sequence": sequence}
     )
-    tokens = whitespace_tokens(unit)
-    span = Span(
-        id=span_id(unit.source_id, unit.unit_id, "gap"),
-        source_id=unit.source_id,
-        unit_id=unit.unit_id,
-        kind=SpanKind.CONTIGUOUS,
-        token_ids=[tokens[0].id, tokens[2].id],
-    )
-    with pytest.raises(ValidationError, match="non-contiguous"):
+    with pytest.raises(ValidationError, match=match):
         AlignmentDocument(
-            id="gap",
-            title="gap",
-            text_units=[unit],
-            tokens=tokens,
-            spans=[span],
+            id="bad", title="bad", text_units=[unit], tokens=[token.model_dump()]
         )
 
 
 def test_allows_discontinuous_and_empty() -> None:
-    unit = TextUnit(
-        source_id="ntvmr-vaticanus-b",
-        unit_id="john.1.1",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text="α β γ",
-        normalized_text="α β γ",
-    )
-    empty_unit = TextUnit(
-        source_id="ntvmr-vaticanus-b",
-        unit_id="john.8.1",
-        book="john",
-        chapter=8,
-        verse=1,
-        original_text="",
-        normalized_text="",
-    )
+    unit = _unit("α β γ")
+    empty_unit = _unit("", unit_id="john.8.1")
     tokens = whitespace_tokens(unit)
+    disc = _span(
+        unit, "disc", [tokens[0].id, tokens[2].id], kind=SpanKind.DISCONTINUOUS
+    )
+    empty = _span(empty_unit, "empty", [], kind=SpanKind.EMPTY)
     doc = AlignmentDocument(
         id="ok",
         title="ok",
         text_units=[unit, empty_unit],
         tokens=tokens,
-        spans=[
-            Span(
-                id=span_id(unit.source_id, unit.unit_id, "disc"),
-                source_id=unit.source_id,
-                unit_id=unit.unit_id,
-                kind=SpanKind.DISCONTINUOUS,
-                token_ids=[tokens[0].id, tokens[2].id],
-            ),
-            Span(
-                id=span_id(empty_unit.source_id, empty_unit.unit_id, "empty"),
-                source_id=empty_unit.source_id,
-                unit_id=empty_unit.unit_id,
-                kind=SpanKind.EMPTY,
-                token_ids=[],
-            ),
-        ],
+        spans=[disc, empty],
         parallels=[
             Parallel(
                 id=parallel_id("multi"),
-                left_span_ids=[
-                    span_id(unit.source_id, unit.unit_id, "disc"),
-                    span_id(empty_unit.source_id, empty_unit.unit_id, "empty"),
-                ],
-                right_span_ids=[span_id(unit.source_id, unit.unit_id, "disc")],
+                left_span_ids=[disc.id, empty.id],
+                right_span_ids=[disc.id],
                 relation=ParallelRelation.PHRASE,
                 agreement=AgreementDegree.UNCERTAIN,
                 provenance="unit test",
@@ -359,43 +227,16 @@ def test_allows_discontinuous_and_empty() -> None:
 
 
 def test_rejects_wrong_scheme_version() -> None:
-    unit = TextUnit(
-        source_id="x",
-        unit_id="u",
-        book="thomas",
-        chapter=1,
-        verse=0,
-        original_text="",
-        normalized_text="",
-        kind=UnitKind.LOGION,
-    )
     with pytest.raises(ValidationError, match="id_scheme_version"):
         AlignmentDocument(
-            id="old",
-            title="old",
-            id_scheme_version="0",
-            text_units=[unit],
+            id="old", title="old", id_scheme_version="0", text_units=[_unit("")]
         )
 
 
 def test_rejects_dangling_parallel_span() -> None:
-    unit = TextUnit(
-        source_id="x",
-        unit_id="u",
-        book="john",
-        chapter=1,
-        verse=1,
-        original_text="α",
-        normalized_text="α",
-    )
+    unit = _unit("α")
     tokens = whitespace_tokens(unit)
-    span = Span(
-        id=span_id("x", "u", "a"),
-        source_id="x",
-        unit_id="u",
-        kind=SpanKind.CONTIGUOUS,
-        token_ids=[tokens[0].id],
-    )
+    span = _span(unit, "a", [tokens[0].id])
     with pytest.raises(ValidationError, match="dangling left span"):
         AlignmentDocument(
             id="p",
@@ -406,7 +247,7 @@ def test_rejects_dangling_parallel_span() -> None:
             parallels=[
                 Parallel(
                     id=parallel_id("missing"),
-                    left_span_ids=["v1:x/u/s/missing"],
+                    left_span_ids=[span_id(unit.source_id, unit.unit_id, "missing")],
                     right_span_ids=[span.id],
                     relation=ParallelRelation.LEXICAL,
                 )
@@ -414,16 +255,16 @@ def test_rejects_dangling_parallel_span() -> None:
         )
 
 
-def test_token_char_span_roundtrip_json() -> None:
-    token = Token(
-        id=token_id("ntvmr-vaticanus-b", "john.1.1", 0),
-        source_id="ntvmr-vaticanus-b",
-        unit_id="john.1.1",
-        sequence=0,
-        surface="εν",
-        normalized="εν",
-        char_start=0,
-        char_end=2,
-    )
-    data = json.loads(token.model_dump_json())
-    assert Token.model_validate(data).char_end == 2
+@pytest.mark.parametrize(
+    ("offsets", "match"),
+    [
+        ({"char_start": 0}, "both be set"),
+        ({"char_start": 2, "char_end": 1}, "char_end must be >= char_start"),
+    ],
+)
+def test_token_rejects_inconsistent_char_offsets(
+    offsets: dict[str, int], match: str
+) -> None:
+    token = whitespace_tokens(_unit("εν"))[0]
+    with pytest.raises(ValidationError, match=match):
+        Token.model_validate(token.model_dump() | offsets)
