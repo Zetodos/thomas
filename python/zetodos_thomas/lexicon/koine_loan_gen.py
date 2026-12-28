@@ -52,6 +52,83 @@ _DEMOTIC_NON_H_RE = re.compile(r"[ϣϥϧϫϭϯ]")
 _GREEK_ALPHA_ONLY_RE = re.compile(r"^[α-ως]+$")
 _ROUGH_BREATHING = "\u0314"
 
+# Core native Sahidic Coptic function words / short morphemes that happen to
+# share spelling with Greek particles/letters (`αν` "not", `ει` "come",
+# `εις` "behold!", `ουν` "there is", `ου` "a/an", `ϩν/ϩμ` "in", `ϩεν` "some",
+# `να/νε` future/plural, `σε` "they/60", `με` "love/truth", `τε/πε` copula).
+CORE_NATIVE_COPTIC_WORDS: frozenset[str] = frozenset(
+    {
+        "π",
+        "τ",
+        "ν",
+        "μ",
+        "α",
+        "ε",
+        "υ",
+        "ι",
+        "ρ",
+        "σ",
+        "κ",
+        "ο",
+        "ου",
+        "να",
+        "νε",
+        "αν",
+        "ετ",
+        "ντ",
+        "εντ",
+        "ϩν",
+        "ϩμ",
+        "ϩε",
+        "ϩεν",
+        "ϩοου",
+        "ϩι",
+        "ϩα",
+        "ϩω",
+        "ει",
+        "εις",
+        "εν",
+        "ετε",
+        "ουν",
+        "ουα",
+        "μα",
+        "τα",
+        "πα",
+        "πε",
+        "τε",
+        "σε",
+        "με",
+        "ναι",
+        "παι",
+        "ται",
+        "μν",
+        "μμν",
+        "μμντ",
+        "κω",
+        "κα",
+        "μο",
+        "μου",
+        "ον",
+        "ερε",
+        "νη",
+        "τν",
+        "πν",
+    }
+)
+
+
+def fold_greek_itacism(word: str) -> str:
+    """Fold Koine/Coptic vowel itacisms (`ει/η/υ->ι`, `αι->ε`, `οι->υ`) for matching."""
+    return (
+        word.lower()
+        .replace("ς", "σ")
+        .replace("ει", "ι")
+        .replace("αι", "ε")
+        .replace("οι", "ι")
+        .replace("η", "ι")
+        .replace("υ", "ι")
+    )
+
 
 def has_initial_rough_breathing(polytonic_word: str) -> bool:
     """Return True iff the first vowel/diphthong/rho carries Greek rough breathing."""
@@ -153,15 +230,18 @@ def is_greek_loan_token(
     unified_token: str,
     *,
     known_greek_bare_words: Collection[str] | None = None,
+    known_greek_itacism: Collection[str] | None = None,
 ) -> bool:
     """Bulletproof tokenizer guard preventing Greek loans from entering Coptic vocab.
 
-    Fixes the legacy ``build_madlad_stage3_vocab.py`` bug that returned False for
-    ``ϩ``-prefixed rough-breathing Greek loans (like ``ϩολως``, ``ϩυβριζε``,
-    ``ϩερμηνεια``) and accidentally added ``▁παραγε`` as a new Coptic token!
+    Protects core native Coptic function words (`ϩν`, `ϩμ`, `ϩε`, `ϩεν`, `να`,
+    `νε`, `αν`, `ετ`, `ου`, `ει`, `ουν`, `σε`, `με`, etc.) from false positives
+    while catching rough-breathing `ϩ`-loans (`ϩολως`, `ϩυβριζε`, `ϩερμηνεια`),
+    Greek verb stems (`παραγε`, `αναχωρει`), and itacism variants (`εξουσεια`,
+    `παραδισος`, `επηθυμια`).
     """
     w = unified_token.lstrip("▁").strip().lower()
-    if not w or w.startswith("<"):
+    if not w or w.startswith("<") or w in CORE_NATIVE_COPTIC_WORDS:
         return False
     # Any non-ϩ Demotic character (`ϣ ϥ ϧ ϫ ϭ ϯ`) marks a genuine native Coptic token
     if _DEMOTIC_NON_H_RE.search(w):
@@ -169,28 +249,40 @@ def is_greek_loan_token(
     # Handle rough-breathing `ϩ` + pure Greek letters (`ϩολως`, `ϩυβριζε`, `ϩημερα`)
     if w.startswith("ϩ"):
         tail = w[1:]
-        if not tail or not _GREEK_ALPHA_ONLY_RE.match(tail):
+        if len(tail) < 3 or not _GREEK_ALPHA_ONLY_RE.match(tail):
             return False
         if known_greek_bare_words is None:
             return len(tail) >= 4
-        return (
+        if (
             tail in known_greek_bare_words
             or (tail.endswith("ε") and (tail[:-1] + "ω") in known_greek_bare_words)
             or (tail.endswith("ει") and (tail[:-2] + "εω") in known_greek_bare_words)
             or (tail.endswith("ει") and (tail[:-2] + "εομαι") in known_greek_bare_words)
-        )
+        ):
+            return True
+        if known_greek_itacism is not None and len(tail) >= 5:
+            return fold_greek_itacism(tail) in known_greek_itacism
+        return False
     # Pure Greek-letter word (`παραγε`, `δυναμις`, `αναγκη`, `εμπορος`, `μεγιστανος`)
     if _GREEK_ALPHA_ONLY_RE.match(w):
+        if len(w) < 3:
+            return False
         if known_greek_bare_words is None:
             return len(w) >= 4
-        return (
+        if (
             w in known_greek_bare_words
             or (w.endswith("ε") and (w[:-1] + "ω") in known_greek_bare_words)
             or (w.endswith("ει") and (w[:-2] + "εω") in known_greek_bare_words)
             or (w.endswith("ει") and (w[:-2] + "εομαι") in known_greek_bare_words)
             or (w.endswith("α") and (w[:-1] + "αω") in known_greek_bare_words)
             or (w.endswith("ω") and (w[:-1] + "αω") in known_greek_bare_words)
-        )
+            or (w.endswith("ι") and (w[:-1] + "εω") in known_greek_bare_words)
+            or (w.endswith("ι") and (w[:-1] + "εομαι") in known_greek_bare_words)
+        ):
+            return True
+        if known_greek_itacism is not None and len(w) >= 5:
+            return fold_greek_itacism(w) in known_greek_itacism
+        return False
     return False
 
 
@@ -252,10 +344,15 @@ def harvest_koine_loan_inventory(
             elif pos in {"C-", "P-", "X-", "I-"}:
                 func_words.add(lem)
 
-    # 2. CCL TEI XML Greek loanword lemmas (DDGLC)
+    # 2. CCL TEI XML Greek loanword lemmas (DDGLC — cleaned of scribal stubs/abbrevs)
     ccl_xml = dl / "ccl-ddglc" / "Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
     if ccl_xml.is_file():
-        ccl = CclLexicon.from_tei_xml(ccl_xml)
+        ccl = CclLexicon.from_tei_xml(
+            ccl_xml,
+            clean_abbrevs=True,
+            canonicalize_euo_verbs=True,
+            clean_short_stubs=True,
+        )
         for entries in ccl._loanwords.values():
             for e in entries:
                 lem = normalize_greek_target(e.greek_lemma)
@@ -374,37 +471,53 @@ def build_koine_loan_training_pairs(
     *,
     seed: int = 42,
     max_rough_pairs: int = 8000,
+    use_pos_tags: bool = False,
+    native_coptic_blocklist: Collection[str] = (),
 ) -> list[tuple[str, str]]:
     """Build universal ``(coptic_v2_src, polytonic_greek_tgt)`` loanword pairs.
 
-    Covers:
-    1. All ~3,500+ Koine verbs in BOTH bare ``<V> stem`` and Nag Hammadi
-       ``ρ <V> stem`` forms (never restricted to NT-attested Coptic loans!).
-    2. All rough-breathing Koine words in ``ϩ``-prefixed Coptic orthography.
-    3. All Koine nouns/adjectives/adverbs and Greek conjunctions/particles.
+    Strictly skips short/native-Coptic homographs (`αν`, `ει`, `εις`, `εν`, `ου`,
+    `ουν`, `ϩεν`, `ϩε`, `να`, `νε`, `σε`, `με`, etc.) so single-word loan pairs
+    never poison core Coptic grammar.
     """
     rng = random.Random(seed)
     pairs: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
+    blocked = set(CORE_NATIVE_COPTIC_WORDS) | set(native_coptic_blocklist)
+    # Authentic Coptic-borrowed Greek discourse particles allowed even at len<=3
+    allowed_short_particles = frozenset({"δε", "γαρ", "μεν", "η", "ϩως", "γε"})
 
     def _add(src: str, tgt: str) -> None:
+        if not src or not tgt:
+            return
+        if not src.startswith("ρ "):
+            if src in blocked and src not in allowed_short_particles:
+                return
+            if len(src) <= 3 and src not in allowed_short_particles:
+                return
         key = (src, tgt)
-        if src and tgt and key not in seen:
+        if key not in seen:
             seen.add(key)
             pairs.append(key)
 
-    # 1. Universal Koine verbs (`<V> stem` + `ρ <V> stem`)
+    # 1. Universal Koine verbs (`stem` + `ρ stem`, or `<V>`-tagged when requested)
     for v_lem in sorted(inv.verb_lemmas):
         for st in verb_lemma_to_coptic_borrowing_stems(v_lem):
-            _add(f"{TAG_V} {st}", v_lem)
-            _add(f"ρ {TAG_V} {st}", v_lem)
+            if len(st.lstrip("ϩ")) < 3:
+                continue
+            if use_pos_tags:
+                _add(f"{TAG_V} {st}", v_lem)
+                _add(f"ρ {TAG_V} {st}", v_lem)
+            else:
+                _add(st, v_lem)
+                _add(f"ρ {st}", v_lem)
 
     # 2. Universal rough-breathing `ϩ` -> polytonic Greek (`ϩολως -> ὅλως`, etc.)
     rough_sorted = sorted(inv.rough_breathing_surfaces)
     rng.shuffle(rough_sorted)
     for rw in rough_sorted[:max_rough_pairs]:
         src = polytonic_to_coptic_loan_surface(rw, include_rough_h=True)
-        if src.startswith("ϩ"):
+        if src.startswith("ϩ") and len(src) >= 4:
             _add(src, rw)
 
     # 3. Koine nouns / adjectives / adverbs (unaccented -> polytonic)
@@ -433,8 +546,9 @@ def corrupt_greek_sentence_for_stage1(
     rough_h_prob: float = 0.65,
     light_verb_rho_prob: float = 0.25,
     verb_bare_stems: Collection[str] = (),
+    use_pos_tags: bool = False,
 ) -> str:
-    """Create a Stage-1 unaccented + ``ϩ`` + ``ρ <V>`` input from a Koine sentence."""
+    """Create a Stage-1 unaccented + ``ϩ`` + ``ρ`` input from a Koine sentence."""
     out: list[str] = []
     for tok in polytonic_sentence.split():
         bare = strip_greek_to_bare(tok)
@@ -447,7 +561,10 @@ def corrupt_greek_sentence_for_stage1(
             and bare in verb_bare_stems
             and rng.random() < light_verb_rho_prob
         ):
-            out.extend(["ρ", TAG_V, surf])
+            if use_pos_tags:
+                out.extend(["ρ", TAG_V, surf])
+            else:
+                out.extend(["ρ", surf])
         else:
             out.append(surf)
     return " ".join(out)

@@ -14,8 +14,8 @@ from zetodos_thomas.coptic.neural_analyzer import NeuralCopticAnalyzer
 from zetodos_thomas.coptic.representation import V2CopticFormatter
 from zetodos_thomas.eval.benchmark import evaluate_decoder
 from zetodos_thomas.eval.challenge_suite import (
+    _score_blind_subset,
     build_challenge_probes,
-    evaluate_blind_corpus,
     evaluate_challenge_suite,
     load_locked_blind_v6_corpus,
 )
@@ -31,10 +31,7 @@ from zetodos_thomas.ingest.paths import (
     resolve_thomas_path,
 )
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
-from zetodos_thomas.lexicon.ccl_multisense import (
-    MultiSenseCclLexicon,
-    build_strongs_multisense_bridge,
-)
+from zetodos_thomas.lexicon.ccl_multisense import MultiSenseCclLexicon
 from zetodos_thomas.lexicon.koine_loan_gen import harvest_koine_loan_inventory
 from zetodos_thomas.morphology.agreement import KoineAgreementCritic
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
@@ -123,28 +120,27 @@ def stage1_pretrain_cmd(
     added = tok.extend_with_v2_coptic(
         native_coptic_texts=native_texts,
         known_greek_bare_words=inv.bare_greek_words,
-        max_native_tokens=3600,
-        min_freq=3,
-        extra_native_lemmas=bundle.ccl_native_lemmas,
+        max_native_tokens=2600,
+        min_freq=5,
+        extra_native_lemmas=(),
+        known_ccl_loan_forms=bundle.ccl_loan_forms,
     )
 
-    # Cross-lingual semantic initialization for newly added native Coptic words & tags
+    # Cross-lingual semantic initialization grounded in empirical NT+OT alignments
+    # + CCL English glosses (for PhilTa), zero noisy Strong's keyword-bridging!
     ccl_xml = dl / "ccl-ddglc" / "Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
-    strongs_xml = dl / "strongs-greek" / "strongsgreek.xml"
-    cop_grc_map: dict[str, list[str]] = {}
     cop_en_map: dict[str, list[str]] = {}
-    if ccl_xml.is_file() and strongs_xml.is_file():
+    if ccl_xml.is_file() and backbone.lower() == "philta":
         ccl_ms = MultiSenseCclLexicon.from_tei_xml(ccl_xml)
-        for rec in build_strongs_multisense_bridge(ccl_ms, strongs_xml):
-            if rec.greek_lemmas:
-                cop_grc_map.setdefault(rec.coptic_orth, []).extend(rec.greek_lemmas)
-            if rec.senses_en and backbone.lower() == "philta":
-                cop_en_map.setdefault(rec.coptic_orth, []).extend(rec.senses_en[:3])
+        for (orth_k, _cp), s_recs in ccl_ms.senses_by_key.items():
+            en_gl = [g for sr in s_recs for g in sr.english_glosses[:2]][:3]
+            if en_gl:
+                cop_en_map.setdefault(orth_k, []).extend(en_gl)
     sem_raw = build_semantic_embedding_inits(
         tokenizer=tok,
         base_embeddings=model.shared.weight,
         old_vocab_size=old_vocab_size,
-        coptic_to_greek_glosses=cop_grc_map,
+        empirical_cop_grc=bundle.empirical_init_map,
         coptic_to_english_glosses=cop_en_map or None,
     )
     sem_inits = {k: v for k, v in sem_raw.items() if isinstance(v, torch.Tensor)}
@@ -233,13 +229,19 @@ def train_cmd(
     grad_accum: int = typer.Option(2, "--grad-accum"),
     lr: float = typer.Option(1.0e-3, "--lr", help="Scale-invariant base_rel_lr"),
     dropout: float = typer.Option(0.12, "--dropout"),
-    decoder_word_dropout: float = typer.Option(0.15, "--decoder-word-dropout"),
+    decoder_word_dropout: float = typer.Option(0.12, "--decoder-word-dropout"),
     seed: int = typer.Option(42, "--seed"),
+    split_seed: int | None = typer.Option(
+        None,
+        "--split-seed",
+        help="Fixed split seed to keep ot_dev and tokenizer identical across seeds",
+    ),
 ) -> None:
     """Clean v2 two-stage training: decoder-protected align -> full adaptation."""
     root = require_repo_root(repo_root)
     dl = root / "data" / "downloads"
     dev = _auto_device(device)
+    data_seed = split_seed if split_seed is not None else seed
     policy = resolve_blind_exclusion_policy(
         root / BLIND_SPLIT_V6_REL, downloads_dir=dl, verify_integrity=True
     )
@@ -250,12 +252,12 @@ def train_cmd(
         blind_policy=policy,
         koine_inventory=inv,
         bt_jsonl=bt_jsonl,
-        seed=seed,
+        seed=data_seed,
     )
     train_raw_s1, _val_raw_s1, verb_bare_s1 = collect_stage1_koine_sentences(
         repo_root=root,
         blind_policy=policy,
-        seed=seed,
+        seed=data_seed,
     )
     s1_pool = (train_raw_s1, verb_bare_s1)
 
@@ -276,26 +278,24 @@ def train_cmd(
         added = tok.extend_with_v2_coptic(
             native_coptic_texts=native_texts,
             known_greek_bare_words=inv.bare_greek_words,
-            max_native_tokens=3600,
-            min_freq=3,
-            extra_native_lemmas=bundle.ccl_native_lemmas,
+            max_native_tokens=2600,
+            min_freq=5,
+            extra_native_lemmas=(),
+            known_ccl_loan_forms=bundle.ccl_loan_forms,
         )
         ccl_xml = dl / "ccl-ddglc" / "Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
-        strongs_xml = dl / "strongs-greek" / "strongsgreek.xml"
-        cop_grc_map: dict[str, list[str]] = {}
         cop_en_map: dict[str, list[str]] = {}
-        if ccl_xml.is_file() and strongs_xml.is_file():
+        if ccl_xml.is_file() and backbone.lower() == "philta":
             ccl_ms = MultiSenseCclLexicon.from_tei_xml(ccl_xml)
-            for rec in build_strongs_multisense_bridge(ccl_ms, strongs_xml):
-                if rec.greek_lemmas:
-                    cop_grc_map.setdefault(rec.coptic_orth, []).extend(rec.greek_lemmas)
-                if rec.senses_en and backbone.lower() == "philta":
-                    cop_en_map.setdefault(rec.coptic_orth, []).extend(rec.senses_en[:3])
+            for (orth_k, _cp), s_recs in ccl_ms.senses_by_key.items():
+                en_gl = [g for sr in s_recs for g in sr.english_glosses[:2]][:3]
+                if en_gl:
+                    cop_en_map.setdefault(orth_k, []).extend(en_gl)
         sem_raw = build_semantic_embedding_inits(
             tokenizer=tok,
             base_embeddings=model.shared.weight,
             old_vocab_size=old_vocab_size,
-            coptic_to_greek_glosses=cop_grc_map,
+            empirical_cop_grc=bundle.empirical_init_map,
             coptic_to_english_glosses=cop_en_map or None,
         )
         sem_inits = {k: v for k, v in sem_raw.items() if isinstance(v, torch.Tensor)}
@@ -336,7 +336,7 @@ def train_cmd(
                 epoch_idx=ep_i,
                 include_english_bridge=include_english,
                 stage1_koine_pool=s1_pool if direction != "rev" else None,
-                n_unacc_per_epoch=6000,
+                n_unacc_per_epoch=4000,
             )
 
         return _epoch_fn
@@ -427,7 +427,7 @@ def train_cmd(
                     beam_size=2,
                     max_new_tokens=96,
                     length_penalty=0.7,
-                    no_repeat_ngram_size=3,
+                    no_repeat_ngram_size=7,
                     allowed_vocab_limit=t.base_vocab_size,
                 )
                 for idx_in, hyps in enumerate(beams):
@@ -485,7 +485,7 @@ def train_cmd(
             base_embed_mult=0.05,
             anchor_strength=0.03,
             dropout=dropout,
-            decoder_word_dropout_p=min(0.10, decoder_word_dropout),
+            decoder_word_dropout_p=min(0.08, decoder_word_dropout),
             taper_word_dropout=False,
             use_bf16=False,
             save_bf16=False,
@@ -569,6 +569,8 @@ def train_cmd(
 def backtranslate_cmd(
     rev_model_dir: Path = typer.Option(..., "--rev-model-dir"),
     out_jsonl: Path = typer.Option(..., "--out-jsonl"),
+    fwd_verify_dir: Path | None = typer.Option(None, "--fwd-verify-dir"),
+    min_roundtrip_chrf: float = typer.Option(0.45, "--min-roundtrip-chrf"),
     max_swete: int = typer.Option(15000, "--max-swete"),
     batch_size: int = typer.Option(32, "--batch-size"),
     repo_root: Path | None = typer.Option(None, "--repo-root"),
@@ -587,6 +589,16 @@ def backtranslate_cmd(
     typer.echo(f"Collected {len(pool)} clean non-biblical Koine sentences for BT")
     tok = V2UnigramTokenizer.load_json(rev_model_dir / "v2-tokenizer.json")
     rev_model = PhilTaT5Model.from_pretrained_safetensors(rev_model_dir)
+    fwd_model = (
+        PhilTaT5Model.from_pretrained_safetensors(fwd_verify_dir)
+        if fwd_verify_dir is not None
+        else None
+    )
+    fwd_tok = (
+        V2UnigramTokenizer.load_json(fwd_verify_dir / "v2-tokenizer.json")
+        if fwd_verify_dir is not None
+        else None
+    )
     kept = generate_patristic_backtranslations(
         rev_model=rev_model,
         tokenizer=tok,
@@ -594,6 +606,9 @@ def backtranslate_cmd(
         out_jsonl=out_jsonl,
         device=dev,
         batch_size=batch_size,
+        fwd_model=fwd_model,
+        fwd_tokenizer=fwd_tok,
+        min_roundtrip_chrf=min_roundtrip_chrf,
     )
     typer.echo(f"Wrote {kept}/{len(pool)} clean BT pairs to {out_jsonl}")
 
@@ -606,9 +621,17 @@ def eval_cmd(
     extra_fwd_model_dir: list[Path] | None = typer.Option(
         None, "--extra-fwd-model-dir"
     ),
+    extra_rev_model_dir: list[Path] | None = typer.Option(
+        None, "--extra-rev-model-dir"
+    ),
     out_dir: Path | None = typer.Option(None, "--out-dir"),
-    rev_weight: float = typer.Option(0.45, "--rev-weight"),
+    rev_weight: float = typer.Option(0.40, "--rev-weight"),
     beam_size: int = typer.Option(6, "--beam-size"),
+    length_penalty: float = typer.Option(0.85, "--length-penalty"),
+    max_clause_morphs: int = typer.Option(28, "--max-clause-morphs"),
+    max_whole_morphs: int = typer.Option(48, "--max-whole-morphs"),
+    no_repeat_ngram: int = typer.Option(7, "--no-repeat-ngram"),
+    token_ensemble: bool = typer.Option(True, "--token-ensemble/--no-token-ensemble"),
     repo_root: Path | None = typer.Option(None, "--repo-root"),
     device: str = typer.Option("auto", "--device"),
 ) -> None:
@@ -645,23 +668,44 @@ def eval_cmd(
         else None
     )
     extra_fwds: list[tuple[PhilTaT5Model, V2UnigramTokenizer]] = []
+    loaded_models: dict[Path, tuple[PhilTaT5Model, V2UnigramTokenizer]] = {
+        fwd_model_dir.resolve(): (fwd_model, tok)
+    }
+    if rev_model_dir is not None and rev_model is not None and rev_tok is not None:
+        loaded_models[rev_model_dir.resolve()] = (rev_model, rev_tok)
     for extra_dir in extra_fwd_model_dir or ():
-        extra_fwds.append(
-            (
+        key = extra_dir.resolve()
+        if key not in loaded_models:
+            loaded_models[key] = (
                 PhilTaT5Model.from_pretrained_safetensors(extra_dir),
                 V2UnigramTokenizer.load_json(extra_dir / "v2-tokenizer.json"),
             )
-        )
+        extra_fwds.append(loaded_models[key])
+    extra_revs: list[tuple[PhilTaT5Model, V2UnigramTokenizer]] = []
+    for extra_rdir in extra_rev_model_dir or ():
+        key = extra_rdir.resolve()
+        if key not in loaded_models:
+            loaded_models[key] = (
+                PhilTaT5Model.from_pretrained_safetensors(extra_rdir),
+                V2UnigramTokenizer.load_json(extra_rdir / "v2-tokenizer.json"),
+            )
+        extra_revs.append(loaded_models[key])
     decoder = V2ClauseDecoder(
         fwd_model=fwd_model,
         rev_model=rev_model,
         rev_tokenizer=rev_tok,
         extra_fwd_models=extra_fwds,
+        extra_rev_models=extra_revs,
         tokenizer=tok,
         formatter=formatter,
         inflector=inf,
         rev_weight=rev_weight,
         beam_size=beam_size,
+        length_penalty=length_penalty,
+        target_max_morphs=max_clause_morphs,
+        max_whole_morphs=max_whole_morphs,
+        no_repeat_ngram_size=no_repeat_ngram,
+        use_token_ensemble=token_ensemble,
         device=dev,
     )
 
@@ -705,59 +749,23 @@ def eval_cmd(
         decoder, analyzer=inf, critic=critic, probes=build_challenge_probes()
     )
     blind_items = load_locked_blind_v6_corpus(root)
-    from zetodos_thomas.eval.challenge_suite import (
-        ApophthegmataParallelAudit,
-        BlindCorpusDataset,
-        BlindProvenanceProof,
+    decoded_blind = [(it, decoder.decode_unit(it.coptic_unit)) for it in blind_items]
+    b_ov = _score_blind_subset(decoded_blind, analyzer=inf, critic=critic)
+    step_120 = max(1, len(decoded_blind) // 120)
+    b_120 = _score_blind_subset(
+        decoded_blind[::step_120][:120], analyzer=inf, critic=critic
     )
-
-    b_ds = BlindCorpusDataset(
-        corpus_id="blind-eval-v6-v1",
-        total_count=len(blind_items),
-        tier_counts={},
-        genre_counts={},
-        book_counts={},
-        provenance_proof=BlindProvenanceProof(
-            model_id="v2",
-            ot_train_unit_count=0,
-            ot_train_unit_ids_sha256="",
-            ot_train_sha256_verified=True,
-            nt_train_unit_count=0,
-            nt_train_unit_ids_sha256="",
-            nt_train_sha256_verified=True,
-            swete_bt_count=0,
-            patristic_bt_count=0,
-            bt_cache_path="",
-            eflomal_ot_pair_count=0,
-            zero_overlap_with_v5_ot_train_ids=True,
-            zero_overlap_with_v5_ot_train_greek=True,
-            zero_overlap_with_v5_bt_greek=True,
-            zero_overlap_tier1_with_v4_and_eflomal=True,
-            zero_overlap_tier2_with_v5_all_clean_greek=True,
-        ),
-        apophthegmata_audit=ApophthegmataParallelAudit(
-            total_tt_files=0,
-            files_with_greek_source_meta=0,
-            local_greek_ap_available=False,
-            used_in_v5_coptic_denoising=False,
-            future_expansion_notes="",
-        ),
-        items=blind_items,
-    )
-    b_ov, b_tiers, _, _ = evaluate_blind_corpus(
-        decoder, b_ds, analyzer=inf, critic=critic
-    )
+    b_tiers = {"locked_blind_v6_ot": b_ov}
     typer.echo(
         f"Challenge: {sum(1 for r in c_res if r.passed)}/{len(c_res)} "
         f"({c_pass:.1%}, mean={c_sc:.4f}) | "
         f"Blind OT ({b_ov.unit_count}): OrdLemF1={b_ov.ordered_content_lemma_f1:.4f} "
-        f"chrF++={b_ov.chrf_pp:.4f}"
+        f"SurfF1={b_ov.ordered_inflected_surface_f1:.4f} chrF++={b_ov.chrf_pp:.4f} "
+        f"BLEU={b_ov.bleu_4:.4f} | "
+        f"Blind OT 120: OrdLemF1={b_120.ordered_content_lemma_f1:.4f} "
+        f"SurfF1={b_120.ordered_inflected_surface_f1:.4f} chrF++={b_120.chrf_pp:.4f} "
+        f"BLEU={b_120.bleu_4:.4f}"
     )
-    for t_name, t_m in sorted(b_tiers.items()):
-        typer.echo(
-            f"  Blind tier {t_name} ({t_m.unit_count}): "
-            f"OrdLemF1={t_m.ordered_content_lemma_f1:.4f} chrF++={t_m.chrf_pp:.4f}"
-        )
 
     # 3. All 115 Thomas sayings + per-occurrence loanword audit
     thomas = load_thomas_corpus(resolve_thomas_path(root))
@@ -799,6 +807,7 @@ def eval_cmd(
             if not r.passed
         ],
         "blind_overall": b_ov.model_dump(mode="json"),
+        "blind_120": b_120.model_dump(mode="json"),
         "blind_tiers": {k: v.model_dump(mode="json") for k, v in b_tiers.items()},
         "loanwords": {
             "ccl_hits": lw.ccl_content_hits,

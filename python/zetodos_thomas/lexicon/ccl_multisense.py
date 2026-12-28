@@ -115,6 +115,8 @@ class StrongsBridgeRecord:
     senses_en: tuple[str, ...]
     greek_lemmas: tuple[str, ...]
     is_monosemous: bool
+    is_cross_pos_monosemous: bool = True
+    is_greek_loan: bool = False
 
 
 def _stem_en(word: str) -> str:
@@ -177,16 +179,39 @@ def _coarse_pos_from_entry(entry: ET.Element) -> str:
 
 
 def _extract_greek_etym(entry: ET.Element) -> str | None:
-    for ref in entry.findall(f".//{_TEI_NS}etym//{_TEI_NS}mentioned"):
+    """Extract DDGLC/CCL Greek etymon from ``<etym><ref>`` or ``<mentioned>``."""
+    etym = entry.find(f"{_TEI_NS}etym")
+    if etym is None:
+        etym = entry.find(f".//{_TEI_NS}etym")
+    if etym is None:
+        return None
+    raw_gr = ""
+    for ref in etym.findall(f".//{_TEI_NS}ref"):
+        rtype = ref.attrib.get("type", "")
         lang = (
             ref.attrib.get("{http://www.w3.org/XML/1998/namespace}lang") or ""
         ).lower()
-        if lang.startswith("grc") and ref.text and ref.text.strip():
-            txt = unicodedata.normalize("NFC", ref.text.strip())
-            txt = txt.split("/")[0].split(",")[0].strip("()[]<>.,;· ")
-            if txt:
-                return txt
-    return None
+        if rtype == "greek_lemma::grl_lemma" and ref.text and ref.text.strip():
+            raw_gr = ref.text.strip()
+            break
+        if lang.startswith("grc") and ref.text and ref.text.strip() and not raw_gr:
+            raw_gr = ref.text.strip()
+    if not raw_gr:
+        for ref in etym.findall(f".//{_TEI_NS}mentioned"):
+            lang = (
+                ref.attrib.get("{http://www.w3.org/XML/1998/namespace}lang") or ""
+            ).lower()
+            if lang.startswith("grc") and ref.text and ref.text.strip():
+                raw_gr = ref.text.strip()
+                break
+    if not raw_gr:
+        return None
+    txt = unicodedata.normalize("NFC", raw_gr)
+    txt = txt.split("/")[0].split(",")[0].strip("()[]<>.,;· ")
+    txt = re.sub(r"[()\[\]<>·.,;;:!?\"'«»]+", "", txt).strip()
+    if not txt or " " in txt:
+        return None
+    return txt.replace("ῤῥ", "ρρ").replace("ῤ", "ρ")
 
 
 class MultiSenseCclLexicon:
@@ -233,10 +258,15 @@ class MultiSenseCclLexicon:
             if not en_glosses and grk_etym is None:
                 continue
 
-            # Collect Sahidic orthographic forms (`geo="S"` or unmarked)
+            # Collect Sahidic orthographic forms (`geo="S"` or unmarked),
+            # skipping deprecated & abbreviated stubs so native words stay clean.
             orths: list[str] = []
             seen_o: set[str] = set()
             for form_el in entry.findall(f"./{_TEI_NS}form"):
+                if "deprecated" in form_el.attrib.get("change", ""):
+                    continue
+                if form_el.attrib.get("type", "") in {"abbreviated", "abbreviation"}:
+                    continue
                 usg = form_el.find(f"./{_TEI_NS}usg[@type='geo']")
                 geo = (usg.text or "").strip() if usg is not None else ""
                 if geo and "S" not in geo.split():
@@ -252,9 +282,17 @@ class MultiSenseCclLexicon:
                         variants.append(raw_o.replace("(", "").replace(")", ""))
                     for v in variants:
                         cleaned = clean_coptic_token(v)
-                        if cleaned and cleaned not in seen_o:
-                            seen_o.add(cleaned)
-                            orths.append(cleaned)
+                        if not cleaned or cleaned in seen_o:
+                            continue
+                        # Skip short scribal abbreviations of long Greek loans
+                        if (
+                            grk_etym is not None
+                            and len(cleaned) <= 3
+                            and len(strip_greek_to_bare(grk_etym)) >= 6
+                        ):
+                            continue
+                        seen_o.add(cleaned)
+                        orths.append(cleaned)
 
             for orth in orths:
                 rec = CclSenseRecord(
@@ -341,6 +379,47 @@ def _load_strongs_entries(
     return out
 
 
+def load_strongs_english_greek_pairs(strongs_xml_path: Path) -> list[tuple[str, str]]:
+    """Extract clean direct English -> polytonic Greek lemma pairs from Strong's."""
+    if not strongs_xml_path.is_file():
+        return []
+    tree = ET.parse(strongs_xml_path)
+    root = tree.getroot()
+    out: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for entry in root.iter("entry"):
+        grk_el = entry.find("greek")
+        if grk_el is None:
+            continue
+        lemma = unicodedata.normalize("NFC", grk_el.attrib.get("unicode", "").strip())
+        if not lemma or " " in lemma:
+            continue
+        lemma = unicodedata.normalize(
+            "NFC", unicodedata.normalize("NFD", lemma).replace("\u0300", "\u0301")
+        )
+        kdef_el = entry.find("kjv_def")
+        sdef_el = entry.find("strongs_def")
+        raw_en = "".join(kdef_el.itertext()) if kdef_el is not None else ""
+        if not raw_en.strip():
+            raw_en = "".join(sdef_el.itertext()) if sdef_el is not None else ""
+        en_clean = (
+            " ".join(re.sub(r"[^A-Za-z,;'\- ]+", " ", raw_en).split())
+            .strip(" ,;")
+            .lower()
+        )
+        if not en_clean or len(en_clean) < 3:
+            continue
+        parts = [p.strip() for p in re.split(r"[,;]", en_clean) if len(p.strip()) >= 3]
+        if not parts:
+            continue
+        en_short = " ; ".join(parts[:4])[:120]
+        key = (en_short, lemma.lower())
+        if key not in seen:
+            seen.add(key)
+            out.append(key)
+    return out
+
+
 def build_strongs_multisense_bridge(
     ccl: MultiSenseCclLexicon,
     strongs_xml_path: Path,
@@ -358,6 +437,13 @@ def build_strongs_multisense_bridge(
             inv[(w, spos)].append(idx)
             kw_df[w] += 1
 
+    # Count total distinct senses across ALL POS classes per orthography so
+    # tag-free training knows whether `orth` is cross-POS homographic
+    # (e.g., `ⲟⲩⲟⲉⲓ` Interj "woe!" vs N "rush"; `ⲧⲟⲟⲩ` N "mountain" vs V "buy").
+    total_senses_by_orth: dict[str, int] = defaultdict(int)
+    for (orth_k, _pos_k), s_list in ccl.senses_by_key.items():
+        total_senses_by_orth[orth_k] += len(s_list)
+
     allowed_bare: set[str] | None = (
         {strip_greek_to_bare(g) for g in allowed_greek_lemmas}
         if allowed_greek_lemmas is not None
@@ -371,6 +457,7 @@ def build_strongs_multisense_bridge(
         all_en: list[str] = []
         matched_greek: list[str] = []
         seen_grk: set[str] = set()
+        has_greek_etym = any(sr.greek_etym is not None for sr in sense_recs)
 
         for srec in sense_recs:
             for g in srec.english_glosses:
@@ -410,6 +497,10 @@ def build_strongs_multisense_bridge(
             ranked: list[tuple[float, str]] = []
             for s_idx, base_sc in cand_scores.items():
                 g_lem, _sp, _skw, s_raw = strongs[s_idx]
+                # Never bridge common native Coptic nouns to Strong's capitalized
+                # proper names / Greek islands (e.g. `ⲙⲟⲩⲓ` "island/lion" -> `Κώς`)!
+                if g_lem and g_lem[0].isupper():
+                    continue
                 if (
                     allowed_bare is not None
                     and strip_greek_to_bare(g_lem) not in allowed_bare
@@ -441,6 +532,8 @@ def build_strongs_multisense_bridge(
                     senses_en=tuple(all_en),
                     greek_lemmas=tuple(matched_greek),
                     is_monosemous=len(sense_recs) == 1,
+                    is_cross_pos_monosemous=total_senses_by_orth.get(orth, 1) == 1,
+                    is_greek_loan=has_greek_etym,
                 )
             )
     return records

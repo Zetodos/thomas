@@ -25,7 +25,11 @@ from pathlib import Path
 
 from zetodos_thomas.coptic.representation import MORPH_SPECIAL_TOKENS
 from zetodos_thomas.greek.text import greekify_coptic
-from zetodos_thomas.lexicon.koine_loan_gen import is_greek_loan_token
+from zetodos_thomas.lexicon.koine_loan_gen import (
+    CORE_NATIVE_COPTIC_WORDS,
+    fold_greek_itacism,
+    is_greek_loan_token,
+)
 
 # Reuse pretrained PhilTa/GreTa T5 <extra_id_N> sentinel slots for task framing!
 TASK_COP2GRC = "<extra_id_0>"
@@ -33,6 +37,7 @@ TASK_GRC2COP = "<extra_id_1>"
 TASK_COP2EN = "<extra_id_2>"
 TASK_EN2GRC = "<extra_id_3>"
 TASK_UNACC2GRC = "<extra_id_14>"
+TASK_LEX2GRC = "<extra_id_15>"
 
 V2_TASK_TOKENS: tuple[str, ...] = (
     TASK_COP2GRC,
@@ -40,9 +45,37 @@ V2_TASK_TOKENS: tuple[str, ...] = (
     TASK_COP2EN,
     TASK_EN2GRC,
     TASK_UNACC2GRC,
+    TASK_LEX2GRC,
 )
 DEMOTIC_LETTERS: tuple[str, ...] = ("ϣ", "ϥ", "ϧ", "ϩ", "ϫ", "ϭ", "ϯ")
 _METASPACE = "▁"
+_ALLOWED_SUBWORD_PREFIXES: frozenset[str] = frozenset(
+    {
+        _METASPACE + "ρεϥ",
+        _METASPACE + "μντ",
+        _METASPACE + "ϭιν",
+        _METASPACE + "ατ",
+        _METASPACE + "ρμ",
+    }
+)
+_CORE_COPTIC_WHOLE_WORDS: frozenset[str] = frozenset(
+    _METASPACE + w
+    for w in (
+        *CORE_NATIVE_COPTIC_WORDS,
+        "αυω",
+        "ϫε",
+        "εβολ",
+        "μμο",
+        "ερο",
+        "νϭι",
+        "ϣα",
+        "ρεϥ",
+        "μντ",
+        "ϭιν",
+        "ατ",
+        "ρμ",
+    )
+)
 
 
 class V2UnigramTokenizer:
@@ -79,6 +112,26 @@ class V2UnigramTokenizer:
             (len(p) for p in self.itos if p not in self.special_set), default=1
         )
         self._viterbi_cache: dict[str, list[int]] = {}
+        self._viterbi_cache_base: dict[str, list[int]] = {}
+        self._rebuild_whole_word_guards()
+
+    def _rebuild_whole_word_guards(self) -> None:
+        """Compute whole-word-only guards for added Coptic tokens."""
+        dem_pieces = {ch for ch in DEMOTIC_LETTERS} | {
+            _METASPACE + ch for ch in DEMOTIC_LETTERS
+        }
+        self._whole_word_only_ids: frozenset[int] = frozenset(
+            tid
+            for tid in range(self.pretrained_vocab_size, len(self.itos))
+            if self.itos[tid] not in self.special_set
+            and self.itos[tid] not in dem_pieces
+            and self.itos[tid] not in _ALLOWED_SUBWORD_PREFIXES
+        )
+        self._whole_word_preferred: dict[str, int] = {
+            piece: self.stoi[piece]
+            for piece in _CORE_COPTIC_WHOLE_WORDS
+            if piece in self.stoi and piece not in self.special_set
+        }
 
     def __len__(self) -> int:
         return len(self.pieces)
@@ -164,12 +217,20 @@ class V2UnigramTokenizer:
         *,
         native_coptic_texts: Iterable[str],
         known_greek_bare_words: Collection[str],
-        max_native_tokens: int = 3600,
-        min_freq: int = 3,
+        max_native_tokens: int = 2600,
+        min_freq: int = 5,
         extra_native_lemmas: Iterable[str] = (),
+        known_ccl_loan_forms: Collection[str] = (),
     ) -> list[str]:
-        """Extend vocab with v2 task/POS tags + verified native Coptic tokens ONLY."""
+        """Extend vocab with v2 task/POS tags + verified corpus-attested Coptic ONLY."""
         added: list[str] = []
+        known_greek_itacism = frozenset(
+            fold_greek_itacism(w) for w in known_greek_bare_words if len(w) >= 5
+        )
+        ccl_loans = frozenset(known_ccl_loan_forms)
+
+        def _is_clean_word(w: str) -> bool:
+            return bool(w) and all(ch.isalpha() and not ch.isascii() for ch in w)
 
         def _append(tok: str, score: float, *, is_special: bool = False) -> None:
             if tok in self.stoi:
@@ -187,38 +248,81 @@ class V2UnigramTokenizer:
                 self._max_piece_len = len(tok)
             added.append(tok)
 
+        def _is_blocked_loan(w: str) -> bool:
+            if w in CORE_NATIVE_COPTIC_WORDS:
+                return False
+            if w in ccl_loans:
+                return True
+            return is_greek_loan_token(
+                w,
+                known_greek_bare_words=known_greek_bare_words,
+                known_greek_itacism=known_greek_itacism,
+            )
+
         # 1. Atomic task & v2 POS markers
         for tok in (*V2_TASK_TOKENS, *MORPH_SPECIAL_TOKENS):
             _append(tok, 0.0, is_special=True)
 
-        # 2. All 7 Demotic letters (bare + word-initial metaspace) so NO native Coptic
-        #    character can ever become `<unk>`.
+        # 2. All 7 Demotic letters (bare + word-initial metaspace) + core Coptic
+        #    function morphemes & productive prefixes. NEVER mutate pretrained base
+        #    token scores (exact standalone matching is handled via
+        #    `_whole_word_preferred` without corrupting subword Viterbi!).
         for ch in DEMOTIC_LETTERS:
-            _append(ch, -8.0)
-            _append(_METASPACE + ch, -7.5)
+            _append(ch, -9.5)
+            _append(_METASPACE + ch, -9.0)
+        for req_tok in (
+            "ρεϥ",
+            "μντ",
+            "ϭιν",
+            "ατ",
+            "ρμ",
+            "μμν",
+            "μμντ",
+            *sorted(CORE_NATIVE_COPTIC_WORDS),
+            "αυω",
+            "ϫε",
+            "εβολ",
+            "μμο",
+            "ερο",
+            "νϭι",
+            "ϣα",
+        ):
+            piece = _METASPACE + req_tok
+            if piece not in self.stoi:
+                _append(piece, -5.8)
 
-        # 3. Frequent purely-native Coptic words (STRICTLY excluding Greek & `ϩ` loans!)
+        # 3. Frequent purely-native Coptic words (STRICTLY excluding Greek & itacisms!)
         word_counts: Counter[str] = Counter()
         for text in native_coptic_texts:
             for raw_w in text.split():
                 w = raw_w.strip().lower()
-                if not w or w.startswith("<") or len(w) < 2:
+                if not w or w.startswith("<") or len(w) < 2 or not _is_clean_word(w):
                     continue
-                if is_greek_loan_token(
-                    w, known_greek_bare_words=known_greek_bare_words
-                ):
+                if _is_blocked_loan(w):
                     continue
                 word_counts[w] += 1
 
-        # Prefer frequent native Coptic words (especially those containing Demotic chars
-        # or frequent closed-class Coptic function words not already single pieces),
-        # plus verified rare native CCL lemmas so concrete Coptic nouns never shatter.
-        extra_clean = [
+        # Prefer frequent corpus-attested native Coptic words; optionally reserve a
+        # small slot for caller-supplied extra lemmas (empty by default in v2.3).
+        dem_set = set(DEMOTIC_LETTERS)
+        extra_clean_raw = {
             w.strip().lower()
             for w in extra_native_lemmas
-            if w and w.strip() and len(w.strip()) >= 2 and " " not in w.strip()
-        ]
-        reserved_extra = min(len(extra_clean), max_native_tokens // 3)
+            if w
+            and w.strip()
+            and len(w.strip()) >= 2
+            and " " not in w.strip()
+            and _is_clean_word(w.strip().lower())
+        }
+        extra_clean = sorted(
+            extra_clean_raw,
+            key=lambda w: (
+                0 if any(ch in dem_set for ch in w) else 1,
+                len(w),
+                w,
+            ),
+        )
+        reserved_extra = min(len(extra_clean), max_native_tokens // 4)
         corpus_cap = max(0, max_native_tokens - reserved_extra)
         selected = 0
         for w, cnt in word_counts.most_common():
@@ -227,14 +331,9 @@ class V2UnigramTokenizer:
             piece = _METASPACE + w
             if piece in self.stoi:
                 continue
-            # Double-check guard on metaspace piece as well
-            if is_greek_loan_token(
-                piece, known_greek_bare_words=known_greek_bare_words
-            ):
+            if _is_blocked_loan(w):
                 continue
-            # Give added native Coptic words competitive Unigram logprob so Viterbi
-            # uses them instead of shattering into single letters.
-            lp = -4.5 - max(0.0, 2.5 - 0.35 * math.log1p(cnt))
+            lp = -5.2 - max(0.0, 2.5 - 0.35 * math.log1p(cnt))
             _append(piece, round(lp, 4))
             selected += 1
 
@@ -246,20 +345,25 @@ class V2UnigramTokenizer:
             piece = _METASPACE + w
             if piece in self.stoi:
                 continue
-            if is_greek_loan_token(
-                w, known_greek_bare_words=known_greek_bare_words
-            ) or is_greek_loan_token(
-                piece, known_greek_bare_words=known_greek_bare_words
-            ):
+            if _is_blocked_loan(w):
                 continue
             _append(piece, -7.2)
             selected += 1
 
         self._viterbi_cache.clear()
+        self._viterbi_cache_base.clear()
+        self._rebuild_whole_word_guards()
         return added
 
-    def _viterbi_segment(self, word_with_meta: str) -> list[int]:
-        cached = self._viterbi_cache.get(word_with_meta)
+    def _viterbi_segment(
+        self, word_with_meta: str, *, base_only: bool = False
+    ) -> list[int]:
+        if not base_only:
+            pref_tid = self._whole_word_preferred.get(word_with_meta)
+            if pref_tid is not None:
+                return [pref_tid]
+        cache = self._viterbi_cache_base if base_only else self._viterbi_cache
+        cached = cache.get(word_with_meta)
         if cached is not None:
             return cached
         n = len(word_with_meta)
@@ -269,6 +373,8 @@ class V2UnigramTokenizer:
         max_l = self._max_piece_len
         stoi = self.stoi
         scores = self.scores
+        base_lim = self.base_vocab_size
+        whole_only = self._whole_word_only_ids
         unk_pen = -25.0
 
         for i in range(n):
@@ -279,12 +385,17 @@ class V2UnigramTokenizer:
             for j in range(i + 1, hi + 1):
                 sub = word_with_meta[i:j]
                 tid = stoi.get(sub)
-                if tid is not None and sub not in self.special_set:
-                    cand = dp[i] + scores[sub]
-                    if cand > dp[j]:
-                        dp[j] = cand
-                        back[j] = (i, tid)
-                    matched_any = True
+                if tid is None or sub in self.special_set:
+                    continue
+                if base_only and tid >= base_lim:
+                    continue
+                if not base_only and tid in whole_only and not (i == 0 and j == n):
+                    continue
+                cand = dp[i] + scores[sub]
+                if cand > dp[j]:
+                    dp[j] = cand
+                    back[j] = (i, tid)
+                matched_any = True
             if not matched_any:
                 cand = dp[i] + unk_pen
                 if cand > dp[i + 1]:
@@ -298,8 +409,8 @@ class V2UnigramTokenizer:
             out.append(tid)
             pos = prev
         out.reverse()
-        if len(self._viterbi_cache) < 200_000:
-            self._viterbi_cache[word_with_meta] = out
+        if len(cache) < 200_000:
+            cache[word_with_meta] = out
         return out
 
     @staticmethod
@@ -329,9 +440,18 @@ class V2UnigramTokenizer:
         return out
 
     def encode(
-        self, text: str, *, add_eos: bool = True, max_length: int | None = None
+        self,
+        text: str,
+        *,
+        add_eos: bool = True,
+        max_length: int | None = None,
+        base_only: bool = False,
     ) -> list[int]:
-        """Encode text into Unigram IDs (NFKC, preserving atomic special tokens)."""
+        """Encode text into Unigram IDs (NFKC, preserving atomic special tokens).
+
+        Set ``base_only=True`` for Greek or English text so Viterbi strictly uses
+        ``tid < base_vocab_size`` (guaranteeing zero added-Coptic token leaks).
+        """
         norm = unicodedata.normalize("NFKC", text).strip()
         ids: list[int] = []
         for tok in norm.split():
@@ -340,7 +460,7 @@ class V2UnigramTokenizer:
             else:
                 low = tok.lower()
                 for piece_chunk in self._pretokenize_word(low):
-                    ids.extend(self._viterbi_segment(piece_chunk))
+                    ids.extend(self._viterbi_segment(piece_chunk, base_only=base_only))
         if max_length is not None:
             limit = max_length - (1 if add_eos else 0)
             ids = ids[: max(0, limit)]
@@ -368,9 +488,11 @@ class V2UnigramTokenizer:
         joined = "".join(parts).replace(_METASPACE, " ")
         return " ".join(joined.split())
 
-    def tokenize(self, text: str) -> list[str]:
+    def tokenize(self, text: str, *, base_only: bool = False) -> list[str]:
         """Return visible piece strings (useful for accent/loanword diagnostics)."""
-        return [self.itos[i] for i in self.encode(text, add_eos=False)]
+        return [
+            self.itos[i] for i in self.encode(text, add_eos=False, base_only=base_only)
+        ]
 
     def save_json(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -407,18 +529,19 @@ def build_semantic_embedding_inits(
     tokenizer: V2UnigramTokenizer,
     base_embeddings: object,
     old_vocab_size: int,
-    coptic_to_greek_glosses: Mapping[str, Sequence[str]],
+    coptic_to_greek_glosses: Mapping[str, Sequence[str]] | None = None,
     coptic_to_english_glosses: Mapping[str, Sequence[str]] | None = None,
+    empirical_cop_grc: Mapping[str, Sequence[tuple[str, float]]] | None = None,
 ) -> dict[int, object]:
     """Compute cross-lingual semantic init vectors for newly added v2 tokens.
 
-    Initializes:
-    - Added native Coptic words (``tid >= old_vocab_size``) from the mean
-      pretrained Greek (and optionally English) embedding of their CCL/Strong's
-      glosses.
-    - Rough-breathing ``ϩ`` / ``▁ϩ`` from pretrained rough-breathing Greek forms.
-    - The 5 atomic POS tags (``<V>``, ``<VS>``, ``<NUM>``, ``<NEG>``, ``<EX>``)
-      from prototypical Koine prototypes of each grammatical class.
+    Grounds added native Coptic words (``tid >= old_vocab_size``) in the
+    pretrained Greek/English embedding space via probability-weighted combination:
+    1. Empirical NT+OT aligned Greek lemmas (highest priority & weight; grounds
+       core native & construct forms like ``μουι->λέων``, ``πεϫα->εἶπεν``,
+       ``ϩοβς->κεκαλυμμένον`` with zero English-keyword hallucinations).
+    2. Direct Greek glosses (e.g. verified DDGLC / fallback Greek lemmas).
+    3. CCL English glosses (for multilingual PhilTa).
     """
     import torch
 
@@ -429,7 +552,7 @@ def build_semantic_embedding_inits(
     def _mean_vec_for_words(words: Sequence[str]) -> torch.Tensor | None:
         ids: list[int] = []
         for w in words:
-            for tid in tokenizer.encode(w, add_eos=False):
+            for tid in tokenizer.encode(w, add_eos=False, base_only=True):
                 if 3 <= tid < tokenizer.base_vocab_size:
                     ids.append(tid)
         if not ids:
@@ -453,11 +576,17 @@ def build_semantic_embedding_inits(
             if vec is not None:
                 inits[tid] = vec
 
-    # Build lookup keyed by Greekified Coptic orthography
+    # Build lookups keyed by lowercase Greekified Coptic orthography
+    emp_by_gorth: dict[str, list[tuple[str, float]]] = {}
+    if empirical_cop_grc:
+        for orth, weighted in empirical_cop_grc.items():
+            g_o = greekify_coptic(orth).lower()
+            emp_by_gorth.setdefault(g_o, []).extend(weighted)
     grc_by_gorth: dict[str, list[str]] = {}
-    for orth, gls in coptic_to_greek_glosses.items():
-        g_o = greekify_coptic(orth).lower()
-        grc_by_gorth.setdefault(g_o, []).extend(gls)
+    if isinstance(coptic_to_greek_glosses, Mapping):
+        for orth, gls in coptic_to_greek_glosses.items():
+            g_o = greekify_coptic(orth).lower()
+            grc_by_gorth.setdefault(g_o, []).extend(gls)
     en_by_gorth: dict[str, list[str]] = {}
     if coptic_to_english_glosses:
         for orth, els in coptic_to_english_glosses.items():
@@ -471,11 +600,30 @@ def build_semantic_embedding_inits(
         if piece in tokenizer.special_set:
             continue
         bare = piece.lstrip(_METASPACE).lower()
-        cand_words: list[str] = list(grc_by_gorth.get(bare, ()))[:6]
-        if not cand_words and bare in en_by_gorth:
-            cand_words = list(en_by_gorth[bare])[:4]
-        if cand_words:
-            vec = _mean_vec_for_words(cand_words)
-            if vec is not None:
-                inits[tid] = vec
+        weighted_vecs: list[tuple[torch.Tensor, float]] = []
+
+        # 1. Empirical NT+OT aligned Greek lemmas (top 3 with prob >= 0.08)
+        for g_lem, prob in emp_by_gorth.get(bare, ())[:3]:
+            if prob >= 0.08:
+                v = _mean_vec_for_words((g_lem,))
+                if v is not None:
+                    weighted_vecs.append((v, float(prob) * 3.0))
+
+        # 2. Direct Greek glosses (only if no empirical alignment matched)
+        if not weighted_vecs and bare in grc_by_gorth:
+            v = _mean_vec_for_words(grc_by_gorth[bare][:4])
+            if v is not None:
+                weighted_vecs.append((v, 1.5))
+
+        # 3. CCL English glosses (for PhilTa multilingual grounding)
+        if bare in en_by_gorth:
+            v = _mean_vec_for_words(en_by_gorth[bare][:4])
+            if v is not None:
+                weighted_vecs.append((v, 0.8))
+
+        if weighted_vecs:
+            tot_w = sum(w for _, w in weighted_vecs)
+            acc = sum(v * (w / tot_w) for v, w in weighted_vecs)
+            assert isinstance(acc, torch.Tensor)
+            inits[tid] = acc
     return inits

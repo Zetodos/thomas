@@ -88,6 +88,8 @@ def train_cmd(
     dec_layers: int = typer.Option(4, "--dec-layers"),
     d_ff: int = typer.Option(1536, "--d-ff"),
     ctx_radius: int = typer.Option(5, "--ctx-radius"),
+    horner_fuse_prob: float = typer.Option(0.25, "--horner-fuse-prob"),
+    init_from: Path | None = typer.Option(None, "--init-from"),
     seed: int = typer.Option(42, "--seed"),
 ) -> None:
     """Train scratch PyTorch neural Sahidic analyzer on open Scriptorium data."""
@@ -133,8 +135,10 @@ def train_cmd(
         dim_feedforward=d_ff,
         ctx_radius=ctx_radius,
         gold_repeat=3,
-        horner_noise_prob=0.30,
+        horner_noise_prob=0.35,
+        horner_fuse_prob=horner_fuse_prob,
         norm_group_prob=0.65,
+        init_from=init_from,
         seed=seed,
     )
     (target_dir / "val_metrics.json").write_text(

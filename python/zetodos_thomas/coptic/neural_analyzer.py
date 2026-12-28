@@ -31,7 +31,7 @@ import torch.nn.functional as F
 from torch import Tensor
 
 from zetodos_thomas.coptic.horner_norm import (
-    apply_horner_noise_to_group,
+    apply_horner_noise_to_sentence,
     extract_horner_bound_groups,
 )
 from zetodos_thomas.ingest.scriptorium_lit import BoundGroupRecord, ScriptoriumSentence
@@ -653,32 +653,40 @@ def train_neural_analyzer(
     ctx_radius: int = 5,
     max_src_len: int = 160,
     gold_repeat: int = 3,
-    horner_noise_prob: float = 0.30,
+    horner_noise_prob: float = 0.35,
+    horner_fuse_prob: float = 0.25,
     norm_group_prob: float = 0.65,
+    init_from: Path | None = None,
     seed: int = 42,
 ) -> tuple[NeuralCopticAnalyzer, AnalyzerMetrics]:
     """Train scratch PyTorch NeuralCopticAnalyzer with Horner noise augmentation."""
     rng = random.Random(seed)
     torch.manual_seed(seed)
 
-    vocab = CharPosVocab.build_from_sentences(train_sentences)
-    cfg = NeuralAnalyzerConfig(
-        vocab_size=len(vocab),
-        d_model=d_model,
-        nhead=nhead,
-        num_encoder_layers=num_encoder_layers,
-        num_decoder_layers=num_decoder_layers,
-        dim_feedforward=dim_feedforward,
-        ctx_radius=ctx_radius,
-        max_src_len=max_src_len,
-    )
     dev = torch.device(device)
-    model = BoundGroupTransformer(cfg, pad_id=vocab.pad_id).to(dev)
+    if init_from is not None:
+        loaded = NeuralCopticAnalyzer.load(init_from, device=device)
+        vocab = loaded.vocab
+        cfg = loaded.cfg
+        model = loaded.model
+    else:
+        vocab = CharPosVocab.build_from_sentences(train_sentences)
+        cfg = NeuralAnalyzerConfig(
+            vocab_size=len(vocab),
+            d_model=d_model,
+            nhead=nhead,
+            num_encoder_layers=num_encoder_layers,
+            num_decoder_layers=num_decoder_layers,
+            dim_feedforward=dim_feedforward,
+            ctx_radius=ctx_radius,
+            max_src_len=max_src_len,
+        )
+        model = BoundGroupTransformer(cfg, pad_id=vocab.pad_id).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
     print(
         f"[analyzer] vocab={len(vocab)} params={n_params / 1e6:.2f}M "
-        f"device={device} ctx=+-{ctx_radius} train_sents={len(train_sentences)} "
-        f"val_sents={len(val_sentences)}",
+        f"device={device} ctx=+-{cfg.ctx_radius} train_sents={len(train_sentences)} "
+        f"val_sents={len(val_sentences)} init_from={init_from}",
         flush=True,
     )
 
@@ -729,35 +737,31 @@ def train_neural_analyzer(
         ):
             base_g = norm_g if rng.random() < norm_group_prob else orig_g
             if eff_noise > 0.0 and rng.random() < eff_noise:
-                noisy_g = [apply_horner_noise_to_group(g, rng) for g in base_g]
-            else:
-                noisy_g = base_g
-            n_g = len(noisy_g)
-            for idx, tgt_ids in enumerate(tgts):
-                src_ids = vocab.encode_window(
-                    noisy_g, idx, ctx_radius=cfg.ctx_radius, max_len=cfg.max_src_len
+                raw_ms = [r.morphemes for r in recs]
+                noisy_g, noisy_ms = apply_horner_noise_to_sentence(
+                    base_g,
+                    raw_ms,
+                    rng,
+                    fuse_prob=horner_fuse_prob,
                 )
-                examples.append((src_ids, tgt_ids))
-                if (
-                    eff_noise > 0.0
-                    and idx + 1 < n_g
-                    and len(noisy_g[idx]) + len(noisy_g[idx + 1]) <= 22
-                    and rng.random() < 0.03
-                ):
-                    fused_g = [
-                        *noisy_g[:idx],
-                        noisy_g[idx] + noisy_g[idx + 1],
-                        *noisy_g[idx + 2 :],
-                    ]
-                    fused_morphs = recs[idx].morphemes + recs[idx + 1].morphemes
-                    f_src = vocab.encode_window(
-                        fused_g,
+                for idx, ms_i in enumerate(noisy_ms):
+                    src_ids = vocab.encode_window(
+                        noisy_g,
                         idx,
                         ctx_radius=cfg.ctx_radius,
                         max_len=cfg.max_src_len,
                     )
-                    f_tgt = vocab.encode_target(fused_morphs, max_len=cfg.max_tgt_len)
-                    examples.append((f_src, f_tgt))
+                    tgt_ids = vocab.encode_target(ms_i, max_len=cfg.max_tgt_len)
+                    examples.append((src_ids, tgt_ids))
+            else:
+                for idx, tgt_ids in enumerate(tgts):
+                    src_ids = vocab.encode_window(
+                        base_g,
+                        idx,
+                        ctx_radius=cfg.ctx_radius,
+                        max_len=cfg.max_src_len,
+                    )
+                    examples.append((src_ids, tgt_ids))
 
         # Length-bucketed shuffling: ~2.5x faster on MPS with negligible randomness loss
         rng.shuffle(examples)

@@ -242,9 +242,14 @@ class CclLexicon:
                 norm = normalize_coptic(_nfc(orth.text.strip()))
                 if not norm or "(" in norm or " " in norm:
                     continue
-                # Skip short scribal abbreviations so native stems stay unshadowed
+                # Skip short scribal abbreviations so native stems stay unshadowed,
+                # while NEVER discarding primary `<form type="lemma">` headwords
+                # like `ⲁⲣⲛⲁ` (`ἀρνέομαι`) or `ⲭⲣⲱ` (`χράομαι`)!
                 if (len(norm) <= 2 and len(gr_lemma) >= 4) or (
-                    clean_abbrevs and len(norm) <= 4 and len(gr_lemma) >= 7
+                    clean_abbrevs
+                    and ftype != "lemma"
+                    and len(norm) <= 4
+                    and len(gr_lemma) >= 7
                 ):
                     continue
                 if ftype == "lemma" and not coptic_lemma:

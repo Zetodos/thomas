@@ -12,13 +12,19 @@ Replaces the legacy 6-model whole-chunk (72ms) sequence patchwork with:
 
 from __future__ import annotations
 
+import math
 import re
+import unicodedata
 from collections.abc import Sequence
 
 import torch
 
 from zetodos_thomas.coptic.representation import V2CopticFormatter, clean_coptic_token
-from zetodos_thomas.greek.text import format_greek_natural_text, normalize_greek_target
+from zetodos_thomas.greek.text import (
+    format_greek_natural_text,
+    normalize_greek_target,
+    strip_greek_to_bare,
+)
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.mt.model import PhilTaT5Model
 from zetodos_thomas.mt.tokenizer import (
@@ -47,14 +53,125 @@ _CLAUSE_OPENERS: frozenset[str] = frozenset(
         "ⲉⲓⲉ",
         "ⲡⲗⲏⲛ",
         "ⲇⲓⲁⲧⲟⲩⲧⲟ",
-        "ⲉⲧⲃⲉ",
         "ⲟⲩⲇⲉ",
         "ⲟⲩⲧⲉ",
     }
 )
+_MAIN_CLAUSE_HEAD_POS: frozenset[str] = frozenset(
+    {"APST", "ANEGPST", "CPRET", "TEMP", "AJUS", "AOPT", "COND"}
+)
+_PRE_HEAD_BRIDGE_POS: frozenset[str] = frozenset(
+    {"CONJ", "PREP", "CREL", "CCIRC", "CFOC", "C", "NEG"}
+)
+_FORBIDDEN_SPLIT_BEFORE_POS: frozenset[str] = frozenset(
+    {"PREP", "ART", "PPERO", "PPERS", "PPOSS", "PTC", "COP"}
+)
+_SPEECH_VERBS: frozenset[str] = frozenset({"ϫⲱ", "ϫⲟⲟ", "ϫⲉ", "ⲡⲉϫⲉ", "ⲡⲉϫⲁ"})
+_SENTENCE_PUNCT: frozenset[str] = frozenset({".", "·", ";", ";", "?", "!"})
 
 
 _ASCII_ALNUM_RE = re.compile(r"[A-Za-z0-9]")
+_GREEK_ACCENTS: frozenset[str] = frozenset({"\u0301", "\u0300", "\u0342"})
+_GREEK_BREATHINGS: frozenset[str] = frozenset({"\u0313", "\u0314"})
+_GREEK_DIPHTHONG_FIRST: frozenset[str] = frozenset({"α", "ε", "ο", "υ", "η", "ω"})
+_GREEK_VOWELS_BARE: frozenset[str] = frozenset({"α", "ε", "η", "ι", "ο", "υ", "ω"})
+
+
+def _count_greek_accents(word: str) -> int:
+    return sum(1 for ch in unicodedata.normalize("NFD", word) if ch in _GREEK_ACCENTS)
+
+
+def _has_greek_breathing(ch: str) -> bool:
+    return any(c in _GREEK_BREATHINGS for c in unicodedata.normalize("NFD", ch))
+
+
+def split_glued_greek_words(text: str, inflector: GreekInflector) -> str:
+    """Repair rare SentencePiece missing-space merges via Greek orthographic rules.
+
+    Never splits a valid single Greek word; only splits unambiguous Greek
+    word-boundary violations: internal final sigma ``ς``, internal breathing
+    past initial vowel/diphthong (``ἐγώεἰμι`` -> ``ἐγώ εἰμι``), or two accents
+    in an unknown token whose halves are both valid inflected words
+    (``οὐδέβρῶσις`` -> ``οὐδέ βρῶσις``).
+    """
+    pre_split: list[str] = []
+    for raw_w in text.split():
+        cur = raw_w
+        while "ς" in cur[:-1]:
+            idx = cur.index("ς")
+            pre_split.append(cur[: idx + 1])
+            cur = cur[idx + 1 :]
+        if cur:
+            pre_split.append(cur)
+
+    out: list[str] = []
+    for w in pre_split:
+        ana = inflector.analyze_surface(w)
+        if (ana and ana[0][1].pos != "UNK") or len(w) < 5:
+            out.append(w)
+            continue
+
+        # Internal breathing mark past initial vowel/diphthong
+        breath_split: int | None = None
+        for idx in range(2, len(w)):
+            if _has_greek_breathing(w[idx]):
+                prev_bare = strip_greek_to_bare(w[idx - 1])
+                cur_bare = strip_greek_to_bare(w[idx])
+                if (
+                    idx >= 3
+                    and prev_bare in _GREEK_DIPHTHONG_FIRST
+                    and cur_bare in {"ι", "υ"}
+                ):
+                    breath_split = idx - 1
+                else:
+                    breath_split = idx
+                break
+        if breath_split is not None and breath_split >= 2:
+            left, right = w[:breath_split], w[breath_split:]
+            la = inflector.analyze_surface(left)
+            if (la and la[0][1].pos != "UNK") or _count_greek_accents(left) >= 1:
+                out.extend((left, right))
+                continue
+
+        # Proclitic negation (`οὐκ`/`οὐχ`) glued onto a consonant-initial known word
+        # (e.g. `οὐκβλέπεις` -> `οὐκ βλέπεις`). In Greek phonology `οὐκ`/`οὐχ`
+        # never precedes a consonant inside a single word.
+        w_nfc = unicodedata.normalize("NFC", w)
+        if w_nfc.startswith(("οὐκ", "οὐχ")) and len(w_nfc) >= 6:
+            left, right = w_nfc[:3], w_nfc[3:]
+            first_bare = strip_greek_to_bare(right[0])
+            if first_bare and first_bare not in _GREEK_VOWELS_BARE:
+                ra = inflector.analyze_surface(right)
+                if ra and ra[0][1].pos != "UNK":
+                    out.extend((left, right))
+                    continue
+
+        # Two separate accents inside an unknown token
+        if _count_greek_accents(w) < 2:
+            out.append(w)
+            continue
+
+        best_split: tuple[str, str] | None = None
+        best_score = -math.inf
+        for k in range(2, len(w) - 1):
+            left, right = w[:k], w[k:]
+            if _count_greek_accents(left) < 1 or _count_greek_accents(right) < 1:
+                continue
+            la = inflector.analyze_surface(left)
+            if not la or la[0][1].pos == "UNK":
+                continue
+            ra = inflector.analyze_surface(right)
+            if not ra or ra[0][1].pos == "UNK":
+                continue
+            sc = float(la[0][2]) + float(ra[0][2])
+            if sc > best_score:
+                best_score = sc
+                best_split = (left, right)
+        if best_split is not None:
+            out.extend(best_split)
+        else:
+            out.append(w)
+    return " ".join(out)
 
 
 def _build_non_greek_forbidden_mask(
@@ -74,48 +191,140 @@ def split_coptic_into_clauses(
     morphemes: Sequence[CopticMorpheme],
     *,
     target_max_morphs: int = 28,
+    max_whole_morphs: int = 48,
     min_clause_morphs: int = 8,
     hard_max_morphs: int = 40,
 ) -> list[list[CopticMorpheme]]:
-    """Split a long Coptic saying cleanly at natural clause boundaries."""
-    non_punct = [m for m in morphemes if m.pos != "PUNCT"]
-    if len(non_punct) <= target_max_morphs:
-        return [list(non_punct)] if non_punct else []
+    """Split a long Coptic saying cleanly at punctuation or syntactic clause heads.
+
+    Keeps single-sentence units up to ``max_whole_morphs`` intact so 29-48 morph
+    verses are never chopped into short stubs, while splitting genuinely
+    multi-sentence units into balanced ``~target_max_morphs`` clauses matching
+    the training length distribution.
+
+    Never discards sentence punctuation before boundary scoring, and never chops
+    mid-clause between a verb and its object (`α ϥ σωτπ | μ π νοϭ ν τβτ`),
+    between a subject and its verb (`α π μααϫε μ π ϭελμαι | ουωϭπ`), or between
+    a speech verb and its `ϫⲉ` complement.
+    """
+    non_punct: list[CopticMorpheme] = []
+    after_punct: set[int] = set()
+    pending_punct = False
+    for m in morphemes:
+        if m.pos == "PUNCT":
+            if any(ch in _SENTENCE_PUNCT for ch in (m.norm or m.orig or "")):
+                pending_punct = True
+            continue
+        if pending_punct and non_punct:
+            after_punct.add(len(non_punct))
+        pending_punct = False
+        non_punct.append(m)
+
+    n = len(non_punct)
+    if n == 0:
+        return []
+    if hard_max_morphs < 40:
+        whole_lim = max(target_max_morphs, min(max_whole_morphs, hard_max_morphs))
+    else:
+        whole_lim = max(target_max_morphs, max_whole_morphs)
+    if n <= whole_lim:
+        return [non_punct]
+
+    def _boundary_priority(idx: int) -> int:
+        """Return boundary quality: 3=punct, 2=main clause head, 1=soft, 0=avoid."""
+        m = non_punct[idx]
+        prev = non_punct[idx - 1]
+        # Never break inside a bound group
+        if m.group_seq == prev.group_seq:
+            return -1
+        norm = clean_coptic_token(m.norm)
+        # Never split right before prepositions/direct-object markers (`μ`/`ν`),
+        # articles, pronouns, or bare verbs following a subject NP — EVEN if a
+        # manuscript has a raised dot `·` (`PUNCT`) before `μ π νοϭ ν τβτ`!
+        if m.pos in _FORBIDDEN_SPLIT_BEFORE_POS or m.pos in {"V", "VSTAT"}:
+            return 0
+        # Never split right after a subordinating/coordinating particle or prep
+        if prev.pos in _PRE_HEAD_BRIDGE_POS:
+            return 0
+        # Never split right before `ϫⲉ` introducing speech after `ϫⲱ/ⲡⲉϫⲉ` (+ obj/neg)
+        if norm == "ϫⲉ":
+            win_norms = {
+                clean_coptic_token(non_punct[k].norm)
+                for k in range(max(0, idx - 4), idx)
+            }
+            if win_norms & _SPEECH_VERBS:
+                return 0
+        if idx in after_punct:
+            return 3
+        # Tier 2: explicit clause openers & main verbal clause heads
+        if norm in _CLAUSE_OPENERS or (m.pos == "VBD" and norm.startswith("ⲡⲉϫ")):
+            return 2
+        if m.pos in _MAIN_CLAUSE_HEAD_POS and prev.pos not in {"ART", "PDEM"}:
+            # Avoid splitting between a fronted subject NP (`αυω ϩεν κοουε`) and
+            # its immediately following tense auxiliary (`α υ ϩε`): split at `αυω`!
+            if idx >= 3 and clean_coptic_token(non_punct[idx - 3].norm) in {
+                "ⲁⲩⲱ",
+                "ⲁⲗⲗⲁ",
+            }:
+                return 0
+            if idx >= 2 and clean_coptic_token(non_punct[idx - 2].norm) in {
+                "ⲁⲩⲱ",
+                "ⲁⲗⲗⲁ",
+            }:
+                return 0
+            return 2
+        if m.pos == "CONJ" and norm in {"ϩⲓⲛⲁ", "ϫⲉⲕⲁⲁⲥ"}:
+            return 2
+        return 1
 
     clauses: list[list[CopticMorpheme]] = []
-    cur: list[CopticMorpheme] = []
-    for i, m in enumerate(non_punct):
-        norm = clean_coptic_token(m.norm)
-        is_opener = (
-            norm in _CLAUSE_OPENERS
-            or (m.pos == "VBD" and norm.startswith("ⲡⲉϫ"))
-            or (
-                m.pos == "CONJ"
-                and norm in {"ϫⲉ", "ϩⲓⲛⲁ", "ϫⲉⲕⲁⲁⲥ"}
-                and len(cur) >= target_max_morphs - 6
-            )
-        )
-        # Never split inside a bound group (`group_seq == prev.group_seq`)
-        at_group_start = not cur or m.group_seq != cur[-1].group_seq
-        remaining = len(non_punct) - i
-        if (
-            at_group_start
-            and len(cur) >= min_clause_morphs
-            and remaining >= min_clause_morphs
-            and (
-                (len(cur) >= target_max_morphs - 6 and is_opener)
-                or len(cur) >= hard_max_morphs
-            )
-        ):
-            clauses.append(cur)
-            cur = [m]
-        else:
-            cur.append(m)
-    if cur:
-        if clauses and len(cur) < 5:
-            clauses[-1].extend(cur)
-        else:
-            clauses.append(cur)
+    start = 0
+    tail_lim = min(hard_max_morphs, target_max_morphs + 6)
+    while start < n:
+        rem = n - start
+        if rem <= tail_lim:
+            clauses.append(non_punct[start:])
+            break
+        # If remaining is slightly above target and <= hard_max with no punct/tier-2
+        # boundary, keep it whole rather than chopping mid-sentence!
+        lo = start + min_clause_morphs
+        hi = min(n - min_clause_morphs, start + hard_max_morphs)
+        best_idx: int | None = None
+        best_key: tuple[int, float] = (-1, -1e9)
+        for cand in range(lo, hi + 1):
+            prio = _boundary_priority(cand)
+            if prio <= 0:
+                continue
+            dist = abs((cand - start) - target_max_morphs)
+            key = (prio, -float(dist))
+            if key > best_key:
+                best_key = key
+                best_idx = cand
+        if best_idx is None:
+            if rem <= hard_max_morphs + 12:
+                clauses.append(non_punct[start:])
+                break
+            # Search wider window for any clean tier>=2 boundary before fallback
+            ext_hi = min(n - min_clause_morphs, start + hard_max_morphs + 16)
+            for cand in range(hi + 1, ext_hi + 1):
+                if _boundary_priority(cand) >= 2:
+                    best_idx = cand
+                    break
+            if best_idx is None:
+                # Last resort: nearest bound-group start near hard_max
+                for cand in range(hi, lo - 1, -1):
+                    if non_punct[cand].group_seq != non_punct[cand - 1].group_seq:
+                        best_idx = cand
+                        break
+            if best_idx is None:
+                clauses.append(non_punct[start:])
+                break
+        clauses.append(non_punct[start:best_idx])
+        start = best_idx
+
+    if len(clauses) >= 2 and len(clauses[-1]) < 5:
+        clauses[-2].extend(clauses[-1])
+        clauses.pop()
     return clauses
 
 
@@ -132,10 +341,14 @@ class V2ClauseDecoder:
         rev_model: PhilTaT5Model | None = None,
         rev_tokenizer: V2UnigramTokenizer | None = None,
         extra_fwd_models: Sequence[tuple[PhilTaT5Model, V2UnigramTokenizer]] = (),
+        extra_rev_models: Sequence[tuple[PhilTaT5Model, V2UnigramTokenizer]] = (),
         rev_weight: float = 0.40,
         beam_size: int = 6,
-        length_penalty: float = 0.7,
+        length_penalty: float = 0.85,
         target_max_morphs: int = 28,
+        max_whole_morphs: int = 48,
+        no_repeat_ngram_size: int = 7,
+        use_token_ensemble: bool = False,
         device: str = "cpu",
     ) -> None:
         self.fwd_model = fwd_model.to(device).eval()
@@ -143,12 +356,16 @@ class V2ClauseDecoder:
         self.tokenizer = tokenizer
         self.rev_tokenizer = rev_tokenizer or tokenizer
         self.extra_fwd_models = [(m.to(device).eval(), t) for m, t in extra_fwd_models]
+        self.extra_rev_models = [(m.to(device).eval(), t) for m, t in extra_rev_models]
         self.formatter = formatter
         self.inflector = inflector
         self.rev_weight = rev_weight
         self.beam_size = beam_size
         self.length_penalty = length_penalty
         self.target_max_morphs = target_max_morphs
+        self.max_whole_morphs = max_whole_morphs
+        self.no_repeat_ngram_size = no_repeat_ngram_size
+        self.use_token_ensemble = use_token_ensemble
         self.device = torch.device(device)
         self._fwd_forbidden_masks: list[torch.Tensor] = [
             _build_non_greek_forbidden_mask(t, m.config.vocab_size, self.device)
@@ -162,8 +379,12 @@ class V2ClauseDecoder:
         cop_v2: str,
         candidates: Sequence[str],
     ) -> list[float]:
-        src_ids = tok.encode(f"{TASK_COP2GRC} {cop_v2}", add_eos=True, max_length=192)
-        tgt_list = [tok.encode(grc, add_eos=True, max_length=192) for grc in candidates]
+        """Per-model max-centered forward log-prob across pooled candidates."""
+        src_ids = tok.encode(f"{TASK_COP2GRC} {cop_v2}", add_eos=True, max_length=256)
+        tgt_list = [
+            tok.encode(grc, add_eos=True, max_length=192, base_only=True)
+            for grc in candidates
+        ]
         max_t = max(len(x) for x in tgt_list)
         src_t = torch.tensor(
             [src_ids] * len(candidates), dtype=torch.long, device=self.device
@@ -186,10 +407,58 @@ class V2ClauseDecoder:
             logps = model.sequence_log_probs(
                 input_ids=src_t, attention_mask=mask_t, labels=labels
             ).tolist()
-        return [
+        normed = [
             float(lp) / (max(len(tids), 1) ** self.length_penalty)
             for lp, tids in zip(logps, tgt_list, strict=True)
         ]
+        m_sc = max(normed)
+        return [sc - m_sc for sc in normed]
+
+    def _score_rev_candidates(
+        self,
+        model: PhilTaT5Model,
+        tok: V2UnigramTokenizer,
+        cop_v2: str,
+        candidates: Sequence[str],
+    ) -> list[float]:
+        """Per-model max-centered reverse ``P(cop_v2 | grc)`` log-prob."""
+        cop_tgt_ids = tok.encode(cop_v2, add_eos=True, max_length=256)
+        rev_src_list = [
+            tok.encode(
+                f"{TASK_GRC2COP} {grc}", add_eos=True, max_length=256, base_only=True
+            )
+            for grc in candidates
+        ]
+        max_rs = max(len(x) for x in rev_src_list)
+        r_src = torch.full(
+            (len(candidates), max_rs),
+            tok.pad_id,
+            dtype=torch.long,
+            device=self.device,
+        )
+        r_mask = torch.zeros_like(r_src)
+        for i, ids in enumerate(rev_src_list):
+            r_src[i, : len(ids)] = torch.tensor(
+                ids, dtype=torch.long, device=self.device
+            )
+            r_mask[i, : len(ids)] = 1
+        r_labels = torch.tensor(
+            [cop_tgt_ids] * len(candidates), dtype=torch.long, device=self.device
+        )
+        use_bf16 = self.device.type == "cuda"
+        if use_bf16:
+            with torch.autocast(device_type=self.device.type, dtype=torch.bfloat16):
+                rev_logps = model.sequence_log_probs(
+                    input_ids=r_src, attention_mask=r_mask, labels=r_labels
+                ).tolist()
+        else:
+            rev_logps = model.sequence_log_probs(
+                input_ids=r_src, attention_mask=r_mask, labels=r_labels
+            ).tolist()
+        cop_denom = max(len(cop_tgt_ids), 1) ** self.length_penalty
+        normed = [float(lp) / cop_denom for lp in rev_logps]
+        m_sc = max(normed)
+        return [sc - m_sc for sc in normed]
 
     @torch.inference_mode()
     def _decode_clause_natural(self, cop_v2: str) -> str:
@@ -205,45 +474,94 @@ class V2ClauseDecoder:
         cand_scores_single: list[float] = []
         seen_txt: set[str] = set()
 
-        for (model, tok), forb_mask in zip(
-            all_fwd, self._fwd_forbidden_masks, strict=True
-        ):
-            src_ids = tok.encode(
-                f"{TASK_COP2GRC} {cop_v2}", add_eos=True, max_length=256
-            )
-            src_t = torch.tensor([src_ids], dtype=torch.long, device=self.device)
-            mask_t = torch.ones_like(src_t)
-            if use_bf16:
-                with torch.autocast(device_type=self.device.type, dtype=torch.bfloat16):
+        if self.use_token_ensemble and len(all_fwd) > 1:
+            # Group models sharing exact tokenizer pieces for token-level logit
+            # averaging, while pooling across distinct backbones (PhilTa + GreTa).
+            groups: list[
+                tuple[list[PhilTaT5Model], V2UnigramTokenizer, torch.Tensor]
+            ] = []
+            for (model, tok), forb_mask in zip(
+                all_fwd, self._fwd_forbidden_masks, strict=True
+            ):
+                placed = False
+                for g_models, g_tok, _g_mask in groups:
+                    if (
+                        len(g_tok) == len(tok)
+                        and g_tok.base_vocab_size == tok.base_vocab_size
+                        and g_tok.itos == tok.itos
+                    ):
+                        g_models.append(model)
+                        placed = True
+                        break
+                if not placed:
+                    groups.append(([model], tok, forb_mask))
+            for g_models, tok, forb_mask in groups:
+                src_ids = tok.encode(
+                    f"{TASK_COP2GRC} {cop_v2}", add_eos=True, max_length=256
+                )
+                src_t = torch.tensor([src_ids], dtype=torch.long, device=self.device)
+                mask_t = torch.ones_like(src_t)
+                beams = PhilTaT5Model.ensemble_beam_search(
+                    g_models,
+                    input_ids=src_t,
+                    attention_mask=mask_t,
+                    beam_size=self.beam_size,
+                    max_new_tokens=160,
+                    length_penalty=self.length_penalty,
+                    no_repeat_ngram_size=self.no_repeat_ngram_size,
+                    allowed_vocab_limit=tok.base_vocab_size,
+                    forbidden_token_mask=forb_mask,
+                )[0]
+                for tok_ids, fwd_sc in beams:
+                    txt = format_greek_natural_text(
+                        tok.decode(tok_ids, skip_special_tokens=True)
+                    )
+                    if txt and txt not in seen_txt:
+                        seen_txt.add(txt)
+                        cand_texts.append(txt)
+                        cand_scores_single.append(float(fwd_sc))
+        else:
+            for (model, tok), forb_mask in zip(
+                all_fwd, self._fwd_forbidden_masks, strict=True
+            ):
+                src_ids = tok.encode(
+                    f"{TASK_COP2GRC} {cop_v2}", add_eos=True, max_length=256
+                )
+                src_t = torch.tensor([src_ids], dtype=torch.long, device=self.device)
+                mask_t = torch.ones_like(src_t)
+                if use_bf16:
+                    with torch.autocast(
+                        device_type=self.device.type, dtype=torch.bfloat16
+                    ):
+                        beams = model.beam_search(
+                            input_ids=src_t,
+                            attention_mask=mask_t,
+                            beam_size=self.beam_size,
+                            max_new_tokens=160,
+                            length_penalty=self.length_penalty,
+                            no_repeat_ngram_size=self.no_repeat_ngram_size,
+                            allowed_vocab_limit=tok.base_vocab_size,
+                            forbidden_token_mask=forb_mask,
+                        )[0]
+                else:
                     beams = model.beam_search(
                         input_ids=src_t,
                         attention_mask=mask_t,
                         beam_size=self.beam_size,
                         max_new_tokens=160,
                         length_penalty=self.length_penalty,
-                        no_repeat_ngram_size=3,
+                        no_repeat_ngram_size=self.no_repeat_ngram_size,
                         allowed_vocab_limit=tok.base_vocab_size,
                         forbidden_token_mask=forb_mask,
                     )[0]
-            else:
-                beams = model.beam_search(
-                    input_ids=src_t,
-                    attention_mask=mask_t,
-                    beam_size=self.beam_size,
-                    max_new_tokens=160,
-                    length_penalty=self.length_penalty,
-                    no_repeat_ngram_size=3,
-                    allowed_vocab_limit=tok.base_vocab_size,
-                    forbidden_token_mask=forb_mask,
-                )[0]
-            for tok_ids, fwd_sc in beams:
-                txt = format_greek_natural_text(
-                    tok.decode(tok_ids, skip_special_tokens=True)
-                )
-                if txt and txt not in seen_txt:
-                    seen_txt.add(txt)
-                    cand_texts.append(txt)
-                    cand_scores_single.append(float(fwd_sc))
+                for tok_ids, fwd_sc in beams:
+                    txt = format_greek_natural_text(
+                        tok.decode(tok_ids, skip_special_tokens=True)
+                    )
+                    if txt and txt not in seen_txt:
+                        seen_txt.add(txt)
+                        cand_texts.append(txt)
+                        cand_scores_single.append(float(fwd_sc))
 
         if not cand_texts:
             return ""
@@ -251,7 +569,8 @@ class V2ClauseDecoder:
             return cand_texts[0]
 
         # When multiple forward backbones are active, score every pooled candidate
-        # symmetrically under ALL forward models so PhilTa + GreTa vote jointly!
+        # symmetrically with per-model max-centering so PhilTa (64k) + GreTa (32k)
+        # vote on identical relative log-prob scales.
         if len(all_fwd) > 1:
             fwd_matrix = [
                 self._score_fwd_candidates(m, t, cop_v2, cand_texts) for m, t in all_fwd
@@ -261,54 +580,32 @@ class V2ClauseDecoder:
                 for i in range(len(cand_texts))
             ]
         else:
-            fwd_scores = cand_scores_single
+            m_f = max(cand_scores_single)
+            fwd_scores = [sc - m_f for sc in cand_scores_single]
 
-        if self.rev_model is None or self.rev_weight <= 0.0:
+        all_rev: list[tuple[PhilTaT5Model, V2UnigramTokenizer]] = []
+        if self.rev_model is not None:
+            all_rev.append((self.rev_model, self.rev_tokenizer))
+        all_rev.extend(self.extra_rev_models)
+
+        if not all_rev or self.rev_weight <= 0.0:
             best_i = max(range(len(cand_texts)), key=lambda i: fwd_scores[i])
             return cand_texts[best_i]
 
-        # Morph-aware reverse noisy-channel reranking: score P(cop_v2 | grc_cand)
-        # using symmetric length exponent (`cop_len ** length_penalty`).
-        rtok = self.rev_tokenizer
-        cop_tgt_ids = rtok.encode(cop_v2, add_eos=True, max_length=256)
-        rev_src_list = [
-            rtok.encode(f"{TASK_GRC2COP} {grc}", add_eos=True, max_length=256)
-            for grc in cand_texts
+        # Symmetric multi-backbone noisy-channel reranking:
+        #   score = avg_m log P_m(grc | cop) + rev_weight * avg_r log P_r(cop | grc)
+        rev_matrix = [
+            self._score_rev_candidates(m, t, cop_v2, cand_texts) for m, t in all_rev
         ]
-        max_rs = max(len(x) for x in rev_src_list)
-        r_src = torch.full(
-            (len(cand_texts), max_rs),
-            rtok.pad_id,
-            dtype=torch.long,
-            device=self.device,
-        )
-        r_mask = torch.zeros_like(r_src)
-        for i, ids in enumerate(rev_src_list):
-            r_src[i, : len(ids)] = torch.tensor(
-                ids, dtype=torch.long, device=self.device
-            )
-            r_mask[i, : len(ids)] = 1
-        r_labels = torch.tensor(
-            [cop_tgt_ids] * len(cand_texts), dtype=torch.long, device=self.device
-        )
-        if use_bf16:
-            with torch.autocast(device_type=self.device.type, dtype=torch.bfloat16):
-                rev_logps = self.rev_model.sequence_log_probs(
-                    input_ids=r_src, attention_mask=r_mask, labels=r_labels
-                ).tolist()
-        else:
-            rev_logps = self.rev_model.sequence_log_probs(
-                input_ids=r_src, attention_mask=r_mask, labels=r_labels
-            ).tolist()
-        cop_denom = max(len(cop_tgt_ids), 1) ** self.length_penalty
+        rev_scores = [
+            sum(row[i] for row in rev_matrix) / float(len(all_rev))
+            for i in range(len(cand_texts))
+        ]
 
         best_idx = 0
         best_score = -1e18
         for i in range(len(cand_texts)):
-            rev_norm = float(rev_logps[i]) / cop_denom
-            combined = (1.0 - self.rev_weight) * fwd_scores[
-                i
-            ] + self.rev_weight * rev_norm
+            combined = fwd_scores[i] + self.rev_weight * rev_scores[i]
             if combined > best_score:
                 best_score = combined
                 best_idx = i
@@ -317,7 +614,9 @@ class V2ClauseDecoder:
     def decode_clause_text(self, cop_v2: str) -> str:
         """Translate one v2 Coptic clause to acute-NFC polytonic Koine Greek."""
         raw = self._decode_clause_natural(cop_v2)
-        return normalize_greek_target(raw) if raw else ""
+        if not raw:
+            return ""
+        return split_glued_greek_words(normalize_greek_target(raw), self.inflector)
 
     @torch.inference_mode()
     def _align_clause_cross_attention(
@@ -350,7 +649,7 @@ class V2ClauseDecoder:
         word_spans: list[tuple[int, int]] = []
         for w in words:
             t_lo = len(tgt_ids)
-            tgt_ids.extend(tok.encode(w, add_eos=False))
+            tgt_ids.extend(tok.encode(w, add_eos=False, base_only=True))
             t_hi = len(tgt_ids)
             word_spans.append((t_lo, max(t_hi, t_lo + 1)))
         tgt_ids.append(tok.eos_id)
@@ -370,42 +669,51 @@ class V2ClauseDecoder:
         src_t = torch.tensor([src_ids], dtype=torch.long, device=self.device)
         tgt_t = torch.tensor([tgt_ids], dtype=torch.long, device=self.device)
         attn = self.fwd_model.extract_cross_attention(
-            input_ids=src_t, labels=tgt_t, layer_start=6
+            input_ids=src_t, labels=tgt_t, layer_start=4
         ).cpu()  # [T, S]
+        col_mean = attn.mean(dim=0)  # [S] — full column-mean sink subtraction
+        # Standalone metaspace `▁` tokens act as T5 attention sinks; exclude them
+        non_sink_mask = torch.tensor(
+            [tok.itos[tid] != "\u2581" for tid in src_ids], dtype=torch.bool
+        )
 
         n_m = len(morph_spans)
         n_w = len(words)
         aligned: list[list[int]] = []
         for j, (t_lo, t_hi) in enumerate(word_spans):
+            w_frac = (j + 0.5) / max(n_w, 1)
             if t_lo >= attn.shape[0]:
                 aligned.append([morph_spans[min(n_m - 1, (j * n_m) // n_w)][0]])
                 continue
             w_attn = attn[t_lo : min(t_hi, attn.shape[0])].mean(dim=0)  # [S]
+            excess = torch.clamp(w_attn - col_mean, min=0.0)
             scored: list[tuple[float, int]] = []
-            rel_j = j / max(n_w - 1, 1)
             for k, (m_seq, s_lo, s_hi) in enumerate(morph_spans):
-                if s_lo >= w_attn.shape[0]:
+                if s_lo >= excess.shape[0]:
                     continue
-                mass = float(w_attn[s_lo : min(s_hi, w_attn.shape[0])].sum().item())
-                rel_k = k / max(n_m - 1, 1)
-                # Gentle monotone prior breaks ties cleanly on repeated function words
-                score = mass * (1.0 - 0.15 * abs(rel_j - rel_k))
-                scored.append((score, m_seq))
-            scored.sort(key=lambda x: -x[0])
-            if not scored:
-                aligned.append([])
+                s_end = min(s_hi, excess.shape[0])
+                span_vals = excess[s_lo:s_end]
+                span_valid = non_sink_mask[s_lo:s_end]
+                if span_valid.any():
+                    mass = float(span_vals[span_valid].max().item())
+                else:
+                    mass = float(span_vals.max().item())
+                s_frac = (k + 0.5) / max(n_m, 1)
+                mono_w = math.exp(-0.5 * ((s_frac - w_frac) / 0.35) ** 2)
+                scored.append((mass * mono_w, m_seq))
+            scored.sort(key=lambda x: (-x[0], x[1]))
+            if not scored or scored[0][0] <= 0.0:
+                aligned.append([morph_spans[min(n_m - 1, (j * n_m) // n_w)][0]])
             else:
-                top_sc, top_seq = scored[0]
-                picked = [top_seq]
-                if len(scored) > 1 and scored[1][0] >= 0.45 * top_sc:
-                    picked.append(scored[1][1])
-                aligned.append(sorted(set(picked)))
+                aligned.append([scored[0][1]])
         return aligned
 
     def decode_unit(self, unit: CopticUnit) -> GeneratedUnit:
         """Decode a full ``CopticUnit`` clause-by-clause into a ``GeneratedUnit``."""
         clauses = split_coptic_into_clauses(
-            unit.morphemes, target_max_morphs=self.target_max_morphs
+            unit.morphemes,
+            target_max_morphs=self.target_max_morphs,
+            max_whole_morphs=self.max_whole_morphs,
         )
         clause_outputs: list[str] = []
         gen_tokens: list[GeneratedToken] = []
@@ -416,6 +724,7 @@ class V2ClauseDecoder:
             grc_nat = self._decode_clause_natural(cop_v2)
             if not grc_nat:
                 continue
+            grc_nat = split_glued_greek_words(grc_nat, self.inflector)
             grc_norm = normalize_greek_target(grc_nat)
             if not grc_norm:
                 continue

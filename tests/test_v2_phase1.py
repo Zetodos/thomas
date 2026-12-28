@@ -120,6 +120,7 @@ def test_v2_representation_disambiguates_homographs_and_canonicalizes(
     fmt = V2CopticFormatter(
         norm_pos_counts=counts,
         greek_verb_stems=frozenset({"ⲡⲁⲣⲁⲧⲏⲣⲉⲓ", "ⲭⲣⲱ", "ϩⲩⲃⲣⲓⲍⲉ"}),
+        use_pos_tags=True,
     )
 
     # 1. Cross-POS homographs cleanly separated
@@ -137,7 +138,7 @@ def test_v2_representation_disambiguates_homographs_and_canonicalizes(
     ) == ["σε"]
     assert fmt.format_morpheme(
         CopticMorpheme(group_seq=0, norm="ⲙⲛ", lemma="ⲙⲛ", pos="EXIST")
-    ) == [TAG_EX, "μν"]
+    ) == [TAG_EX, "μμν"]
     assert fmt.format_morpheme(
         CopticMorpheme(group_seq=0, norm="ⲧⲙ", lemma="ⲧⲙ", pos="NEG")
     ) == [TAG_NEG, "τμ"]
@@ -213,6 +214,27 @@ def test_v2_representation_disambiguates_homographs_and_canonicalizes(
         ],
     )
     assert reloaded.format_unit(u) == "ρ <V> παρατηρει <V> τοου"
+
+    # 6. Default tag-free v2.1 mode: unified script + `ⲙⲛ/EXIST -> ⲙⲙⲛ` + deriv aug
+    fmt_clean = V2CopticFormatter(
+        norm_pos_counts=counts,
+        greek_verb_stems=frozenset({"ⲡⲁⲣⲁⲧⲏⲣⲉⲓ", "ⲭⲣⲱ", "ϩⲩⲃⲣⲓⲍⲉ"}),
+    )
+    assert fmt_clean.use_pos_tags is False
+    assert fmt_clean.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ⲙⲛ", lemma="ⲙⲛ", pos="EXIST")
+    ) == ["μμν"]
+    assert fmt_clean.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ⲙⲛ", lemma="ⲙⲛ", pos="PREP")
+    ) == ["μν"]
+    assert fmt_clean.format_morpheme(
+        CopticMorpheme(
+            group_seq=0, norm="ⲣⲡⲁⲣⲁⲧⲏⲣⲉⲓ", lemma="ⲣⲡⲁⲣⲁⲧⲏⲣⲉⲓ", pos="V", lang="Greek"
+        )
+    ) == ["ρ", "παρατηρει"]
+    assert fmt_clean.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ⲣⲉϥⲧⲟⲟⲩ", lemma="ⲣⲉϥⲧⲟⲟⲩ", pos="N")
+    ) == ["ρεϥ", "τοου"]
 
 
 def test_koine_loan_orthography_and_tokenizer_guard() -> None:
@@ -316,5 +338,5 @@ def test_koine_loan_inventory_covers_unattested_verbs_and_rough_breathing(
     ):
         assert stem in inv.coptic_verb_stems, f"missing Koine verb stem {stem}"
     pairs = build_koine_loan_training_pairs(inv, max_rough_pairs=500)
-    assert any(src == "ρ <V> παρατηρει" for src, _ in pairs)
+    assert any(src == "ρ παρατηρει" for src, _ in pairs)
     assert any(src == "ϩολως" for src, _ in pairs)

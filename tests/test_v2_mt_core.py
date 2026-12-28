@@ -11,23 +11,46 @@ from typing import Any
 import pytest
 import torch
 
-from zetodos_thomas.coptic.representation import MORPH_SPECIAL_TOKENS, V2CopticFormatter
+from zetodos_thomas.coptic.representation import (
+    MORPH_SPECIAL_TOKENS,
+    V2CopticFormatter,
+    clean_coptic_token,
+    repair_bound_group_loan_oversplits,
+)
 from zetodos_thomas.eval.loanword_audit import audit_loanwords_per_occurrence
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon, LoanwordEntry
+from zetodos_thomas.lexicon.ccl_multisense import MultiSenseCclLexicon
+from zetodos_thomas.lexicon.koine_loan_gen import (
+    CORE_NATIVE_COPTIC_WORDS,
+    KoineLoanInventory,
+    build_koine_loan_training_pairs,
+    fold_greek_itacism,
+    is_greek_loan_token,
+)
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.mt.backtranslate import _is_valid_bt_coptic
-from zetodos_thomas.mt.dataset import Seq2SeqExample, maybe_counterfactual_swap
-from zetodos_thomas.mt.decode import V2ClauseDecoder, split_coptic_into_clauses
+from zetodos_thomas.mt.dataset import (
+    Seq2SeqExample,
+    build_empirical_cop_grc_lexicon,
+    maybe_counterfactual_swap,
+)
+from zetodos_thomas.mt.decode import (
+    V2ClauseDecoder,
+    split_coptic_into_clauses,
+    split_glued_greek_words,
+)
 from zetodos_thomas.mt.model import PhilTaConfig, PhilTaT5Model
 from zetodos_thomas.mt.tokenizer import (
     DEMOTIC_LETTERS,
     TASK_COP2GRC,
+    TASK_GRC2COP,
     V2UnigramTokenizer,
     build_semantic_embedding_inits,
 )
 from zetodos_thomas.mt.train import (
     V2TrainConfig,
     build_scale_invariant_adamw,
+    encode_v2_example,
     train_v2_seq2seq,
 )
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit
@@ -237,7 +260,9 @@ def test_clause_splitter_counterfactual_swap_and_bt_filter() -> None:
         CopticMorpheme(group_seq=25 + i, norm="ⲣⲱⲙⲉ", lemma="ⲣⲱⲙⲉ", pos="N")
         for i in range(12)
     )
-    clauses = split_coptic_into_clauses(morphs, target_max_morphs=28)
+    clauses = split_coptic_into_clauses(
+        morphs, target_max_morphs=28, max_whole_morphs=32
+    )
     assert len(clauses) == 2
     assert clauses[1][0].norm == "ⲁⲩⲱ"
 
@@ -377,3 +402,361 @@ def test_scale_invariant_adamw_and_trainer_smoke(tmp_path: Path) -> None:
     )
     assert res["best_val_loss"] >= 0.0
     assert (tmp_path / "run" / "best" / "model.safetensors").is_file()
+
+
+def test_v22_bugfix_regressions(tmp_path: Path) -> None:
+    """Lock all v2.2 forensic bug fixes against regression."""
+    # 1. Glued Greek word splitter fixes `ἐγώεἰμι` and `οὐδέβρῶσις`
+    inf = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={
+            "ἐγώ": [("ἐγώ", "RP|1---NS--", -1.0)],
+            "εἰμι": [("εἰμί", "V-|1PAI---", -1.0)],
+            "οὐδέ": [("οὐδέ", "C-|--------", -1.0)],
+            "βρῶσις": [("βρῶσις", "N-|----NSF-", -1.0)],
+        },
+    )
+    assert split_glued_greek_words("ἐγώεἰμι τό φῶς", inf) == "ἐγώ εἰμι τό φῶς"
+    assert split_glued_greek_words("οὐδέβρῶσις", inf) == "οὐδέ βρῶσις"
+
+    # 2. Formatter: splits `ϯⲕⲁⲣⲡⲟⲥ`, splits crasis `ⲡⲉⲓⲱⲧ`, never corrupts `ⲟⲙⲟⲩ`
+    fmt = V2CopticFormatter(
+        norm_pos_counts={
+            ("ϯⲕⲁⲣⲡⲟⲥ", "V"): 40,
+            ("ⲁⲙⲟⲩ", "V"): 50,
+            ("ⲧⲣⲁ", "V"): 10,
+            ("ⲧⲁⲗⲟ", "V"): 30,
+        },
+        greek_verb_stems=frozenset(),
+        greek_noun_stems=frozenset({"ⲕⲁⲣⲡⲟⲥ"}),
+        use_pos_tags=False,
+    )
+    m_karpos = CopticMorpheme(group_seq=0, norm="ϯⲕⲁⲣⲡⲟⲥ", lemma="ϯⲕⲁⲣⲡⲟⲥ", pos="V")
+    assert fmt.format_morpheme(m_karpos) == ["ϯ", "καρπος"]
+    m_peiwt = CopticMorpheme(group_seq=1, norm="ⲡⲉⲓⲱⲧ", lemma="ⲡⲉⲓⲱⲧ", pos="N")
+    assert fmt.format_morpheme(m_peiwt) == ["π", "ειωτ"]
+    m_omou = CopticMorpheme(group_seq=2, norm="ⲟⲙⲟⲩ", lemma="ⲟⲙⲟⲩ", pos="V")
+    assert fmt.canonicalize_morpheme(m_omou)[0] == "ⲟⲙⲟⲩ"
+    m_tre = CopticMorpheme(group_seq=3, norm="ⲧⲣⲉ", lemma="ⲧⲣⲉ", pos="V")
+    assert fmt.canonicalize_morpheme(m_tre)[0] == "ⲧⲣⲉ"
+    m_telo = CopticMorpheme(group_seq=4, norm="ⲧⲉⲗⲟ", lemma="ⲧⲉⲗⲟ", pos="V")
+    assert fmt.canonicalize_morpheme(m_telo)[0] == "ⲧⲁⲗⲟ"
+
+    # 3. Tokenizer guard: protects native function words, blocks Greek itacisms
+    bare_grc = frozenset({"ν", "μ", "αν", "ει", "εξουσια", "παραδεισος", "παραγω"})
+    ita_grc = frozenset(fold_greek_itacism(w) for w in bare_grc if len(w) >= 5)
+    for nat in ("ϩν", "ϩμ", "να", "νε", "αν", "ετ", "ου", "ρ", "ει", "ουν"):
+        assert not is_greek_loan_token(
+            nat, known_greek_bare_words=bare_grc, known_greek_itacism=ita_grc
+        )
+    for loan in ("εξουσεια", "παραδισος", "παραγε"):
+        assert is_greek_loan_token(
+            loan, known_greek_bare_words=bare_grc, known_greek_itacism=ita_grc
+        )
+
+    # 4. koine_loan_pairs never emits native Coptic homograph collisions
+    inv = KoineLoanInventory(
+        verb_lemmas=frozenset({"παράγω"}),
+        noun_adj_lemmas=frozenset({"λόγος"}),
+        function_words=frozenset({"ἄν", "εἰ", "εἰς", "οὖν", "ἀλλά"}),
+        rough_breathing_surfaces=frozenset({"ὅλως", "ἕν"}),
+        coptic_verb_stems=frozenset(),
+        bare_greek_words=bare_grc,
+    )
+    pairs = build_koine_loan_training_pairs(inv, use_pos_tags=False)
+    srcs = {s for s, _ in pairs}
+    assert srcs.isdisjoint(CORE_NATIVE_COPTIC_WORDS)
+    assert "αλλα" in srcs and "ϩολως" in srcs and "παραγε" in srcs
+
+    # 5. MultiSenseCclLexicon parses DDGLC <etym><ref type="greek_lemma::grl_lemma">
+    tei = tmp_path / "mini_ccl.xml"
+    tei.write_text(
+        '<TEI xmlns="http://www.tei-c.org/ns/1.0"><text><body>'
+        '<entry xml:id="C1">'
+        '<form type="lemma"><orth>ⲡⲁⲣⲁⲅⲉ</orth></form>'
+        "<gramGrp><pos>Vb.</pos></gramGrp>"
+        '<etym><ref type="greek_lemma::grl_lemma">παράγω</ref></etym>'
+        '<sense><cit><quote xml:lang="en">to pass by</quote></cit></sense>'
+        "</entry></body></text></TEI>",
+        encoding="utf-8",
+    )
+    ms = MultiSenseCclLexicon.from_tei_xml(tei)
+    recs = ms.lookup(clean_coptic_token("ⲡⲁⲣⲁⲅⲉ"), "V")
+    assert len(recs) == 1 and recs[0].greek_etym == "παράγω"
+
+
+def test_v23_audit_fixes() -> None:
+    """Lock all v2.3 audit fixes: tokenizer, formatter, IBM-1, clauses, ensemble."""
+    # 1. Whole-word-only guard + base_only=True: zero prefix-eating on Coptic OR Greek,
+    #    zero mutation of pretrained base scores, standalone function words stay atomic!
+    vocab = [
+        ("<pad>", 0.0),
+        ("</s>", 0.0),
+        ("<unk>", 0.0),
+        ("▁", -3.0),
+        ("▁α", -9.5),
+        ("▁τα", -9.5),
+        ("▁ταχ", -6.0),
+        ("▁πνευμα", -5.5),
+        ("▁αγαθ", -5.5),
+        ("▁αβ", -6.5),
+        ("▁κακ", -5.8),
+        ("▁κα", -9.5),
+        ("▁ναόν", -6.0),
+        ("▁να", -9.5),
+        ("α", -7.0),
+        ("β", -7.0),
+        ("ω", -7.0),
+        ("ο", -7.0),
+        ("ν", -7.0),
+        ("ς", -7.0),
+        ("ο", -7.0),
+        ("σ", -7.0),
+        ("κ", -7.0),
+        ("χ", -7.0),
+        ("βω", -7.0),
+        ("ον", -6.0),
+        ("ος", -6.0),
+        ("ευμα", -6.5),
+        ("γαθ", -6.5),
+        ("κος", -6.5),
+        ("χα", -6.5),
+        ("όν", -6.5),
+    ]
+    # Deduplicate piece names cleanly
+    seen_p: set[str] = set()
+    uniq_vocab: list[tuple[str, float]] = []
+    for p, sc in vocab:
+        if p not in seen_p:
+            seen_p.add(p)
+            uniq_vocab.append((p, sc))
+    tok = V2UnigramTokenizer(
+        pieces=uniq_vocab,
+        special_tokens=["<pad>", "</s>", "<unk>"],
+        base_vocab_size=len(uniq_vocab),
+        pretrained_vocab_size=len(uniq_vocab),
+    )
+    orig_ta_score = tok.scores["▁τα"]
+    tok.extend_with_v2_coptic(
+        native_coptic_texts=["πν ϣαϫε *ωϣ"] * 10,
+        known_greek_bare_words=frozenset({"πνευμα", "αγαθον", "ταχα", "κακος"}),
+        max_native_tokens=20,
+        min_freq=5,
+    )
+    # Pretrained base score is NEVER mutated & `*ωϣ` junk is NEVER added
+    assert tok.scores["▁τα"] == orig_ta_score
+    assert "▁*ωϣ" not in tok.stoi
+    # Standalone Coptic function words stay atomic
+    assert tok.tokenize("α") == ["▁α"]
+    assert tok.tokenize("πν") == ["▁πν"]
+    # Prefix-eating is IMPOSSIBLE on longer Coptic/loan/Greek words!
+    assert tok.tokenize("πνευμα") == ["▁πνευμα"]
+    assert tok.tokenize("ταχα") == ["▁ταχ", "α"]
+    assert tok.tokenize("αγαθον") == ["▁αγαθ", "ον"]
+    assert tok.tokenize("κακος") == ["▁κακ", "ος"]
+    assert tok.tokenize("αβω") == ["▁αβ", "ω"]
+    # base_only=True strictly forbids any tid >= base_vocab_size on Greek targets/inputs
+    grc_ids = tok.encode("ναόν πνευμα", add_eos=False, base_only=True)
+    assert all(tid < tok.base_vocab_size for tid in grc_ids)
+    ex_fwd = Seq2SeqExample(
+        uid="u", domain="d", src=f"{TASK_COP2GRC} πν ϣαϫε", tgt="ναόν"
+    )
+    ex_rev = Seq2SeqExample(
+        uid="u", domain="d", src=f"{TASK_GRC2COP} ναόν", tgt="πν ϣαϫε"
+    )
+    _fs, ft = encode_v2_example(tok, ex_fwd)
+    rs, _rt = encode_v2_example(tok, ex_rev)
+    assert all(tid < tok.base_vocab_size for tid in ft if tid != tok.eos_id)
+    assert all(tid < tok.base_vocab_size for tid in rs[1:] if tid != tok.eos_id)
+
+    # 2. Formatter preserves attested VSTAT, plurals, VIMP, and PDEM!
+    fmt = V2CopticFormatter(
+        norm_pos_counts={
+            ("ϩⲟⲃⲥ", "VSTAT"): 6,
+            ("ϩⲱⲃⲥ", "V"): 80,
+            ("ⲃⲏⲧ", "VSTAT"): 3,
+            ("ⲃⲱⲧⲉ", "V"): 50,
+            ("ⲥϩⲓⲟⲙⲉ", "N"): 15,
+            ("ⲥϩⲓⲙⲉ", "N"): 200,
+            ("ⲁⲙⲏⲉⲓⲧⲛ", "VIMP"): 2,
+            ("ⲉⲓ", "V"): 300,
+            ("ⲧⲏ", "PDEM"): 2,
+            ("ⲡⲏ", "PDEM"): 40,
+            ("ⲁϩⲟ", "N"): 30,
+        },
+        greek_verb_stems=frozenset(),
+        use_pos_tags=False,
+    )
+    assert (
+        fmt.canonicalize_morpheme(
+            CopticMorpheme(group_seq=0, norm="ϩⲟⲃⲥ", lemma="ϩⲱⲃⲥ", pos="VSTAT")
+        )[0]
+        == "ϩⲟⲃⲥ"
+    )
+    assert (
+        fmt.canonicalize_morpheme(
+            CopticMorpheme(group_seq=1, norm="ⲃⲏⲧ", lemma="ⲃⲱⲧⲉ", pos="VSTAT")
+        )[0]
+        == "ⲃⲏⲧ"
+    )
+    assert (
+        fmt.canonicalize_morpheme(
+            CopticMorpheme(group_seq=2, norm="ⲥϩⲓⲟⲙⲉ", lemma="ⲥϩⲓⲙⲉ", pos="N")
+        )[0]
+        == "ⲥϩⲓⲟⲙⲉ"
+    )
+    assert (
+        fmt.canonicalize_morpheme(
+            CopticMorpheme(group_seq=3, norm="ⲁⲙⲏⲉⲓⲧⲛ", lemma="ⲉⲓ", pos="VIMP")
+        )[0]
+        == "ⲁⲙⲏⲉⲓⲧⲛ"
+    )
+    assert (
+        fmt.canonicalize_morpheme(
+            CopticMorpheme(group_seq=4, norm="ⲧⲏ", lemma="ⲡⲏ", pos="PDEM")
+        )[0]
+        == "ⲧⲏ"
+    )
+    # Truly unseen (`nf == 0`) noun variant still maps to attested lemma
+    assert (
+        fmt.canonicalize_morpheme(
+            CopticMorpheme(group_seq=5, norm="ⲉϩⲱⲣ", lemma="ⲁϩⲟ", pos="N")
+        )[0]
+        == "ⲁϩⲟ"
+    )
+
+    # 3. Bound-group over-split repair merges `ⲛⲓ+ⲕⲟⲇⲏⲙⲟⲥ` but NEVER `ⲡ+ⲛⲟⲙⲟⲥ`!
+    u_split = CopticUnit(
+        unit_id="john.3.1",
+        source_id="test",
+        book="john",
+        chapter=3,
+        verse=1,
+        original_text="",
+        normalized_text="",
+        morphemes=[
+            CopticMorpheme(seq=0, group_seq=0, norm="ⲛⲓ", lemma="ⲡ", pos="ART"),
+            CopticMorpheme(
+                seq=1, group_seq=0, norm="ⲕⲟⲇⲏⲙⲟⲥ", lemma="ⲕⲟⲇⲏⲙⲟⲥ", pos="NPROP"
+            ),
+            CopticMorpheme(seq=2, group_seq=1, norm="ⲡ", lemma="ⲡ", pos="ART"),
+            CopticMorpheme(seq=3, group_seq=1, norm="ⲛⲟⲙⲟⲥ", lemma="ⲛⲟⲙⲟⲥ", pos="N"),
+        ],
+    )
+    repaired = repair_bound_group_loan_oversplits(
+        u_split,
+        known_greek_bare_words=frozenset({"νικοδημος", "νομος"}),
+        attested_coptic_words=frozenset(),
+    )
+    assert [m.norm for m in repaired.morphemes] == ["ⲛⲓⲕⲟⲇⲏⲙⲟⲥ", "ⲡ", "ⲛⲟⲙⲟⲥ"]
+
+    # 4. Empirical IBM-1 lexicon learns `μουι -> λέων` cleanly from bitext
+    inf = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={
+            "λέων": [("λέων", "N-|----NSM-", -1.0)],
+            "ἄνθρωπος": [("ἄνθρωπος", "N-|----NSM-", -1.0)],
+            "εἶπεν": [("λέγω", "V-|3AAI-S--", -1.0)],
+        },
+    )
+    bitext = [
+        ("u1", "π μουι ε ϥ ουωμ", "λέων ἄνθρωπος"),
+        ("u2", "π μουι", "λέων"),
+        ("u3", "π μουι πεϫα ϥ", "λέων εἶπεν"),
+        ("u4", "π ρωμε πεϫα ϥ", "ἄνθρωπος εἶπεν"),
+    ]
+    init_map, native_pairs = build_empirical_cop_grc_lexicon(bitext, inf, iterations=4)
+    assert init_map["μουι"][0][0] == "λέων"
+    assert ("μουι", "λέων") in native_pairs
+
+    # 5. Syntax- & punctuation-aware clause splitter never chops `verb | object`
+    #    or `subject | verb`!
+    ms_p = [
+        CopticMorpheme(group_seq=i, norm="ϣⲁϫⲉ", lemma="ϣⲁϫⲉ", pos="N")
+        for i in range(18)
+    ]
+    ms_p.append(CopticMorpheme(group_seq=18, norm=".", lemma=".", pos="PUNCT"))
+    ms_p.append(CopticMorpheme(group_seq=19, norm="ⲁ", lemma="ⲁ", pos="APST"))
+    ms_p.append(CopticMorpheme(group_seq=19, norm="ϥ", lemma="ⲛⲧⲟϥ", pos="PPERS"))
+    ms_p.append(CopticMorpheme(group_seq=19, norm="ⲥⲱⲧⲡ", lemma="ⲥⲱⲧⲡ", pos="V"))
+    ms_p.append(CopticMorpheme(group_seq=20, norm="ⲙ", lemma="ⲛ", pos="PREP"))
+    ms_p.extend(
+        CopticMorpheme(group_seq=21 + i, norm="ⲧⲃⲧ", lemma="ⲧⲃⲧ", pos="N")
+        for i in range(18)
+    )
+    cls_p = split_coptic_into_clauses(ms_p, target_max_morphs=24, hard_max_morphs=32)
+    assert len(cls_p) == 2
+    # Split cleanly at sentence punctuation, NOT before `ⲙ`!
+    assert cls_p[1][0].norm == "ⲁ"
+
+    # Single-sentence 44-morph unit stays whole under default max_whole_morphs=48,
+    # while a 64-morph multi-sentence passage splits into balanced ~28-morph clauses.
+    ms_44 = [
+        CopticMorpheme(group_seq=i, norm="ϣⲁϫⲉ", lemma="ϣⲁϫⲉ", pos="N")
+        for i in range(44)
+    ]
+    assert len(split_coptic_into_clauses(ms_44)) == 1
+    ms_64 = [
+        CopticMorpheme(group_seq=i, norm="ϣⲁϫⲉ", lemma="ϣⲁϫⲉ", pos="N")
+        for i in range(64)
+    ]
+    cls_64 = split_coptic_into_clauses(ms_64)
+    assert len(cls_64) >= 2 and all(len(c) <= 40 for c in cls_64)
+
+    # Proclitic negation glued to consonant-initial known word splits cleanly,
+    # while attested vowel-initial compounds (`οὐκέτι`) are never split.
+    from zetodos_thomas.mt.decode import split_glued_greek_words
+
+    inf_glue = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={
+            "βλέπεις": [("βλέπω", "V-|2PAI-S--", -1.0)],
+            "οὐκέτι": [("οὐκέτι", "D-|--------", -1.0)],
+        },
+    )
+    assert (
+        split_glued_greek_words("οὐκβλέπεις οὐκέτι", inf_glue) == "οὐκ βλέπεις οὐκέτι"
+    )
+
+    # BT validator rejects polytonic Greek verbatim copies & accepts valid Sahidic
+    from zetodos_thomas.mt.backtranslate import _is_valid_bt_coptic
+
+    assert not _is_valid_bt_coptic(
+        "χάρις ὑμῖν καὶ εἰρήνη ἀπὸ θεοῦ",
+        "χάρις ὑμῖν καὶ εἰρήνη ἀπὸ θεοῦ",
+    )
+    assert not _is_valid_bt_coptic(
+        "χαρις υμιν και ειρηνη απο θεου",
+        "χάρις ὑμῖν καὶ εἰρήνη ἀπὸ θεοῦ",
+    )
+    assert _is_valid_bt_coptic(
+        "τ χαρις νη τν μν τ ειρηνη εβολ ϩιτν π νουτε",
+        "χάρις ὑμῖν καὶ εἰρήνη ἀπὸ θεοῦ",
+    )
+
+    # 6. Token-level ensemble_beam_search runs cleanly on 2 same-vocab models
+    torch.manual_seed(0)
+    t_ens = _tiny_tokenizer("καί", "λόγος", "ὁ", "ἄνθρωπος")
+    cfg_e = _tiny_config(len(t_ens), base_vocab_size=t_ens.base_vocab_size)
+    m1 = PhilTaT5Model(cfg_e)
+    m2 = PhilTaT5Model(cfg_e)
+    dec_e = V2ClauseDecoder(
+        fwd_model=m1,
+        extra_fwd_models=[(m2, t_ens)],
+        tokenizer=t_ens,
+        formatter=V2CopticFormatter(norm_pos_counts={}, greek_verb_stems=frozenset()),
+        inflector=GreekInflector(
+            paradigms={}, coarse_paradigms={}, lemma_genders={}, surface_analyses={}
+        ),
+        beam_size=2,
+        use_token_ensemble=True,
+        device="cpu",
+    )
+    out_e = dec_e.decode_clause_text("ϣαϫε")
+    assert out_e and set(out_e.split()) <= {"καί", "λόγος", "ὁ", "ἄνθρωπος"}

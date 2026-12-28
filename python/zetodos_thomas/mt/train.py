@@ -33,7 +33,31 @@ from torch import Tensor
 
 from zetodos_thomas.mt.dataset import Seq2SeqExample
 from zetodos_thomas.mt.model import PhilTaT5Model
-from zetodos_thomas.mt.tokenizer import TASK_GRC2COP, V2UnigramTokenizer
+from zetodos_thomas.mt.tokenizer import (
+    TASK_EN2GRC,
+    TASK_GRC2COP,
+    V2UnigramTokenizer,
+)
+
+
+def encode_v2_example(
+    tok: V2UnigramTokenizer,
+    ex: Seq2SeqExample,
+    *,
+    max_src_len: int = 192,
+    max_tgt_len: int = 192,
+) -> tuple[list[int], list[int]]:
+    """Encode a v2 seq2seq pair using ``base_only=True`` strictly on Greek/EN sides."""
+    src_base_only = ex.src.startswith((TASK_GRC2COP, TASK_EN2GRC))
+    tgt_base_only = not ex.src.startswith(TASK_GRC2COP)
+    return (
+        tok.encode(
+            ex.src, add_eos=True, max_length=max_src_len, base_only=src_base_only
+        ),
+        tok.encode(
+            ex.tgt, add_eos=True, max_length=max_tgt_len, base_only=tgt_base_only
+        ),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,7 +76,7 @@ class V2TrainConfig:
     warmup_frac: float = 0.05
     label_smoothing: float = 0.08
     dropout: float = 0.12
-    decoder_word_dropout_p: float = 0.15
+    decoder_word_dropout_p: float = 0.12
     taper_word_dropout: bool = True
     use_bf16: bool = False
     save_bf16: bool = False
@@ -184,10 +208,7 @@ def evaluate_validation_loss(
     """Compute exact token-averaged cross-entropy loss on validation pairs."""
     model.eval()
     encoded = [
-        (
-            tok.encode(ex.src, add_eos=True, max_length=max_src_len),
-            tok.encode(ex.tgt, add_eos=True, max_length=max_tgt_len),
-        )
+        encode_v2_example(tok, ex, max_src_len=max_src_len, max_tgt_len=max_tgt_len)
         for ex in val_examples
     ]
     total_nll = 0.0
@@ -254,8 +275,7 @@ def _measure_dec_last_block_max(
 ) -> float:
     """Measure final decoder block max activation for numerical health logging."""
     model.eval()
-    s_ids = tok.encode(sample_ex.src, add_eos=True, max_length=128)
-    t_ids = tok.encode(sample_ex.tgt, add_eos=True, max_length=128)
+    s_ids, t_ids = encode_v2_example(tok, sample_ex, max_src_len=128, max_tgt_len=128)
     src = torch.tensor([s_ids], dtype=torch.long, device=device)
     lbl = torch.tensor([t_ids], dtype=torch.long, device=device)
     vals: list[float] = []
@@ -319,9 +339,11 @@ def train_v2_seq2seq(
 
     ep1_examples = epoch_example_fn(cfg.seed + 1)
     ep1_encoded = [
-        (
-            tokenizer.encode(ex.src, add_eos=True, max_length=cfg.max_src_len),
-            tokenizer.encode(ex.tgt, add_eos=True, max_length=cfg.max_tgt_len),
+        encode_v2_example(
+            tokenizer,
+            ex,
+            max_src_len=cfg.max_src_len,
+            max_tgt_len=cfg.max_tgt_len,
         )
         for ex in ep1_examples
     ]
@@ -388,9 +410,11 @@ def train_v2_seq2seq(
         else:
             examples = epoch_example_fn(cfg.seed + ep)
             encoded = [
-                (
-                    tokenizer.encode(ex.src, add_eos=True, max_length=cfg.max_src_len),
-                    tokenizer.encode(ex.tgt, add_eos=True, max_length=cfg.max_tgt_len),
+                encode_v2_example(
+                    tokenizer,
+                    ex,
+                    max_src_len=cfg.max_src_len,
+                    max_tgt_len=cfg.max_tgt_len,
                 )
                 for ex in examples
             ]

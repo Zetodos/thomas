@@ -201,3 +201,58 @@ def apply_horner_noise_to_group(group: str, rng: random.Random) -> str:
     if out == "ⲛⲃⲣⲣⲉ" and rng.random() < 0.5:
         out = "ⲃⲃⲣⲣⲉ"
     return out
+
+
+def apply_horner_noise_to_sentence(
+    groups: list[str],
+    morphemes_list: list[tuple[tuple[str, str, str, str | None], ...]],
+    rng: random.Random,
+    *,
+    fuse_prob: float = 0.25,
+) -> tuple[list[str], list[tuple[tuple[str, str, str, str | None], ...]]]:
+    """Apply Horner surface noise + sentence-level adjacent bound-group fusion.
+
+    Simulates Horner NT's characteristic typography across BOTH target and
+    neighboring context groups:
+    1. Double-``ⲙ`` negative existential (``ⲙⲛ``/``ⲙⲛⲧ`` -> ``ⲙⲙⲛ``/``ⲙⲙⲛⲧ``).
+    2. Sentence-wide fusion of adjacent short bound groups (e.g. ``ϩⲙ`` + ``ⲡⲉⲩϩⲏⲧ``
+       -> ``ϩⲙⲡⲉⲩϩⲏⲧ``, ``ⲁ`` + ``ⲛϩⲁⲗⲁⲧⲉ`` -> ``ⲁⲛϩⲁⲗⲁⲧⲉ``, ``ⲛⲛⲉⲩ`` +
+       ``ⲡⲓⲥⲧⲉⲩⲉ`` -> ``ⲛⲛⲉⲩⲡⲓⲥⲧⲉⲩⲉ``, ``ⲙⲙⲛⲧⲟⲩ`` + ``ⲛⲟⲩⲛⲉ`` -> ``ⲙⲙⲛⲧⲟⲩⲛⲟⲩⲛⲉ``)
+       with exact concatenated gold morpheme targets.
+    """
+    noisy_g: list[str] = []
+    for g, ms in zip(groups, morphemes_list, strict=True):
+        ng = apply_horner_noise_to_group(g, rng)
+        # Horner doubles leading `ⲙ` on negative EXIST `ⲙⲛ`/`ⲙⲛⲧ*` (`ⲙⲙⲛ`/`ⲙⲙⲛⲧ*`)
+        if (
+            ms
+            and ms[0][2] == "EXIST"
+            and ng.startswith("ⲙⲛ")
+            and not ng.startswith("ⲙⲙⲛ")
+            and rng.random() < 0.55
+        ):
+            ng = "ⲙ" + ng
+        noisy_g.append(ng)
+
+    if fuse_prob <= 0.0 or len(noisy_g) < 2:
+        return noisy_g, list(morphemes_list)
+
+    fused_g: list[str] = []
+    fused_m: list[tuple[tuple[str, str, str, str | None], ...]] = []
+    i = 0
+    n = len(noisy_g)
+    while i < n:
+        if (
+            i + 1 < n
+            and len(noisy_g[i]) <= 8
+            and len(noisy_g[i]) + len(noisy_g[i + 1]) <= 22
+            and rng.random() < fuse_prob
+        ):
+            fused_g.append(noisy_g[i] + noisy_g[i + 1])
+            fused_m.append(morphemes_list[i] + morphemes_list[i + 1])
+            i += 2
+        else:
+            fused_g.append(noisy_g[i])
+            fused_m.append(morphemes_list[i])
+            i += 1
+    return fused_g, fused_m
