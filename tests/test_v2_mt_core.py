@@ -969,9 +969,15 @@ def test_v24_ccl_canonicalization_and_contextual_loan_frames() -> None:
         ccl, inf, {"εμπορος": 0, "διπνει": 0, "χρω": 0}
     )
     assert ("π εμπορος", "ὁ ἔμπορος") in frames
-    assert ("α ϥ ναυ ε υ εμπορος", "εἶδεν ἔμπορον") in frames
+    emp_acc_opts = {
+        ("α ϥ ναυ ε υ εμπορος", "εἶδεν ἔμπορον"),
+        ("α ϥ ϭινε μ π εμπορος", "εὗρεν τὸν ἔμπορον"),
+        ("α ϥ ϫⲓ μ π εμπορος", "ἔλαβεν τὸν ἔμπορον"),
+    }
+    assert len(emp_acc_opts & set(frames)) == 1
+    assert sum(1 for s, _ in frames if "εμπορος" in s) <= 2
     assert ("ϥ ρ διπνει", "δειπνεῖ") in frames
-    assert ("ϥ ουωϣ ε ρ διπνει", "θέλει δειπνεῖν") in frames
     assert ("α ϥ ρ διπνει", "ἐδείπνησεν") in frames
+    assert sum(1 for s, _ in frames if "διπνει" in s) <= 2
     assert ("ϥ ρ χρω", "χρῆται") in frames
     assert all(not has_greek_ocr_defect(tgt) for _, tgt in frames)

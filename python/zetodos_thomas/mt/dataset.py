@@ -121,6 +121,7 @@ class V2DatasetBundle:
     ccl_loan_forms: frozenset[str]  # unified-script DDGLC Greek loanword forms
     koine_loan_pairs: list[tuple[str, str]]  # (cop_loan_v2, grc)
     koine_priority_loan_pairs: list[tuple[str, str]]  # DDGLC + rough-ϩ/ρ priority loans
+    contextual_loan_frames: list[tuple[str, str]]  # compact rare DDGLC carrier frames
     empirical_init_map: dict[str, list[tuple[str, float]]]  # NT+OT IBM-1 semantic inits
     formatter: V2CopticFormatter
     koine_inventory: KoineLoanInventory
@@ -136,29 +137,20 @@ _IBM1_NULL = "<NULL>"
 _IBM1_CONTENT_POS: frozenset[str] = frozenset({"N-", "V-", "A-", "D-"})
 
 
-def _ccl_entry_num(entry_id: str) -> int:
-    return (
-        int(entry_id[1:])
-        if entry_id.startswith("C") and entry_id[1:].isdigit()
-        else -999
-    )
-
-
 def discover_homograph_disambiguations(
     bitext_units: Sequence[tuple[CopticUnit, GreekUnit]],
     inflector: GreekInflector,
-    ccl_ms: MultiSenseCclLexicon | None,
+    ccl_ms: MultiSenseCclLexicon | None = None,
     *,
     ccl_loan_forms: frozenset[str] = frozenset(),
 ) -> tuple[frozenset[str], frozenset[str]]:
-    """Discover genuine cross-POS homographs data-driven from train bitext + CCL.
+    """Discover genuine ``NUM`` homographs data-driven from clean train bitext.
 
-    Returns ``(homograph_num_forms, homograph_nv_forms)`` in Coptic script:
-    - ``NUM`` homographs: ``freq(NUM) >= 10`` and ``freq(non-NUM) >= 10``.
-    - ``N/V`` homographs: ``freq(N) >= 15``, ``freq(V) >= 15``, not a Greek loan,
-      disjoint top-1 content Greek 4-char PMI stems, AND at least one CCL ``N``
-      entry independent of the ``V`` entry (not ``N_id in [V_id, V_id+2]``).
+    Returns ``(homograph_num_forms, frozenset())``. ``N/V`` tagging is disabled
+    because tagging core verbs (`ϣⲱⲡⲉ`, `ⲛⲁⲩ`, `ϫⲱ`, `ϩⲉ`, etc.) regressed
+    `NT41`, `P.Oxy. Conv`, and `thomas.98` vs tag-free `v2.3`.
     """
+    del ccl_ms, ccl_loan_forms
     pos_cnt: dict[str, Counter[str]] = defaultdict(Counter)
     for cu, _gu in bitext_units:
         for m in cu.morphemes:
@@ -168,20 +160,13 @@ def discover_homograph_disambiguations(
             if len(f) >= 2:
                 pos_cnt[f][coarse_coptic_pos(m.pos)] += 1
 
-    num_forms = frozenset(
+    num_cands = {
         f
         for f, cnt in pos_cnt.items()
         if cnt["NUM"] >= 10 and sum(v for k, v in cnt.items() if k != "NUM") >= 10
-    )
-    nv_cands = {
-        f
-        for f, cnt in pos_cnt.items()
-        if cnt["N"] >= 15
-        and cnt["V"] >= 15
-        and greekify_coptic(f).lower() not in ccl_loan_forms
     }
-    if not nv_cands:
-        return num_forms, frozenset()
+    if not num_cands:
+        return frozenset(), frozenset()
 
     g_df: Counter[str] = Counter()
     fp_df: Counter[tuple[str, str]] = Counter()
@@ -207,43 +192,36 @@ def discover_homograph_disambiguations(
                 continue
             f = clean_coptic_token(m.norm)
             cp = coarse_coptic_pos(m.pos)
-            if f in nv_cands and cp in {"N", "V"}:
+            if f in num_cands and cp in {"NUM", "N"}:
                 seen_fp.add((f, cp))
         for fp in seen_fp:
             fp_df[fp] += 1
             for g in g_content:
                 co[fp][g] += 1
 
-    nv_forms: set[str] = set()
-    for f in sorted(nv_cands):
-        co_n = co.get((f, "N"))
-        co_v = co.get((f, "V"))
-        if not co_n or not co_v or fp_df[(f, "N")] == 0 or fp_df[(f, "V")] == 0:
+    num_forms: set[str] = set()
+    for f in sorted(num_cands):
+        cnt = pos_cnt[f]
+        non_num_non_n = sum(v for k, v in cnt.items() if k not in {"NUM", "N"})
+        if cnt["N"] < non_num_non_n:
+            num_forms.add(f)
             continue
+        co_num = co.get((f, "NUM"))
+        co_n = co.get((f, "N"))
+        if not co_num or not co_n or fp_df[(f, "NUM")] == 0 or fp_df[(f, "N")] == 0:
+            continue
+        top_num = max(
+            co_num.items(),
+            key=lambda kv: (kv[1] ** 1.5) / (fp_df[(f, "NUM")] * (g_df[kv[0]] + 10)),
+        )[0]
         top_n = max(
             co_n.items(),
             key=lambda kv: (kv[1] ** 1.5) / (fp_df[(f, "N")] * (g_df[kv[0]] + 10)),
         )[0]
-        top_v = max(
-            co_v.items(),
-            key=lambda kv: (kv[1] ** 1.5) / (fp_df[(f, "V")] * (g_df[kv[0]] + 10)),
-        )[0]
-        if top_n[:4] == top_v[:4]:
-            continue
-        if ccl_ms is not None:
-            n_nums = {
-                _ccl_entry_num(s.entry_id)
-                for s in ccl_ms.senses_by_key.get((f, "N"), ())
-            }
-            v_nums = {
-                _ccl_entry_num(s.entry_id)
-                for s in ccl_ms.senses_by_key.get((f, "V"), ())
-            }
-            if not any(not any(0 <= (n - v) <= 2 for v in v_nums) for n in n_nums):
-                continue
-        nv_forms.add(f)
+        if top_num[:4] != top_n[:4]:
+            num_forms.add(f)
 
-    return num_forms, frozenset(nv_forms)
+    return frozenset(num_forms), frozenset()
 
 
 def _regular_noun_acc_sg(g_nom: str, gender: str) -> str | None:
@@ -301,9 +279,9 @@ def build_contextual_loan_frames(
     bitext_word_freq: dict[str, int],
     *,
     max_bitext_freq: int = 5,
-    max_frames_per_entry: int = 4,
+    max_frames_per_entry: int = 2,
 ) -> list[tuple[str, str]]:
-    """Synthesize grammatical Sahidic<->Koine carrier frames for rare DDGLC loans."""
+    """Synthesize compact, non-repetitive carrier frames for rare DDGLC loans."""
     frames: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
     nom_art_map = {"M": "ὁ", "F": "ἡ", "N": "τὸ"}
@@ -344,7 +322,6 @@ def build_contextual_loan_frames(
                 or "M"
             )
             c_art = "τ" if gender == "F" else "π"
-            c_cop = "τε" if gender == "F" else "πε"
             g_nom_art = nom_art_map.get(gender, "ὁ")
             g_acc_art = acc_art_map.get(gender, "τὸν")
             g_acc = train_inf._paradigms.get(
@@ -353,19 +330,19 @@ def build_contextual_loan_frames(
 
             cand_frames: list[tuple[str, str]] = [
                 (f"{c_art} {g_key}", f"{g_nom_art} {g_lem_acute}"),
-                (f"{c_art} {g_key} {c_cop}", f"{g_nom_art} {g_lem_acute} ἐστίν"),
-                (f"ουν ου {g_key} μμαυ", f"ἔστιν {g_lem_acute} ἐκεῖ"),
             ]
             if g_acc:
-                cand_frames.extend(
-                    [
-                        (f"α ϥ ναυ ε υ {g_key}", f"εἶδεν {g_acc}"),
-                        (
-                            f"α ϥ ϭινε μ {c_art} {g_key}",
-                            f"εὗρεν {g_acc_art} {g_acc}",
-                        ),
-                    ]
-                )
+                slot = sum(ord(ch) for ch in g_key) % 3
+                if slot == 0:
+                    cand_frames.append((f"α ϥ ναυ ε υ {g_key}", f"εἶδεν {g_acc}"))
+                elif slot == 1:
+                    cand_frames.append(
+                        (f"α ϥ ϭινε μ {c_art} {g_key}", f"εὗρεν {g_acc_art} {g_acc}")
+                    )
+                else:
+                    cand_frames.append(
+                        (f"α ϥ ϫⲓ μ {c_art} {g_key}", f"ἔλαβεν {g_acc_art} {g_acc}")
+                    )
             for s, t in cand_frames:
                 if added >= max_frames_per_entry:
                     break
@@ -394,11 +371,10 @@ def build_contextual_loan_frames(
             cand_v: list[tuple[str, str]] = []
             if g_3s:
                 cand_v.append((f"ϥ ρ {g_key}", g_3s))
-                cand_v.append((f"ϥ {g_key}", g_3s))
-            if g_inf:
-                cand_v.append((f"ϥ ουωϣ ε ρ {g_key}", f"θέλει {g_inf}"))
             if g_3aor:
                 cand_v.append((f"α ϥ ρ {g_key}", g_3aor))
+            elif g_inf:
+                cand_v.append((f"ϥ ουωϣ ε ρ {g_key}", f"θέλει {g_inf}"))
             for s, t in cand_v:
                 if added >= max_frames_per_entry:
                     break
@@ -1166,7 +1142,7 @@ def build_v2_dataset_bundle(
             train_inf,
             bitext_grc_word_freq,
             max_bitext_freq=5,
-            max_frames_per_entry=4,
+            max_frames_per_entry=2,
         )
 
     # 6b. Clean authentic English bridge: CCL English glosses (<COP2EN>) + Strong's
@@ -1253,15 +1229,11 @@ def build_v2_dataset_bundle(
             seen_kl.add(pair)
             koine_loan_pairs.append(pair)
 
-    # True priority loan pool: primary DDGLC headword loanwords (+ `ρ <v>` frames)
-    # + contextualized carrier frames for rare DDGLC headwords + 1,200 rough-`ϩ` /
-    # `ρ`-verb Koine pairs so rare loanwords appear in real grammatical clauses!
+    # True priority loan pool (~5.2k undiluted!): primary DDGLC headword
+    # loanwords (+ `ρ <v>` frames) + 1,200 rough-`ϩ` / `ρ`-verb Koine pairs.
+    # Contextualized carrier frames for rare DDGLC headwords are kept separate
+    # so they add grammatical context without diluting priority loan recall!
     priority_seen = set(ccl_headword_loan_pairs)
-    ctx_dedup: list[tuple[str, str]] = []
-    for pair in contextual_loan_frames:
-        if pair not in priority_seen:
-            priority_seen.add(pair)
-            ctx_dedup.append(pair)
     extra_priority = [
         pair
         for pair in koine_loan_pairs
@@ -1270,7 +1242,6 @@ def build_v2_dataset_bundle(
     random.Random(seed + 71).shuffle(extra_priority)
     koine_priority_loan_pairs = [
         *ccl_headword_loan_pairs,
-        *ctx_dedup,
         *extra_priority[:1200],
     ]
 
@@ -1294,6 +1265,7 @@ def build_v2_dataset_bundle(
         ccl_loan_forms=frozenset(ccl_loan_forms_set),
         koine_loan_pairs=koine_loan_pairs,
         koine_priority_loan_pairs=koine_priority_loan_pairs,
+        contextual_loan_frames=contextual_loan_frames,
         empirical_init_map=empirical_init_map,
         formatter=formatter,
         koine_inventory=koine_inventory,
@@ -1610,10 +1582,10 @@ def sample_epoch_examples(
                     tgt=g_lem,
                 )
             )
-        # 4b. Priority DDGLC + contextual frames + rough-`ϩ`/`ρ` loan anchors
+        # 4b. Undiluted priority DDGLC + rough-`ϩ`/`ρ` loan anchors (<COP2GRC>)
         for idx, (src_l, tgt_l) in enumerate(
             _rotating_slice(
-                bundle.koine_priority_loan_pairs, 2500, ep_i, shuffle_seed=202
+                bundle.koine_priority_loan_pairs, 1500, ep_i, shuffle_seed=202
             )
         ):
             out.append(
@@ -1624,6 +1596,21 @@ def sample_epoch_examples(
                     tgt=tgt_l,
                 )
             )
+        # 4b2. Compact contextual carrier frames for rare DDGLC headwords
+        if bundle.contextual_loan_frames:
+            for idx, (src_l, tgt_l) in enumerate(
+                _rotating_slice(
+                    bundle.contextual_loan_frames, 900, ep_i, shuffle_seed=203
+                )
+            ):
+                out.append(
+                    Seq2SeqExample(
+                        uid=f"ctx_loan.{idx}",
+                        domain="ctx_loan",
+                        src=f"{TASK_COP2GRC} {src_l}",
+                        tgt=tgt_l,
+                    )
+                )
         # 4c. Dedicated <LEX2GRC> task: 100% rotating coverage of ALL CCL & Koine loans
         for idx, (c_tok, g_lem) in enumerate(
             _rotating_slice(bundle.ccl_mono_cop_grc, 1800, ep_i, shuffle_seed=204)
