@@ -760,3 +760,20 @@ def test_v23_audit_fixes() -> None:
     )
     out_e = dec_e.decode_clause_text("ϣαϫε")
     assert out_e and set(out_e.split()) <= {"καί", "λόγος", "ὁ", "ἄνθρωπος"}
+
+    # Hybrid pooling combines consensus ensemble beams with individual model beams
+    dec_h = V2ClauseDecoder(
+        fwd_model=m1,
+        extra_fwd_models=[(m2, t_ens)],
+        tokenizer=t_ens,
+        formatter=V2CopticFormatter(norm_pos_counts={}, greek_verb_stems=frozenset()),
+        inflector=GreekInflector(
+            paradigms={}, coarse_paradigms={}, lemma_genders={}, surface_analyses={}
+        ),
+        beam_size=2,
+        use_token_ensemble=True,
+        hybrid_pool=True,
+        device="cpu",
+    )
+    out_h = dec_h.decode_clause_text("ϣαϫε")
+    assert out_h and set(out_h.split()) <= {"καί", "λόγος", "ὁ", "ἄνθρωπος"}

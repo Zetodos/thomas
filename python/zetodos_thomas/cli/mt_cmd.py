@@ -632,6 +632,7 @@ def eval_cmd(
     max_whole_morphs: int = typer.Option(48, "--max-whole-morphs"),
     no_repeat_ngram: int = typer.Option(7, "--no-repeat-ngram"),
     token_ensemble: bool = typer.Option(True, "--token-ensemble/--no-token-ensemble"),
+    hybrid_pool: bool = typer.Option(False, "--hybrid-pool/--no-hybrid-pool"),
     repo_root: Path | None = typer.Option(None, "--repo-root"),
     device: str = typer.Option("auto", "--device"),
 ) -> None:
@@ -706,6 +707,7 @@ def eval_cmd(
         max_whole_morphs=max_whole_morphs,
         no_repeat_ngram_size=no_repeat_ngram,
         use_token_ensemble=token_ensemble,
+        hybrid_pool=hybrid_pool,
         device=dev,
     )
 

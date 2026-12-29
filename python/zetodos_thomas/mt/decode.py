@@ -349,6 +349,7 @@ class V2ClauseDecoder:
         max_whole_morphs: int = 48,
         no_repeat_ngram_size: int = 7,
         use_token_ensemble: bool = False,
+        hybrid_pool: bool = False,
         device: str = "cpu",
     ) -> None:
         self.fwd_model = fwd_model.to(device).eval()
@@ -366,6 +367,7 @@ class V2ClauseDecoder:
         self.max_whole_morphs = max_whole_morphs
         self.no_repeat_ngram_size = no_repeat_ngram_size
         self.use_token_ensemble = use_token_ensemble
+        self.hybrid_pool = hybrid_pool
         self.device = torch.device(device)
         self._fwd_forbidden_masks: list[torch.Tensor] = [
             _build_non_greek_forbidden_mask(t, m.config.vocab_size, self.device)
@@ -520,6 +522,42 @@ class V2ClauseDecoder:
                         seen_txt.add(txt)
                         cand_texts.append(txt)
                         cand_scores_single.append(float(fwd_sc))
+                if self.hybrid_pool and len(g_models) > 1:
+                    ind_beam = min(4, self.beam_size)
+                    for model in g_models:
+                        if use_bf16:
+                            with torch.autocast(
+                                device_type=self.device.type, dtype=torch.bfloat16
+                            ):
+                                ind_beams = model.beam_search(
+                                    input_ids=src_t,
+                                    attention_mask=mask_t,
+                                    beam_size=ind_beam,
+                                    max_new_tokens=160,
+                                    length_penalty=self.length_penalty,
+                                    no_repeat_ngram_size=self.no_repeat_ngram_size,
+                                    allowed_vocab_limit=tok.base_vocab_size,
+                                    forbidden_token_mask=forb_mask,
+                                )[0]
+                        else:
+                            ind_beams = model.beam_search(
+                                input_ids=src_t,
+                                attention_mask=mask_t,
+                                beam_size=ind_beam,
+                                max_new_tokens=160,
+                                length_penalty=self.length_penalty,
+                                no_repeat_ngram_size=self.no_repeat_ngram_size,
+                                allowed_vocab_limit=tok.base_vocab_size,
+                                forbidden_token_mask=forb_mask,
+                            )[0]
+                        for tok_ids, fwd_sc in ind_beams:
+                            txt = format_greek_natural_text(
+                                tok.decode(tok_ids, skip_special_tokens=True)
+                            )
+                            if txt and txt not in seen_txt:
+                                seen_txt.add(txt)
+                                cand_texts.append(txt)
+                                cand_scores_single.append(float(fwd_sc))
         else:
             for (model, tok), forb_mask in zip(
                 all_fwd, self._fwd_forbidden_masks, strict=True
