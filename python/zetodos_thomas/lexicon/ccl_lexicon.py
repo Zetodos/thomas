@@ -9,9 +9,11 @@ import re
 import unicodedata
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from zetodos_thomas.greek.text import normalize_greek_target
 from zetodos_thomas.ingest.normalize import normalize_coptic
 
 _TEI_NS = "{http://www.tei-c.org/ns/1.0}"
@@ -68,6 +70,37 @@ def _bare_greek_key(word: str) -> str:
     return bare
 
 
+def _initial_breathing(word: str) -> str:
+    """Return ``'smooth'``, ``'rough'``, or ``''`` for a Greek initial cluster."""
+    nfd = unicodedata.normalize("NFD", word.lower())
+    base_seen = 0
+    for ch in nfd:
+        if unicodedata.category(ch) == "Mn":
+            if base_seen <= 2:
+                if ch == "\u0313":
+                    return "smooth"
+                if ch == "\u0314":
+                    return "rough"
+        elif ch.isalpha():
+            base_seen += 1
+            if base_seen > 2:
+                break
+    return ""
+
+
+def _accept_canonical_candidate(src: str, cand: str | None) -> str | None:
+    """Reject breathing collisions and keep lowercase when source is lowercase."""
+    if not cand:
+        return None
+    b_src = _initial_breathing(src)
+    b_cand = _initial_breathing(cand)
+    if b_src and b_cand and b_src != b_cand:
+        return None
+    if src and src[0].islower() and cand[0].isupper():
+        return cand[0].lower() + cand[1:]
+    return cand
+
+
 def _resolve_canonical_greek(
     gr_lemma: str,
     canonical_by_bare: dict[str, str],
@@ -75,15 +108,48 @@ def _resolve_canonical_greek(
     canonicalize_euo_verbs: bool = False,
 ) -> str:
     bare = _bare_greek_key(gr_lemma)
-    canon = canonical_by_bare.get(bare)
+    canon = _accept_canonical_candidate(gr_lemma, canonical_by_bare.get(bare))
     if canon:
         return canon
     if canonicalize_euo_verbs and gr_lemma.endswith("εύω") and len(gr_lemma) > 3:
         eo_bare = _bare_greek_key(gr_lemma[:-3] + "έω")
-        eo_canon = canonical_by_bare.get(eo_bare)
+        eo_canon = _accept_canonical_candidate(gr_lemma, canonical_by_bare.get(eo_bare))
         if eo_canon:
             return eo_canon
+    if canonicalize_euo_verbs and gr_lemma.endswith("ω") and len(gr_lemma) > 2:
+        dep_bare = _bare_greek_key(gr_lemma[:-1] + "ομαι")
+        dep_canon = _accept_canonical_candidate(
+            gr_lemma, canonical_by_bare.get(dep_bare)
+        )
+        if dep_canon:
+            return dep_canon
     return gr_lemma
+
+
+def build_canonical_greek_lemmas(
+    morphgnt_dir: Path,
+    allowed_unit_ids: Iterable[str],
+) -> dict[str, str]:
+    """Build ``{bare_greek_key: canonical_polytonic_lemma}`` from train NT only."""
+    from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt
+
+    allowed = set(allowed_unit_ids)
+    mg = load_morphgnt_nt(morphgnt_dir)
+    canon: dict[str, str] = {}
+    for uid in sorted(allowed):
+        gu = mg.get(uid)
+        if gu is None:
+            continue
+        for tok in gu.tokens:
+            lem = normalize_greek_target(tok.lemma)
+            if not lem:
+                continue
+            bare = _bare_greek_key(lem)
+            if not bare:
+                continue
+            if bare not in canon or (canon[bare][0].isupper() and lem[0].islower()):
+                canon[bare] = lem
+    return canon
 
 
 def _coptic_pos_matches_greek(c_pos: str | None, g_pos: str) -> bool:

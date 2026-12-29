@@ -777,3 +777,201 @@ def test_v23_audit_fixes() -> None:
     )
     out_h = dec_h.decode_clause_text("ϣαϫε")
     assert out_h and set(out_h.split()) <= {"καί", "λόγος", "ὁ", "ἄνθρωπος"}
+
+
+def test_v24_swete_ocr_hygiene() -> None:
+    from zetodos_thomas.greek.text import has_greek_ocr_defect
+
+    # Clean polytonic Greek + legitimate enclitics/proclitics pass
+    assert not has_greek_ocr_defect("ὁ λόγος τοῦ θεοῦ ἐστιν ζῶν καὶ ἀλλ’ οὐκ ἔστιν")
+    assert not has_greek_ocr_defect("εἰσιν τινες οἱ λέγουσιν ὅτι")
+    # OCR defects are caught cleanly
+    assert has_greek_ocr_defect("ἐπὶτὴν γῆν αββα")
+    assert has_greek_ocr_defect("ὁ ἀνήρ ανασσή")  # missing accent >= 5
+    assert has_greek_ocr_defect("ιιορευθεὶς ὁ ἀνήρ")  # double iota
+    assert has_greek_ocr_defect("καταδυυαστεύουσαι")  # double upsilon
+    assert has_greek_ocr_defect("διεγόγγυςεν αὐτοῖς")  # internal final sigma
+    assert has_greek_ocr_defect("ὲπάφη")  # missing breathing on initial vowel
+    assert has_greek_ocr_defect("θαλασσης")  # missing accent len >= 5
+
+
+def test_v24_ibm1_content_only_and_homograph_disambiguation(tmp_path: Path) -> None:
+    from zetodos_thomas.coptic.representation import TAG_NUM, TAG_V
+
+    # 1. Content-only IBM-1 ignores Greek function words (`ὁ`, `δέ`, `εἰς`, `καί`)
+    inf = GreekInflector(
+        paradigms={},
+        coarse_paradigms={},
+        lemma_genders={},
+        surface_analyses={
+            "ὁ": [("ὁ", "RA|--------", -0.1)],
+            "δέ": [("δέ", "C-|--------", -0.1)],
+            "εἰς": [("εἰς", "P-|--------", -0.1)],
+            "καί": [("καί", "C-|--------", -0.1)],
+            "ἔρρηξεν": [("ῥήγνυμι", "V-|3AAI-S--", -0.1)],
+            "ἔσχισεν": [("σχίζω", "V-|3AAI-S--", -0.1)],
+            "ἄρτον": [("ἄρτος", "N-|--ASM-", -0.1)],
+            "οἶνον": [("οἶνος", "N-|--ASM-", -0.1)],
+            "ἱμάτιον": [("ἱμάτιον", "N-|--ASN-", -0.1)],
+        },
+    )
+    pairs = [
+        ("u1", "α ϥ πωϩ μ π οεικ", "ὁ δὲ ἔσχισεν εἰς τὸν ἄρτον"),
+        ("u2", "α ϥ πωϩ μ π ηρπ", "ὁ δὲ ἔσχισεν καὶ εἰς οἶνον"),
+        ("u3", "α ϥ πωϩ μ π ϩοιτε", "ὁ δὲ ἔσχισεν καὶ ἱμάτιον"),
+        ("u4", "π οεικ α ϥ ουωμ", "ὁ δὲ ἄρτος εἰς"),
+    ]
+    init_map, native_pairs = build_empirical_cop_grc_lexicon(pairs, inf, iterations=4)
+    assert "πωϩ" in init_map
+    aligned_grc = {g for g, _ in init_map["πωϩ"]}
+    assert "σχίζω" in aligned_grc
+    assert aligned_grc.isdisjoint({"ὁ", "δέ", "εἰς", "καί", "<NULL>"})
+    assert "<NULL>" not in init_map
+    assert ("πωϩ", "σχίζω") in native_pairs
+
+    # 2. Selective homograph disambiguation emits <NUM>/<V> only for listed forms
+    fmt = V2CopticFormatter(
+        norm_pos_counts={("ϫⲟ", "V"): 50, ("ϫⲟ", "N"): 30, ("ⲥⲉ", "NUM"): 20},
+        greek_verb_stems=frozenset(),
+        use_pos_tags=False,
+        homograph_num_forms=frozenset({"ⲥⲉ"}),
+        homograph_nv_forms=frozenset({"ϫⲟ"}),
+    )
+    assert fmt.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ⲥⲉ", lemma="ⲥⲉ", pos="NUM")
+    ) == [TAG_NUM, "σε"]
+    assert fmt.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ⲥⲉ", lemma="ⲛⲧⲟⲟⲩ", pos="PPERS")
+    ) == ["σε"]
+    assert fmt.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ϫⲟ", lemma="ϫⲟ", pos="V")
+    ) == [TAG_V, "ϫο"]
+    assert fmt.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ϫⲟ", lemma="ϫⲟ", pos="N")
+    ) == ["ϫο"]
+    assert fmt.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ⲣⲉϥϫⲟ", lemma="ⲣⲉϥϫⲟ", pos="N")
+    ) == ["ρεϥ", TAG_V, "ϫο"]
+
+    # Unlisted words stay completely untagged
+    assert fmt.format_morpheme(
+        CopticMorpheme(group_seq=0, norm="ϣⲁϫⲉ", lemma="ϣⲁϫⲉ", pos="V")
+    ) == ["ϣαϫε"]
+
+    # Round-trip save_json / load_json preserves homograph sets
+    p = tmp_path / "fmt.json"
+    fmt.save_json(p)
+    loaded = V2CopticFormatter.load_json(p)
+    assert loaded.homograph_num_forms == frozenset({"ⲥⲉ"})
+    assert loaded.homograph_nv_forms == frozenset({"ϫⲟ"})
+
+    # Legacy JSON without homograph keys defaults to empty frozensets
+    legacy = json.loads(p.read_text(encoding="utf-8"))
+    legacy.pop("homograph_num_forms")
+    legacy.pop("homograph_nv_forms")
+    p_leg = tmp_path / "legacy.json"
+    p_leg.write_text(json.dumps(legacy), encoding="utf-8")
+    loaded_leg = V2CopticFormatter.load_json(p_leg)
+    assert loaded_leg.homograph_num_forms == frozenset()
+    assert loaded_leg.homograph_nv_forms == frozenset()
+
+    # Tokenizer keeps <V> and <NUM> atomic
+    tok = _tiny_tokenizer("σπείρω", "τοῖχος", "ἑξήκοντα")
+    t_out = tok.tokenize(f"{TAG_V} ϫο {TAG_NUM} σε")
+    assert TAG_V in t_out and TAG_NUM in t_out
+    assert t_out[0] == TAG_V
+    assert tok.tokenize(f"{TAG_V} ϣαϫε {TAG_NUM} σε")[:4] == [
+        TAG_V,
+        "▁ϣαϫε",
+        TAG_NUM,
+        "▁σε",
+    ]
+
+
+def test_v24_ccl_canonicalization_and_contextual_loan_frames() -> None:
+    from zetodos_thomas.greek.text import has_greek_ocr_defect
+    from zetodos_thomas.lexicon.ccl_lexicon import _resolve_canonical_greek
+    from zetodos_thomas.mt.dataset import build_contextual_loan_frames
+
+    canon = {
+        "δειπνεω": "δειπνέω",
+        "χραομαι": "χράομαι",
+        "παραγω": "παράγω",
+    }
+    assert (
+        _resolve_canonical_greek("δειπνεύω", canon, canonicalize_euo_verbs=True)
+        == "δειπνέω"
+    )
+    assert (
+        _resolve_canonical_greek("χράω", canon, canonicalize_euo_verbs=True)
+        == "χράομαι"
+    )
+    # Attested active verbs remain unchanged
+    assert (
+        _resolve_canonical_greek("παράγω", canon, canonicalize_euo_verbs=True)
+        == "παράγω"
+    )
+    # Breathing collisions are strictly rejected (`ὅρος` != `ὄρος`, `ἕκτος` != `ἐκτός`)
+    assert (
+        _resolve_canonical_greek("ὅρος", {"ορος": "ὄρος"}, canonicalize_euo_verbs=True)
+        == "ὅρος"
+    )
+    assert (
+        _resolve_canonical_greek(
+            "ἕκτος", {"εκτος": "ἐκτός"}, canonicalize_euo_verbs=True
+        )
+        == "ἕκτος"
+    )
+    # Lowercase source never adopts uppercase proper-noun lemma
+    assert (
+        _resolve_canonical_greek("ἄλφα", {"αλφα": "Ἄλφα"}, canonicalize_euo_verbs=True)
+        == "ἄλφα"
+    )
+
+    ccl = CclLexicon(
+        loanwords={
+            "ⲉⲙⲡⲟⲣⲟⲥ": [
+                LoanwordEntry(
+                    coptic_lemma="ⲉⲙⲡⲟⲣⲟⲥ",
+                    greek_lemma="ἔμπορος",
+                    greek_pos="N-",
+                    gender="M",
+                )
+            ],
+            "ⲇⲓⲡⲛⲉⲓ": [
+                LoanwordEntry(
+                    coptic_lemma="ⲇⲓⲡⲛⲉⲓ",
+                    greek_lemma="δειπνέω",
+                    greek_pos="V-",
+                )
+            ],
+            "ⲭⲣⲱ": [
+                LoanwordEntry(
+                    coptic_lemma="ⲭⲣⲱ",
+                    greek_lemma="χράομαι",
+                    greek_pos="V-",
+                )
+            ],
+        },
+        itacism_index={},
+        greek_genders={"ἔμπορος": "M"},
+    )
+    inf = GreekInflector(
+        paradigms={
+            ("δειπνέω", "V-:3AAI-S--"): "ἐδείπνησεν",
+            ("χράομαι", "V-:3PMS-S--"): "χρῆται",
+        },
+        coarse_paradigms={},
+        lemma_genders={"ἔμπορος": "M"},
+        surface_analyses={},
+    )
+    frames = build_contextual_loan_frames(
+        ccl, inf, {"εμπορος": 0, "διπνει": 0, "χρω": 0}
+    )
+    assert ("π εμπορος", "ὁ ἔμπορος") in frames
+    assert ("α ϥ ναυ ε υ εμπορος", "εἶδεν ἔμπορον") in frames
+    assert ("ϥ ρ διπνει", "δειπνεῖ") in frames
+    assert ("ϥ ουωϣ ε ρ διπνει", "θέλει δειπνεῖν") in frames
+    assert ("α ϥ ρ διπνει", "ἐδείπνησεν") in frames
+    assert ("ϥ ρ χρω", "χρῆται") in frames
+    assert all(not has_greek_ocr_defect(tgt) for _, tgt in frames)

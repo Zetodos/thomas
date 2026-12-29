@@ -29,6 +29,7 @@ from pathlib import Path
 from zetodos_thomas.coptic.representation import (
     V2CopticFormatter,
     clean_coptic_token,
+    coarse_coptic_pos,
     pos_marker_for,
     repair_bound_group_loan_oversplits,
 )
@@ -37,7 +38,10 @@ from zetodos_thomas.greek.text import (
     format_greek_natural_lower,
     format_greek_natural_text,
     greekify_coptic,
+    has_greek_ocr_defect,
     is_clean_greek_sentence,
+    normalize_greek_target,
+    strip_greek_to_bare,
 )
 from zetodos_thomas.ingest.apophthegmata import load_apophthegmata_corpus
 from zetodos_thomas.ingest.holdouts import (
@@ -58,7 +62,7 @@ from zetodos_thomas.ingest.ot_swete import (
 )
 from zetodos_thomas.ingest.paths import resolve_nt_split_path
 from zetodos_thomas.ingest.scriptorium_lit import load_scriptorium_lit_sentences
-from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
+from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon, build_canonical_greek_lemmas
 from zetodos_thomas.lexicon.ccl_multisense import (
     MultiSenseCclLexicon,
     load_strongs_english_greek_pairs,
@@ -72,7 +76,10 @@ from zetodos_thomas.lexicon.koine_loan_gen import (
     fold_greek_itacism,
     is_greek_loan_token,
 )
-from zetodos_thomas.morphology.greek_inflector import GreekInflector
+from zetodos_thomas.morphology.greek_inflector import (
+    GreekInflector,
+    _guess_gender_from_suffix,
+)
 from zetodos_thomas.mt.tokenizer import (
     TASK_COP2EN,
     TASK_COP2GRC,
@@ -125,6 +132,280 @@ _WS_RE = re.compile(r"\s+")
 _ASCII_OCR_RE = re.compile(r"[A-Za-z0-9]")
 
 
+_IBM1_NULL = "<NULL>"
+_IBM1_CONTENT_POS: frozenset[str] = frozenset({"N-", "V-", "A-", "D-"})
+
+
+def _ccl_entry_num(entry_id: str) -> int:
+    return (
+        int(entry_id[1:])
+        if entry_id.startswith("C") and entry_id[1:].isdigit()
+        else -999
+    )
+
+
+def discover_homograph_disambiguations(
+    bitext_units: Sequence[tuple[CopticUnit, GreekUnit]],
+    inflector: GreekInflector,
+    ccl_ms: MultiSenseCclLexicon | None,
+    *,
+    ccl_loan_forms: frozenset[str] = frozenset(),
+) -> tuple[frozenset[str], frozenset[str]]:
+    """Discover genuine cross-POS homographs data-driven from train bitext + CCL.
+
+    Returns ``(homograph_num_forms, homograph_nv_forms)`` in Coptic script:
+    - ``NUM`` homographs: ``freq(NUM) >= 10`` and ``freq(non-NUM) >= 10``.
+    - ``N/V`` homographs: ``freq(N) >= 15``, ``freq(V) >= 15``, not a Greek loan,
+      disjoint top-1 content Greek 4-char PMI stems, AND at least one CCL ``N``
+      entry independent of the ``V`` entry (not ``N_id in [V_id, V_id+2]``).
+    """
+    pos_cnt: dict[str, Counter[str]] = defaultdict(Counter)
+    for cu, _gu in bitext_units:
+        for m in cu.morphemes:
+            if m.pos == "PUNCT":
+                continue
+            f = clean_coptic_token(m.norm)
+            if len(f) >= 2:
+                pos_cnt[f][coarse_coptic_pos(m.pos)] += 1
+
+    num_forms = frozenset(
+        f
+        for f, cnt in pos_cnt.items()
+        if cnt["NUM"] >= 10 and sum(v for k, v in cnt.items() if k != "NUM") >= 10
+    )
+    nv_cands = {
+        f
+        for f, cnt in pos_cnt.items()
+        if cnt["N"] >= 15
+        and cnt["V"] >= 15
+        and greekify_coptic(f).lower() not in ccl_loan_forms
+    }
+    if not nv_cands:
+        return num_forms, frozenset()
+
+    g_df: Counter[str] = Counter()
+    fp_df: Counter[tuple[str, str]] = Counter()
+    co: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
+    for cu, gu in bitext_units:
+        g_content: set[str] = set()
+        for t in gu.tokens:
+            if t.morph.pos in _IBM1_CONTENT_POS:
+                lem = strip_greek_to_bare(t.lemma or t.normalized or t.surface)
+                if len(lem) >= 3:
+                    g_content.add(lem)
+            elif t.morph.pos == "UNK":
+                ana = inflector.analyze_surface(t.normalized or t.surface)
+                if ana and ana[0][1].pos in _IBM1_CONTENT_POS:
+                    lem = strip_greek_to_bare(ana[0][0])
+                    if len(lem) >= 3:
+                        g_content.add(lem)
+        for g in g_content:
+            g_df[g] += 1
+        seen_fp: set[tuple[str, str]] = set()
+        for m in cu.morphemes:
+            if m.pos == "PUNCT":
+                continue
+            f = clean_coptic_token(m.norm)
+            cp = coarse_coptic_pos(m.pos)
+            if f in nv_cands and cp in {"N", "V"}:
+                seen_fp.add((f, cp))
+        for fp in seen_fp:
+            fp_df[fp] += 1
+            for g in g_content:
+                co[fp][g] += 1
+
+    nv_forms: set[str] = set()
+    for f in sorted(nv_cands):
+        co_n = co.get((f, "N"))
+        co_v = co.get((f, "V"))
+        if not co_n or not co_v or fp_df[(f, "N")] == 0 or fp_df[(f, "V")] == 0:
+            continue
+        top_n = max(
+            co_n.items(),
+            key=lambda kv: (kv[1] ** 1.5) / (fp_df[(f, "N")] * (g_df[kv[0]] + 10)),
+        )[0]
+        top_v = max(
+            co_v.items(),
+            key=lambda kv: (kv[1] ** 1.5) / (fp_df[(f, "V")] * (g_df[kv[0]] + 10)),
+        )[0]
+        if top_n[:4] == top_v[:4]:
+            continue
+        if ccl_ms is not None:
+            n_nums = {
+                _ccl_entry_num(s.entry_id)
+                for s in ccl_ms.senses_by_key.get((f, "N"), ())
+            }
+            v_nums = {
+                _ccl_entry_num(s.entry_id)
+                for s in ccl_ms.senses_by_key.get((f, "V"), ())
+            }
+            if not any(not any(0 <= (n - v) <= 2 for v in v_nums) for n in n_nums):
+                continue
+        nv_forms.add(f)
+
+    return num_forms, frozenset(nv_forms)
+
+
+def _regular_noun_acc_sg(g_nom: str, gender: str) -> str | None:
+    """Return exact regular Koine accusative singular, or ``None`` if uncertain."""
+    bare = strip_greek_to_bare(g_nom)
+    if len(bare) < 3:
+        return None
+    if gender == "N" and (bare.endswith("ον") or bare.endswith("μα")):
+        return g_nom
+    if gender in {"M", "F"} and bare.endswith("ος"):
+        return g_nom[:-1] + "ν"
+    if gender == "M" and (bare.endswith("ης") or bare.endswith("ας")):
+        return g_nom[:-1] + "ν"
+    if gender == "F" and bare.endswith("ις"):
+        return g_nom[:-1] + "ν"
+    if gender == "F" and (bare.endswith("α") or bare.endswith("η")):
+        return g_nom + "ν"
+    if gender == "M" and g_nom.endswith("ών"):
+        return g_nom[:-2] + "ῶνα"
+    return None
+
+
+def _regular_verb_pres_3s_inf(g_lem: str) -> tuple[str | None, str | None]:
+    """Return exact regular Koine ``(3s_pres, pres_inf)``, or ``(None, None)``."""
+    bare = strip_greek_to_bare(g_lem)
+    if len(bare) < 3:
+        return None, None
+    if g_lem.endswith("έω"):
+        stem = g_lem[:-2]
+        return stem + "εῖ", stem + "εῖν"
+    if g_lem.endswith("άω"):
+        stem = g_lem[:-2]
+        return stem + "ᾷ", stem + "ᾶν"
+    if g_lem.endswith("όω"):
+        stem = g_lem[:-2]
+        return stem + "οῖ", stem + "οῦν"
+    if g_lem.endswith("έομαι"):
+        stem = g_lem[:-5]
+        return stem + "εῖται", stem + "εῖσθαι"
+    if g_lem.endswith("άομαι"):
+        stem = g_lem[:-5]
+        return stem + "ᾶται", stem + "ᾶσθαι"
+    if g_lem.endswith("ομαι") and not g_lem.endswith("όομαι"):
+        stem = g_lem[:-4]
+        return stem + "εται", stem + "εσθαι"
+    if g_lem.endswith("ω") and not g_lem.endswith(("έω", "άω", "όω")):
+        stem = g_lem[:-1]
+        return stem + "ει", stem + "ειν"
+    return None, None
+
+
+def build_contextual_loan_frames(
+    ccl_loans: CclLexicon,
+    train_inf: GreekInflector,
+    bitext_word_freq: dict[str, int],
+    *,
+    max_bitext_freq: int = 5,
+    max_frames_per_entry: int = 4,
+) -> list[tuple[str, str]]:
+    """Synthesize grammatical Sahidic<->Koine carrier frames for rare DDGLC loans."""
+    frames: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    nom_art_map = {"M": "ὁ", "F": "ἡ", "N": "τὸ"}
+    acc_art_map = {"M": "τὸν", "F": "τὴν", "N": "τὸ"}
+
+    def _add(src: str, tgt_raw: str) -> int:
+        tgt = format_greek_natural_text(tgt_raw)
+        if not src or not tgt or has_greek_ocr_defect(tgt):
+            return 0
+        key = (src, tgt)
+        if key in seen:
+            return 0
+        seen.add(key)
+        frames.append(key)
+        return 1
+
+    for c_key, entries in sorted(ccl_loans._loanwords.items()):
+        if not entries or entries[0].coptic_lemma != c_key:
+            continue
+        g_key = greekify_coptic(clean_coptic_token(c_key)).lower()
+        if (
+            len(g_key) < 3
+            or g_key in CORE_NATIVE_COPTIC_WORDS
+            or bitext_word_freq.get(g_key, 0) >= max_bitext_freq
+        ):
+            continue
+        entry = entries[0]
+        g_lem_acute = normalize_greek_target(entry.greek_lemma)
+        if not g_lem_acute or " " in g_lem_acute:
+            continue
+
+        added = 0
+        if entry.greek_pos == "N-":
+            gender = (
+                train_inf.lemma_gender(g_lem_acute)
+                or entry.gender
+                or _guess_gender_from_suffix(g_lem_acute)
+                or "M"
+            )
+            c_art = "τ" if gender == "F" else "π"
+            c_cop = "τε" if gender == "F" else "πε"
+            g_nom_art = nom_art_map.get(gender, "ὁ")
+            g_acc_art = acc_art_map.get(gender, "τὸν")
+            g_acc = train_inf._paradigms.get(
+                (g_lem_acute, f"N-:--AS{gender}-")
+            ) or _regular_noun_acc_sg(g_lem_acute, gender)
+
+            cand_frames: list[tuple[str, str]] = [
+                (f"{c_art} {g_key}", f"{g_nom_art} {g_lem_acute}"),
+                (f"{c_art} {g_key} {c_cop}", f"{g_nom_art} {g_lem_acute} ἐστίν"),
+                (f"ουν ου {g_key} μμαυ", f"ἔστιν {g_lem_acute} ἐκεῖ"),
+            ]
+            if g_acc:
+                cand_frames.extend(
+                    [
+                        (f"α ϥ ναυ ε υ {g_key}", f"εἶδεν {g_acc}"),
+                        (
+                            f"α ϥ ϭινε μ {c_art} {g_key}",
+                            f"εὗρεν {g_acc_art} {g_acc}",
+                        ),
+                    ]
+                )
+            for s, t in cand_frames:
+                if added >= max_frames_per_entry:
+                    break
+                added += _add(s, t)
+        elif entry.greek_pos == "V-" and not g_key.startswith("ρ"):
+            g_3s = (
+                train_inf._paradigms.get((g_lem_acute, "V-:3PAI-S--"))
+                or train_inf._paradigms.get((g_lem_acute, "V-:3PMI-S--"))
+                or train_inf._paradigms.get((g_lem_acute, "V-:3PDI-S--"))
+                or train_inf._paradigms.get((g_lem_acute, "V-:3PMS-S--"))
+                or train_inf._paradigms.get((g_lem_acute, "V-:3PDS-S--"))
+            )
+            g_inf = (
+                train_inf._paradigms.get((g_lem_acute, "V-:PAN------"))
+                or train_inf._paradigms.get((g_lem_acute, "V-:PMN------"))
+                or train_inf._paradigms.get((g_lem_acute, "V-:PDN------"))
+            )
+            reg_3s, reg_inf = _regular_verb_pres_3s_inf(g_lem_acute)
+            g_3s = g_3s or reg_3s
+            g_inf = g_inf or reg_inf
+            g_3aor = (
+                train_inf._paradigms.get((g_lem_acute, "V-:3AAI-S--"))
+                or train_inf._paradigms.get((g_lem_acute, "V-:3AMI-S--"))
+                or train_inf._paradigms.get((g_lem_acute, "V-:3ADI-S--"))
+            )
+            cand_v: list[tuple[str, str]] = []
+            if g_3s:
+                cand_v.append((f"ϥ ρ {g_key}", g_3s))
+                cand_v.append((f"ϥ {g_key}", g_3s))
+            if g_inf:
+                cand_v.append((f"ϥ ουωϣ ε ρ {g_key}", f"θέλει {g_inf}"))
+            if g_3aor:
+                cand_v.append((f"α ϥ ρ {g_key}", g_3aor))
+            for s, t in cand_v:
+                if added >= max_frames_per_entry:
+                    break
+                added += _add(s, t)
+    return frames
+
+
 def build_empirical_cop_grc_lexicon(
     bitext_pairs: Sequence[tuple[str, str, str]],
     inflector: GreekInflector,
@@ -133,10 +414,11 @@ def build_empirical_cop_grc_lexicon(
     known_greek_bare_words: frozenset[str] = frozenset(),
     iterations: int = 3,
 ) -> tuple[dict[str, list[tuple[str, float]]], list[tuple[str, str]]]:
-    """Run leak-free IBM-1 EM on clean NT+OT bitext for inits & native anchors.
+    """Run leak-free content-only IBM-1 EM on clean NT+OT bitext.
 
     Returns ``(empirical_init_map, high_precision_native_pairs)`` strictly from
-    parallel NT+OT training pairs (zero English-keyword Strong's hallucinations).
+    parallel NT+OT training pairs (zero English-keyword Strong's hallucinations
+    and zero function-word alignment pollution).
     """
     surf_cache: dict[str, tuple[str, str]] = {}
 
@@ -171,11 +453,14 @@ def build_empirical_cop_grc_lexicon(
             if not lem:
                 continue
             g_pos_counts[lem][pos] += 1
-            if lem not in seen_g:
+            if (
+                pos in _IBM1_CONTENT_POS or (pos == "UNK" and len(lem) >= 4)
+            ) and lem not in seen_g:
                 seen_g.add(lem)
                 g_lems.append(lem)
         if not c_toks or not g_lems:
             continue
+        c_toks.append(_IBM1_NULL)
         sent_pairs.append((c_toks, g_lems))
         for ct in c_toks:
             c_counts[ct] += 1
@@ -197,7 +482,7 @@ def build_empirical_cop_grc_lexicon(
             if not active_c:
                 continue
             for gl in g_lems:
-                z = 1e-6
+                z = 0.15
                 for ct in active_c:
                     z += t_prob[ct].get(gl, 0.0)
                 inv_z = 1.0 / z
@@ -218,7 +503,6 @@ def build_empirical_cop_grc_lexicon(
                 gl: val * inv_t for gl, val in c_map.items() if (val * inv_t) >= 0.01
             }
 
-    content_pos = {"N-", "V-", "A-", "D-"}
     known_ita = frozenset(
         fold_greek_itacism(w) for w in known_greek_bare_words if len(w) >= 5
     )
@@ -226,7 +510,7 @@ def build_empirical_cop_grc_lexicon(
     native_pairs: list[tuple[str, str]] = []
 
     for ct, dist in sorted(t_prob.items()):
-        if not dist:
+        if not dist or ct == _IBM1_NULL:
             continue
         ranked = sorted(dist.items(), key=lambda kv: -kv[1])
         top_init = [(gl, round(p, 4)) for gl, p in ranked[:3] if p >= 0.08]
@@ -239,7 +523,7 @@ def build_empirical_cop_grc_lexicon(
         if (
             top_p >= 0.40
             and c_counts[ct] >= 3
-            and dom_pos in content_pos
+            and dom_pos in _IBM1_CONTENT_POS
             and ct not in CORE_NATIVE_COPTIC_WORDS
             and ct not in ccl_loan_forms
             and not is_greek_loan_token(
@@ -492,6 +776,7 @@ def collect_stage1_koine_sentences(
                     txt
                     and 4 <= len(txt.split()) <= 45
                     and is_clean_greek_sentence(txt, strict_v6=True)
+                    and not has_greek_ocr_defect(txt)
                     and not blind_policy.has_blocked_greek_overlap(txt)
                 ):
                     raw_sentences.append(
@@ -600,7 +885,11 @@ def build_v2_dataset_bundle(
         ):
             continue
         g_txt = format_greek_natural_lower(gu)
-        if not g_txt or not is_clean_greek_sentence(g_txt, strict_v6=True):
+        if (
+            not g_txt
+            or not is_clean_greek_sentence(g_txt, strict_v6=True)
+            or has_greek_ocr_defect(g_txt)
+        ):
             continue
         if blind_policy.should_exclude_coptic_unit(cu):
             continue
@@ -688,9 +977,50 @@ def build_v2_dataset_bundle(
         elif uid in nt_dev_ids:
             nt_dev_units.append((cu, gu))
 
-    # 4. Fit clean tag-free V2CopticFormatter strictly on clean train units!
-    #    Pass Greek noun/loan stems (in Coptic script) so `ϯⲕⲁⲣⲡⲟⲥ` -> `ϯ καρπος`
-    #    always splits cleanly regardless of corpus frequency.
+    # 4. Pre-load train-only MorphGNT inflector & canonicalized CCL lexicons
+    #    so selective data-driven homograph disambiguation is fit strictly on
+    #    clean train units BEFORE formatting any bitext!
+    ccl_xml = dl / "ccl-ddglc" / "Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
+    strongs_xml = dl / "strongs-greek" / "strongsgreek.xml"
+    canon_grc_lemmas = build_canonical_greek_lemmas(
+        dl / "morphgnt-sblgnt", nt_train_ids
+    )
+    train_inf = GreekInflector.build(
+        morphgnt_dir=dl / "morphgnt-sblgnt",
+        exclude_unit_ids=set(mg) - nt_train_ids,
+    )
+    ccl_loans: CclLexicon | None = None
+    ccl_ms: MultiSenseCclLexicon | None = None
+    ccl_loan_forms_set: set[str] = set()
+    if ccl_xml.is_file():
+        ccl_loans = CclLexicon.from_tei_xml(
+            ccl_xml,
+            canonical_greek_lemmas=canon_grc_lemmas,
+            clean_abbrevs=True,
+            canonicalize_euo_verbs=True,
+            clean_short_stubs=True,
+        )
+        for c_key, entries in ccl_loans._loanwords.items():
+            g_key = greekify_coptic(clean_coptic_token(c_key)).lower()
+            if g_key and entries and g_key not in CORE_NATIVE_COPTIC_WORDS:
+                ccl_loan_forms_set.add(g_key)
+        ccl_ms = MultiSenseCclLexicon.from_tei_xml(ccl_xml)
+        for (orth_raw, _cpos), s_recs in ccl_ms.senses_by_key.items():
+            if any(sr.greek_etym is not None for sr in s_recs):
+                g_l = greekify_coptic(orth_raw).lower()
+                if g_l and g_l not in CORE_NATIVE_COPTIC_WORDS:
+                    ccl_loan_forms_set.add(g_l)
+
+    homograph_num_forms, homograph_nv_forms = discover_homograph_disambiguations(
+        [*nt_train_units, *ot_train_units],
+        train_inf,
+        ccl_ms,
+        ccl_loan_forms=frozenset(ccl_loan_forms_set),
+    )
+
+    # Fit clean selectively-disambiguated V2CopticFormatter on clean train units!
+    # Pass Greek noun/loan stems (in Coptic script) so `ϯⲕⲁⲣⲡⲟⲥ` -> `ϯ καρπος`
+    # always splits cleanly regardless of corpus frequency.
     greek_coptic_nouns: set[str] = set()
     for bw in koine_inventory.bare_greek_words:
         if len(bw) >= 4:
@@ -704,6 +1034,8 @@ def build_v2_dataset_bundle(
         greek_verb_stems=koine_inventory.coptic_verb_stems,
         greek_noun_stems=greek_coptic_nouns,
         use_pos_tags=False,
+        homograph_num_forms=homograph_num_forms,
+        homograph_nv_forms=homograph_nv_forms,
     )
 
     def _fmt_pairs(
@@ -784,36 +1116,32 @@ def build_v2_dataset_bundle(
 
     # 6. Empirical NT+OT IBM-1 native grounding + DDGLC Greek loans + clean EN bridge
     #    (ZERO noisy CCL->Strong's English-keyword Coptic->Greek pairs!)
-    ccl_xml = dl / "ccl-ddglc" / "Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
-    strongs_xml = dl / "strongs-greek" / "strongsgreek.xml"
     ccl_multisense_cop_en: list[tuple[str, str]] = []
     ccl_native_set: set[str] = set()
-    ccl_loan_forms_set: set[str] = set()
     ccl_verified_loan_pairs: list[tuple[str, str]] = []
     ccl_headword_loan_pairs: list[tuple[str, str]] = []
     known_grc_itacism = frozenset(
         fold_greek_itacism(w) for w in koine_inventory.bare_greek_words if len(w) >= 5
     )
     bitext_word_freq: dict[str, int] = {}
-    for _, c_s, _ in nt_train + ot_train + lit_cop_en:
+    bitext_grc_word_freq: dict[str, int] = {}
+    for _, c_s, _ in nt_train + ot_train:
+        for w in c_s.split():
+            bitext_grc_word_freq[w] = bitext_grc_word_freq.get(w, 0) + 1
+            bitext_word_freq[w] = bitext_word_freq.get(w, 0) + 1
+    for _, c_s, _ in lit_cop_en:
         for w in c_s.split():
             bitext_word_freq[w] = bitext_word_freq.get(w, 0) + 1
 
-    # 6a. Collect verified DDGLC Greek loanwords directly from CCL XML
-    if ccl_xml.is_file():
-        ccl_loans = CclLexicon.from_tei_xml(
-            ccl_xml,
-            clean_abbrevs=True,
-            canonicalize_euo_verbs=True,
-            clean_short_stubs=True,
-        )
+    # 6a. Collect verified canonicalized DDGLC Greek loanwords + contextual frames
+    contextual_loan_frames: list[tuple[str, str]] = []
+    if ccl_loans is not None:
         seen_cl: set[tuple[str, str]] = set()
         seen_hw: set[tuple[str, str]] = set()
         for c_key, entries in sorted(ccl_loans._loanwords.items()):
             g_key = greekify_coptic(clean_coptic_token(c_key)).lower()
             if not g_key or not entries or g_key in CORE_NATIVE_COPTIC_WORDS:
                 continue
-            ccl_loan_forms_set.add(g_key)
             g_lem = format_greek_natural_text(entries[0].greek_lemma)
             if not g_lem or len(g_key) < 3:
                 continue
@@ -833,6 +1161,13 @@ def build_v2_dataset_bundle(
                 if is_headword and rho_pair not in seen_hw:
                     seen_hw.add(rho_pair)
                     ccl_headword_loan_pairs.append(rho_pair)
+        contextual_loan_frames = build_contextual_loan_frames(
+            ccl_loans,
+            train_inf,
+            bitext_grc_word_freq,
+            max_bitext_freq=5,
+            max_frames_per_entry=4,
+        )
 
     # 6b. Clean authentic English bridge: CCL English glosses (<COP2EN>) + Strong's
     #     English -> Greek (<EN2GRC>). NEVER synthesize 1-to-1 Coptic->Greek via
@@ -840,15 +1175,7 @@ def build_v2_dataset_bundle(
     if strongs_xml.is_file():
         en_grc_bridge.extend(load_strongs_english_greek_pairs(strongs_xml))
 
-    if ccl_xml.is_file():
-        ccl_ms = MultiSenseCclLexicon.from_tei_xml(ccl_xml)
-        # First pass: collect ALL CCL Greek-etymology forms completely before building
-        # `ccl_native_set` so loanwords like `αρνα` are NEVER misclassified as native!
-        for (orth_raw, _cpos), s_recs in ccl_ms.senses_by_key.items():
-            if any(sr.greek_etym is not None for sr in s_recs):
-                g_l = greekify_coptic(orth_raw).lower()
-                if g_l and g_l not in CORE_NATIVE_COPTIC_WORDS:
-                    ccl_loan_forms_set.add(g_l)
+    if ccl_ms is not None:
         seen_ccl_en: set[tuple[str, str]] = set()
         for (orth_raw, cpos), s_recs in sorted(ccl_ms.senses_by_key.items()):
             g_o = greekify_coptic(orth_raw).lower()
@@ -883,12 +1210,8 @@ def build_v2_dataset_bundle(
                 ccl_native_set.add(g_o)
         ccl_native_set.difference_update(ccl_loan_forms_set)
 
-    # 6c. Leak-free empirical IBM-1 alignment on NT+OT train (grounds semantic inits
-    #     for ~100% of corpus-attested native tokens + clean native <COP2GRC> anchors!)
-    train_inf = GreekInflector.build(
-        morphgnt_dir=dl / "morphgnt-sblgnt",
-        exclude_unit_ids=set(mg) - nt_train_ids,
-    )
+    # 6c. Leak-free content-only IBM-1 alignment on NT+OT train (grounds semantic
+    #     inits for corpus-attested native tokens + clean native <COP2GRC> anchors!)
     empirical_init_map, empirical_native_cop_grc = build_empirical_cop_grc_lexicon(
         [*nt_train, *ot_train],
         train_inf,
@@ -930,10 +1253,15 @@ def build_v2_dataset_bundle(
             seen_kl.add(pair)
             koine_loan_pairs.append(pair)
 
-    # True priority loan pool (~5.2k instead of 22k!): primary DDGLC headword
-    # loanwords (+ `ρ <v>` verb frames) + 1,200 rough-`ϩ` / `ρ`-verb Koine pairs
-    # so 100% of DDGLC loanwords appear 2x+ in `<COP2GRC>` across 8 epochs!
+    # True priority loan pool: primary DDGLC headword loanwords (+ `ρ <v>` frames)
+    # + contextualized carrier frames for rare DDGLC headwords + 1,200 rough-`ϩ` /
+    # `ρ`-verb Koine pairs so rare loanwords appear in real grammatical clauses!
     priority_seen = set(ccl_headword_loan_pairs)
+    ctx_dedup: list[tuple[str, str]] = []
+    for pair in contextual_loan_frames:
+        if pair not in priority_seen:
+            priority_seen.add(pair)
+            ctx_dedup.append(pair)
     extra_priority = [
         pair
         for pair in koine_loan_pairs
@@ -942,6 +1270,7 @@ def build_v2_dataset_bundle(
     random.Random(seed + 71).shuffle(extra_priority)
     koine_priority_loan_pairs = [
         *ccl_headword_loan_pairs,
+        *ctx_dedup,
         *extra_priority[:1200],
     ]
 
@@ -1281,10 +1610,10 @@ def sample_epoch_examples(
                     tgt=g_lem,
                 )
             )
-        # 4b. Priority DDGLC + rough-`ϩ` / light-verb `ρ` loan anchors (<COP2GRC>)
+        # 4b. Priority DDGLC + contextual frames + rough-`ϩ`/`ρ` loan anchors
         for idx, (src_l, tgt_l) in enumerate(
             _rotating_slice(
-                bundle.koine_priority_loan_pairs, 1500, ep_i, shuffle_seed=202
+                bundle.koine_priority_loan_pairs, 2500, ep_i, shuffle_seed=202
             )
         ):
             out.append(

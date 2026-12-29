@@ -166,6 +166,8 @@ class V2CopticFormatter:
         stative_keep_min_freq: int = 20,
         rare_norm_threshold: int = 5,
         use_pos_tags: bool = False,
+        homograph_num_forms: frozenset[str] = frozenset(),
+        homograph_nv_forms: frozenset[str] = frozenset(),
     ) -> None:
         self.norm_pos_counts = norm_pos_counts
         self.greek_verb_stems = greek_verb_stems
@@ -173,6 +175,8 @@ class V2CopticFormatter:
         self.stative_keep_min_freq = stative_keep_min_freq
         self.rare_norm_threshold = rare_norm_threshold
         self.use_pos_tags = use_pos_tags
+        self.homograph_num_forms = homograph_num_forms
+        self.homograph_nv_forms = homograph_nv_forms
 
     @classmethod
     def fit(
@@ -184,6 +188,8 @@ class V2CopticFormatter:
         stative_keep_min_freq: int = 20,
         rare_norm_threshold: int = 5,
         use_pos_tags: bool = False,
+        homograph_num_forms: Iterable[str] = (),
+        homograph_nv_forms: Iterable[str] = (),
     ) -> V2CopticFormatter:
         """Fit frequency statistics strictly from clean training units."""
         counts: Counter[tuple[str, str]] = Counter()
@@ -204,6 +210,12 @@ class V2CopticFormatter:
             for s in greek_noun_stems
             if len(clean_coptic_token(s)) >= 4
         )
+        h_num = frozenset(
+            clean_coptic_token(s) for s in homograph_num_forms if clean_coptic_token(s)
+        )
+        h_nv = frozenset(
+            clean_coptic_token(s) for s in homograph_nv_forms if clean_coptic_token(s)
+        )
         return cls(
             norm_pos_counts=dict(counts),
             greek_verb_stems=stems,
@@ -211,6 +223,8 @@ class V2CopticFormatter:
             stative_keep_min_freq=stative_keep_min_freq,
             rare_norm_threshold=rare_norm_threshold,
             use_pos_tags=use_pos_tags,
+            homograph_num_forms=h_num,
+            homograph_nv_forms=h_nv,
         )
 
     def _freq(self, form: str, cpos: str) -> int:
@@ -385,7 +399,12 @@ class V2CopticFormatter:
                         if self._freq(alt, "V") >= 3:
                             rest = alt
                     if pref == "ⲣⲉϥ" and self._freq(rest, "V") >= 3:
-                        return [greekify_coptic(pref), *tag_v, greekify_coptic(rest)]
+                        use_v = self.use_pos_tags or rest in self.homograph_nv_forms
+                        return [
+                            greekify_coptic(pref),
+                            *([TAG_V] if use_v else []),
+                            greekify_coptic(rest),
+                        ]
                     if self._freq(rest, "N") >= 3 or self._freq(rest, "V") >= 3:
                         return [greekify_coptic(pref), greekify_coptic(rest)]
             if form.startswith("ⲣⲙ") and len(form) >= 5:
@@ -398,6 +417,11 @@ class V2CopticFormatter:
             marker = pos_marker_for(m.pos)
             if marker is not None:
                 return [marker, g_tok]
+        else:
+            if cpos == "NUM" and form in self.homograph_num_forms:
+                return [TAG_NUM, g_tok]
+            if cpos == "V" and form in self.homograph_nv_forms:
+                return [TAG_V, g_tok]
         return [g_tok]
 
     def format_morphemes(
@@ -430,6 +454,8 @@ class V2CopticFormatter:
             ],
             "greek_verb_stems": sorted(self.greek_verb_stems),
             "greek_noun_stems": sorted(self.greek_noun_stems),
+            "homograph_num_forms": sorted(self.homograph_num_forms),
+            "homograph_nv_forms": sorted(self.homograph_nv_forms),
         }
         path.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -452,6 +478,12 @@ class V2CopticFormatter:
             rare_norm_threshold=int(data.get("rare_norm_threshold", 5)),
             # Legacy v2 json files without `use_pos_tags` were trained with tags=True
             use_pos_tags=bool(data.get("use_pos_tags", True)),
+            homograph_num_forms=frozenset(
+                str(s) for s in data.get("homograph_num_forms", ())
+            ),
+            homograph_nv_forms=frozenset(
+                str(s) for s in data.get("homograph_nv_forms", ())
+            ),
         )
 
 

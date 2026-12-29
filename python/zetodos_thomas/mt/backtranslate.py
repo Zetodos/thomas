@@ -25,6 +25,7 @@ import torch
 
 from zetodos_thomas.greek.text import (
     format_greek_natural_text,
+    has_greek_ocr_defect,
     is_clean_greek_sentence,
     strip_greek_to_bare,
 )
@@ -129,6 +130,8 @@ def collect_nonbiblical_koine_pool(
         if txt in seen_grc:
             return False
         if not is_clean_greek_sentence(txt, strict_v6=True):
+            return False
+        if uid.startswith("bt.sw.") and has_greek_ocr_defect(txt):
             return False
         if blind_policy.has_blocked_greek_overlap(txt) or _has_nt_overlap(txt):
             return False

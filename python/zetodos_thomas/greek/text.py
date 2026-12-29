@@ -86,6 +86,113 @@ _ARTICLE_BARE: frozenset[str] = frozenset(
         "των",
     }
 )
+_GREEK_UNACCENTED_CLITICS: frozenset[str] = frozenset(
+    {
+        "ο",
+        "η",
+        "οι",
+        "αι",
+        "ει",
+        "εν",
+        "εισ",
+        "εκ",
+        "εξ",
+        "ωσ",
+        "ου",
+        "ουκ",
+        "ουχ",
+        "με",
+        "μου",
+        "μοι",
+        "σε",
+        "σου",
+        "σοι",
+        "τι",
+        "τισ",
+        "τιν",
+        "τινα",
+        "τινεσ",
+        "τινοσ",
+        "τινι",
+        "τινων",
+        "τισι",
+        "τισιν",
+        "τινασ",
+        "τε",
+        "γε",
+        "που",
+        "πωσ",
+        "ποθεν",
+        "ποτε",
+        "εστι",
+        "εστιν",
+        "εισι",
+        "εισιν",
+        "εστε",
+        "εσμεν",
+        "ειμι",
+        "φημι",
+        "φησι",
+        "φησιν",
+        "φασι",
+        "φασιν",
+        "ποθ",
+        "ποτ",
+        "αλλ",
+    }
+)
+_GREEK_VOWELS: frozenset[str] = frozenset("αεηιουω")
+_GREEK_DIPHTHONGS: frozenset[str] = frozenset(
+    {"αι", "ει", "οι", "υι", "αυ", "ευ", "ηυ", "ου"}
+)
+_OCR_PUNCT_STRIP = '.,;;·:!?()[]«»"—-'
+_OCR_DOUBLE_PATTERNS: tuple[str, ...] = ("ιιο", "ιιρ", "ιιτ", "ιιη", "υυ")
+
+
+def has_greek_ocr_defect(text: str) -> bool:
+    """Return True if polytonic Greek contains OCR artifacts (Swete LXX hygiene).
+
+    Flags internal final sigma / glued words, OCR ``ιι``/``υυ`` substitutions,
+    missing initial breathing marks on vowels/diphthongs, and missing accents
+    on non-clitic words of length >= 5.
+    """
+    for raw in text.split():
+        w = raw.strip(_OCR_PUNCT_STRIP)
+        if not w:
+            continue
+        if "ς" in w[:-1]:
+            return True
+        nfd = unicodedata.normalize("NFD", w.lower())
+        base = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+        bare_med = base.replace("ς", "σ").rstrip(_SMOOTH_APOSTROPHE)
+        if not bare_med or not bare_med[0].isalpha():
+            continue
+        if bare_med.startswith("ιι") or any(
+            pat in bare_med for pat in _OCR_DOUBLE_PATTERNS
+        ):
+            return True
+        if not w.startswith(_SMOOTH_APOSTROPHE) and bare_med[0] in _GREEK_VOWELS:
+            limit = 2 if len(bare_med) >= 2 and bare_med[:2] in _GREEK_DIPHTHONGS else 1
+            b_cnt = 0
+            has_br = False
+            for ch in nfd:
+                if unicodedata.category(ch) == "Mn":
+                    if ch in ("\u0313", "\u0314") and b_cnt <= limit:
+                        has_br = True
+                elif ch.isalpha():
+                    b_cnt += 1
+                    if b_cnt > limit:
+                        break
+            if not has_br:
+                return True
+        if (
+            len(bare_med) >= 5
+            and not w.endswith(_SMOOTH_APOSTROPHE)
+            and bare_med not in _GREEK_UNACCENTED_CLITICS
+            and not any(ch in ("\u0301", "\u0300", "\u0342") for ch in nfd)
+        ):
+            return True
+    return False
 
 
 def _is_greek_alpha_char(ch: str) -> bool:

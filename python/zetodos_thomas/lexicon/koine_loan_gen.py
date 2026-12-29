@@ -46,7 +46,7 @@ from zetodos_thomas.ingest.koine_patristics import (
 )
 from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt
 from zetodos_thomas.ingest.ot_swete import parse_swete_file
-from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
+from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon, build_canonical_greek_lemmas
 
 _DEMOTIC_NON_H_RE = re.compile(r"[ϣϥϧϫϭϯ]")
 _GREEK_ALPHA_ONLY_RE = re.compile(r"^[α-ως]+$")
@@ -347,8 +347,12 @@ def harvest_koine_loan_inventory(
     # 2. CCL TEI XML Greek loanword lemmas (DDGLC — cleaned of scribal stubs/abbrevs)
     ccl_xml = dl / "ccl-ddglc" / "Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
     if ccl_xml.is_file():
+        canon_grc_lemmas = build_canonical_greek_lemmas(
+            dl / "morphgnt-sblgnt", nt_train_ids
+        )
         ccl = CclLexicon.from_tei_xml(
             ccl_xml,
+            canonical_greek_lemmas=canon_grc_lemmas,
             clean_abbrevs=True,
             canonicalize_euo_verbs=True,
             clean_short_stubs=True,
