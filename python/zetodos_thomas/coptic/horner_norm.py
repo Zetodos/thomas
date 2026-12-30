@@ -16,6 +16,7 @@ from __future__ import annotations
 import random
 import re
 import unicodedata
+from collections.abc import Sequence
 
 from zetodos_thomas.ingest.normalize import normalize_coptic
 
@@ -97,7 +98,7 @@ _OVERLINED_NOMINA_SACRA: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 _COMBINING_RE = re.compile(r"[\u0300-\u036f\ufe20-\ufe2f\u2cef-\u2cf1\u02be\u02bf]")
-_PUNCT_STRIP_RE = re.compile(r"[.,;;·:!?()\[\]«»\"'—\-·•·⳿\u2e00-\u2e7f]+")
+_PUNCT_STRIP_RE = re.compile(r"[.,;;·:!?()\[\]<>`«»\"'—\-·•·⳿\u2e00-\u2e7f]+")
 _ASCII_LOOKALIKES = str.maketrans(
     {"o": "ⲟ", "O": "ⲟ", "a": "ⲁ", "e": "ⲉ", "c": "ⲥ", "p": "ⲣ", "x": "ⲭ"}
 )
@@ -152,8 +153,8 @@ def normalize_horner_bound_group(raw_group: str) -> str:
 def extract_horner_bound_groups(original_text: str) -> list[str]:
     """Split a raw Horner verse into cleaned Coptic bound-group strings."""
     groups: list[str] = []
-    # Split on whitespace and explicit mid-dots/periods that glue two bound groups
-    for raw_tok in re.split(r"[\s·.,;;:!?()\[\]«»\"'—\-]+", original_text.strip()):
+    # Split on whitespace and explicit mid-dots/periods/editorial delimiters
+    for raw_tok in re.split(r"[\s·.,;;:!?()\[\]<>`«»\"'—\-]+", original_text.strip()):
         if not raw_tok:
             continue
         cleaned = normalize_horner_bound_group(raw_tok)
@@ -174,7 +175,7 @@ _HORNER_SURFACE_NOISE_RULES: tuple[tuple[str, str, float], ...] = (
     ("ⲧⲁⲓ", "ⲧⲁⲉⲓ", 0.25),
     ("ⲧⲃⲧ", "ⲧⲏⲃⲧ", 0.50),
     ("ⲛⲙⲙⲁ", "ⲛⲙⲙⲁ", 0.0),
-    ("ⲙⲛ", "ⲛⲙ", 0.30),
+    ("ⲙⲛ", "ⲛⲙ", 0.25),
     ("ⲛⲃⲣⲣⲉ", "ⲃⲃⲣⲣⲉ", 0.50),
     ("ⲡⲁⲣⲁⲓⲧⲉⲓ", "ⲡⲁⲣⲁⲓⲧⲓ", 0.50),
     ("ⲁⲣⲭⲉⲓ", "ⲁⲣⲭⲓ", 0.40),
@@ -188,6 +189,34 @@ _HORNER_SURFACE_NOISE_RULES: tuple[tuple[str, str, float], ...] = (
     ("ⲧⲥⲁⲃⲟ", "ⲧⲥⲉⲃⲟ", 0.30),
     ("ϩⲟⲙⲛⲧ", "ϩⲟⲙⲧ", 0.35),
     ("ⲉⲓⲱ", "ⲉⲓⲱⲉ", 0.25),
+    # Authentic Horner Sahidic `ⲉⲓ -> ⲓ` spelling across common verbal/nominal stems
+    ("ⲉⲓⲙⲉ", "ⲓⲙⲉ", 0.35),
+    ("ⲉⲓⲣⲉ", "ⲓⲣⲉ", 0.30),
+    ("ⲉⲓⲱⲣϩ", "ⲓⲱⲣϩ", 0.40),
+    ("ⲉⲓⲛⲉ", "ⲓⲛⲉ", 0.30),
+    ("ⲉⲓⲱⲧ", "ⲓⲱⲧ", 0.25),
+    ("ⲉⲓⲉⲣⲟ", "ⲓⲉⲣⲟ", 0.30),
+)
+
+_HIGH_FUSION_LEADING_POS: frozenset[str] = frozenset(
+    {
+        "ANEGOPT",
+        "ANEGPST",
+        "ANEGJUS",
+        "ANEGAOR",
+        "ANEGCOND",
+        "APST",
+        "AOPT",
+        "ACONJ",
+        "ACOND",
+        "EXIST",
+        "NEG",
+        "PREP",
+        "ART",
+        "CREL",
+        "CCIRC",
+        "CFOC",
+    }
 )
 
 
@@ -223,13 +252,15 @@ def apply_horner_noise_to_sentence(
     noisy_g: list[str] = []
     for g, ms in zip(groups, morphemes_list, strict=True):
         ng = apply_horner_noise_to_group(g, rng)
-        # Horner doubles leading `ⲙ` on negative EXIST `ⲙⲛ`/`ⲙⲛⲧ*` (`ⲙⲙⲛ`/`ⲙⲙⲛⲧ*`)
+        # Horner sometimes doubles leading `ⲙ` on negative EXIST (`ⲙⲙⲛ`/`ⲙⲙⲛⲧ*`),
+        # while authentic Sahidic (and Thomas/AP/Horner) frequently keeps single `ⲙ`.
+        # Keep probability modest (0.20) so single-`ⲙ` EXIST stays well-represented.
         if (
             ms
             and ms[0][2] == "EXIST"
             and ng.startswith("ⲙⲛ")
             and not ng.startswith("ⲙⲙⲛ")
-            and rng.random() < 0.55
+            and rng.random() < 0.20
         ):
             ng = "ⲙ" + ng
         noisy_g.append(ng)
@@ -242,11 +273,17 @@ def apply_horner_noise_to_sentence(
     i = 0
     n = len(noisy_g)
     while i < n:
+        leading_pos = morphemes_list[i][0][2] if morphemes_list[i] else ""
+        eff_fuse_p = (
+            min(0.65, fuse_prob * 2.0)
+            if leading_pos in _HIGH_FUSION_LEADING_POS
+            else fuse_prob
+        )
         if (
             i + 1 < n
             and len(noisy_g[i]) <= 8
             and len(noisy_g[i]) + len(noisy_g[i + 1]) <= 22
-            and rng.random() < fuse_prob
+            and rng.random() < eff_fuse_p
         ):
             fused_g.append(noisy_g[i] + noisy_g[i + 1])
             fused_m.append(morphemes_list[i] + morphemes_list[i + 1])
@@ -256,3 +293,52 @@ def apply_horner_noise_to_sentence(
             fused_m.append(morphemes_list[i])
             i += 1
     return fused_g, fused_m
+
+
+def apply_greek_loan_slot_augmentation(
+    groups: list[str],
+    morphemes_list: list[tuple[tuple[str, str, str, str | None], ...]],
+    rng: random.Random,
+    *,
+    greek_nouns: Sequence[str] = (),
+    greek_verbs: Sequence[str] = (),
+    greek_nprops: Sequence[str] = (),
+    sub_prob: float = 0.25,
+) -> tuple[list[str], list[tuple[tuple[str, str, str, str | None], ...]]]:
+    """Substitute attested ``lang='Greek'`` slots with clean Koine inventory stems.
+
+    Preserves authentic Coptic morphosyntactic frames (``ⲡ-``, ``ⲧ-``, ``ⲛ-``,
+    ``ⲛⲉ-``, ``ϩⲛⲧ-``, ``ⲉⲧ-``, ``ⲉⲩ-``, ``ⲛⲛⲉⲧⲛ-``) while exposing the
+    character-level analyzer to the full Koine Greek lexicon (especially
+    vowel- and cluster-initial Greek loans) with zero leakage.
+    """
+    if sub_prob <= 0.0 or not (greek_nouns or greek_verbs or greek_nprops):
+        return list(groups), list(morphemes_list)
+
+    out_g: list[str] = []
+    out_m: list[tuple[tuple[str, str, str, str | None], ...]] = []
+    for g, ms in zip(groups, morphemes_list, strict=True):
+        cur_g = g
+        new_ms = list(ms)
+        for m_idx, (norm, lem, pos, lang) in enumerate(ms):
+            if lang != "Greek" or len(norm) < 4 or norm != lem:
+                continue
+            pool: Sequence[str]
+            if pos == "N":
+                pool = greek_nouns
+            elif pos == "V":
+                pool = greek_verbs
+            elif pos == "NPROP":
+                pool = greek_nprops
+            else:
+                continue
+            if not pool or cur_g.count(norm) != 1 or rng.random() >= sub_prob:
+                continue
+            repl = pool[rng.randrange(len(pool))]
+            if len(cur_g) - len(norm) + len(repl) > 26:
+                continue
+            cur_g = cur_g.replace(norm, repl, 1)
+            new_ms[m_idx] = (repl, repl, pos, "Greek")
+        out_g.append(cur_g)
+        out_m.append(tuple(new_ms))
+    return out_g, out_m

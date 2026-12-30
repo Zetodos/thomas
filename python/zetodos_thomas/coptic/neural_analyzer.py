@@ -17,11 +17,13 @@ Because each input bound group is decoded independently with ±3 context:
 
 from __future__ import annotations
 
+import difflib
 import json
 import math
 import random
+import re
 import time
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -31,9 +33,11 @@ import torch.nn.functional as F
 from torch import Tensor
 
 from zetodos_thomas.coptic.horner_norm import (
+    apply_greek_loan_slot_augmentation,
     apply_horner_noise_to_sentence,
     extract_horner_bound_groups,
 )
+from zetodos_thomas.greek.text import greekify_coptic
 from zetodos_thomas.ingest.scriptorium_lit import BoundGroupRecord, ScriptoriumSentence
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit
 from zetodos_thomas.schemas.source import TextUnit
@@ -47,6 +51,8 @@ TGT_START_TOK = "<TGT>"
 TGT_END_TOK = "</TGT>"
 SEP_TOK = "<SEP>"
 LEM_TOK = "<LEM>"
+SENT_START_TOK = "<S>"
+SENT_END_TOK = "</S>"
 
 SPECIAL_TOKENS: tuple[str, ...] = (
     PAD_TOK,
@@ -58,7 +64,175 @@ SPECIAL_TOKENS: tuple[str, ...] = (
     TGT_END_TOK,
     SEP_TOK,
     LEM_TOK,
+    SENT_START_TOK,
+    SENT_END_TOK,
 )
+
+_DEMOTIC_NON_H_RE = re.compile(r"[ϣϥϧϫϭϯ]")
+_GREEK_ALPHA_ONLY_RE = re.compile(r"^[α-ως]+$")
+_NEG_POS_SET: frozenset[str] = frozenset(
+    {"NEG", "ANEGPST", "ANEGJUS", "ANEGOPT", "ANEGAOR", "ANEGCOND"}
+)
+_VERB_POS_SET: frozenset[str] = frozenset({"V", "VSTAT", "VIMP", "VBD"})
+
+
+def _fold_sahidic_orth(text: str) -> str:
+    """Fold symmetric Horner/Sahidic orthographic variants for char conservation."""
+    s = text.lower()
+    s = s.replace("ⲙⲛⲧⲉⲣⲟ", "ⲙⲛⲧⲣⲣⲟ")
+    s = s.replace("ⲙⲛⲧⲉⲣⲱⲟⲩ", "ⲙⲛⲧⲣⲣⲱⲟⲩ")
+    s = s.replace("ⲧⲏⲃⲧ", "ⲧⲃⲧ")
+    s = s.replace("ⲛⲁⲉⲓ", "ⲛⲁⲓ")
+    s = s.replace("ⲡⲁⲉⲓ", "ⲡⲁⲓ")
+    s = s.replace("ⲧⲁⲉⲓ", "ⲧⲁⲓ")
+    s = s.replace("ⲛⲏⲟⲩ", "ⲛⲏⲩ")
+    s = s.replace("ⲙⲙⲛ", "ⲙⲛ")
+    s = s.replace("ⲛⲙ", "ⲙⲛ")
+    s = s.replace("ⲉⲓ", "ⲓ")
+    return s
+
+
+def _levenshtein(a: str, b: str) -> int:
+    if a == b:
+        return 0
+    if not a:
+        return len(b)
+    if not b:
+        return len(a)
+    if len(a) < len(b):
+        a, b = b, a
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cost = 0 if ca == cb else 1
+            cur.append(min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost))
+        prev = cur
+    return prev[-1]
+
+
+def normalized_char_edit_distance(raw_group: str, joined_norm: str) -> int:
+    """Character edit distance after folding legitimate Sahidic normalizations."""
+    return _levenshtein(_fold_sahidic_orth(raw_group), _fold_sahidic_orth(joined_norm))
+
+
+def is_known_greek_loan_morpheme(
+    norm: str, known_greek_bare_words: Collection[str], *, min_len: int = 5
+) -> bool:
+    """Return True iff ``norm`` (>= ``min_len`` chars) matches a Koine Greek stem."""
+    if len(norm) < min_len or _DEMOTIC_NON_H_RE.search(norm):
+        return False
+    grk = greekify_coptic(norm).lower().strip()
+    if not grk:
+        return False
+    if grk.startswith("ϩ"):
+        tail = grk[1:]
+        if len(tail) < min_len or not _GREEK_ALPHA_ONLY_RE.match(tail):
+            return False
+        grk = tail
+    elif not _GREEK_ALPHA_ONLY_RE.match(grk):
+        return False
+    return (
+        grk in known_greek_bare_words
+        or (grk.endswith("ε") and (grk[:-1] + "ω") in known_greek_bare_words)
+        or (grk.endswith("ει") and (grk[:-2] + "εω") in known_greek_bare_words)
+        or (grk.endswith("ει") and (grk[:-2] + "εομαι") in known_greek_bare_words)
+        or (grk.endswith("α") and (grk[:-1] + "αω") in known_greek_bare_words)
+        or (grk.endswith("ω") and (grk[:-1] + "αω") in known_greek_bare_words)
+        or (grk.endswith("ι") and (grk[:-1] + "εω") in known_greek_bare_words)
+        or (grk.endswith("ι") and (grk[:-1] + "εομαι") in known_greek_bare_words)
+        or (grk.endswith("ου") and (grk[:-2] + "οω") in known_greek_bare_words)
+    )
+
+
+def align_orig_to_morphemes(raw_group: str, norms: Sequence[str]) -> list[str]:
+    """Partition ``raw_group`` across ``norms`` with 100% character conservation."""
+    k = len(norms)
+    if k == 0:
+        return []
+    if k == 1:
+        return [raw_group]
+    joined = "".join(norms)
+    if joined == raw_group:
+        return list(norms)
+    if not raw_group or not joined:
+        return [raw_group if i == 0 else "" for i in range(k)]
+
+    blocks = difflib.SequenceMatcher(None, joined, raw_group).get_matching_blocks()
+
+    def _map_pos(pos_a: int) -> int:
+        if pos_a <= 0:
+            return 0
+        if pos_a >= len(joined):
+            return len(raw_group)
+        prev_a = 0
+        prev_b = 0
+        for blk in blocks:
+            if blk.a <= pos_a <= blk.a + blk.size:
+                return blk.b + (pos_a - blk.a)
+            if pos_a < blk.a:
+                span_a = max(blk.a - prev_a, 1)
+                span_b = blk.b - prev_b
+                return prev_b + round((pos_a - prev_a) * span_b / span_a)
+            prev_a = blk.a + blk.size
+            prev_b = blk.b + blk.size
+        return len(raw_group)
+
+    cuts: list[int] = [0]
+    acc = 0
+    for norm in norms[:-1]:
+        acc += len(norm)
+        mapped = max(cuts[-1], min(len(raw_group), _map_pos(acc)))
+        cuts.append(mapped)
+    cuts.append(len(raw_group))
+    return [raw_group[cuts[i] : cuts[i + 1]] for i in range(k)]
+
+
+def rerank_beam_candidates(
+    raw_group: str,
+    candidates: Sequence[tuple[float, list[tuple[str, str, str]]]],
+    *,
+    known_greek_bare_words: frozenset[str] | None = None,
+) -> list[tuple[str, str, str]]:
+    """Rerank beam hypotheses for character conservation & intact Greek loanwords."""
+    if not candidates:
+        return [(raw_group, raw_group, "N")]
+    if len(candidates) == 1:
+        return candidates[0][1]
+
+    best_morphs = candidates[0][1]
+    best_score = -1e18
+    for log_prob, morphs in candidates:
+        joined = "".join(m[0] for m in morphs)
+        dist = normalized_char_edit_distance(raw_group, joined)
+        char_pen = 0.75 * max(0, dist - 1)
+        loan_adj = 0.0
+        if known_greek_bare_words:
+            for m in morphs:
+                if is_known_greek_loan_morpheme(
+                    m[0], known_greek_bare_words, min_len=6
+                ):
+                    loan_adj += 1.25
+            for i in range(len(morphs) - 1):
+                prev_n = morphs[i][0]
+                cur_n = morphs[i + 1][0]
+                if (
+                    len(prev_n) >= 2
+                    and len(cur_n) >= 5
+                    and not _DEMOTIC_NON_H_RE.search(cur_n)
+                    and not is_known_greek_loan_morpheme(
+                        cur_n, known_greek_bare_words, min_len=3
+                    )
+                    and is_known_greek_loan_morpheme(
+                        prev_n[-1] + cur_n, known_greek_bare_words, min_len=6
+                    )
+                ):
+                    loan_adj -= 1.75
+        total = log_prob - char_pen + loan_adj
+        if total > best_score:
+            best_score = total
+            best_morphs = morphs
+    return best_morphs
 
 
 class CharPosVocab:
@@ -76,6 +250,9 @@ class CharPosVocab:
         self.tgt_end_id = self.stoi[TGT_END_TOK]
         self.sep_id = self.stoi[SEP_TOK]
         self.lem_id = self.stoi[LEM_TOK]
+        # Optional sentence-boundary tokens (absent in legacy v21 checkpoints)
+        self.sent_start_id: int | None = self.stoi.get(SENT_START_TOK)
+        self.sent_end_id: int | None = self.stoi.get(SENT_END_TOK)
 
     def __len__(self) -> int:
         return len(self.itos)
@@ -115,6 +292,8 @@ class CharPosVocab:
         ids: list[int] = [self.bos_id]
         lo = max(0, idx - ctx_radius)
         hi = min(len(groups), idx + ctx_radius + 1)
+        if lo == 0 and self.sent_start_id is not None:
+            ids.append(self.sent_start_id)
         for j in range(lo, hi):
             if j == idx:
                 ids.append(self.tgt_start_id)
@@ -126,6 +305,8 @@ class CharPosVocab:
                     ids.append(self.spc_id)
                 for ch in groups[j]:
                     ids.append(self.stoi.get(ch, self.unk_id))
+        if hi == len(groups) and self.sent_end_id is not None:
+            ids.append(self.sent_end_id)
         ids.append(self.eos_id)
         if len(ids) > max_len:
             # Always preserve target span in center by trimming outer context
@@ -334,6 +515,10 @@ class AnalyzerMetrics:
     exact_norm_pos_match: float
     exact_full_match: float
     morpheme_f1: float
+    neg_norm_pos: float = 0.0
+    exist_norm_pos: float = 0.0
+    verb_norm_pos: float = 0.0
+    composite_gate_score: float = 0.0
 
 
 class NeuralCopticAnalyzer:
@@ -345,11 +530,17 @@ class NeuralCopticAnalyzer:
         vocab: CharPosVocab,
         cfg: NeuralAnalyzerConfig,
         device: str = "cpu",
+        known_greek_bare_words: Collection[str] | None = None,
     ) -> None:
         self.model = model.to(device).eval()
         self.vocab = vocab
         self.cfg = cfg
         self.device = device
+        self.known_greek_bare_words: frozenset[str] | None = (
+            frozenset(known_greek_bare_words)
+            if known_greek_bare_words is not None
+            else None
+        )
 
     @torch.inference_mode()
     def analyze_group_sequences(
@@ -358,8 +549,18 @@ class NeuralCopticAnalyzer:
         *,
         batch_size: int = 512,
         beam_size: int = 1,
+        known_greek_bare_words: Collection[str] | None = None,
     ) -> list[list[list[tuple[str, str, str]]]]:
         """Analyze a list of bound-group sequences -> per-group ``(norm, lem, pos)``."""
+        eff_greek: frozenset[str] | None
+        if known_greek_bare_words is not None:
+            eff_greek = (
+                known_greek_bare_words
+                if isinstance(known_greek_bare_words, frozenset)
+                else frozenset(known_greek_bare_words)
+            )
+        else:
+            eff_greek = self.known_greek_bare_words
         flat_windows: list[list[int]] = []
         flat_raw: list[str] = []
         sent_lens: list[int] = []
@@ -470,10 +671,23 @@ class NeuralCopticAnalyzer:
                     if bool(finished.all().item()):
                         break
 
-                best_ys = ys.view(bsz, k, -1)[:, 0, :].cpu().tolist()
+                all_ys = ys.view(bsz, k, -1).cpu().tolist()
+                all_sc = scores.view(bsz, k).cpu().tolist()
                 for b, orig_i in enumerate(batch_idxs):
-                    decoded_flat[orig_i] = self.vocab.decode_target(
-                        best_ys[b], fallback_group=flat_raw[orig_i]
+                    raw_g = flat_raw[orig_i]
+                    cands: list[tuple[float, list[tuple[str, str, str]]]] = []
+                    for beam_idx in range(k):
+                        sc_val = float(all_sc[b][beam_idx])
+                        if sc_val <= -1e8:
+                            continue
+                        morphs_k = self.vocab.decode_target(
+                            all_ys[b][beam_idx], fallback_group=raw_g
+                        )
+                        cands.append((sc_val, morphs_k))
+                    decoded_flat[orig_i] = rerank_beam_candidates(
+                        raw_g,
+                        cands,
+                        known_greek_bare_words=eff_greek,
                     )
 
         # Unflatten back to per-sentence lists
@@ -489,7 +703,8 @@ class NeuralCopticAnalyzer:
         units: Sequence[CopticUnit | TextUnit],
         *,
         batch_size: int = 512,
-        beam_size: int = 3,
+        beam_size: int = 5,
+        known_greek_bare_words: Collection[str] | None = None,
     ) -> list[CopticUnit]:
         """Re-segment raw Coptic units (e.g., Horner NT) using the neural analyzer."""
         group_seqs: list[list[str]] = [
@@ -497,16 +712,23 @@ class NeuralCopticAnalyzer:
             for u in units
         ]
         preds = self.analyze_group_sequences(
-            group_seqs, batch_size=batch_size, beam_size=beam_size
+            group_seqs,
+            batch_size=batch_size,
+            beam_size=beam_size,
+            known_greek_bare_words=known_greek_bare_words,
         )
         out: list[CopticUnit] = []
-        for u, pred_groups in zip(units, preds, strict=True):
+        for u, raw_groups, pred_groups in zip(units, group_seqs, preds, strict=True):
             morphs: list[CopticMorpheme] = []
-            for g_seq, g_morphs in enumerate(pred_groups):
-                for norm, lem, pos in g_morphs:
+            for g_seq, (raw_g, g_morphs) in enumerate(
+                zip(raw_groups, pred_groups, strict=True)
+            ):
+                orig_slices = align_orig_to_morphemes(raw_g, [m[0] for m in g_morphs])
+                for (norm, lem, pos), orig_s in zip(g_morphs, orig_slices, strict=True):
                     morphs.append(
                         CopticMorpheme(
                             group_seq=g_seq,
+                            orig=orig_s or norm,
                             norm=norm,
                             lemma=lem,
                             pos=pos,
@@ -548,9 +770,21 @@ class NeuralCopticAnalyzer:
             encoding="utf-8",
         )
         torch.save(self.model.state_dict(), out_dir / "weights.pt")
+        if self.known_greek_bare_words:
+            (out_dir / "greek_loan_vocab.json").write_text(
+                json.dumps(sorted(self.known_greek_bare_words), ensure_ascii=False)
+                + "\n",
+                encoding="utf-8",
+            )
 
     @classmethod
-    def load(cls, model_dir: Path, *, device: str = "cpu") -> NeuralCopticAnalyzer:
+    def load(
+        cls,
+        model_dir: Path,
+        *,
+        device: str = "cpu",
+        known_greek_bare_words: Collection[str] | None = None,
+    ) -> NeuralCopticAnalyzer:
         cfg_d = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
         cfg = NeuralAnalyzerConfig(**cfg_d)
         vocab = CharPosVocab.from_dict(
@@ -561,7 +795,18 @@ class NeuralCopticAnalyzer:
             model_dir / "weights.pt", map_location="cpu", weights_only=True
         )
         model.load_state_dict(state)
-        return cls(model=model, vocab=vocab, cfg=cfg, device=device)
+        greek_vocab: Collection[str] | None = known_greek_bare_words
+        if greek_vocab is None:
+            loan_path = model_dir / "greek_loan_vocab.json"
+            if loan_path.is_file():
+                greek_vocab = json.loads(loan_path.read_text(encoding="utf-8"))
+        return cls(
+            model=model,
+            vocab=vocab,
+            cfg=cfg,
+            device=device,
+            known_greek_bare_words=greek_vocab,
+        )
 
 
 def evaluate_analyzer_on_sentences(
@@ -572,7 +817,7 @@ def evaluate_analyzer_on_sentences(
     batch_size: int = 512,
     beam_size: int = 1,
 ) -> AnalyzerMetrics:
-    """Evaluate exact bound-group segmentation, POS, and lemma accuracy."""
+    """Evaluate exact bound-group segmentation, POS, lemma, and high-impact accuracy."""
     seqs = [
         [g.orig_group if use_orig_group else g.norm_group for g in s.groups]
         for s in sentences
@@ -587,6 +832,9 @@ def evaluate_analyzer_on_sentences(
     gold_m = 0
     pred_m = 0
     match_m = 0
+    neg_tot = neg_ok = 0
+    ex_tot = ex_ok = 0
+    verb_tot = verb_ok = 0
 
     for sent, pred_sent in zip(sentences, preds, strict=True):
         for g_rec, p_morphs in zip(sent.groups, pred_sent, strict=True):
@@ -598,10 +846,24 @@ def evaluate_analyzer_on_sentences(
             p_np = [(m[0], m[2]) for m in p_morphs]
             if p_norms == g_norms:
                 seg_ok += 1
-            if p_np == g_np:
+            is_np = p_np == g_np
+            if is_np:
                 np_ok += 1
             if p_morphs == g_full:
                 full_ok += 1
+            g_pos_set = {m[2] for m in g_rec.morphemes}
+            if g_pos_set & _NEG_POS_SET:
+                neg_tot += 1
+                if is_np:
+                    neg_ok += 1
+            if "EXIST" in g_pos_set:
+                ex_tot += 1
+                if is_np:
+                    ex_ok += 1
+            if g_pos_set & _VERB_POS_SET:
+                verb_tot += 1
+                if is_np:
+                    verb_ok += 1
             # Multiset morpheme F1 on norms
             gold_m += len(g_norms)
             pred_m += len(p_norms)
@@ -612,13 +874,24 @@ def evaluate_analyzer_on_sentences(
                     match_m += 1
 
     denom = max(tot_bg, 1)
+    seg_r = seg_ok / denom
+    np_r = np_ok / denom
+    full_r = full_ok / denom
+    neg_r = (neg_ok / neg_tot) if neg_tot else np_r
+    ex_r = (ex_ok / ex_tot) if ex_tot else np_r
+    verb_r = (verb_ok / verb_tot) if verb_tot else np_r
+    gate = 0.25 * seg_r + 0.35 * full_r + 0.15 * neg_r + 0.15 * ex_r + 0.10 * verb_r
     f1 = (2.0 * match_m / (gold_m + pred_m)) if (gold_m + pred_m) else 0.0
     return AnalyzerMetrics(
         bound_group_count=tot_bg,
-        exact_seg_match=round(seg_ok / denom, 5),
-        exact_norm_pos_match=round(np_ok / denom, 5),
-        exact_full_match=round(full_ok / denom, 5),
+        exact_seg_match=round(seg_r, 5),
+        exact_norm_pos_match=round(np_r, 5),
+        exact_full_match=round(full_r, 5),
         morpheme_f1=round(f1, 5),
+        neg_norm_pos=round(neg_r, 5),
+        exist_norm_pos=round(ex_r, 5),
+        verb_norm_pos=round(verb_r, 5),
+        composite_gate_score=round(gate, 5),
     )
 
 
@@ -636,30 +909,68 @@ def _collate_examples(
     return src.to(device), tgt[:, :-1].to(device), tgt[:, 1:].to(device)
 
 
+def _build_base_items(
+    sentences: Sequence[ScriptoriumSentence],
+    *,
+    gold_repeat: int,
+    gold_checked_repeat: int,
+    checked_repeat: int,
+    silver_repeat: int,
+) -> list[tuple[list[str], list[str], list[BoundGroupRecord]]]:
+    items: list[tuple[list[str], list[str], list[BoundGroupRecord]]] = []
+    for sent in sentences:
+        tier = sent.quality_tier
+        if tier == "gold":
+            reps = gold_repeat
+        elif tier == "gold_checked":
+            reps = gold_checked_repeat
+        elif tier == "checked":
+            reps = checked_repeat
+        else:
+            reps = silver_repeat
+        if reps <= 0:
+            continue
+        orig_g = [g.orig_group for g in sent.groups]
+        norm_g = [g.norm_group for g in sent.groups]
+        for _ in range(reps):
+            items.append((orig_g, norm_g, list(sent.groups)))
+    return items
+
+
 def train_neural_analyzer(
     *,
     train_sentences: Sequence[ScriptoriumSentence],
     val_sentences: Sequence[ScriptoriumSentence],
     out_dir: Path,
     device: str = "cpu",
-    epochs: int = 14,
+    epochs: int = 12,
+    stage2_polish_epochs: int = 0,
     batch_size: int = 256,
     lr: float = 8e-4,
+    stage2_lr: float = 2e-4,
     d_model: int = 384,
     nhead: int = 6,
     num_encoder_layers: int = 6,
     num_decoder_layers: int = 4,
     dim_feedforward: int = 1536,
-    ctx_radius: int = 5,
-    max_src_len: int = 160,
-    gold_repeat: int = 3,
+    ctx_radius: int = 6,
+    max_src_len: int = 192,
+    gold_repeat: int = 4,
+    gold_checked_repeat: int = 3,
+    checked_repeat: int = 2,
+    silver_repeat: int = 1,
     horner_noise_prob: float = 0.35,
     horner_fuse_prob: float = 0.25,
     norm_group_prob: float = 0.65,
     init_from: Path | None = None,
+    known_greek_bare_words: Collection[str] | None = None,
+    greek_loan_nouns: Sequence[str] = (),
+    greek_loan_verbs: Sequence[str] = (),
+    greek_loan_nprops: Sequence[str] = (),
+    greek_loan_sub_prob: float = 0.25,
     seed: int = 42,
 ) -> tuple[NeuralCopticAnalyzer, AnalyzerMetrics]:
-    """Train scratch PyTorch NeuralCopticAnalyzer with Horner noise augmentation."""
+    """Train scratch PyTorch NeuralCopticAnalyzer with tier-aware two-stage schedule."""
     rng = random.Random(seed)
     torch.manual_seed(seed)
 
@@ -683,41 +994,43 @@ def train_neural_analyzer(
         )
         model = BoundGroupTransformer(cfg, pad_id=vocab.pad_id).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
+    greek_set = frozenset(known_greek_bare_words) if known_greek_bare_words else None
     print(
         f"[analyzer] vocab={len(vocab)} params={n_params / 1e6:.2f}M "
         f"device={device} ctx=+-{cfg.ctx_radius} train_sents={len(train_sentences)} "
-        f"val_sents={len(val_sentences)} init_from={init_from}",
+        f"val_sents={len(val_sentences)} stage1_ep={epochs} "
+        f"stage2_polish_ep={stage2_polish_epochs} init_from={init_from}",
         flush=True,
     )
 
-    # Pre-build base sentence tuples (keeping both orig_group and norm_group)
-    base_items: list[tuple[list[str], list[str], list[BoundGroupRecord]]] = []
-    for sent in train_sentences:
-        orig_g = [g.orig_group for g in sent.groups]
-        norm_g = [g.norm_group for g in sent.groups]
-        reps = gold_repeat if (sent.is_gold_seg and sent.is_gold_tag) else 1
-        for _ in range(reps):
-            base_items.append((orig_g, norm_g, list(sent.groups)))
-
-    # Pre-encode targets once (targets never change under input orthographic noise!)
-    encoded_targets: list[list[list[int]]] = [
-        [vocab.encode_target(g.morphemes, max_len=cfg.max_tgt_len) for g in recs]
-        for _, _, recs in base_items
-    ]
-    total_examples = sum(len(recs) for _, _, recs in base_items)
-    steps_per_epoch = max(1, (total_examples + batch_size - 1) // batch_size)
-    total_steps = steps_per_epoch * epochs
-
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
-
-    def _lr_lambda(step: int) -> float:
-        warmup = min(800, max(50, total_steps // 20))
-        if step < warmup:
-            return float(step + 1) / float(warmup)
-        prog = (step - warmup) / max(1, total_steps - warmup)
-        return 0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog)))
-
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, _lr_lambda)
+    stages: list[
+        tuple[
+            str, list[tuple[list[str], list[str], list[BoundGroupRecord]]], int, float
+        ]
+    ] = []
+    if epochs > 0:
+        s1_items = _build_base_items(
+            train_sentences,
+            gold_repeat=gold_repeat,
+            gold_checked_repeat=gold_checked_repeat,
+            checked_repeat=checked_repeat,
+            silver_repeat=silver_repeat,
+        )
+        if s1_items:
+            stages.append(("stage1_broad", s1_items, epochs, lr))
+    if stage2_polish_epochs > 0:
+        human_sents = [s for s in train_sentences if s.is_human_verified]
+        s2_items = _build_base_items(
+            human_sents,
+            gold_repeat=max(2, gold_repeat - 1),
+            gold_checked_repeat=max(1, gold_checked_repeat - 1),
+            checked_repeat=1,
+            silver_repeat=0,
+        )
+        if s2_items:
+            stages.append(
+                ("stage2_human_polish", s2_items, stage2_polish_epochs, stage2_lr)
+            )
 
     best_score = -1.0
     best_metrics = AnalyzerMetrics(0, 0.0, 0.0, 0.0, 0.0)
@@ -725,113 +1038,192 @@ def train_neural_analyzer(
     amp_dtype = torch.bfloat16
 
     t0 = time.perf_counter()
-    for ep in range(1, epochs + 1):
-        model.train()
-        # Anneal synthetic Horner noise in final 30% of epochs for crisp convergence
-        eff_noise = (
-            horner_noise_prob * 0.5 if ep > int(epochs * 0.70) else horner_noise_prob
-        )
-        examples: list[tuple[list[int], list[int]]] = []
-        for (orig_g, norm_g, recs), tgts in zip(
-            base_items, encoded_targets, strict=True
-        ):
-            base_g = norm_g if rng.random() < norm_group_prob else orig_g
-            if eff_noise > 0.0 and rng.random() < eff_noise:
-                raw_ms = [r.morphemes for r in recs]
-                noisy_g, noisy_ms = apply_horner_noise_to_sentence(
-                    base_g,
-                    raw_ms,
-                    rng,
-                    fuse_prob=horner_fuse_prob,
+    for stage_idx, (stage_name, base_items, stage_epochs, stage_lr) in enumerate(
+        stages
+    ):
+        # Reload best Stage 1 checkpoint cleanly before entering Stage 2 polish
+        if stage_idx > 0 and (out_dir / "weights.pt").is_file():
+            best_state = torch.load(
+                out_dir / "weights.pt", map_location=dev, weights_only=True
+            )
+            model.load_state_dict(best_state)
+            print(
+                f"[analyzer] Entering {stage_name} from best checkpoint "
+                f"(score={best_score:.5f}, items={len(base_items)}, lr={stage_lr:.1e})",
+                flush=True,
+            )
+
+        encoded_targets: list[list[list[int]]] = [
+            [vocab.encode_target(g.morphemes, max_len=cfg.max_tgt_len) for g in recs]
+            for _, _, recs in base_items
+        ]
+        total_examples = sum(len(recs) for _, _, recs in base_items)
+        steps_per_epoch = max(1, (total_examples + batch_size - 1) // batch_size)
+        total_steps = steps_per_epoch * stage_epochs
+
+        opt = torch.optim.AdamW(model.parameters(), lr=stage_lr, weight_decay=0.01)
+
+        def _lr_lambda(step: int, _tot: int = total_steps) -> float:
+            warmup = min(800, max(50, _tot // 20))
+            if step < warmup:
+                return float(step + 1) / float(warmup)
+            prog = (step - warmup) / max(1, _tot - warmup)
+            return 0.05 + 0.95 * 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog)))
+
+        sched = torch.optim.lr_scheduler.LambdaLR(opt, _lr_lambda)
+
+        for ep in range(1, stage_epochs + 1):
+            model.train()
+            # Anneal synthetic Horner noise in final 30% of each stage
+            eff_noise = (
+                horner_noise_prob * 0.5
+                if ep > int(stage_epochs * 0.70)
+                else horner_noise_prob
+            )
+            base_loan_p = (
+                greek_loan_sub_prob * 0.6 if stage_idx > 0 else greek_loan_sub_prob
+            )
+            eff_loan_p = (
+                base_loan_p * 0.5 if ep > int(stage_epochs * 0.70) else base_loan_p
+            )
+            has_loan_pools = bool(
+                greek_loan_nouns or greek_loan_verbs or greek_loan_nprops
+            )
+            examples: list[tuple[list[int], list[int]]] = []
+            for (orig_g, norm_g, recs), tgts in zip(
+                base_items, encoded_targets, strict=True
+            ):
+                base_g = norm_g if rng.random() < norm_group_prob else orig_g
+                do_noise = eff_noise > 0.0 and rng.random() < eff_noise
+                do_loan = (
+                    has_loan_pools
+                    and eff_loan_p > 0.0
+                    and any(m[3] == "Greek" for r in recs for m in r.morphemes)
                 )
-                for idx, ms_i in enumerate(noisy_ms):
-                    src_ids = vocab.encode_window(
-                        noisy_g,
-                        idx,
-                        ctx_radius=cfg.ctx_radius,
-                        max_len=cfg.max_src_len,
-                    )
-                    tgt_ids = vocab.encode_target(ms_i, max_len=cfg.max_tgt_len)
-                    examples.append((src_ids, tgt_ids))
-            else:
-                for idx, tgt_ids in enumerate(tgts):
-                    src_ids = vocab.encode_window(
-                        base_g,
-                        idx,
-                        ctx_radius=cfg.ctx_radius,
-                        max_len=cfg.max_src_len,
-                    )
-                    examples.append((src_ids, tgt_ids))
+                if do_noise or do_loan:
+                    cur_g = list(base_g)
+                    cur_ms = [r.morphemes for r in recs]
+                    if do_loan:
+                        cur_g, cur_ms = apply_greek_loan_slot_augmentation(
+                            cur_g,
+                            cur_ms,
+                            rng,
+                            greek_nouns=greek_loan_nouns,
+                            greek_verbs=greek_loan_verbs,
+                            greek_nprops=greek_loan_nprops,
+                            sub_prob=eff_loan_p,
+                        )
+                    if do_noise:
+                        cur_g, cur_ms = apply_horner_noise_to_sentence(
+                            cur_g,
+                            cur_ms,
+                            rng,
+                            fuse_prob=horner_fuse_prob,
+                        )
+                    for idx, ms_i in enumerate(cur_ms):
+                        src_ids = vocab.encode_window(
+                            cur_g,
+                            idx,
+                            ctx_radius=cfg.ctx_radius,
+                            max_len=cfg.max_src_len,
+                        )
+                        tgt_ids = vocab.encode_target(ms_i, max_len=cfg.max_tgt_len)
+                        examples.append((src_ids, tgt_ids))
+                else:
+                    for idx, tgt_ids in enumerate(tgts):
+                        src_ids = vocab.encode_window(
+                            base_g,
+                            idx,
+                            ctx_radius=cfg.ctx_radius,
+                            max_len=cfg.max_src_len,
+                        )
+                        examples.append((src_ids, tgt_ids))
 
-        # Length-bucketed shuffling: ~2.5x faster on MPS with negligible randomness loss
-        rng.shuffle(examples)
-        bucket_sz = batch_size * 16
-        buckets: list[list[tuple[list[int], list[int]]]] = []
-        for b_start in range(0, len(examples), bucket_sz):
-            chunk = examples[b_start : b_start + bucket_sz]
-            chunk.sort(key=lambda pair: len(pair[0]) + len(pair[1]))
-            for s in range(0, len(chunk), batch_size):
-                buckets.append(chunk[s : s + batch_size])
-        rng.shuffle(buckets)
+            rng.shuffle(examples)
+            bucket_sz = batch_size * 16
+            buckets: list[list[tuple[list[int], list[int]]]] = []
+            for b_start in range(0, len(examples), bucket_sz):
+                chunk = examples[b_start : b_start + bucket_sz]
+                chunk.sort(key=lambda pair: len(pair[0]) + len(pair[1]))
+                for s in range(0, len(chunk), batch_size):
+                    buckets.append(chunk[s : s + batch_size])
+            rng.shuffle(buckets)
 
-        ep_loss = 0.0
-        n_batches = 0
-        ep_t0 = time.perf_counter()
-        for batch in buckets:
-            src, tgt_in, tgt_out = _collate_examples(batch, vocab.pad_id, dev)
-            opt.zero_grad(set_to_none=True)
-            if use_amp:
-                with torch.autocast(device_type=device, dtype=amp_dtype):
+            ep_loss = 0.0
+            n_batches = 0
+            ep_t0 = time.perf_counter()
+            for batch in buckets:
+                src, tgt_in, tgt_out = _collate_examples(batch, vocab.pad_id, dev)
+                opt.zero_grad(set_to_none=True)
+                if use_amp:
+                    with torch.autocast(device_type=device, dtype=amp_dtype):
+                        logits = model(src, tgt_in)
+                        loss = F.cross_entropy(
+                            logits.float().reshape(-1, logits.size(-1)),
+                            tgt_out.reshape(-1),
+                            ignore_index=vocab.pad_id,
+                            label_smoothing=0.02,
+                        )
+                else:
                     logits = model(src, tgt_in)
                     loss = F.cross_entropy(
-                        logits.float().reshape(-1, logits.size(-1)),
+                        logits.reshape(-1, logits.size(-1)),
                         tgt_out.reshape(-1),
                         ignore_index=vocab.pad_id,
                         label_smoothing=0.02,
                     )
-            else:
-                logits = model(src, tgt_in)
-                loss = F.cross_entropy(
-                    logits.reshape(-1, logits.size(-1)),
-                    tgt_out.reshape(-1),
-                    ignore_index=vocab.pad_id,
-                    label_smoothing=0.02,
-                )
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
-            sched.step()
-            ep_loss += float(loss.item())
-            n_batches += 1
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step()
+                sched.step()
+                ep_loss += float(loss.item())
+                n_batches += 1
 
-        avg_loss = ep_loss / max(n_batches, 1)
-        ep_dt = time.perf_counter() - ep_t0
+            avg_loss = ep_loss / max(n_batches, 1)
+            ep_dt = time.perf_counter() - ep_t0
 
-        # Evaluate on held-out gold validation set (both orig_group and norm_group)
-        wrapper = NeuralCopticAnalyzer(model=model, vocab=vocab, cfg=cfg, device=device)
-        val_m = evaluate_analyzer_on_sentences(
-            wrapper, val_sentences, use_orig_group=True, batch_size=512, beam_size=1
-        )
-        val_norm = evaluate_analyzer_on_sentences(
-            wrapper, val_sentences, use_orig_group=False, batch_size=512, beam_size=1
-        )
-        score = 0.4 * val_norm.exact_seg_match + 0.6 * val_norm.exact_full_match
-        marker = ""
-        if score > best_score:
-            best_score = score
-            best_metrics = val_norm
-            wrapper.save(out_dir)
-            marker = " *BEST*"
-        print(
-            f"[analyzer] ep={ep:02d}/{epochs} loss={avg_loss:.4f} "
-            f"orig_seg={val_m.exact_seg_match:.4f} "
-            f"norm_seg={val_norm.exact_seg_match:.4f} "
-            f"norm_np={val_norm.exact_norm_pos_match:.4f} "
-            f"norm_full={val_norm.exact_full_match:.4f} "
-            f"norm_f1={val_norm.morpheme_f1:.4f} "
-            f"({ep_dt:.1f}s, tot={(time.perf_counter() - t0) / 60:.1f}m){marker}",
-            flush=True,
-        )
+            wrapper = NeuralCopticAnalyzer(
+                model=model,
+                vocab=vocab,
+                cfg=cfg,
+                device=device,
+                known_greek_bare_words=greek_set,
+            )
+            val_orig = evaluate_analyzer_on_sentences(
+                wrapper, val_sentences, use_orig_group=True, batch_size=512, beam_size=1
+            )
+            val_norm = evaluate_analyzer_on_sentences(
+                wrapper,
+                val_sentences,
+                use_orig_group=False,
+                batch_size=512,
+                beam_size=1,
+            )
+            score = (
+                0.5 * val_orig.composite_gate_score
+                + 0.5 * val_norm.composite_gate_score
+            )
+            marker = ""
+            if score > best_score:
+                best_score = score
+                best_metrics = val_orig
+                wrapper.save(out_dir)
+                marker = " *BEST*"
+            print(
+                f"[analyzer:{stage_name}] ep={ep:02d}/{stage_epochs} "
+                f"loss={avg_loss:.4f} gate={score:.4f} "
+                f"orig(seg={val_orig.exact_seg_match:.4f} "
+                f"full={val_orig.exact_full_match:.4f} "
+                f"NEG={val_orig.neg_norm_pos:.3f} "
+                f"EX={val_orig.exist_norm_pos:.3f} "
+                f"V={val_orig.verb_norm_pos:.3f}) "
+                f"norm(seg={val_norm.exact_seg_match:.4f} "
+                f"full={val_norm.exact_full_match:.4f}) "
+                f"({ep_dt:.1f}s, tot={(time.perf_counter() - t0) / 60:.1f}m){marker}",
+                flush=True,
+            )
 
-    best_analyzer = NeuralCopticAnalyzer.load(out_dir, device=device)
+    best_analyzer = NeuralCopticAnalyzer.load(
+        out_dir, device=device, known_greek_bare_words=greek_set
+    )
     return best_analyzer, best_metrics

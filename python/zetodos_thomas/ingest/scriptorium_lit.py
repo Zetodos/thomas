@@ -14,6 +14,7 @@ import html
 import re
 import unicodedata
 import zipfile
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -61,6 +62,26 @@ class BoundGroupRecord:
     morphemes: tuple[tuple[str, str, str, str | None], ...]  # (norm, lemma, pos, lang)
 
 
+_QUALITY_RANK: dict[str, int] = {
+    "gold": 4,
+    "gold_checked": 3,
+    "checked": 2,
+    "checked_auto": 1,
+    "automatic": 0,
+}
+
+
+def _normalize_quality(raw: str, *, fallback_human: bool = False) -> str:
+    low = raw.strip().lower()
+    if low == "gold":
+        return "gold"
+    if low == "checked":
+        return "checked"
+    if low == "automatic":
+        return "automatic"
+    return "gold" if fallback_human else "automatic"
+
+
 @dataclass(frozen=True, slots=True)
 class ScriptoriumSentence:
     """A sequence of bound groups from one open Scriptorium Sahidic document."""
@@ -72,6 +93,56 @@ class ScriptoriumSentence:
     is_gold_tag: bool
     groups: tuple[BoundGroupRecord, ...]
     english_translation: str | None = None
+    seg_quality: str = "automatic"
+    tag_quality: str = "automatic"
+
+    @property
+    def is_strict_gold(self) -> bool:
+        """True iff both segmentation and tagging are strictly ``gold``."""
+        return self.seg_quality == "gold" and self.tag_quality == "gold"
+
+    @property
+    def is_human_verified(self) -> bool:
+        """True iff both segmentation and tagging are ``gold`` or ``checked``."""
+        return self.seg_quality in {"gold", "checked"} and self.tag_quality in {
+            "gold",
+            "checked",
+        }
+
+    @property
+    def quality_tier(self) -> str:
+        """Return canonical 5-level quality tier for stratified training/eval."""
+        if self.seg_quality == "gold" and self.tag_quality == "gold":
+            return "gold"
+        if self.is_human_verified:
+            if "gold" in {self.seg_quality, self.tag_quality}:
+                return "gold_checked"
+            return "checked"
+        if self.seg_quality in {"gold", "checked"} or self.tag_quality in {
+            "gold",
+            "checked",
+        }:
+            return "checked_auto"
+        return "automatic"
+
+
+def deduplicate_parallel_sentences(
+    sentences: Sequence[ScriptoriumSentence],
+) -> list[ScriptoriumSentence]:
+    """Deduplicate identical bound-group sequences across parallel witnesses.
+
+    Retains the highest-quality witness (``gold > gold_checked > checked >
+    checked_auto > automatic``) and preserves original order of retained items.
+    """
+    best_by_sig: dict[tuple[str, ...], tuple[int, int]] = {}
+    for idx, sent in enumerate(sentences):
+        sig = tuple(g.norm_group for g in sent.groups)
+        rank = _QUALITY_RANK.get(sent.quality_tier, 0)
+        prev = best_by_sig.get(sig)
+        if prev is None or rank > prev[0]:
+            best_by_sig[sig] = (rank, idx)
+    keep_idxs = sorted(idx for _, idx in best_by_sig.values())
+    return [sentences[i] for i in keep_idxs]
 
 
 def _clean_coptic_field(raw: str) -> str:
@@ -121,14 +192,20 @@ def parse_tt_bound_group_sentences(
     source_id: str,
     is_gold_seg: bool,
     is_gold_tag: bool,
+    seg_quality: str | None = None,
+    tag_quality: str | None = None,
     max_groups_per_sent: int = 24,
 ) -> list[ScriptoriumSentence]:
     """Parse a Scriptorium ``.tt`` file into bound-group sequences."""
+    eff_seg_q = _normalize_quality(seg_quality or "", fallback_human=is_gold_seg)
+    eff_tag_q = _normalize_quality(tag_quality or "", fallback_human=is_gold_tag)
     sentences: list[ScriptoriumSentence] = []
     cur_groups: list[BoundGroupRecord] = []
     cur_translation: str | None = None
 
     in_group = False
+    in_norm = False
+    outer_lang: str | None = None
     cur_orig_group = ""
     cur_norm_group = ""
     cur_morphs: list[tuple[str, str, str, str | None]] = []
@@ -170,6 +247,8 @@ def parse_tt_bound_group_sentences(
                         is_gold_tag=is_gold_tag,
                         groups=tuple(chunk),
                         english_translation=cur_translation if start == 0 else None,
+                        seg_quality=eff_seg_q,
+                        tag_quality=eff_tag_q,
                     )
                 )
         cur_groups = []
@@ -207,6 +286,14 @@ def parse_tt_bound_group_sentences(
                         cur_norm_group = ng
                         if not cur_orig_group and og_attr:
                             cur_orig_group = og_attr
+                elif tag == "lang":
+                    attrs = _parse_attrs(attr_s)
+                    lv = attrs.get("lang", "").strip() or None
+                    if in_norm and cur_morphs and lv:
+                        n0, l0, p0, _ = cur_morphs[-1]
+                        cur_morphs[-1] = (n0, l0, p0, lv)
+                    elif not in_norm:
+                        outer_lang = lv
                 elif tag == "norm":
                     attrs = _parse_attrs(attr_s)
                     if (
@@ -223,19 +310,28 @@ def parse_tt_bound_group_sentences(
                         if not raw_lem or raw_lem.upper() == "UNKNOWN"
                         else (_clean_coptic_field(raw_lem) or norm_val)
                     )
-                    lang_val = attrs.get("lang", "").strip() or None
+                    lang_val = attrs.get("lang", "").strip() or outer_lang
                     if norm_val and pos != "PUNCT" and _COPTIC_CHAR_RE.search(norm_val):
                         cur_morphs.append((norm_val, lem_val, pos, lang_val))
+                        in_norm = True
                         if not in_group:
                             cur_orig_group = norm_val
                             cur_norm_group = norm_val
                             in_group = True
             else:
-                if tag == "orig_group":
+                if tag == "norm":
+                    in_norm = False
+                elif tag == "lang":
+                    if not in_norm:
+                        outer_lang = None
+                elif tag == "orig_group":
+                    in_norm = False
                     _flush_group()
                 elif tag == "norm_group" and in_group and cur_morphs:
+                    in_norm = False
                     _flush_group()
                 elif tag in {"translation", "verse_n"}:
+                    in_norm = False
                     _flush_sentence()
 
     _flush_sentence()
@@ -274,8 +370,8 @@ def load_scriptorium_lit_sentences(
             source_id=SCRIPTORIUM_LIT_SOURCE_ID,
             blind_policy=blind_policy,
         )
-        seg_q = meta.get("segmentation", "").lower()
-        tag_q = meta.get("tagging", "").lower()
+        seg_q = _normalize_quality(meta.get("segmentation", ""))
+        tag_q = _normalize_quality(meta.get("tagging", ""))
         is_gold_seg = seg_q in {"gold", "checked"}
         is_gold_tag = tag_q in {"gold", "checked"}
         sents = parse_tt_bound_group_sentences(
@@ -285,6 +381,8 @@ def load_scriptorium_lit_sentences(
             source_id=SCRIPTORIUM_LIT_SOURCE_ID,
             is_gold_seg=is_gold_seg,
             is_gold_tag=is_gold_tag,
+            seg_quality=seg_q,
+            tag_quality=tag_q,
         )
         if blind_policy is not None:
             for sent in sents:
@@ -320,8 +418,8 @@ def load_apophthegmata_tt_sentences(
         txt = tt_path.read_text(encoding="utf-8", errors="ignore")
         mm = _META_RE.search(txt[:8000])
         meta = _parse_attrs(mm.group(1)) if mm else {}
-        seg_q = meta.get("segmentation", "").lower()
-        tag_q = meta.get("tagging", "").lower()
+        seg_q = _normalize_quality(meta.get("segmentation", ""))
+        tag_q = _normalize_quality(meta.get("tagging", ""))
         sents = parse_tt_bound_group_sentences(
             txt,
             doc_id=doc_id,
@@ -329,6 +427,8 @@ def load_apophthegmata_tt_sentences(
             source_id="scriptorium-apophthegmata",
             is_gold_seg=seg_q in {"gold", "checked"},
             is_gold_tag=tag_q in {"gold", "checked"},
+            seg_quality=seg_q,
+            tag_quality=tag_q,
         )
         if blind_policy is not None:
             for sent in sents:
@@ -338,6 +438,44 @@ def load_apophthegmata_tt_sentences(
                     out.append(sent)
         else:
             out.extend(sents)
+    return out
+
+
+def load_blind_apophthegmata_tt_sentences(
+    ap_dir: Path,
+    *,
+    blind_policy: BlindExclusionPolicy,
+) -> list[ScriptoriumSentence]:
+    """Load strictly held-out blind Apophthegmata ``.tt`` files for EVAL ONLY.
+
+    Never pass the returned sentences to any training routine.
+    """
+    if not ap_dir.is_dir():
+        msg = f"missing apophthegmata directory: {ap_dir}"
+        raise FileNotFoundError(msg)
+
+    out: list[ScriptoriumSentence] = []
+    for tt_path in sorted(ap_dir.rglob("*.tt")):
+        stem = tt_path.stem
+        if stem not in blind_policy.excluded_apop_doc_ids:
+            continue
+        txt = tt_path.read_text(encoding="utf-8", errors="ignore")
+        mm = _META_RE.search(txt[:8000])
+        meta = _parse_attrs(mm.group(1)) if mm else {}
+        seg_q = _normalize_quality(meta.get("segmentation", ""))
+        tag_q = _normalize_quality(meta.get("tagging", ""))
+        out.extend(
+            parse_tt_bound_group_sentences(
+                txt,
+                doc_id=f"blind_ap.{stem}",
+                corpus="blind_apophthegmata",
+                source_id="scriptorium-apophthegmata-blind-eval",
+                is_gold_seg=seg_q in {"gold", "checked"},
+                is_gold_tag=tag_q in {"gold", "checked"},
+                seg_quality=seg_q,
+                tag_quality=tag_q,
+            )
+        )
     return out
 
 
@@ -380,6 +518,8 @@ def load_sahidic_ot_tt_sentences(
                 source_id="scriptorium-sahidic-ot",
                 is_gold_seg=False,
                 is_gold_tag=False,
+                seg_quality="automatic",
+                tag_quality="automatic",
             )
             for sent in sents:
                 if not blind_policy.should_exclude_coptic_unit(
