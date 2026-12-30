@@ -119,8 +119,10 @@ def train_cmd(
     repo_root: Path | None = typer.Option(None, "--repo-root"),
     out_dir: Path | None = typer.Option(None, "--out-dir"),
     device: str = typer.Option("auto", "--device"),
-    epochs: int = typer.Option(12, "--epochs"),
-    stage2_polish_epochs: int = typer.Option(8, "--stage2-polish-epochs"),
+    epochs: int = typer.Option(14, "--epochs"),
+    stage2_polish_epochs: int = typer.Option(6, "--stage2-polish-epochs"),
+    stage2_silver_frac: float = typer.Option(0.12, "--stage2-silver-frac"),
+    val_frac: float = typer.Option(0.06, "--val-frac"),
     batch_size: int = typer.Option(256, "--batch-size"),
     lr: float = typer.Option(8e-4, "--lr"),
     stage2_lr: float = typer.Option(2e-4, "--stage2-lr"),
@@ -133,6 +135,7 @@ def train_cmd(
     max_src_len: int = typer.Option(192, "--max-src-len"),
     gold_repeat: int = typer.Option(4, "--gold-repeat"),
     checked_repeat: int = typer.Option(2, "--checked-repeat"),
+    horner_noise_prob: float = typer.Option(0.40, "--horner-noise-prob"),
     horner_fuse_prob: float = typer.Option(0.25, "--horner-fuse-prob"),
     init_from: Path | None = typer.Option(None, "--init-from"),
     save_greek_loan_vocab: bool = typer.Option(
@@ -158,7 +161,9 @@ def train_cmd(
     ot = load_sahidic_ot_tt_sentences(
         dl / "sahidic-ot" / "sahidic.ot_TT.zip", blind_policy=policy
     )
-    lit_ap_train, val_sents = _split_human_val_works(lit, ap, val_frac=0.10, seed=seed)
+    lit_ap_train, val_sents = _split_human_val_works(
+        lit, ap, val_frac=val_frac, seed=seed
+    )
     train_sents = lit_ap_train + ot
     n_tr_bg = sum(len(s.groups) for s in train_sents)
     n_tr_human = sum(len(s.groups) for s in train_sents if s.is_human_verified)
@@ -214,6 +219,7 @@ def train_cmd(
         device=dev,
         epochs=epochs,
         stage2_polish_epochs=stage2_polish_epochs,
+        stage2_silver_sample_frac=stage2_silver_frac,
         batch_size=batch_size,
         lr=lr,
         stage2_lr=stage2_lr,
@@ -228,7 +234,7 @@ def train_cmd(
         gold_checked_repeat=max(2, gold_repeat - 1),
         checked_repeat=checked_repeat,
         silver_repeat=1,
-        horner_noise_prob=0.35,
+        horner_noise_prob=horner_noise_prob,
         horner_fuse_prob=horner_fuse_prob,
         norm_group_prob=0.65,
         init_from=init_from,
@@ -256,6 +262,7 @@ def train_cmd(
 @analyzer_app.command("eval-gate")
 def eval_gate_cmd(
     model_dir: Path = typer.Option(..., "--model-dir"),
+    ensemble_dir: list[Path] | None = typer.Option(None, "--ensemble-dir"),
     repo_root: Path | None = typer.Option(None, "--repo-root"),
     beam_size: int = typer.Option(5, "--beam-size"),
     use_loan_rerank: bool = typer.Option(True, "--loan-rerank/--no-loan-rerank"),
@@ -272,8 +279,9 @@ def eval_gate_cmd(
     )
     inv = harvest_koine_loan_inventory(repo_root=root, blind_policy=policy)
     known_greek = inv.bare_greek_words if use_loan_rerank else frozenset()
-    analyzer = NeuralCopticAnalyzer.load(
-        model_dir, device=dev, known_greek_bare_words=known_greek or None
+    all_dirs = [model_dir, *(ensemble_dir or [])]
+    analyzer = NeuralCopticAnalyzer.load_ensemble(
+        all_dirs, device=dev, known_greek_bare_words=known_greek or None
     )
 
     blind_ap = load_blind_apophthegmata_tt_sentences(
@@ -395,6 +403,7 @@ def eval_thomas_zeroshot_cmd(
 @analyzer_app.command("resegment-nt")
 def resegment_nt_cmd(
     model_dir: Path = typer.Option(..., "--model-dir"),
+    ensemble_dir: list[Path] | None = typer.Option(None, "--ensemble-dir"),
     out_path: Path | None = typer.Option(None, "--out-path"),
     repo_root: Path | None = typer.Option(None, "--repo-root"),
     beam_size: int = typer.Option(5, "--beam-size"),
@@ -408,8 +417,9 @@ def resegment_nt_cmd(
         root / BLIND_SPLIT_V6_REL, downloads_dir=dl, verify_integrity=True
     )
     inv = harvest_koine_loan_inventory(repo_root=root, blind_policy=policy)
-    analyzer = NeuralCopticAnalyzer.load(
-        model_dir, device=dev, known_greek_bare_words=inv.bare_greek_words
+    all_dirs = [model_dir, *(ensemble_dir or [])]
+    analyzer = NeuralCopticAnalyzer.load_ensemble(
+        all_dirs, device=dev, known_greek_bare_words=inv.bare_greek_words
     )
 
     pairs = pair_horner_morphgnt(

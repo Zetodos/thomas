@@ -175,7 +175,41 @@ def test_horner_bound_groups_clean_editorial_delimiters_and_noise() -> None:
     assert saw_fused_anegopt >= 40
     assert saw_ime >= 30
 
-    # Verify Greek loan slot augmentation preserves Coptic prefixes & native words
+    # Verify post-verbal `ⲁⲛ/NEG` NEVER forward-fuses onto the next bound group
+    rng2 = random.Random(77)
+    for _ in range(100):
+        ng2, _ = apply_horner_noise_to_sentence(
+            ["ⲁⲛ", "ϩⲁⲗⲁⲧⲉ"],
+            [
+                (("ⲁⲛ", "ⲁⲛ", "NEG", None),),
+                (("ϩⲁⲗⲁⲧⲉ", "ϩⲁⲗⲏⲧ", "N", None),),
+            ],
+            rng2,
+            fuse_prob=0.95,
+        )
+        assert ng2 == ["ⲁⲛ", "ϩⲁⲗⲁⲧⲉ"]
+
+    # Verify 3-way proclitic fusion produces Horner forms like `ⲙⲙⲛⲧⲟⲩⲛⲟⲩⲛⲉ`
+    rng3 = random.Random(19)
+    saw_three_way = False
+    for _ in range(100):
+        ng3, nm3 = apply_horner_noise_to_sentence(
+            ["ⲙⲛⲧ", "ⲟⲩ", "ⲛⲟⲩⲛⲉ"],
+            [
+                (("ⲙⲛⲧ", "ⲙⲛⲧⲉ", "EXIST", None),),
+                (("ⲟⲩ", "ⲛⲧⲟⲟⲩ", "PPERO", None),),
+                (("ⲛⲟⲩⲛⲉ", "ⲛⲟⲩⲛⲉ", "N", None),),
+            ],
+            rng3,
+            fuse_prob=0.35,
+        )
+        if ng3 == ["ⲙⲙⲛⲧⲟⲩⲛⲟⲩⲛⲉ"] and len(nm3[0]) == 3:
+            saw_three_way = True
+            break
+    assert saw_three_way
+
+    # Verify Greek loan slot augmentation preserves Coptic prefixes, handles
+    # lang=None Greek-script NPROPs, and leaves native words untouched
     g_out, m_out = apply_greek_loan_slot_augmentation(
         ["ⲡⲁⲅⲅⲉⲗⲟⲥ", "ϩⲛⲧⲁⲛⲧⲓⲟⲭⲓⲁ", "ⲡⲣⲱⲙⲉ"],
         [
@@ -183,7 +217,7 @@ def test_horner_bound_groups_clean_editorial_delimiters_and_noise() -> None:
             (
                 ("ϩⲛ", "ϩⲛ", "PREP", None),
                 ("ⲧ", "ⲡ", "ART", None),
-                ("ⲁⲛⲧⲓⲟⲭⲓⲁ", "ⲁⲛⲧⲓⲟⲭⲓⲁ", "NPROP", "Greek"),
+                ("ⲁⲛⲧⲓⲟⲭⲓⲁ", "ⲁⲛⲧⲓⲟⲭⲓⲁ", "NPROP", None),
             ),
             (("ⲡ", "ⲡ", "ART", None), ("ⲣⲱⲙⲉ", "ⲣⲱⲙⲉ", "N", None)),
         ],
@@ -324,6 +358,25 @@ def test_beam_reranker_protects_char_conservation_and_greek_loanwords() -> None:
     )
     assert best4 == [("ⲥⲉ", "ⲛⲧⲟⲟⲩ", "PPERS"), ("ⲛⲟⲉⲓ", "ⲛⲟⲉⲓ", "V")]
 
+    # Guard: 5-char intact Greek loanword `ⲁⲥⲕⲟⲥ` beats broken `ⲁ + ⲥ + ⲕⲟⲥ`
+    best5 = rerank_beam_candidates(
+        "ⲉⲁⲥⲕⲟⲥ",
+        [
+            (
+                -1.0,
+                [
+                    ("ⲉ", "ⲉⲣⲉ", "CCIRC"),
+                    ("ⲁ", "ⲁ", "APST"),
+                    ("ⲥ", "ⲛⲧⲟⲥ", "PPERS"),
+                    ("ⲕⲟⲥ", "ⲕⲟⲥ", "V"),
+                ],
+            ),
+            (-1.8, [("ⲉ", "ⲉ", "PREP"), ("ⲁⲥⲕⲟⲥ", "ⲁⲥⲕⲟⲥ", "N")]),
+        ],
+        known_greek_bare_words=known | {"ασκος"},
+    )
+    assert best5 == [("ⲉ", "ⲉ", "PREP"), ("ⲁⲥⲕⲟⲥ", "ⲁⲥⲕⲟⲥ", "N")]
+
 
 def test_two_stage_smoke_train_save_load_and_eval_gates(tmp_path: Path) -> None:
     s1 = _make_sent(
@@ -379,6 +432,12 @@ def test_two_stage_smoke_train_save_load_and_eval_gates(tmp_path: Path) -> None:
 
     reloaded = NeuralCopticAnalyzer.load(out_dir, device="cpu")
     assert reloaded.known_greek_bare_words == known
+
+    # Verify log-prob ensemble loading & decoding works cleanly
+    ens = NeuralCopticAnalyzer.load_ensemble([out_dir, out_dir], device="cpu")
+    assert len(ens.extra_models) == 1
+    ens_rep = evaluate_analyzer_detailed(ens, [s1], beam_size=2)
+    assert ens_rep.bound_group_count == 2
 
     rep = evaluate_analyzer_detailed(reloaded, [s1], beam_size=2)
     assert rep.bound_group_count == 2

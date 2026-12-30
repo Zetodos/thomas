@@ -210,7 +210,7 @@ def rerank_beam_candidates(
         if known_greek_bare_words:
             for m in morphs:
                 if is_known_greek_loan_morpheme(
-                    m[0], known_greek_bare_words, min_len=6
+                    m[0], known_greek_bare_words, min_len=5
                 ):
                     loan_adj += 1.25
             for i in range(len(morphs) - 1):
@@ -531,8 +531,12 @@ class NeuralCopticAnalyzer:
         cfg: NeuralAnalyzerConfig,
         device: str = "cpu",
         known_greek_bare_words: Collection[str] | None = None,
+        extra_models: Sequence[BoundGroupTransformer] = (),
     ) -> None:
         self.model = model.to(device).eval()
+        self.extra_models: tuple[BoundGroupTransformer, ...] = tuple(
+            m.to(device).eval() for m in extra_models
+        )
         self.vocab = vocab
         self.cfg = cfg
         self.device = device
@@ -591,6 +595,9 @@ class NeuralCopticAnalyzer:
         use_bf16 = self.device in {"cuda", "mps"}
         eff_bsz = max(32, batch_size // max(1, beam_size))
 
+        models = (self.model, *self.extra_models)
+        n_models = len(models)
+
         for start in range(0, len(order), eff_bsz):
             batch_idxs = order[start : start + eff_bsz]
             bsz = len(batch_idxs)
@@ -600,25 +607,36 @@ class NeuralCopticAnalyzer:
                 w = flat_windows[orig_i]
                 src[b, : len(w)] = torch.tensor(w, dtype=torch.long, device=dev)
 
-            if use_bf16:
-                with torch.autocast(device_type=self.device, dtype=torch.bfloat16):
-                    mem, src_pad = self.model.encode(src)
-            else:
-                mem, src_pad = self.model.encode(src)
+            mems: list[tuple[Tensor, Tensor]] = []
+            for mdl in models:
+                if use_bf16:
+                    with torch.autocast(device_type=self.device, dtype=torch.bfloat16):
+                        mems.append(mdl.encode(src))
+                else:
+                    mems.append(mdl.encode(src))
             max_steps = min(self.cfg.max_tgt_len, max_s + 20)
 
             if beam_size <= 1:
                 ys = torch.full((bsz, 1), bos_id, dtype=torch.long, device=dev)
                 finished = torch.zeros(bsz, dtype=torch.bool, device=dev)
                 for _ in range(max_steps):
-                    if use_bf16:
-                        with torch.autocast(
-                            device_type=self.device, dtype=torch.bfloat16
-                        ):
-                            logits = self.model.decode_step(ys, mem, src_pad)[:, -1, :]
-                    else:
-                        logits = self.model.decode_step(ys, mem, src_pad)[:, -1, :]
-                    nxt = logits.argmax(dim=-1)
+                    logp_sum: Tensor | None = None
+                    for mdl, (mem, src_pad) in zip(models, mems, strict=True):
+                        if use_bf16:
+                            with torch.autocast(
+                                device_type=self.device, dtype=torch.bfloat16
+                            ):
+                                logits = mdl.decode_step(ys, mem, src_pad)[:, -1, :]
+                        else:
+                            logits = mdl.decode_step(ys, mem, src_pad)[:, -1, :]
+                        lp = (
+                            F.log_softmax(logits.float(), dim=-1)
+                            if n_models > 1
+                            else logits.float()
+                        )
+                        logp_sum = lp if logp_sum is None else (logp_sum + lp)
+                    assert logp_sum is not None
+                    nxt = logp_sum.argmax(dim=-1)
                     nxt = torch.where(finished, torch.full_like(nxt, pad_id), nxt)
                     ys = torch.cat([ys, nxt.unsqueeze(1)], dim=1)
                     finished = finished | nxt.eq(eos_id)
@@ -632,8 +650,10 @@ class NeuralCopticAnalyzer:
             else:
                 k = beam_size
                 vocab_sz = len(self.vocab)
-                mem_k = mem.repeat_interleave(k, dim=0)
-                spad_k = src_pad.repeat_interleave(k, dim=0)
+                mems_k = [
+                    (m.repeat_interleave(k, dim=0), sp.repeat_interleave(k, dim=0))
+                    for m, sp in mems
+                ]
                 ys = torch.full((bsz * k, 1), bos_id, dtype=torch.long, device=dev)
                 scores = torch.full((bsz, k), -1e9, dtype=torch.float32, device=dev)
                 scores[:, 0] = 0.0
@@ -641,14 +661,19 @@ class NeuralCopticAnalyzer:
                 finished = torch.zeros(bsz * k, dtype=torch.bool, device=dev)
 
                 for _ in range(max_steps):
-                    if use_bf16:
-                        with torch.autocast(
-                            device_type=self.device, dtype=torch.bfloat16
-                        ):
-                            logits = self.model.decode_step(ys, mem_k, spad_k)[:, -1, :]
-                    else:
-                        logits = self.model.decode_step(ys, mem_k, spad_k)[:, -1, :]
-                    logp = F.log_softmax(logits.float(), dim=-1)
+                    logp_acc: Tensor | None = None
+                    for mdl, (mem_k, spad_k) in zip(models, mems_k, strict=True):
+                        if use_bf16:
+                            with torch.autocast(
+                                device_type=self.device, dtype=torch.bfloat16
+                            ):
+                                logits = mdl.decode_step(ys, mem_k, spad_k)[:, -1, :]
+                        else:
+                            logits = mdl.decode_step(ys, mem_k, spad_k)[:, -1, :]
+                        lp = F.log_softmax(logits.float(), dim=-1)
+                        logp_acc = lp if logp_acc is None else (logp_acc + lp)
+                    assert logp_acc is not None
+                    logp = logp_acc / float(n_models) if n_models > 1 else logp_acc
                     # Keep finished beams emitting PAD with 0 delta score
                     if bool(finished.any().item()):
                         pad_lp = torch.full_like(logp, -1e9)
@@ -808,6 +833,42 @@ class NeuralCopticAnalyzer:
             known_greek_bare_words=greek_vocab,
         )
 
+    @classmethod
+    def load_ensemble(
+        cls,
+        model_dirs: Sequence[Path],
+        *,
+        device: str = "cpu",
+        known_greek_bare_words: Collection[str] | None = None,
+    ) -> NeuralCopticAnalyzer:
+        """Load 1+ shared-vocab analyzers as a log-probability decoding ensemble."""
+        if not model_dirs:
+            msg = "load_ensemble requires at least one model directory"
+            raise ValueError(msg)
+        primary = cls.load(
+            model_dirs[0],
+            device=device,
+            known_greek_bare_words=known_greek_bare_words,
+        )
+        extras: list[BoundGroupTransformer] = []
+        for mdir in model_dirs[1:]:
+            other = cls.load(mdir, device=device)
+            if other.vocab.itos != primary.vocab.itos:
+                msg = f"vocab mismatch between {model_dirs[0]} and {mdir}"
+                raise ValueError(msg)
+            if other.cfg.ctx_radius != primary.cfg.ctx_radius:
+                msg = f"ctx_radius mismatch between {model_dirs[0]} and {mdir}"
+                raise ValueError(msg)
+            extras.append(other.model)
+        return cls(
+            model=primary.model,
+            vocab=primary.vocab,
+            cfg=primary.cfg,
+            device=device,
+            known_greek_bare_words=primary.known_greek_bare_words,
+            extra_models=extras,
+        )
+
 
 def evaluate_analyzer_on_sentences(
     analyzer: NeuralCopticAnalyzer,
@@ -943,8 +1004,9 @@ def train_neural_analyzer(
     val_sentences: Sequence[ScriptoriumSentence],
     out_dir: Path,
     device: str = "cpu",
-    epochs: int = 12,
+    epochs: int = 14,
     stage2_polish_epochs: int = 0,
+    stage2_silver_sample_frac: float = 0.12,
     batch_size: int = 256,
     lr: float = 8e-4,
     stage2_lr: float = 2e-4,
@@ -959,7 +1021,7 @@ def train_neural_analyzer(
     gold_checked_repeat: int = 3,
     checked_repeat: int = 2,
     silver_repeat: int = 1,
-    horner_noise_prob: float = 0.35,
+    horner_noise_prob: float = 0.40,
     horner_fuse_prob: float = 0.25,
     norm_group_prob: float = 0.65,
     init_from: Path | None = None,
@@ -1005,7 +1067,11 @@ def train_neural_analyzer(
 
     stages: list[
         tuple[
-            str, list[tuple[list[str], list[str], list[BoundGroupRecord]]], int, float
+            str,
+            list[tuple[list[str], list[str], list[BoundGroupRecord]]],
+            list[tuple[list[str], list[str], list[BoundGroupRecord]]],
+            int,
+            float,
         ]
     ] = []
     if epochs > 0:
@@ -1017,19 +1083,37 @@ def train_neural_analyzer(
             silver_repeat=silver_repeat,
         )
         if s1_items:
-            stages.append(("stage1_broad", s1_items, epochs, lr))
+            stages.append(("stage1_broad", s1_items, [], epochs, lr))
     if stage2_polish_epochs > 0:
         human_sents = [s for s in train_sentences if s.is_human_verified]
+        silver_sents = [s for s in train_sentences if not s.is_human_verified]
         s2_items = _build_base_items(
             human_sents,
-            gold_repeat=max(2, gold_repeat - 1),
-            gold_checked_repeat=max(1, gold_checked_repeat - 1),
-            checked_repeat=1,
+            gold_repeat=gold_repeat,
+            gold_checked_repeat=gold_checked_repeat,
+            checked_repeat=checked_repeat,
             silver_repeat=0,
+        )
+        s2_silver_pool = (
+            _build_base_items(
+                silver_sents,
+                gold_repeat=0,
+                gold_checked_repeat=0,
+                checked_repeat=0,
+                silver_repeat=1,
+            )
+            if stage2_silver_sample_frac > 0.0 and silver_sents
+            else []
         )
         if s2_items:
             stages.append(
-                ("stage2_human_polish", s2_items, stage2_polish_epochs, stage2_lr)
+                (
+                    "stage2_human_polish",
+                    s2_items,
+                    s2_silver_pool,
+                    stage2_polish_epochs,
+                    stage2_lr,
+                )
             )
 
     best_score = -1.0
@@ -1038,9 +1122,13 @@ def train_neural_analyzer(
     amp_dtype = torch.bfloat16
 
     t0 = time.perf_counter()
-    for stage_idx, (stage_name, base_items, stage_epochs, stage_lr) in enumerate(
-        stages
-    ):
+    for stage_idx, (
+        stage_name,
+        base_items,
+        silver_pool,
+        stage_epochs,
+        stage_lr,
+    ) in enumerate(stages):
         # Reload best Stage 1 checkpoint cleanly before entering Stage 2 polish
         if stage_idx > 0 and (out_dir / "weights.pt").is_file():
             best_state = torch.load(
@@ -1049,7 +1137,9 @@ def train_neural_analyzer(
             model.load_state_dict(best_state)
             print(
                 f"[analyzer] Entering {stage_name} from best checkpoint "
-                f"(score={best_score:.5f}, items={len(base_items)}, lr={stage_lr:.1e})",
+                f"(score={best_score:.5f}, items={len(base_items)}, "
+                f"silver_pool={len(silver_pool)}x{stage2_silver_sample_frac:.2f}, "
+                f"lr={stage_lr:.1e})",
                 flush=True,
             )
 
@@ -1057,7 +1147,21 @@ def train_neural_analyzer(
             [vocab.encode_target(g.morphemes, max_len=cfg.max_tgt_len) for g in recs]
             for _, _, recs in base_items
         ]
-        total_examples = sum(len(recs) for _, _, recs in base_items)
+        silver_encoded_targets: list[list[list[int]]] = [
+            [vocab.encode_target(g.morphemes, max_len=cfg.max_tgt_len) for g in recs]
+            for _, _, recs in silver_pool
+        ]
+        n_silver_ep = (
+            round(len(silver_pool) * stage2_silver_sample_frac) if silver_pool else 0
+        )
+        avg_silver_bgs = (
+            sum(len(recs) for _, _, recs in silver_pool) / max(len(silver_pool), 1)
+            if silver_pool
+            else 0.0
+        )
+        total_examples = sum(len(recs) for _, _, recs in base_items) + round(
+            n_silver_ep * avg_silver_bgs
+        )
         steps_per_epoch = max(1, (total_examples + batch_size - 1) // batch_size)
         total_steps = steps_per_epoch * stage_epochs
 
@@ -1089,16 +1193,32 @@ def train_neural_analyzer(
             has_loan_pools = bool(
                 greek_loan_nouns or greek_loan_verbs or greek_loan_nprops
             )
+
+            ep_pairs: list[
+                tuple[
+                    tuple[list[str], list[str], list[BoundGroupRecord]],
+                    list[list[int]],
+                ]
+            ] = list(zip(base_items, encoded_targets, strict=True))
+            if n_silver_ep > 0 and silver_pool:
+                s_idxs = rng.sample(
+                    range(len(silver_pool)), min(n_silver_ep, len(silver_pool))
+                )
+                for si in s_idxs:
+                    ep_pairs.append((silver_pool[si], silver_encoded_targets[si]))
+
             examples: list[tuple[list[int], list[int]]] = []
-            for (orig_g, norm_g, recs), tgts in zip(
-                base_items, encoded_targets, strict=True
-            ):
+            for (orig_g, norm_g, recs), tgts in ep_pairs:
                 base_g = norm_g if rng.random() < norm_group_prob else orig_g
                 do_noise = eff_noise > 0.0 and rng.random() < eff_noise
                 do_loan = (
                     has_loan_pools
                     and eff_loan_p > 0.0
-                    and any(m[3] == "Greek" for r in recs for m in r.morphemes)
+                    and any(
+                        m[3] == "Greek" or m[2] == "NPROP"
+                        for r in recs
+                        for m in r.morphemes
+                    )
                 )
                 if do_noise or do_loan:
                     cur_g = list(base_g)

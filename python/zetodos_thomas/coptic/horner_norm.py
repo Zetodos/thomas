@@ -210,14 +210,20 @@ _HIGH_FUSION_LEADING_POS: frozenset[str] = frozenset(
         "ACONJ",
         "ACOND",
         "EXIST",
-        "NEG",
         "PREP",
         "ART",
         "CREL",
         "CCIRC",
         "CFOC",
+        "ACAUS",
     }
 )
+_PREVERBAL_NEG_FORMS: frozenset[str] = frozenset({"ⲛ", "ⲧⲙ", "ⲙⲡⲣ"})
+_MID_CLITIC_POS: frozenset[str] = frozenset({"ART", "PPERS", "PPERO", "EXIST", "FUT"})
+_NO_FORWARD_FUSE_LAST_FORMS: frozenset[str] = frozenset(
+    {"ⲁⲛ", "ⲁⲩⲱ", "ⲇⲉ", "ⲅⲁⲣ", "ⲙⲉⲛ"}
+)
+_DEMOTIC_NON_H_RE = re.compile(r"[ϣϥϧϫϭϯ]")
 
 
 def apply_horner_noise_to_group(group: str, rng: random.Random) -> str:
@@ -254,15 +260,17 @@ def apply_horner_noise_to_sentence(
         ng = apply_horner_noise_to_group(g, rng)
         # Horner sometimes doubles leading `ⲙ` on negative EXIST (`ⲙⲙⲛ`/`ⲙⲙⲛⲧ*`),
         # while authentic Sahidic (and Thomas/AP/Horner) frequently keeps single `ⲙ`.
-        # Keep probability modest (0.20) so single-`ⲙ` EXIST stays well-represented.
+        # Keep probability modest (0.20 on `ⲙⲛ*`, 0.35 on possessive `ⲙⲛⲧ*`) so both
+        # single-`ⲙ` (`ⲙⲛϭⲟⲙ`) and double-`ⲙ` (`ⲙⲙⲛⲧⲟⲩⲛⲟⲩⲛⲉ`) stay well-covered.
         if (
             ms
             and ms[0][2] == "EXIST"
             and ng.startswith("ⲙⲛ")
             and not ng.startswith("ⲙⲙⲛ")
-            and rng.random() < 0.20
         ):
-            ng = "ⲙ" + ng
+            dbl_p = 0.35 if ng.startswith("ⲙⲛⲧ") else 0.20
+            if rng.random() < dbl_p:
+                ng = "ⲙ" + ng
         noisy_g.append(ng)
 
     if fuse_prob <= 0.0 or len(noisy_g) < 2:
@@ -273,14 +281,44 @@ def apply_horner_noise_to_sentence(
     i = 0
     n = len(noisy_g)
     while i < n:
-        leading_pos = morphemes_list[i][0][2] if morphemes_list[i] else ""
-        eff_fuse_p = (
-            min(0.65, fuse_prob * 2.0)
-            if leading_pos in _HIGH_FUSION_LEADING_POS
-            else fuse_prob
+        ms_i = morphemes_list[i]
+        leading_pos = ms_i[0][2] if ms_i else ""
+        leading_norm = ms_i[0][0] if ms_i else ""
+        last_norm = ms_i[-1][0] if ms_i else ""
+        last_pos = ms_i[-1][2] if ms_i else ""
+
+        # Clause-final post-verbal `ⲁⲛ/NEG` and discourse conjunctions/particles NEVER
+        # forward-fuse onto the next bound group in Sahidic/Horner orthography.
+        can_fuse_forward = not (
+            (last_pos == "NEG" and last_norm == "ⲁⲛ")
+            or last_norm in _NO_FORWARD_FUSE_LAST_FORMS
         )
+        is_high_fusion = leading_pos in _HIGH_FUSION_LEADING_POS or (
+            leading_pos == "NEG" and leading_norm in _PREVERBAL_NEG_FORMS
+        )
+        eff_fuse_p = min(0.65, fuse_prob * 2.0) if is_high_fusion else fuse_prob
+
+        # 3-way proclitic fusion (e.g. `ⲙⲙⲛⲧ`+`ⲟⲩ`+`ⲛⲟⲩⲛⲉ`, `ⲁ`+`ⲛ`+`ϩⲁⲗⲁⲧⲉ`,
+        # `ϩⲛ`+`ⲧ`+`ⲉⲫⲉⲥⲟⲥ`, `ⲛⲛⲉ`+`ⲧⲛ`+`ⲡⲓⲥⲧⲉⲩⲉ`)
         if (
-            i + 1 < n
+            can_fuse_forward
+            and is_high_fusion
+            and i + 2 < n
+            and len(noisy_g[i]) <= 6
+            and len(noisy_g[i + 1]) <= 5
+            and morphemes_list[i + 1]
+            and morphemes_list[i + 1][0][2] in _MID_CLITIC_POS
+            and len(noisy_g[i]) + len(noisy_g[i + 1]) + len(noisy_g[i + 2]) <= 22
+            and rng.random() < min(0.40, fuse_prob * 1.4)
+        ):
+            fused_g.append(noisy_g[i] + noisy_g[i + 1] + noisy_g[i + 2])
+            fused_m.append(
+                morphemes_list[i] + morphemes_list[i + 1] + morphemes_list[i + 2]
+            )
+            i += 3
+        elif (
+            can_fuse_forward
+            and i + 1 < n
             and len(noisy_g[i]) <= 8
             and len(noisy_g[i]) + len(noisy_g[i + 1]) <= 22
             and rng.random() < eff_fuse_p
@@ -305,12 +343,12 @@ def apply_greek_loan_slot_augmentation(
     greek_nprops: Sequence[str] = (),
     sub_prob: float = 0.25,
 ) -> tuple[list[str], list[tuple[tuple[str, str, str, str | None], ...]]]:
-    """Substitute attested ``lang='Greek'`` slots with clean Koine inventory stems.
+    """Substitute attested Greek loan slots with clean Koine inventory stems.
 
     Preserves authentic Coptic morphosyntactic frames (``ⲡ-``, ``ⲧ-``, ``ⲛ-``,
     ``ⲛⲉ-``, ``ϩⲛⲧ-``, ``ⲉⲧ-``, ``ⲉⲩ-``, ``ⲛⲛⲉⲧⲛ-``) while exposing the
     character-level analyzer to the full Koine Greek lexicon (especially
-    vowel- and cluster-initial Greek loans) with zero leakage.
+    vowel- and cluster-initial Greek loans and Greek-script proper nouns).
     """
     if sub_prob <= 0.0 or not (greek_nouns or greek_verbs or greek_nprops):
         return list(groups), list(morphemes_list)
@@ -321,7 +359,16 @@ def apply_greek_loan_slot_augmentation(
         cur_g = g
         new_ms = list(ms)
         for m_idx, (norm, lem, pos, lang) in enumerate(ms):
-            if lang != "Greek" or len(norm) < 4 or norm != lem:
+            if len(norm) < 4 or norm != lem:
+                continue
+            # Scriptorium often omits <lang lang="Greek"> on Greek/biblical NPROPs;
+            # allow NPROP slots containing strictly Greek-Coptic alphabet characters.
+            is_greek_nprop = (
+                pos == "NPROP"
+                and (lang == "Greek" or lang is None)
+                and not _DEMOTIC_NON_H_RE.search(norm)
+            )
+            if lang != "Greek" and not is_greek_nprop:
                 continue
             pool: Sequence[str]
             if pos == "N":
