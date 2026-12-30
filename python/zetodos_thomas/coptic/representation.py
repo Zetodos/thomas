@@ -60,7 +60,7 @@ _CANON_ELIGIBLE_POS: frozenset[str] = frozenset(
     }
 )
 _COMBINING_RE = re.compile(r"[\u0300-\u036f\ufe20-\ufe2f\u2cef-\u2cf1\u02be\u02bf]")
-_STRIP_NOISE_RE = re.compile(r"[\u2cff\[\]<>()\"'·.,;;:!?/—\-]+")
+_STRIP_NOISE_RE = re.compile(r"[\u2cff\u2e00-\u2e7f\[\]<>()\"'·.,;;:!?/—\-]+")
 _DERIV_PREFIXES: tuple[str, ...] = ("ⲣⲉϥ", "ⲙⲛⲧ", "ϭⲓⲛ", "ⲁⲧ")
 
 
@@ -264,7 +264,7 @@ class V2CopticFormatter:
                 return "ⲙ" + norm, cpos
             if norm in {"ⲩⲛ", "ⲩⲙ", "ⲟⲩⲙ"}:
                 return "ⲟⲩⲛ", cpos
-            if norm in {"ⲩⲛⲧ", "ⲩⲛⲧⲁ"}:
+            if norm in {"ⲩⲛⲧ", "ⲩⲛⲧⲁ", "ⲩⲛⲧⲏ"}:
                 return "ⲟ" + norm, cpos
 
         # 2. Stative verbs: preserve every attested stative (`VSTAT` encodes passive
@@ -442,6 +442,38 @@ class V2CopticFormatter:
             unit.morphemes, force_split_deriv=force_split_deriv
         )
 
+    def format_unit_structured(
+        self,
+        unit: CopticUnit,
+        *,
+        group_sep: str = "|",
+        force_split_deriv: bool = False,
+    ) -> str:
+        """Format a ``CopticUnit`` preserving both morpheme & bound-group boundaries.
+
+        Morphemes inside each bound group remain space-separated (keeping leading
+        wordpiece prefixes on Greek loanwords intact), while distinct prosodic
+        bound groups are separated by ``group_sep`` (default ``|``).
+        """
+        by_group: list[list[CopticMorpheme]] = []
+        for m in unit.morphemes:
+            if m.pos == "PUNCT":
+                continue
+            if by_group and by_group[-1][0].group_seq == m.group_seq:
+                by_group[-1].append(m)
+            else:
+                by_group.append([m])
+        rendered_groups: list[str] = []
+        for grp in by_group:
+            toks: list[str] = []
+            for m in grp:
+                toks.extend(
+                    self.format_morpheme(m, force_split_deriv=force_split_deriv)
+                )
+            if toks:
+                rendered_groups.append(" ".join(toks))
+        return f" {group_sep} ".join(rendered_groups)
+
     def save_json(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
@@ -601,3 +633,65 @@ def repair_bound_group_loan_oversplits(
         return unit
     reindexed = [m.model_copy(update={"seq": idx}) for idx, m in enumerate(new_morphs)]
     return unit.model_copy(update={"morphemes": reindexed})
+
+
+TAG_RAW_VIEW = "<RAW>"
+TAG_MORPH_VIEW = "<MORPH>"
+
+
+def format_raw_bound_groups_from_text(original_text: str) -> str:
+    """Format raw Coptic text into minimally-normalized Greekified bound groups.
+
+    Zero upstream morphological analyzer dependency: expands overlined nomina
+    sacra, strips combining strokes/punctuation, and Greekifies each bound group
+    so prosodic word boundaries are preserved losslessly by whitespace.
+    """
+    from zetodos_thomas.coptic.horner_norm import extract_horner_bound_groups
+
+    groups = extract_horner_bound_groups(original_text)
+    toks = [greekify_coptic(g).lower() for g in groups if g]
+    return " ".join(t for t in toks if t)
+
+
+def format_raw_bound_groups_from_unit(
+    unit: CopticUnit,
+    *,
+    prefer_original_text: bool = False,
+) -> str:
+    """Format a ``CopticUnit`` into minimally-normalized Greekified bound groups.
+
+    When ``prefer_original_text=True`` and ``unit.original_text`` contains Coptic
+    text (e.g. raw Horner NT), bypasses any analyzer morphemes completely.
+    Otherwise reconstructs exact bound groups from ``group_seq`` morpheme spans
+    (identical granularity for Scriptorium OT, Bohairic, Literary, and Thomas).
+    """
+    if prefer_original_text and unit.original_text.strip():
+        raw_out = format_raw_bound_groups_from_text(unit.original_text)
+        if raw_out:
+            return raw_out
+    by_group: list[list[str]] = []
+    last_seq: int | None = None
+    for m in unit.morphemes:
+        if m.pos == "PUNCT":
+            continue
+        cleaned = clean_coptic_token(m.norm)
+        if not cleaned:
+            continue
+        if last_seq is not None and m.group_seq == last_seq and by_group:
+            by_group[-1].append(cleaned)
+        else:
+            by_group.append([cleaned])
+            last_seq = m.group_seq
+    toks = [greekify_coptic("".join(parts)).lower() for parts in by_group if parts]
+    return " ".join(t for t in toks if t)
+
+
+def format_dual_coptic(
+    raw_bound_groups: str,
+    structured_morphemes: str | None = None,
+) -> str:
+    """Combine minimally-normalized bound groups with optional structured analysis."""
+    raw_clean = raw_bound_groups.strip()
+    if not structured_morphemes or not structured_morphemes.strip():
+        return f"{TAG_RAW_VIEW} {raw_clean}".strip()
+    return f"{TAG_RAW_VIEW} {raw_clean} {TAG_MORPH_VIEW} {structured_morphemes.strip()}"

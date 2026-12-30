@@ -97,7 +97,7 @@ _OVERLINED_NOMINA_SACRA: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 _COMBINING_RE = re.compile(r"[\u0300-\u036f\ufe20-\ufe2f\u2cef-\u2cf1\u02be\u02bf]")
-_PUNCT_STRIP_RE = re.compile(r"[.,;;·:!?()\[\]«»\"'—\-·•·⳿]+")
+_PUNCT_STRIP_RE = re.compile(r"[.,;;·:!?()\[\]«»\"'—\-·•·⳿\u2e00-\u2e7f]+")
 _ASCII_LOOKALIKES = str.maketrans(
     {"o": "ⲟ", "O": "ⲟ", "a": "ⲁ", "e": "ⲉ", "c": "ⲥ", "p": "ⲣ", "x": "ⲭ"}
 )
