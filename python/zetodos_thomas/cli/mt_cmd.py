@@ -834,3 +834,180 @@ def eval_cmd(
         json.dumps(summary_payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+
+
+@mt_app.command("train-madlad")
+def train_madlad_cmd(
+    repo_root: Path | None = typer.Option(None, "--repo-root"),
+    out_dir: Path | None = typer.Option(None, "--out-dir"),
+    horner_jsonl: Path | None = typer.Option(None, "--horner-jsonl"),
+    init_from: str = typer.Option("google/madlad400-3b-mt", "--init-from"),
+    mode: str = typer.Option("r2", "--mode"),
+    epochs: float = typer.Option(3.0, "--epochs"),
+    batch_size: int = typer.Option(8, "--batch-size"),
+    grad_accum: int = typer.Option(4, "--grad-accum"),
+    lr: float = typer.Option(2.0e-4, "--lr"),
+    min_lr: float = typer.Option(2.0e-5, "--min-lr"),
+    warmup_updates: int = typer.Option(200, "--warmup-updates"),
+    max_src_len: int = typer.Option(256, "--max-src-len"),
+    max_tgt_len: int = typer.Option(160, "--max-tgt-len"),
+    morph_dropout_prob: float = typer.Option(0.15, "--morph-dropout-prob"),
+    eval_every: int = typer.Option(450, "--eval-every"),
+    max_updates: int = typer.Option(0, "--max-updates"),
+    run_eval: bool = typer.Option(True, "--eval/--no-eval"),
+    beam_size: int = typer.Option(4, "--beam-size"),
+    device: str = typer.Option("auto", "--device"),
+    seed: int = typer.Option(42, "--seed"),
+) -> None:
+    """Train clean authentic-parallel MADLAD-400-3B-MT baseline (Step 4A/4B)."""
+    from zetodos_thomas.eval.benchmark import compute_bleu_4, compute_chrf_pp
+    from zetodos_thomas.eval.madlad_eval import evaluate_madlad_full
+    from zetodos_thomas.mt.madlad import (
+        MadladDecoder,
+        MadladTrainConfig,
+        build_madlad_authentic_dataset,
+        train_madlad_seq2seq,
+    )
+
+    root = require_repo_root(repo_root)
+    dl = root / "data" / "downloads"
+    dev = _auto_device(device)
+    target_out = out_dir or (root / "data" / "experiments" / f"madlad_step4_{mode}")
+    h_path = horner_jsonl or (
+        root / "data" / "experiments" / "v31_neural_analyzer" / "horner_nt_v3_ens.jsonl"
+    )
+    n_ep_int = max(1, int(epochs) + (1 if epochs > int(epochs) else 0))
+    bundle = build_madlad_authentic_dataset(
+        repo_root=root,
+        horner_jsonl=h_path,
+        mode=mode,
+        num_epochs=n_ep_int,
+        morph_dropout_prob=morph_dropout_prob,
+        seed=seed,
+    )
+    cfg = MadladTrainConfig(
+        init_from=init_from,
+        mode=mode,
+        horner_jsonl=str(h_path),
+        epochs=epochs,
+        batch_size=batch_size,
+        grad_accum=grad_accum,
+        lr=lr,
+        min_lr=min_lr,
+        warmup_updates=warmup_updates,
+        max_src_len=max_src_len,
+        max_tgt_len=max_tgt_len,
+        morph_dropout_prob=morph_dropout_prob,
+        eval_every=eval_every,
+        max_updates=max_updates,
+        seed=seed,
+    )
+
+    def _dev_scorer(refs: list[str], hyps: list[str]) -> tuple[float, float]:
+        return float(compute_chrf_pp(refs, hyps)), float(compute_bleu_4(refs, hyps))
+
+    train_summary = train_madlad_seq2seq(
+        bundle=bundle,
+        cfg=cfg,
+        out_dir=target_out,
+        device_str=dev,
+        dev_scorer=_dev_scorer,
+    )
+    typer.echo(f"MADLAD training complete: {train_summary}")
+
+    if run_eval:
+        split = load_nt_split(resolve_nt_split_path(root))
+        nt_train_ids = clean_nt_train_ids(split)
+        mg = load_morphgnt_nt(dl / "morphgnt-sblgnt")
+        inf = GreekInflector.build(
+            morphgnt_dir=dl / "morphgnt-sblgnt",
+            exclude_unit_ids=set(mg) - nt_train_ids,
+        )
+        for ckpt_name in ("best", "best_chrf"):
+            ckpt_dir = target_out / ckpt_name
+            if not ckpt_dir.is_dir():
+                continue
+            dec = MadladDecoder.from_checkpoint(
+                checkpoint_dir=ckpt_dir,
+                formatter_path=target_out / "coptic_formatter.json",
+                inflector=inf,
+                mode=mode,
+                raw_horner_by_id=bundle.raw_horner_by_id,
+                device=dev,
+                beam_size=beam_size,
+                max_src_len=max_src_len,
+            )
+            lbl = f"{mode}_{ckpt_name}"
+            res = evaluate_madlad_full(
+                decoder=dec,
+                repo_root=root,
+                horner_by_id=bundle.horner_units_by_id,
+                checkpoint_dir=ckpt_dir,
+                out_dir=target_out,
+                label=lbl,
+            )
+            typer.echo(f"\n=== RESULT [{lbl}] ===")
+            typer.echo(json.dumps(res, ensure_ascii=False, indent=2))
+
+
+@mt_app.command("eval-madlad")
+def eval_madlad_cmd(
+    checkpoint_dir: Path = typer.Option(..., "--checkpoint-dir"),
+    formatter_path: Path | None = typer.Option(None, "--formatter-path"),
+    horner_jsonl: Path | None = typer.Option(None, "--horner-jsonl"),
+    out_dir: Path | None = typer.Option(None, "--out-dir"),
+    repo_root: Path | None = typer.Option(None, "--repo-root"),
+    mode: str = typer.Option("r2", "--mode"),
+    label: str = typer.Option("madlad_eval", "--label"),
+    drop_morph: bool = typer.Option(False, "--drop-morph"),
+    beam_size: int = typer.Option(4, "--beam-size"),
+    max_src_len: int = typer.Option(256, "--max-src-len"),
+    device: str = typer.Option("auto", "--device"),
+) -> None:
+    """Evaluate a trained MADLAD-400-3B-MT checkpoint on all 10 benchmarks."""
+    from zetodos_thomas.eval.madlad_eval import evaluate_madlad_full
+    from zetodos_thomas.ingest.morphgnt import pair_horner_morphgnt
+    from zetodos_thomas.mt.dataset import load_resegmented_horner_nt
+    from zetodos_thomas.mt.madlad import MadladDecoder
+
+    root = require_repo_root(repo_root)
+    dl = root / "data" / "downloads"
+    dev = _auto_device(device)
+    fmt_p = formatter_path or (checkpoint_dir.parent / "coptic_formatter.json")
+    h_path = horner_jsonl or (
+        root / "data" / "experiments" / "v31_neural_analyzer" / "horner_nt_v3_ens.jsonl"
+    )
+    target_out = out_dir or checkpoint_dir.parent
+
+    split = load_nt_split(resolve_nt_split_path(root))
+    nt_train_ids = clean_nt_train_ids(split)
+    mg = load_morphgnt_nt(dl / "morphgnt-sblgnt")
+    inf = GreekInflector.build(
+        morphgnt_dir=dl / "morphgnt-sblgnt",
+        exclude_unit_ids=set(mg) - nt_train_ids,
+    )
+    raw_pairs = pair_horner_morphgnt(
+        sword_root=dl / "sword", morphgnt_dir=dl / "morphgnt-sblgnt"
+    )
+    raw_horner = {c.unit_id: c.original_text for c, _ in raw_pairs}
+    horner_by_id = load_resegmented_horner_nt(h_path)
+    dec = MadladDecoder.from_checkpoint(
+        checkpoint_dir=checkpoint_dir,
+        formatter_path=fmt_p,
+        inflector=inf,
+        mode=mode,
+        raw_horner_by_id=raw_horner,
+        drop_morph_at_infer=drop_morph,
+        device=dev,
+        beam_size=beam_size,
+        max_src_len=max_src_len,
+    )
+    res = evaluate_madlad_full(
+        decoder=dec,
+        repo_root=root,
+        horner_by_id=horner_by_id,
+        checkpoint_dir=checkpoint_dir,
+        out_dir=target_out,
+        label=label,
+    )
+    typer.echo(json.dumps(res, ensure_ascii=False, indent=2))
