@@ -9,7 +9,7 @@ import unicodedata
 _WHITESPACE_RE = re.compile(r"\s+")
 # Diplomatic editorial wrappers: keep letters, drop brackets/angles.
 _EDITORIAL_WRAP_RE = re.compile(r"[\[\]⟨⟩<>]")
-_COPTIC_MODIFIER_RE = re.compile(r"[\u02be\u02bf\u2cfd]")
+_COPTIC_MODIFIER_RE = re.compile(r"[\u02be\u02bf\u2cbb\u2cfd\u2013\ufffd]")
 
 
 def normalize_whitespace(text: str) -> str:

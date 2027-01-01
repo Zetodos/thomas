@@ -46,7 +46,11 @@ _OVERLINED_NOMINA_SACRA: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(rf"ⲓ{_STROKE}+ⲏ{_STROKE}*ⲗ{_STROKE}*"),
         "ⲓⲥⲣⲁⲏⲗ",
     ),
-    # Cross: ⲥ̅ⲧ̅ⲣ̅ⲟ̅ⲥ̅ / ⲥ̅ⲧ̅ⲟ̅ⲥ̅ / ⲥ̅ⲫ̅ⲟ̅ⲥ̅
+    # Cross: ⲥ̅ⲧ̅ⲣ̅ⲟ̅ⲥ̅ / ⲥ̅ⲧ̅ⲟ̅ⲥ̅ / ⲥ̅ⲫ̅ⲟ̅ⲥ̅ / staurogram ⲥⳁⲟⲥ
+    (
+        re.compile(rf"ⲥ{_STROKE}*ⳁ{_STROKE}*ⲟ{_STROKE}*ⲥ{_STROKE}*"),
+        "ⲥⲧⲁⲩⲣⲟⲥ",
+    ),
     (
         re.compile(rf"ⲥ{_STROKE}+ⲧ{_STROKE}+ⲣ{_STROKE}*ⲟ{_STROKE}*ⲥ{_STROKE}*"),
         "ⲥⲧⲁⲩⲣⲟⲥ",
@@ -150,11 +154,21 @@ def normalize_horner_bound_group(raw_group: str) -> str:
     return norm
 
 
+_INTRA_WORD_WRAPPER_RE = re.compile(r"[\[\]<>⟨⟩()]")
+
+
 def extract_horner_bound_groups(original_text: str) -> list[str]:
-    """Split a raw Horner verse into cleaned Coptic bound-group strings."""
+    """Split a raw Coptic passage into cleaned Coptic bound-group strings.
+
+    Strips intra-word diplomatic restoration/abbreviation wrappers (``<...>``,
+    ``[...]``, ``⟨...⟩``, ``(...)``) BEFORE token splitting so restored letters
+    such as ``ϩⲙⲡⲉⲓⲟⲣⲇⲁⲛ<ⲛ>ⲏⲥ`` or ``ϯⲛⲁⲧ<ⲛ>ⲛⲟⲟⲩ`` stay intact inside their
+    bound group rather than shattering into orphan pieces.
+    """
+    unwrapped = _INTRA_WORD_WRAPPER_RE.sub("", original_text.strip())
     groups: list[str] = []
     # Split on whitespace and explicit mid-dots/periods/editorial delimiters
-    for raw_tok in re.split(r"[\s·.,;;:!?()\[\]<>`«»\"'—\-]+", original_text.strip()):
+    for raw_tok in re.split(r"[\s·.,;;:!?`«»\"'—–\-]+", unwrapped):
         if not raw_tok:
             continue
         cleaned = normalize_horner_bound_group(raw_tok)

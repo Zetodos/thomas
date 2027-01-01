@@ -67,7 +67,12 @@ from zetodos_thomas.mt.dataset import _ASCII_OCR_RE, load_resegmented_horner_nt
 from zetodos_thomas.mt.decode import split_coptic_into_clauses
 from zetodos_thomas.schemas.generated import GeneratedToken, GeneratedUnit
 from zetodos_thomas.schemas.holdout import PassageRole
-from zetodos_thomas.schemas.linguistic import CopticUnit, GreekMorphFeatures, GreekUnit
+from zetodos_thomas.schemas.linguistic import (
+    CopticMorpheme,
+    CopticUnit,
+    GreekMorphFeatures,
+    GreekUnit,
+)
 
 MADLAD_3B_MODEL_ID = "google/madlad400-3b-mt"
 
@@ -1072,6 +1077,56 @@ def train_madlad_seq2seq(
     }
 
 
+def _should_use_original_raw_text(
+    unit: CopticUnit,
+    *,
+    is_horner: bool,
+    raw_groups: Sequence[str],
+    unique_group_seqs: Sequence[int],
+) -> bool:
+    """Return True when ``unit.original_text`` holds genuine raw bound groups.
+
+    Uses raw manuscript bound groups for Horner NT, Acts of Pilate, Scriptorium
+    OT, Thomas, and any newly ingested Coptic manuscript so ``<RAW>`` in
+    ``r3_dual_v2`` can recover words dropped or mangled by an upstream segmenter,
+    while keeping morpheme-spaced synthetic probes (``original_text ==
+    normalized_text``) reconstructed cleanly via ``group_seq``.
+    """
+    if is_horner:
+        return True
+    orig_s = unit.original_text.strip()
+    if not orig_s or not raw_groups:
+        return False
+    if orig_s == unit.normalized_text.strip() and len(raw_groups) > len(
+        unique_group_seqs
+    ):
+        return False
+    return len(raw_groups) <= len(unique_group_seqs) + 2
+
+
+def _slice_clause_original_text(
+    clause_morphs: Sequence[CopticMorpheme],
+    *,
+    raw_groups: Sequence[str],
+    unique_group_seqs: Sequence[int],
+) -> tuple[str, bool]:
+    """Slice exact raw bound groups aligned to a clause's ``group_seq`` span."""
+    if not raw_groups or len(raw_groups) != len(unique_group_seqs):
+        return "", False
+    gseq_to_idx = {gs: idx for idx, gs in enumerate(unique_group_seqs)}
+    cl_gseqs: list[int] = []
+    seen: set[int] = set()
+    for m in clause_morphs:
+        if m.pos != "PUNCT" and m.group_seq in gseq_to_idx and m.group_seq not in seen:
+            seen.add(m.group_seq)
+            cl_gseqs.append(m.group_seq)
+    if not cl_gseqs:
+        return "", False
+    lo = gseq_to_idx[cl_gseqs[0]]
+    hi = gseq_to_idx[cl_gseqs[-1]]
+    return " ".join(raw_groups[lo : hi + 1]), True
+
+
 class MadladDecoder:
     """Deterministic beam decoder wrapping a trained MADLAD-400-3B-MT checkpoint."""
 
@@ -1166,12 +1221,28 @@ class MadladDecoder:
         return normalize_greek_target(raw)
 
     def decode_unit(self, unit: CopticUnit) -> GeneratedUnit:
+        from zetodos_thomas.coptic.horner_norm import extract_horner_bound_groups
+
         is_horner = unit.unit_id in self.raw_horner_by_id
         work_unit = unit
         if is_horner and not unit.original_text.strip():
             work_unit = unit.model_copy(
                 update={"original_text": self.raw_horner_by_id[unit.unit_id]}
             )
+        raw_groups = (
+            extract_horner_bound_groups(work_unit.original_text)
+            if work_unit.original_text.strip()
+            else []
+        )
+        unique_gseqs = sorted(
+            {m.group_seq for m in work_unit.morphemes if m.pos != "PUNCT"}
+        )
+        use_orig_raw = _should_use_original_raw_text(
+            work_unit,
+            is_horner=is_horner,
+            raw_groups=raw_groups,
+            unique_group_seqs=unique_gseqs,
+        )
         clauses = split_coptic_into_clauses(
             work_unit.morphemes,
             target_max_morphs=28,
@@ -1183,22 +1254,31 @@ class MadladDecoder:
                 mode=self.mode,
                 formatter=self.formatter,
                 dialect="sah",
-                prefer_original_text=is_horner,
+                prefer_original_text=use_orig_raw,
                 drop_morph_view=self.drop_morph_at_infer,
             )
             greek_txt = self._decode_src(src)
         else:
             parts: list[str] = []
             for cl in clauses:
+                cl_orig, cl_pref_orig = (
+                    _slice_clause_original_text(
+                        cl,
+                        raw_groups=raw_groups,
+                        unique_group_seqs=unique_gseqs,
+                    )
+                    if use_orig_raw
+                    else ("", False)
+                )
                 cl_unit = work_unit.model_copy(
-                    update={"original_text": "", "morphemes": list(cl)}
+                    update={"original_text": cl_orig, "morphemes": list(cl)}
                 )
                 src = format_coptic_for_madlad(
                     cl_unit,
                     mode=self.mode,
                     formatter=self.formatter,
                     dialect="sah",
-                    prefer_original_text=False,
+                    prefer_original_text=cl_pref_orig,
                     drop_morph_view=self.drop_morph_at_infer,
                 )
                 parts.append(self._decode_src(src))

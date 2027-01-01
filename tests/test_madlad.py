@@ -7,9 +7,13 @@ import random
 
 import torch
 
+from zetodos_thomas.coptic.horner_norm import extract_horner_bound_groups
 from zetodos_thomas.coptic.representation import V2CopticFormatter
+from zetodos_thomas.ingest.normalize import normalize_coptic
 from zetodos_thomas.mt.madlad import (
     StochasticBF16Adafactor,
+    _should_use_original_raw_text,
+    _slice_clause_original_text,
     build_length_grouped_batches,
     cosine_lr,
     format_coptic_for_madlad,
@@ -113,3 +117,90 @@ def test_length_grouped_batches_cosine_lr_and_tokenizer_guard() -> None:
         assert "bad.1" in str(exc)
     else:
         raise AssertionError("expected ValueError on EOS collision")
+
+
+def test_coptic_hygiene_strips_editorial_linebreak_and_keeps_intra_word_brackets() -> (
+    None
+):
+    # U+2CBB Lacau line-break marker, en-dash, and U+FFFD replacement char
+    assert normalize_coptic("ⲟⲩⲛⲟⲻⲙⲟⲥ – ⲧⲙⲻⲙⲟⲩ\ufffd") == "ⲟⲩⲛⲟⲙⲟⲥ ⲧⲙⲙⲟⲩ"
+
+    # Intra-word Horner & Thomas diplomatic brackets must NOT shatter bound groups
+    assert extract_horner_bound_groups("ϩⲙⲡⲉⲓⲟⲣⲇⲁⲛ<ⲛ>ⲏⲥ ϯⲛⲁⲧ<ⲛ>ⲛⲟⲟⲩ") == [
+        "ϩⲙⲡⲉⲓⲟⲣⲇⲁⲛⲛⲏⲥ",
+        "ϯⲛⲁⲧⲛⲛⲟⲟⲩ",
+    ]
+    assert extract_horner_bound_groups("ⲛ̄ϣⲟ(ⲛ)ⲧⲉ ⲡⲉϥⲉⲓ̣[ⲱ]ⲧ⳿ ⲙⲡⲉϥⲥⳁⲟⲥ") == [
+        "ⲛϣⲟⲛⲧⲉ",
+        "ⲡⲉϥⲉⲓⲱⲧ",
+        "ⲙⲡⲉϥⲥⲧⲁⲩⲣⲟⲥ",
+    ]
+    # Non-Coptic English notes inside brackets still drop cleanly
+    assert extract_horner_bound_groups("[ (revelation 12:18) ⲁⲩⲱ ⲁϥⲃⲱⲕ ]") == [
+        "ⲁⲩⲱ",
+        "ⲁϥⲃⲱⲕ",
+    ]
+
+
+def test_dual_view_raw_selection_recovers_dropped_morphemes_and_slices_clauses() -> (
+    None
+):
+    fmt = V2CopticFormatter(norm_pos_counts={}, greek_verb_stems=frozenset())
+    # Simulates Acts of Pilate actp.9.2f where Scriptorium dropped `ⲟⲩⲱϣⲧ` as PUNCT
+    ap_unit = CopticUnit(
+        unit_id="actp.9.2f",
+        source_id="acts-pilate-sahidic",
+        book="acts_pilate",
+        chapter=9,
+        verse=2,
+        original_text="ⲁⲧⲉⲧⲛⲻⲟⲩⲱϣⲧ ⲛⲁϥ",
+        normalized_text="ⲁ ⲧⲉⲧⲛ ⲛⲁ ϥ",
+        morphemes=[
+            CopticMorpheme(group_seq=0, norm="ⲁ", lemma="ⲁ", pos="APST"),
+            CopticMorpheme(group_seq=0, norm="ⲧⲉⲧⲛ", lemma="ⲛⲧⲱⲧⲛ", pos="PPERS"),
+            CopticMorpheme(group_seq=1, norm="ⲛⲁ", lemma="ⲛⲁ", pos="PREP"),
+            CopticMorpheme(group_seq=1, norm="ϥ", lemma="ⲛⲧⲟϥ", pos="PPERO"),
+        ],
+    )
+    raw_groups = extract_horner_bound_groups(ap_unit.original_text)
+    assert raw_groups == ["ⲁⲧⲉⲧⲛⲟⲩⲱϣⲧ", "ⲛⲁϥ"]
+    unique_gseqs = [0, 1]
+    assert _should_use_original_raw_text(
+        ap_unit, is_horner=False, raw_groups=raw_groups, unique_group_seqs=unique_gseqs
+    )
+    dual = format_coptic_for_madlad(
+        ap_unit,
+        mode="r3_dual_v2",
+        formatter=fmt,
+        dialect="sah",
+        prefer_original_text=True,
+    )
+    assert "<RAW> ατετνουωϣτ ναϥ <MORPH> α τετν | να ϥ" in dual
+
+    # Clause slicing preserves exact aligned raw bound groups for multi-clause units
+    cl_orig, cl_pref = _slice_clause_original_text(
+        ap_unit.morphemes[:2], raw_groups=raw_groups, unique_group_seqs=unique_gseqs
+    )
+    assert cl_pref is True and cl_orig == "ⲁⲧⲉⲧⲛⲟⲩⲱϣⲧ"
+
+    # Synthetic morpheme-spaced probes (original_text == normalized_text)
+    # reconstruct bound groups cleanly via group_seq
+    probe_unit = CopticUnit(
+        unit_id="challenge.probe",
+        source_id="challenge",
+        book="challenge",
+        chapter=1,
+        verse=1,
+        original_text="ⲡⲉϫⲁ ⲩ ⲛ ⲓⲏⲥⲟⲩⲥ",
+        normalized_text="ⲡⲉϫⲁ ⲩ ⲛ ⲓⲏⲥⲟⲩⲥ",
+        morphemes=[
+            CopticMorpheme(group_seq=0, norm="ⲡⲉϫⲁ", lemma="ⲡⲉϫⲉ", pos="VBD"),
+            CopticMorpheme(group_seq=0, norm="ⲩ", lemma="ⲛⲧⲟⲟⲩ", pos="PPERS"),
+            CopticMorpheme(group_seq=1, norm="ⲛ", lemma="ⲛ", pos="PREP"),
+            CopticMorpheme(group_seq=1, norm="ⲓⲏⲥⲟⲩⲥ", lemma="ⲓⲏⲥⲟⲩⲥ", pos="NPROP"),
+        ],
+    )
+    p_raw = extract_horner_bound_groups(probe_unit.original_text)
+    assert not _should_use_original_raw_text(
+        probe_unit, is_horner=False, raw_groups=p_raw, unique_group_seqs=[0, 1]
+    )
