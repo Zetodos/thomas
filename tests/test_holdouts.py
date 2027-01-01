@@ -8,9 +8,7 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
-from typer.testing import CliRunner
 
-from zetodos_thomas.cli.app import app
 from zetodos_thomas.ingest.holdouts import (
     HoldoutValidationError,
     assert_no_train_holdout_greek_ngram_leakage,
@@ -81,6 +79,7 @@ def test_committed_holdout_artifacts_validate() -> None:
 
     assert any(d.id == "poxy1-coptic-30-77-division" for d in divergences.divergences)
     assert any(d.kind is DivergenceKind.DIVISION for d in divergences.divergences)
+    assert divergences.schema_version == "1"
     assert "P.Oxy. 5575" in divergences.excluded_witnesses
     witness_ids = {e.witness_id for e in split.evaluation_witness_exclusions}
     assert witness_ids >= {"poxy-1-dclp", "poxy-654-dclp", "poxy-655-dclp"}
@@ -117,20 +116,6 @@ def test_validate_requires_poxy1_30_77_divergence(tmp_path: Path) -> None:
             omission_path=OMISSION_PATH,
             divergence_path=bad,
         )
-
-
-def test_cli_sources_validate_includes_holdouts() -> None:
-    runner = CliRunner()
-    result = runner.invoke(app, ["sources", "validate", "--repo-root", str(REPO_ROOT)])
-    assert result.exit_code == 0, result.output
-    assert "split horner-morphgnt-nt-split-v1" in result.output
-    assert "omissions=11" in result.output
-
-
-def test_loaders_round_trip_types() -> None:
-    assert isinstance(load_nt_split(SPLIT_PATH), NtCorpusSplit)
-    assert isinstance(load_omission_fixtures(OMISSION_PATH), OmissionFixtureSet)
-    assert load_fragment_divergences(DIVERGENCE_PATH).schema_version == "1"
 
 
 def test_crosscheck_rejects_unit_outside_declared_passage_range(

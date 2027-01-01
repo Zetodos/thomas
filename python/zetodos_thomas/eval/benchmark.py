@@ -32,25 +32,30 @@ from zetodos_thomas.ingest.paths import (
     resolve_nt_split_path,
     resolve_thomas_path,
 )
-from zetodos_thomas.morphology.coptic_analyzer import CopticAnalyzer
 from zetodos_thomas.morphology.greek_inflector import GreekInflector
-from zetodos_thomas.reconstruct.decoder import KoineBeamDecoder
 from zetodos_thomas.schemas.evidence import FragmentClauseMap, FragmentClauseSpan
 from zetodos_thomas.schemas.fragment import FragmentCorpus, FragmentWord
 from zetodos_thomas.schemas.generated import GeneratedToken, GeneratedUnit
 from zetodos_thomas.schemas.holdout import PassageRole
 from zetodos_thomas.schemas.linguistic import CopticUnit, GreekMorphFeatures, GreekUnit
+from zetodos_thomas.schemas.source import TextUnit
+
+
+class CopticAnalyzerProtocol(Protocol):
+    """Minimal analyzer interface returning morpheme-segmented Coptic units."""
+
+    def analyze_units(
+        self, units: Sequence[CopticUnit | TextUnit]
+    ) -> list[CopticUnit]: ...
 
 
 class DecoderProtocol(Protocol):
-    """Minimal common decoder interface shared by model-v1 and model-v2."""
+    """Minimal decoder interface translating a CopticUnit to a GeneratedUnit."""
 
     def decode_unit(self, unit: CopticUnit) -> GeneratedUnit: ...
 
 
 FRAGMENT_CLAUSE_MAP_REL = Path("data/evidence/fragment-clause-map.json")
-EVAL_REPORT_REL = Path("data/generated/eval-report-v1.json")
-BENCHMARK_DOC_REL = Path("docs/benchmark-report.md")
 
 CONTENT_POS = frozenset({"N-", "V-", "A-", "D-"})
 _CONTENT_COPTIC_POS = frozenset({"N", "NPROP", "V", "VSTAT", "ADV"})
@@ -271,13 +276,6 @@ def _lcs_len(seq_a: Sequence[Any], seq_b: Sequence[Any]) -> int:
     return prev[n]
 
 
-def _ordered_lcs_overlap(
-    pred_items: Sequence[str], gold_items: Sequence[str]
-) -> tuple[int, int, int]:
-    """Order-sensitive token/lemma LCS overlap counts."""
-    return _lcs_len(pred_items, gold_items), len(pred_items), len(gold_items)
-
-
 def _extract_ngrams(seq: str | list[str], n: int) -> Counter[str | tuple[str, ...]]:
     if isinstance(seq, str):
         return Counter(seq[i : i + n] for i in range(max(0, len(seq) - n + 1)))
@@ -411,7 +409,7 @@ def evaluate_nt_holdouts(
     *,
     repo_root: Path,
     model_dir: Path,
-    coptic_analyzer: CopticAnalyzer,
+    coptic_analyzer: CopticAnalyzerProtocol,
     decoder: DecoderProtocol,
 ) -> NtHoldoutMetrics:
     """Run intact 41-verse NT Gospel holdout evaluation (no Thomas leakage)."""
@@ -1137,357 +1135,16 @@ def evaluate_poxy_fragments_detailed(
     )
 
 
-def evaluate_poxy_fragments(
+def evaluate_decoder(
     *,
     repo_root: Path,
+    coptic_analyzer: CopticAnalyzerProtocol,
     decoder: DecoderProtocol,
-) -> tuple[
-    FragStratumMetrics, FragStratumMetrics, FragStratumMetrics, list[SpanEvalSummary]
-]:
-    """Run span-aligned P.Oxy. 1/654/655 evaluation stratified by divergence."""
-    conv, _nonsyn, _syn, div, ov, summaries = evaluate_poxy_fragments_detailed(
-        repo_root=repo_root,
-        decoder=decoder,
-    )
-    return conv, div, ov, summaries
-
-
-def format_benchmark_markdown(report: EvalReport) -> str:
-    """Render Markdown benchmark report with order-preserving & ink-only headlines."""
-    nt = report.nt_holdout
-    cv = report.poxy_convergent
-    dv = report.poxy_divergent
-    ov = report.poxy_overall
-
-    def _fmt_loan(m: FragStratumMetrics) -> str:
-        if m.loanword_exact_match_rate is None or m.loanword_total == 0:
-            return f"n/a ({m.loanword_total})"
-        return f"{m.loanword_exact_match_rate:.4f} ({m.loanword_total})"
-
-    def _primary_frag_row(
-        label: str, m: FragStratumMetrics, *, bold: bool = False
-    ) -> str:
-        ord_f1 = (
-            f"**{m.surviving_only_ordered_content_lemma_f1:.4f}**"
-            if bold
-            else f"{m.surviving_only_ordered_content_lemma_f1:.4f}"
-        )
-        ord_pr = (
-            f"{m.surviving_only_ordered_content_lemma_precision:.4f} / "
-            f"{m.surviving_only_ordered_content_lemma_recall:.4f}"
-        )
-        clr = (
-            f"{m.clear_surviving_char_f1_itacism:.4f} ({m.clear_surviving_word_count})"
-            if m.clear_surviving_word_count > 0
-            else "n/a (0)"
-        )
-        unc = (
-            f"{m.unclear_surviving_char_f1_itacism:.4f} "
-            f"({m.unclear_surviving_word_count})"
-            if m.unclear_surviving_word_count > 0
-            else "n/a (0)"
-        )
-        char_all = (
-            f"{m.surviving_char_f1_exact:.4f} / {m.surviving_char_f1_itacism:.4f}"
-        )
-        return (
-            f"| {label} | {m.span_count} | {m.unit_count} | "
-            f"{m.surviving_only_word_count} | {ord_f1} | {ord_pr} | "
-            f"{clr} | {unc} | {char_all} | {_fmt_loan(m)} |"
-        )
-
-    def _secondary_frag_row(label: str, m: FragStratumMetrics) -> str:
-        so_bag = (
-            f"{m.surviving_only_content_lemma_f1:.4f} / "
-            f"{m.surviving_only_content_lemma_recall:.4f}"
-        )
-        ed_bag = (
-            f"{m.content_lemma_precision:.4f} / "
-            f"{m.content_lemma_recall:.4f} / "
-            f"{m.content_lemma_f1:.4f}"
-        )
-        return (
-            f"| {label} | {m.span_count} | {m.surviving_word_count} | "
-            f"{so_bag} | {m.ordered_content_lemma_f1:.4f} | {ed_bag} | "
-            f"{m.top3_content_lemma_recall:.4f} | "
-            f"{m.surviving_char_3gram_recall_itacism:.4f} |"
-        )
-
-    strata: list[tuple[str, FragStratumMetrics, bool]] = [
-        ("**Convergent Clauses**", cv, True),
-    ]
-    if report.poxy_convergent_non_synoptic is not None:
-        strata.append(
-            (
-                "Convergent — Non-Synoptic / Unique Thomas",
-                report.poxy_convergent_non_synoptic,
-                False,
-            )
-        )
-    syn_label = (
-        "Convergent — Synoptic-Parallel (NT parallels excl.)"
-        if (report.synoptic_parallels_excluded or 0) > 0
-        else "Convergent — Synoptic-Parallel (canonical NT train incl.)"
-    )
-    if report.poxy_convergent_synoptic is not None:
-        strata.append(
-            (
-                syn_label,
-                report.poxy_convergent_synoptic,
-                False,
-            )
-        )
-    strata.append(("Divergent / Redactional", dv, False))
-    strata.append(("**Overall**", ov, True))
-
-    prim_hdr = (
-        "| Stratum | Spans | Units | Unrest. Words | "
-        "**Surv.-Only Ordered Lemma F1 (LCS)** | Surv.-Only Ordered P / R | "
-        "Clear Ink Char F1 (Itacism, n) | Unclear Ink Char F1 (Itacism, n) | "
-        "All Surv. Char F1 (Exact / Itacism) | "
-        "Aligned Loanword Retention *(unrestored, CCL-assisted decode)* |"
-    )
-    prim_sep = "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
-
-    sec_hdr = (
-        "| Stratum | Spans | Surv. Words | "
-        "Surv.-Only Multiset F1 / R | Editorial Ordered Lemma F1 (LCS) | "
-        "Editorial Multiset P / R / F1 | Top-3 Editorial Recall | "
-        "3g Recall (Itacism) |"
-    )
-    sec_sep = "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
-
-    side_hdr = (
-        "| Span | Coptic (Dilley) | Attested Surviving Ink (Unrestored) | "
-        "Generated Category C Koine | Itacism Char F1 |"
-    )
-
-    nt_policy_note = (
-        f"{report.synoptic_parallels_excluded} Synoptic parallels of "
-        "scored P.Oxy. logia excluded from training"
-        if (report.synoptic_parallels_excluded or 0) > 0
-        else "full canonical NT TRAIN (7,782 verses) included; zero Gospel of "
-        "Thomas or P.Oxy. material in training"
-    )
-    s4_line: list[str] = []
-    if report.s4_runtime_status:
-        st = report.s4_runtime_status
-        s4_line = [
-            (
-                f"Runtime inference bundle: `{st.get('bundle_id') or 'none'}` "
-                f"(`mode={st.get('mode')}`, `active={st.get('active')}`, "
-                f"`verified_complete={st.get('verified_complete')}`, "
-                f"`degraded={st.get('degraded')}`, "
-                f"`generators={st.get('active_generators')}`)."
-            ),
-            "",
-        ]
-    lines = [
-        f"# Benchmark Evaluation Report (`{report.model_id}`)",
-        "",
-        "Offline, row-excluded evaluation across 41 NT holdout verses "
-        f"and span-aligned P.Oxy. 1/654/655 papyri ({nt_policy_note}; "
-        "zero curated Thomas idioms, zero CCL manual fallbacks, zero P.Oxy. "
-        "eval stem cribs, and zero CCL XML loaded by the evaluator). "
-        "Note: NT holdout and P.Oxy. are tracked exposed development "
-        "comparisons across model iterations, not untouched blind tests "
-        "(see `docs/benchmark-holdouts.md`).",
-        "",
-        *s4_line,
-        "## 1. Intact NT Gospel Holdout Split (`41 verses`)",
-        "",
-        "### 1a. Primary Order-Preserving & Surface Metrics",
-        "",
-        "| Metric | Score | Notes |",
-        "| --- | ---: | --- |",
-        f"| Verse Count | {nt.unit_count} | Excluded from train, LM & dev |",
-        f"| Non-Empty Greek Coverage | {nt.coverage:.4f} | Zero-null guarantee |",
-        (
-            f"| **Ordered Content Lemma F1 (sequence LCS)** | "
-            f"**{nt.ordered_content_lemma_f1:.4f}** | "
-            f"Primary order-preserving lemma metric (`{{N-, V-, A-, D-}}`) |"
-        ),
-        (
-            f"| Ordered Content Lemma Precision (LCS) | "
-            f"{nt.ordered_content_lemma_precision:.4f} | "
-            f"Penalizes extra/duplicate lemmas |"
-        ),
-        (
-            f"| Ordered Content Lemma Recall (LCS) | "
-            f"{nt.ordered_content_lemma_recall:.4f} | Order-preserving gold coverage |"
-        ),
-        (
-            f"| **Ordered Inflected Surface F1 (sequence LCS)** | "
-            f"**{nt.ordered_inflected_surface_f1:.4f}** | "
-            f"Order- & accent-preserving surface forms |"
-        ),
-        (
-            f"| Morph Accuracy (matched lemmas) | "
-            f"{nt.morph_accuracy_on_matched_lemmas:.4f} | Case/Num or Mood/Pers/Num |"
-        ),
-        f"| **chrF++ (beta=2)** | **{nt.chrf_pp:.4f}** | Char 1-6 + word 1-2 |",
-        f"| BLEU-4 (smoothed) | {nt.bleu_4:.4f} | Corpus normalized surface |",
-        *(
-            [
-                (
-                    f"| Content Length Ratio (pred/gold) | "
-                    f"{nt.content_length_ratio:.4f} | "
-                    f"Target ≈ 1.00 (flags under-/over-translation) |"
-                ),
-                (
-                    f"| Under-Translated Verses (<75% gold content) | "
-                    f"{nt.under_translated_count} / {nt.unit_count} | "
-                    f"Completeness gate (target: 0) |"
-                ),
-            ]
-            if nt.content_length_ratio is not None
-            else []
-        ),
-        "",
-        "### 1b. Secondary Order-Blind Multiset Diagnostics",
-        "",
-        "| Metric | Score | Notes |",
-        "| --- | ---: | --- |",
-        (
-            f"| Content Lemma F1 (unordered multiset) | "
-            f"{nt.content_lemma_f1:.4f} | "
-            f"P={nt.content_lemma_precision:.4f}, R={nt.content_lemma_recall:.4f} |"
-        ),
-        (
-            f"| All-Token Lemma F1 (unordered multiset) | "
-            f"{nt.all_token_lemma_f1:.4f} | "
-            f"Articles, prepositions, particles |"
-        ),
-        (
-            f"| Inflected Surface F1 (unordered multiset) | "
-            f"{nt.inflected_surface_f1:.4f} | Accent-preserving unordered bag |"
-        ),
-        "",
-        "## 2. Span-Aligned, Lacuna-Aware P.Oxy. 1 / 654 / 655 (`20 units`)",
-        "",
-        "### 2a. Primary — Strictly Unrestored Surviving-Only Ink "
-        "(Zero `[...]` Restorations)",
-        "",
-        prim_hdr,
-        prim_sep,
-    ]
-    for label, metric, is_bold in strata:
-        lines.append(_primary_frag_row(label, metric, bold=is_bold))
-    lines.extend(
-        [
-            "",
-            "> **Methodology notes:** "
-            "Unrestored words exclude all `[...]` restorations and truncated words "
-            '(`is_truncated=False`, `restored_text == ""`); surviving-only precision '
-            "is a conservative lower bound because predicted words falling into "
-            "papyrus lacunae cannot match intact ink. Clear (`has_unclear=False`) and "
-            "Unclear (`has_unclear=True`) ink strata score only surviving papyrus "
-            "letters (`w.surviving_text`) via monotone character LCS. Aligned Loanword "
-            'Retention matches Dilley `lang="Greek"` content morphemes directly '
-            "against intact unrestored P.Oxy. words via script-stem fold (zero CCL XML "
-            "in evaluator) and requires the exact gold lemma on the predicted token "
-            "aligned to `m.seq` (`m.seq in t.coptic_seqs`); decoders themselves use "
-            "manifest-verified CCL/DDGLC XML at decode time.",
-            "",
-            "### 2b. Secondary Diagnostic — Editorial-Assisted Surviving Spans "
-            "& Unordered Multisets",
-            "",
-            sec_hdr,
-            sec_sep,
-        ]
-    )
-    for label, metric, _ in strata:
-        lines.append(_secondary_frag_row(label, metric))
-    lines.extend(
-        [
-            "",
-            "## 3. Side-by-Side Comparison on Key P.Oxy. Convergent Spans "
-            "(Surviving Ink Only)",
-            "",
-            side_hdr,
-            "| --- | --- | --- | --- | ---: |",
-        ]
-    )
-
-    for sp in report.spans:
-        if sp.divergent_witness:
-            continue
-        c_s = sp.coptic_text.replace("|", "/")
-        g_s = sp.attested_surviving.replace("|", "/")
-        p_s = sp.predicted_greek.replace("|", "/")
-        f1_c = sp.surviving_char_f1_itacism
-        lines.append(f"| `{sp.span_id}` | {c_s} | {g_s} | {p_s} | {f1_c:.3f} |")
-    lines.append("")
-    return "\n".join(lines)
-
-
-def run_full_evaluation(
-    *,
-    repo_root: Path,
+    model_id: str,
     model_dir: Path | None = None,
-    s4_mode: str | None = None,
-    verify_s4_hashes: bool = True,
 ) -> EvalReport:
-    """Run complete NT holdout + P.Oxy. evaluation offline (model-v1..model-v5)."""
-    from typing import Literal, cast
-
-    v1_dir = repo_root / "data" / "mappings" / "model-v1"
-    mdir = model_dir or v1_dir
-    is_v2 = (mdir / "seq2seq-config.json").is_file()
-    if mdir.name == "model-v5" and s4_mode is None:
-        s4_mode = "strict"
-    decoder: DecoderProtocol
-    s4_status_dict: dict[str, object] | None = None
-    if s4_mode == "strict":
-        from zetodos_thomas.neural.s4_selector import (
-            S4BundleError,
-            verify_strict_s4_bundle,
-        )
-
-        manifest, _manifest_sha = verify_strict_s4_bundle(
-            mdir,
-            v1_model_dir=v1_dir,
-            verify_hashes=verify_s4_hashes,
-        )
-        coptic_names = manifest.coptic_analyzer_names()
-        if (
-            "coptic-meta.json" not in coptic_names
-            or not (mdir / "coptic-meta.json").is_file()
-        ):
-            raise S4BundleError(
-                f"Strict evaluation requires manifest-verified Coptic analyzer shards "
-                f"in {mdir}. Refusing to fall back to model-v1."
-            )
-        coptic_analyzer = CopticAnalyzer.load_shards(
-            mdir,
-            strict=True,
-            expected_names=coptic_names,
-        )
-    else:
-        analyzer_dir = mdir if (mdir / "coptic-meta.json").is_file() else v1_dir
-        coptic_analyzer = CopticAnalyzer.load_shards(analyzer_dir)
-    if is_v2:
-        from zetodos_thomas.neural.decoder_v2 import NeuralKoineDecoder
-
-        typed_mode = (
-            cast(Literal["strict", "degraded", "off"], s4_mode)
-            if s4_mode is not None
-            else None
-        )
-        nn_dec = NeuralKoineDecoder.from_model_dir(
-            mdir,
-            v1_model_dir=v1_dir,
-            device="cpu",
-            s4_mode=typed_mode,
-            verify_s4_hashes=verify_s4_hashes,
-        )
-        decoder = nn_dec
-        if nn_dec.s4_status is not None and (
-            nn_dec.s4_status.active or s4_mode is not None
-        ):
-            s4_status_dict = nn_dec.s4_status.model_dump(mode="json")
-    else:
-        decoder = KoineBeamDecoder.from_model_dir(mdir)
+    """Run complete NT holdout + P.Oxy. evaluation for any v2 decoder."""
+    mdir = model_dir or (repo_root / "data" / "mappings" / model_id)
     nt = evaluate_nt_holdouts(
         repo_root=repo_root,
         model_dir=mdir,
@@ -1498,7 +1155,6 @@ def run_full_evaluation(
         repo_root=repo_root,
         decoder=decoder,
     )
-    model_id = mdir.name
     rep_id = (
         f"eval-report-{model_id.removeprefix('model-')}"
         if model_id.startswith("model-")
@@ -1514,7 +1170,7 @@ def run_full_evaluation(
         id=rep_id,
         model_id=model_id,
         synoptic_parallels_excluded=syn_excl,
-        s4_runtime_status=s4_status_dict,
+        s4_runtime_status=None,
         nt_holdout=nt,
         poxy_convergent=conv,
         poxy_convergent_non_synoptic=nonsyn,

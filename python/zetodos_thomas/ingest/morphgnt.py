@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import json
-import re
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
@@ -58,10 +57,6 @@ MORPHGNT_BOOKS: dict[str, tuple[str, str]] = {
     "86": ("86-Jud-morphgnt.txt", "jude"),
     "87": ("87-Re-morphgnt.txt", "revelation"),
 }
-
-GOSPEL_BOOKS: frozenset[str] = frozenset({"matthew", "mark", "luke", "john"})
-
-_GREEK_WS_RE = re.compile(r"\S+")
 
 
 def _nfc(text: str) -> str:

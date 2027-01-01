@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 from zetodos_thomas.ingest.ot_swete import (
@@ -13,12 +11,10 @@ from zetodos_thomas.ingest.ot_swete import (
     _greek_word_stems,
     _normalize_book_keys,
     _recover_chapter_pairs_dp,
-    load_ot_swete_pairs,
 )
-from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit
+from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit, GreekUnit
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DOWNLOADS = REPO_ROOT / "data" / "downloads"
+OtSwetePairs = list[tuple[CopticUnit, GreekUnit]]
 
 
 def _mk_unit(
@@ -102,17 +98,17 @@ def test_chapter_dp_recovers_anchored_shift_and_rejects_unanchored_pairs() -> No
     assert _recover_chapter_pairs_dp([(10, c_single)], [(13, g_single)]) == []
 
 
-def test_real_ot_swete_versification_recovery_increases_clean_pairs() -> None:
-    ot_zip = DOWNLOADS / "sahidic-ot" / "sahidic.ot_TT.zip"
-    swete_dir = DOWNLOADS / "lxx-swete"
-    if not (ot_zip.is_file() and swete_dir.is_dir()):
-        pytest.skip("Sahidic OT or Swete LXX not downloaded in this test environment")
-    base = load_ot_swete_pairs(
-        tt_zip=ot_zip, swete_dir=swete_dir, recover_versification=False
-    )
-    rec = load_ot_swete_pairs(
-        tt_zip=ot_zip, swete_dir=swete_dir, recover_versification=True
-    )
+@pytest.mark.corpus
+def test_real_ot_swete_versification_recovery_increases_clean_pairs(
+    ot_pairs_unrecovered: OtSwetePairs, ot_pairs_recovered: OtSwetePairs
+) -> None:
+    base, rec = ot_pairs_unrecovered, ot_pairs_recovered
+    assert len(base) >= 15000
+    gen1_1 = next(g for c, g in base if c.unit_id == "ot.Genesis.1.1")
+    assert gen1_1.tokens[0].normalized == "εν"
+    assert gen1_1.tokens[2].normalized == "ἐποίησεν"
+    assert gen1_1.tokens[4].normalized == "θεὸς"
+
     assert len(rec) >= len(base) + 80
     base_ids = {(c.unit_id, g.unit_id) for c, g in base}
     for c_u, g_u in rec:

@@ -12,6 +12,7 @@ from zetodos_thomas.ingest.fragments import DEFAULT_FRAGMENT_CORPUS_FILENAME
 
 THOMAS_FILENAME = f"{THOMAS_CORPUS_ID}.json"
 NT_SPLIT_REL = Path("data/training/splits/nt-split-v1.json")
+BLIND_SPLIT_V6_REL = Path("data/training/splits/blind-eval-v6-v1.json")
 LEGACY_NT_SPLIT_REL = Path("data/training/splits/horner-vaticanus-nt-split-v3.json")
 OMISSION_REL = Path("data/evidence/omissions/john-8-pa-omission-fixture-v3.json")
 DIVERGENCE_REL = Path(
@@ -94,6 +95,11 @@ def resolve_nt_split_path(repo_root: Path | None) -> Path:
     if primary.is_file():
         return primary
     return _resolve_data_file(repo_root, LEGACY_NT_SPLIT_REL)
+
+
+def resolve_blind_split_v6_path(repo_root: Path | None) -> Path:
+    """Prefer checkout locked blind-eval-v6 split JSON; fall back to packaged data."""
+    return _resolve_data_file(repo_root, BLIND_SPLIT_V6_REL)
 
 
 def resolve_omission_fixtures_path(repo_root: Path | None) -> Path:

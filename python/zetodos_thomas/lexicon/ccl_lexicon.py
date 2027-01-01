@@ -9,9 +9,11 @@ import re
 import unicodedata
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from zetodos_thomas.greek.text import normalize_greek_target
 from zetodos_thomas.ingest.normalize import normalize_coptic
 
 _TEI_NS = "{http://www.tei-c.org/ns/1.0}"
@@ -66,6 +68,88 @@ def _bare_greek_key(word: str) -> str:
     if len(bare) > 1 and bare.endswith("σ"):
         bare = bare[:-1] + "ς"
     return bare
+
+
+def _initial_breathing(word: str) -> str:
+    """Return ``'smooth'``, ``'rough'``, or ``''`` for a Greek initial cluster."""
+    nfd = unicodedata.normalize("NFD", word.lower())
+    base_seen = 0
+    for ch in nfd:
+        if unicodedata.category(ch) == "Mn":
+            if base_seen <= 2:
+                if ch == "\u0313":
+                    return "smooth"
+                if ch == "\u0314":
+                    return "rough"
+        elif ch.isalpha():
+            base_seen += 1
+            if base_seen > 2:
+                break
+    return ""
+
+
+def _accept_canonical_candidate(src: str, cand: str | None) -> str | None:
+    """Reject breathing collisions and keep lowercase when source is lowercase."""
+    if not cand:
+        return None
+    b_src = _initial_breathing(src)
+    b_cand = _initial_breathing(cand)
+    if b_src and b_cand and b_src != b_cand:
+        return None
+    if src and src[0].islower() and cand[0].isupper():
+        return cand[0].lower() + cand[1:]
+    return cand
+
+
+def _resolve_canonical_greek(
+    gr_lemma: str,
+    canonical_by_bare: dict[str, str],
+    *,
+    canonicalize_euo_verbs: bool = False,
+) -> str:
+    bare = _bare_greek_key(gr_lemma)
+    canon = _accept_canonical_candidate(gr_lemma, canonical_by_bare.get(bare))
+    if canon:
+        return canon
+    if canonicalize_euo_verbs and gr_lemma.endswith("εύω") and len(gr_lemma) > 3:
+        eo_bare = _bare_greek_key(gr_lemma[:-3] + "έω")
+        eo_canon = _accept_canonical_candidate(gr_lemma, canonical_by_bare.get(eo_bare))
+        if eo_canon:
+            return eo_canon
+    if canonicalize_euo_verbs and gr_lemma.endswith("ω") and len(gr_lemma) > 2:
+        dep_bare = _bare_greek_key(gr_lemma[:-1] + "ομαι")
+        dep_canon = _accept_canonical_candidate(
+            gr_lemma, canonical_by_bare.get(dep_bare)
+        )
+        if dep_canon:
+            return dep_canon
+    return gr_lemma
+
+
+def build_canonical_greek_lemmas(
+    morphgnt_dir: Path,
+    allowed_unit_ids: Iterable[str],
+) -> dict[str, str]:
+    """Build ``{bare_greek_key: canonical_polytonic_lemma}`` from train NT only."""
+    from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt
+
+    allowed = set(allowed_unit_ids)
+    mg = load_morphgnt_nt(morphgnt_dir)
+    canon: dict[str, str] = {}
+    for uid in sorted(allowed):
+        gu = mg.get(uid)
+        if gu is None:
+            continue
+        for tok in gu.tokens:
+            lem = normalize_greek_target(tok.lemma)
+            if not lem:
+                continue
+            bare = _bare_greek_key(lem)
+            if not bare:
+                continue
+            if bare not in canon or (canon[bare][0].isupper() and lem[0].islower()):
+                canon[bare] = lem
+    return canon
 
 
 def _coptic_pos_matches_greek(c_pos: str | None, g_pos: str) -> bool:
@@ -128,6 +212,8 @@ class CclLexicon:
         expected_sha256: str | None = None,
         canonical_greek_lemmas: dict[str, str] | None = None,
         clean_abbrevs: bool = False,
+        canonicalize_euo_verbs: bool = False,
+        clean_short_stubs: bool = False,
     ) -> CclLexicon:
         """Parse ``Comprehensive_Coptic_Lexicon-v1.2-2020.xml`` cleanly (NFC)."""
         if not xml_path.is_file():
@@ -174,11 +260,15 @@ class CclLexicon:
             if not gr_lemma or " " in gr_lemma:
                 continue
             if canonical_greek_lemmas:
-                canon = canonical_greek_lemmas.get(_bare_greek_key(gr_lemma))
-                if canon:
-                    gr_lemma = canon
+                gr_lemma = _resolve_canonical_greek(
+                    gr_lemma,
+                    canonical_greek_lemmas,
+                    canonicalize_euo_verbs=canonicalize_euo_verbs,
+                )
 
             gen_el = entry.find(f"{_TEI_NS}gramGrp/{_TEI_NS}gen")
+            if gen_el is None and (clean_short_stubs or canonicalize_euo_verbs):
+                gen_el = entry.find(f".//{_TEI_NS}gramGrp/{_TEI_NS}gen")
             raw_gen = (
                 gen_el.text.strip().lower()
                 if gen_el is not None and gen_el.text
@@ -197,6 +287,8 @@ class CclLexicon:
                 greek_genders[gr_lemma] = gender
 
             pos_el = entry.find(f"{_TEI_NS}gramGrp/{_TEI_NS}pos")
+            if pos_el is None and (clean_short_stubs or canonicalize_euo_verbs):
+                pos_el = entry.find(f".//{_TEI_NS}gramGrp/{_TEI_NS}pos")
             gram_pos = pos_el.text.strip() if pos_el is not None and pos_el.text else ""
             gr_pos = _DDGLC_POS_MAP.get(
                 raw_gr_pos, _GRAMGRP_POS_MAP.get(gram_pos, "N-")
@@ -216,9 +308,14 @@ class CclLexicon:
                 norm = normalize_coptic(_nfc(orth.text.strip()))
                 if not norm or "(" in norm or " " in norm:
                     continue
-                # Skip short scribal abbreviations so native stems stay unshadowed
+                # Skip short scribal abbreviations so native stems stay unshadowed,
+                # while NEVER discarding primary `<form type="lemma">` headwords
+                # like `ⲁⲣⲛⲁ` (`ἀρνέομαι`) or `ⲭⲣⲱ` (`χράομαι`)!
                 if (len(norm) <= 2 and len(gr_lemma) >= 4) or (
-                    clean_abbrevs and len(norm) <= 4 and len(gr_lemma) >= 7
+                    clean_abbrevs
+                    and ftype != "lemma"
+                    and len(norm) <= 4
+                    and len(gr_lemma) >= 7
                 ):
                     continue
                 if ftype == "lemma" and not coptic_lemma:
@@ -229,6 +326,21 @@ class CclLexicon:
                 coptic_lemma = orth_variants[0]
             if not coptic_lemma:
                 continue
+            if clean_short_stubs:
+                orth_variants = [
+                    surf
+                    for surf in orth_variants
+                    if not (
+                        len(surf) <= 3
+                        and surf != coptic_lemma
+                        and (
+                            len(coptic_lemma) >= 5
+                            or (
+                                len(coptic_lemma) == 4 and coptic_lemma.startswith(surf)
+                            )
+                        )
+                    )
+                ]
 
             item = LoanwordEntry(
                 coptic_lemma=coptic_lemma,
@@ -276,40 +388,6 @@ class CclLexicon:
             greek_genders=greek_genders,
             source_sha256=digest,
         )
-
-    def canonicalize_greek_lemmas(self, canonical_by_bare: dict[str, str]) -> int:
-        """Normalize CCL Greek lemma accents in-place against zero-holdout MorphGNT."""
-        updated = 0
-        new_lw: dict[str, list[LoanwordEntry]] = {}
-        new_ita: dict[str, list[LoanwordEntry]] = defaultdict(list)
-        for surf, entries in self._loanwords.items():
-            fixed_entries: list[LoanwordEntry] = []
-            for e in entries:
-                canon = canonical_by_bare.get(_bare_greek_key(e.greek_lemma))
-                if canon and canon != e.greek_lemma:
-                    updated += 1
-                    e = LoanwordEntry(
-                        coptic_lemma=e.coptic_lemma,
-                        greek_lemma=canon,
-                        greek_pos=e.greek_pos,
-                        gender=e.gender,
-                        source=e.source,
-                    )
-                if e not in fixed_entries:
-                    fixed_entries.append(e)
-            new_lw[surf] = fixed_entries
-            ita = _itacism_coptic_key(surf)
-            for e in fixed_entries:
-                if e not in new_ita[ita]:
-                    new_ita[ita].append(e)
-        self._loanwords = new_lw
-        self._itacism = dict(new_ita)
-        new_genders: dict[str, str] = {}
-        for gl, gnd in self._greek_genders.items():
-            canon = canonical_by_bare.get(_bare_greek_key(gl), gl)
-            new_genders.setdefault(canon, gnd)
-        self._greek_genders = new_genders
-        return updated
 
     def resolve(
         self,
@@ -395,10 +473,6 @@ class CclLexicon:
                     _append_list(entries, f_pos)
 
         return hits
-
-    def greek_gender(self, greek_lemma: str) -> str | None:
-        """Return DDGLC/CCL recorded grammatical gender if known."""
-        return self._greek_genders.get(_nfc(greek_lemma))
 
     def save_json(self, path: Path) -> None:
         """Persist compact loanword lookup (< 1024 KiB)."""

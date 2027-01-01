@@ -12,26 +12,35 @@ from zetodos_thomas.ingest.holdouts import load_manifest_sha256
 from zetodos_thomas.lexicon.ccl_lexicon import CclLexicon
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CCL_XML = (
-    REPO_ROOT
-    / "data"
-    / "downloads"
-    / "ccl-ddglc"
-    / "Comprehensive_Coptic_Lexicon-v1.2-2020.xml"
-)
 CCL_MANIFEST = REPO_ROOT / "data" / "manifests" / "ccl-ddglc-tei.json"
 THOMAS_JSON = REPO_ROOT / "data" / "sources" / "thomas" / "dilley-thomas-v6.2.0.json"
 
+# Keys previously added via manual _PROPER_AND_COMPOUND_FALLBACKS (absent from pure CCL)
+DELETED_CCL_FALLBACK_KEYS = (
+    "ⲇⲓⲇⲩⲙⲟⲥ",
+    "ⲑⲱⲙⲁⲥ",
+    "ⲓⲏⲥⲟⲩⲥ",
+    "ⲣⲛⲏⲥⲧⲉⲩⲉ",
+    "ⲣⲑⲉⲣⲁⲡⲉⲩⲉ",
+    "ⲣⲡⲁⲣⲁⲧⲏⲣⲉⲓ",
+    "ϯⲉⲗⲉⲏⲙⲟⲥⲩⲛⲏ",
+    "ⲣⲉⲡⲓⲑⲩⲙⲉⲓ",
+)
 
-def test_ccl_lexicon_nfc_and_thomas_greek_loanword_coverage(tmp_path: Path) -> None:
-    if not CCL_XML.is_file():
-        pytest.skip("CCL XML not downloaded in this test environment")
+
+@pytest.mark.corpus
+def test_ccl_lexicon_nfc_and_thomas_greek_loanword_coverage(
+    ccl_xml: Path, ccl_lexicon: CclLexicon, tmp_path: Path
+) -> None:
+    lex = ccl_lexicon
     expected_sha = load_manifest_sha256(CCL_MANIFEST)
-    lex = CclLexicon.from_tei_xml(CCL_XML, expected_sha256=expected_sha)
     assert lex.source_sha256 == expected_sha
+    assert len(lex._loanwords) > 5000
+    for banned_key in DELETED_CCL_FALLBACK_KEYS:
+        assert banned_key not in lex._loanwords
 
     with pytest.raises(ValueError, match="sha256 mismatch"):
-        CclLexicon.from_tei_xml(CCL_XML, expected_sha256="0" * 64)
+        CclLexicon.from_tei_xml(ccl_xml, expected_sha256="0" * 64)
 
     # Canonical Thomas loanwords in NFC polytonic Greek
     assert any(
@@ -65,9 +74,6 @@ def test_ccl_lexicon_nfc_and_thomas_greek_loanword_coverage(tmp_path: Path) -> N
         if lex.resolve(norm=m.norm, lemma=m.lemma, pos=m.pos, lang=m.lang)
     )
     rate = resolved / max(len(gk_tokens), 1)
-    print(
-        f"\n[CCL Thomas <lang=Greek> coverage] {resolved}/{len(gk_tokens)} = {rate:.4f}"
-    )
     assert rate >= 0.90, f"Loanword coverage {rate:.4f} < 0.90"
 
     # JSON round-trip stays strictly < 1024 KiB

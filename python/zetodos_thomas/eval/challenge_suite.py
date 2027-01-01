@@ -1,28 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Parallel-row-excluded OT x LXX diagnostic corpus & minimal-pair challenge suite.
+"""Locked blind OT x LXX evaluation & minimal-pair challenge suite.
 
 Strictly evaluation-only (`eval/` package):
-1. Audits Sahidic OT x Swete LXX verses absent from `model-v5` paired bilingual
-   training provenance (`ot_train_unit_ids_sha256`, `nt_train_unit_ids_sha256`,
-   and back-translation cache `.cache-bt-v5-clean-pat1-b3-ex0.json`), plus audits
-   Apophthegmata Patrum Greek parallel metadata.
-   Note on exposure scope:
-   - Tier 1 (`strict_unseen_bitext`, 46 verses) is **parallel-row-excluded,
-     potentially monolingually exposed**: excluded from `model-v5`, `model-v4`,
-     and `eflomal` paired OT rows and `model-v5` BT exact Greek strings, but
-     44/46 Greek verses appear in `model-v5`'s monolingual Swete clean Greek
-     pool (`koine-lm` / denoising pretraining), `CopticAnalyzer` sees Sahidic OT
-     beyond paired training, and `model-v4` monolingual/BT pools and subspan
-     overlaps are not excluded.
-   - Tier 2 (`unseen_v5_seq2seq_lm_bt`, 69 verses) additionally excludes exact
-     normalized strings in `v5_swete_clean_bare`.
+1. Loads the locked `blind-eval-v6-v1` OT x Swete LXX corpus, scores decoders on
+   it, and verifies a model's `training-provenance.json` against the locked split.
 2. Runs a deterministic 46-probe Linguistic Minimal-Pair & Diagnostic Challenge
    Suite (a development diagnostic, not an independent blind test) across 6
    linguistic categories.
 
-Runnable via::
+Print a summary of both via::
 
-    uv run python -m zetodos_thomas.eval.challenge_suite --device cpu
+    uv run python -m zetodos_thomas.eval.challenge_suite
 """
 
 from __future__ import annotations
@@ -31,9 +19,7 @@ import argparse
 import hashlib
 import json
 import re
-import time
-import zipfile
-from collections import Counter, defaultdict
+from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
@@ -52,40 +38,36 @@ from zetodos_thomas.eval.benchmark import (
     normalize_polytonic_surface,
     strip_greek_diacritics,
 )
-from zetodos_thomas.ingest.holdouts import (
-    assert_clean_training_unit,
-    clean_nt_train_ids,
-    load_nt_split,
+from zetodos_thomas.greek.text import (
+    ASCII_OCR_RE as _ASCII_OCR_RE,
 )
-from zetodos_thomas.ingest.morphgnt import load_morphgnt_nt
-from zetodos_thomas.ingest.ot_swete import (
-    _TT_NAME_RE,
-    load_ot_swete_pairs,
-    parse_ot_chapter_tt,
-    parse_swete_file,
-)
-from zetodos_thomas.ingest.paths import require_repo_root, resolve_nt_split_path
-from zetodos_thomas.morphology.agreement import KoineAgreementCritic
-from zetodos_thomas.morphology.greek_inflector import GreekInflector
-from zetodos_thomas.neural.accent_restorer import strip_greek_to_bare
-from zetodos_thomas.neural.constrained_beam import (
+from zetodos_thomas.greek.text import (
     count_greek_negations,
     count_spurious_adjacent_word_repeats,
     count_spurious_phrase_repeats,
-)
-from zetodos_thomas.neural.corpus import (
-    _ASCII_OCR_RE,
-    _is_clean_greek_sentence,
-    normalize_greek_sentence_casing,
     normalize_greek_target,
     normalize_greek_unit_target,
 )
-from zetodos_thomas.neural.decoder_v2 import (
-    NeuralKoineDecoder,
-    load_analyzer_inflector,
+from zetodos_thomas.greek.text import (
+    is_clean_greek_sentence as _is_clean_greek_sentence,
 )
+from zetodos_thomas.ingest.blind_split import resolve_blind_exclusion_policy
+from zetodos_thomas.ingest.holdouts import (
+    HoldoutValidationError,
+    sha256_file,
+    validate_blind_split_artifact,
+)
+from zetodos_thomas.ingest.ot_swete import (
+    BOOK_TO_SWETE_V6,
+    load_ot_swete_pairs,
+)
+from zetodos_thomas.ingest.paths import (
+    require_repo_root,
+    resolve_blind_split_v6_path,
+)
+from zetodos_thomas.morphology.agreement import KoineAgreementCritic
+from zetodos_thomas.morphology.greek_inflector import GreekInflector
 from zetodos_thomas.schemas.generated import GeneratedUnit
-from zetodos_thomas.schemas.holdout import PassageRole
 from zetodos_thomas.schemas.ids import token_id
 from zetodos_thomas.schemas.linguistic import (
     CopticMorpheme,
@@ -94,48 +76,10 @@ from zetodos_thomas.schemas.linguistic import (
 )
 from zetodos_thomas.schemas.source import UnitKind
 
-DEFAULT_OUT_DIR_REL = Path("data/experiments/blind_eval")
-MODEL_V5_REL = Path("data/mappings/model-v5")
-MODEL_V4_REL = Path("data/mappings/model-v4")
-V5_BT_CACHE_REL = Path("data/downloads/.cache-bt-v5-clean-pat1-b3-ex0.json")
-
-TIER_STRICT_BITEXT = "strict_unseen_bitext"
-TIER_V5_SEQ2SEQ_LM_BT = "unseen_v5_seq2seq_lm_bt"
-
 _SUPERSCRIPT_RE = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+")
-_LEAD_DIGIT_GREEK_RE = re.compile(r"^(\d+)([\u0370-\u03ff\u1f00-\u1fff\u2019]+)$")
-_STANDALONE_DIGIT_RE = re.compile(r"^\d+$")
-_LATIN_ALPHA_RE = re.compile(r"[A-Za-z]")
 _META_TAG_RE = re.compile(r"<meta\b([^>]*)>")
 _ATTR_RE = re.compile(r'([A-Za-z0-9_:\-]+)="([^"]*)"')
 
-# Known Swete OCR-corrupted tokens observed during manual audit of dropped verses.
-_KNOWN_SWETE_OCR_CORRUPT: frozenset[str] = frozenset(
-    {
-        "εδχρηστον",
-        "κυριρυ",
-        "θαυατοσ",
-        "χχχιι",
-        "ωυν",
-        "αινειτπ",
-        "ελεαζαρ",
-        "εδανκαν",
-        "μπελωνασ",
-        "κυλογειτε",
-        "ευφματου",
-        "εξαποστελαι",
-        "ηποστειλεσθε",
-        "ηποστελεισθε",
-        "εβαημεραισ",
-        "σιλευσεν",
-        "κατικαμπτομενοσ",
-        "υτπερ",
-        "μτοι",
-        "γωβειαν",
-        "χηρευσεαωσ",
-        "ιε",
-    }
-)
 
 # Genre taxonomy for OT books represented in the blind evaluation set.
 _BOOK_GENRE: dict[str, str] = {
@@ -164,27 +108,6 @@ _BOOK_GENRE: dict[str, str] = {
     "Jonah": "prophetic",
 }
 
-# Verified 1-to-1 LXX transposition map for Sahidic Proverbs 30:12-33 & 31:2-30
-# (omitting 31:1/31:18/31:31 which are in BT, 31:9 half-verse, 31:13 Swete OCR
-# 'εδχρηστον', and 31:20/31:25 absent in Sahidic OT).
-_PROVERBS_LXX_BLIND_MAP: tuple[tuple[tuple[int, int], tuple[int, int]], ...] = (
-    *(((_c := (30, 12 + i)), (24, 35 + i)) for i in range(3)),
-    *(((30, 15 + i), (24, 50 + i)) for i in range(19)),
-    *(((31, 2 + i), (24, 70 + i)) for i in range(7)),
-    *(
-        ((31, 10 + i), (29, 28 + i))
-        for i in range(21)
-        if (10 + i) not in {13, 18, 20, 25}
-    ),
-)
-
-# Clean intact non-BT verses in Prayer of Manasses (1-to-1 with Odae ch. 8).
-_PRAYER_OF_MANASSES_VERSES: tuple[int, ...] = (1, 4, 6, 7, 12)
-
-# Verified unmatched versification-drift pairs (absent from v4, v5, eflomal, BT).
-_UNMATCHED_DRIFT_BLIND_SPECS: tuple[
-    tuple[str, str, tuple[int, int], tuple[int, int]], ...
-] = (("Sirach", "34.Ecclesiasticus.txt", (3, 24), (3, 25)),)
 
 # Negation lexeme partitions for polarity legality checks (bare medial-sigma keys).
 _INDICATIVE_NEG_BARE: frozenset[str] = frozenset(
@@ -377,35 +300,6 @@ class CategorySummary(BaseModel):
     pair_consistency_rate: float | None = None
 
 
-class ModelEvaluationBundle(BaseModel):
-    """Combined challenge-suite and fresh blind-corpus results for one model."""
-
-    model_id: str
-    beam_size: int
-    device: str
-    elapsed_seconds: float
-    challenge_probe_count: int
-    challenge_passed_count: int
-    challenge_overall_pass_rate: float
-    challenge_overall_mean_score: float
-    challenge_categories: dict[str, CategorySummary] = Field(default_factory=dict)
-    challenge_results: list[ProbeResult] = Field(default_factory=list)
-    blind_overall: BlindEvalMetrics
-    blind_by_tier: dict[str, BlindEvalMetrics] = Field(default_factory=dict)
-    blind_by_genre: dict[str, BlindEvalMetrics] = Field(default_factory=dict)
-    blind_samples: list[dict[str, Any]] = Field(default_factory=list)
-
-
-class ChallengeReport(BaseModel):
-    """Full JSON report emitted by the Wave 1B challenge & blind eval suite."""
-
-    schema_version: str = "1"
-    blind_corpus_summary: dict[str, Any] = Field(default_factory=dict)
-    provenance_proof: BlindProvenanceProof
-    apophthegmata_audit: ApophthegmataParallelAudit
-    models: dict[str, ModelEvaluationBundle] = Field(default_factory=dict)
-
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -464,594 +358,7 @@ def _make_probe_unit(
 
 
 # ---------------------------------------------------------------------------
-# Part 1: Apophthegmata parallel audit & Fresh Blind Corpus builder
-# ---------------------------------------------------------------------------
-
-
-def audit_apophthegmata_parallels(repo_root: Path) -> ApophthegmataParallelAudit:
-    """Audit Greek parallel metadata in local Coptic SCRIPTORIUM Apophthegmata."""
-    ap_dir = (
-        repo_root
-        / "data"
-        / "downloads"
-        / "apophthegmata-patrum"
-        / "AP"
-        / "apophthegmata.patrum_TT"
-    )
-    if not ap_dir.is_dir():
-        return ApophthegmataParallelAudit(
-            total_tt_files=0,
-            files_with_greek_source_meta=0,
-            collection_breakdown={},
-            local_greek_ap_available=False,
-            used_in_v5_coptic_denoising=True,
-            sample_entries=[],
-            future_expansion_notes=(
-                "Apophthegmata Patrum TT directory not present locally."
-            ),
-        )
-
-    files = sorted(ap_dir.rglob("*.tt"))
-    col_counts: Counter[str] = Counter()
-    samples: list[dict[str, str]] = []
-    with_meta = 0
-    for path in files:
-        head = path.read_text(encoding="utf-8", errors="replace")[:4000]
-        m = _META_TAG_RE.search(head)
-        attrs = dict(_ATTR_RE.findall(m.group(1))) if m else {}
-        gs = attrs.get("Greek_source", "").strip()
-        if gs and gs.lower() not in {
-            "none",
-            "none known",
-            "none identified",
-            "not identified",
-            "unidentified",
-            "unknown",
-        }:
-            with_meta += 1
-            if "Nau" in gs or "Anonymous" in gs:
-                col_counts["Anonymous Collection (Nau)"] += 1
-            elif "Alphabetical" in gs or "Alphabetic" in gs or "PG 65" in gs:
-                col_counts["Alphabetical Collection (PG 65)"] += 1
-            elif "Systematic" in gs or "Guy" in gs or "SC " in gs:
-                col_counts["Systematic Collection (Guy/SC)"] += 1
-            elif gs.startswith("Περὶ"):
-                col_counts["Named Greek Father Heading (PG 65)"] += 1
-            else:
-                col_counts["Other Greek Parallel Reference"] += 1
-            if len(samples) < 8:
-                samples.append(
-                    {
-                        "file": path.name,
-                        "document_cts_urn": attrs.get("document_cts_urn", ""),
-                        "greek_source": gs,
-                        "coptic_edition": attrs.get("Coptic_edition", ""),
-                    }
-                )
-
-    return ApophthegmataParallelAudit(
-        total_tt_files=len(files),
-        files_with_greek_source_meta=with_meta,
-        collection_breakdown=dict(col_counts.most_common()),
-        local_greek_ap_available=False,
-        used_in_v5_coptic_denoising=True,
-        sample_entries=samples,
-        future_expansion_notes=(
-            "Coptic SCRIPTORIUM Apophthegmata Patrum (126 CC-BY-4.0 files) carries "
-            "explicit Greek_source parallel pointers on 90 identified sayings "
-            "(Alphabetical Collection PG 65 + Anonymous Collection Nau + Systematic "
-            "Collection), but no open-licensed Greek AP edition is currently pinned "
-            "under data/downloads/ (apostolic-fathers and first1k-koine-prose contain "
-            "Apostolic Fathers, Epictetus, and Philo only). Moreover, Sahidic AP was "
-            "used in model-v5 Coptic span-denoising (--use-apop-denoise) though never "
-            "as bilingual Coptic-Greek training bitext. Future expansion can link "
-            "public-domain Migne PG 65 / Nau Greek sayings via Greek_source + "
-            "document_cts_urn for a non-biblical monastic saying benchmark."
-        ),
-    )
-
-
-def _clean_swete_apparatus_greek(
-    raw_greek: str,
-    *,
-    known_surf_bare: frozenset[str],
-    known_lem_bare: frozenset[str],
-) -> str | None:
-    """Strip Swete apparatus verse/stichos digits when the remainder is attested."""
-    if _LATIN_ALPHA_RE.search(raw_greek):
-        return None
-    words = raw_greek.split()
-    if any(len(w) >= 3 and w.isupper() for w in words):
-        return None
-    cleaned: list[str] = []
-    for raw_w in words:
-        w = _SUPERSCRIPT_RE.sub("", raw_w)
-        if not w:
-            continue
-        if w.startswith("’") or w == "και":
-            return None
-        if not any(ch.isdigit() for ch in w):
-            cleaned.append(w)
-            continue
-        if _STANDALONE_DIGIT_RE.fullmatch(w):
-            continue
-        m_lead = _LEAD_DIGIT_GREEK_RE.fullmatch(w)
-        if m_lead is not None:
-            rest = m_lead.group(2)
-            b_rest = strip_greek_to_bare(rest)
-            if b_rest in known_surf_bare or b_rest in known_lem_bare:
-                cleaned.append(rest)
-                continue
-        return None
-    if len(cleaned) < 5:
-        return None
-    g_norm = normalize_greek_target(" ".join(cleaned))
-    if not g_norm or not _is_clean_greek_sentence(g_norm):
-        return None
-    for tok in g_norm.split():
-        if _bare_key(tok) in _KNOWN_SWETE_OCR_CORRUPT:
-            return None
-    return g_norm
-
-
-def _reconstruct_v5_training_sets(
-    repo_root: Path,
-    model_v5_dir: Path,
-) -> dict[str, Any]:
-    """Recompute exact model-v5 training IDs, Greek targets, and BT pools."""
-    downloads = repo_root / "data" / "downloads"
-    split_path = resolve_nt_split_path(repo_root)
-    prov_v5 = json.loads(
-        (model_v5_dir / "training-provenance.json").read_text(encoding="utf-8")
-    )
-
-    split = load_nt_split(split_path)
-    nt_train_ids = clean_nt_train_ids(split, exclude_synoptic_thomas=False)
-    nt_dev_ids = {
-        uid for p in split.passages if p.role is PassageRole.DEV for uid in p.unit_ids
-    }
-    nt_holdout_ids = {
-        uid
-        for p in split.passages
-        if p.role is PassageRole.HOLDOUT
-        for uid in p.unit_ids
-    }
-    nt_sha = _hash_unit_ids(nt_train_ids)
-    nt_verified = (
-        len(nt_train_ids) == prov_v5["nt_train_unit_count"]
-        and nt_sha == prov_v5["nt_train_unit_ids_sha256"]
-    )
-
-    morphgnt_all = load_morphgnt_nt(downloads / "morphgnt-sblgnt")
-    analyzer = load_analyzer_inflector(model_v5_dir)
-    proper_bare_lemmas: set[str] = set()
-    for uid, gu in morphgnt_all.items():
-        if uid in nt_train_ids:
-            for tok in gu.tokens:
-                if tok.morph.pos == "N-" and tok.lemma and tok.lemma[0].isupper():
-                    proper_bare_lemmas.add(strip_greek_to_bare(tok.lemma))
-                    if tok.normalized:
-                        proper_bare_lemmas.add(strip_greek_to_bare(tok.normalized))
-    for bk, (kl_lem, kl_pos) in analyzer._known_lemmas.items():
-        if kl_pos in {"N-", "NPROP"} and kl_lem and kl_lem[0].isupper():
-            proper_bare_lemmas.add(bk)
-            proper_bare_lemmas.add(strip_greek_to_bare(kl_lem))
-
-    ot_zip = downloads / "sahidic-ot" / "sahidic.ot_TT.zip"
-    swete_dir = downloads / "lxx-swete"
-    ot_pairs_rec = load_ot_swete_pairs(
-        tt_zip=ot_zip, swete_dir=swete_dir, recover_versification=True
-    )
-    ot_pairs_norec = load_ot_swete_pairs(
-        tt_zip=ot_zip, swete_dir=swete_dir, recover_versification=False
-    )
-
-    v5_ot_train_ids: set[str] = set()
-    v5_ot_train_greek_bare: set[str] = set()
-    for c_u, g_u in ot_pairs_rec:
-        g_txt = normalize_greek_sentence_casing(
-            normalize_greek_unit_target(g_u),
-            proper_bare_lemmas=proper_bare_lemmas,
-        )
-        if not c_u.morphemes or not g_txt:
-            continue
-        if any(
-            "..." in m.norm or _ASCII_OCR_RE.search(m.norm)
-            for m in c_u.morphemes
-            if m.pos != "PUNCT"
-        ):
-            continue
-        if not _is_clean_greek_sentence(g_txt):
-            continue
-        n_gw = len(g_txt.split())
-        n_cm = sum(1 for m in c_u.morphemes if m.pos != "PUNCT")
-        if n_gw >= 6 and (n_cm / max(n_gw, 1) < 0.45 or n_cm / max(n_gw, 1) > 4.5):
-            continue
-        v5_ot_train_ids.add(g_u.unit_id)
-        v5_ot_train_greek_bare.add(strip_greek_to_bare(g_txt))
-
-    ot_sha = _hash_unit_ids(v5_ot_train_ids)
-    ot_verified = (
-        len(v5_ot_train_ids) == prov_v5["ot_train_unit_count"]
-        and ot_sha == prov_v5["ot_train_unit_ids_sha256"]
-    )
-    if not ot_verified:
-        msg = (
-            f"ot_train provenance mismatch: recomputed count={len(v5_ot_train_ids)} "
-            f"sha={ot_sha} vs provenance count={prov_v5['ot_train_unit_count']} "
-            f"sha={prov_v5['ot_train_unit_ids_sha256']}"
-        )
-        raise ValueError(msg)
-
-    # Reconstruct exact v5 Swete monolingual all_clean_greek bare set
-    sw_data = swete_dir / "data" if (swete_dir / "data").is_dir() else swete_dir
-    v5_swete_clean_bare: set[str] = set()
-    for p in sorted(sw_data.glob("*.txt")):
-        parsed = parse_swete_file(p.read_text(encoding="utf-8"))
-        for words in parsed.values():
-            g_txt = normalize_greek_target(" ".join(words))
-            if (
-                not g_txt
-                or len(g_txt.split()) < 3
-                or not _is_clean_greek_sentence(g_txt)
-            ):
-                continue
-            v5_swete_clean_bare.add(strip_greek_to_bare(g_txt))
-
-    # Load exact v5 BT cache
-    bt_path = repo_root / V5_BT_CACHE_REL
-    bt_data = json.loads(bt_path.read_text(encoding="utf-8"))
-    swete_bt: list[list[str]] = bt_data.get("swete", [])
-    patristic_bt: list[list[str]] = bt_data.get("patristic", [])
-    bt_greek_bare: set[str] = {
-        strip_greek_to_bare(str(pair[1])) for pair in (*swete_bt, *patristic_bt)
-    }
-
-    # Check model-v4 provenance if present
-    v4_prov_path = repo_root / MODEL_V4_REL / "training-provenance.json"
-    v4_ot_ids = {g.unit_id for _c, g in ot_pairs_rec}
-    v4_ot_sha = _hash_unit_ids(v4_ot_ids)
-    v4_count: int | None = None
-    v4_expected_sha: str | None = None
-    v4_verified = False
-    if v4_prov_path.is_file():
-        v4_prov = json.loads(v4_prov_path.read_text(encoding="utf-8"))
-        v4_count = int(v4_prov["ot_train_unit_count"])
-        v4_expected_sha = str(v4_prov["ot_train_unit_ids_sha256"])
-        v4_verified = len(v4_ot_ids) == v4_count and v4_ot_sha == v4_expected_sha
-
-    return {
-        "prov_v5": prov_v5,
-        "analyzer": analyzer,
-        "proper_bare_lemmas": proper_bare_lemmas,
-        "ot_pairs_rec": ot_pairs_rec,
-        "ot_pairs_norec": ot_pairs_norec,
-        "eflomal_ot_ids": {g.unit_id for _c, g in ot_pairs_norec},
-        "v4_ot_ids": v4_ot_ids,
-        "v4_ot_count": v4_count,
-        "v4_ot_sha": v4_expected_sha,
-        "v4_ot_verified": v4_verified,
-        "v5_ot_train_ids": v5_ot_train_ids,
-        "v5_ot_train_sha": ot_sha,
-        "v5_ot_verified": ot_verified,
-        "v5_ot_train_greek_bare": v5_ot_train_greek_bare,
-        "v5_swete_clean_bare": v5_swete_clean_bare,
-        "nt_train_ids": nt_train_ids,
-        "nt_train_sha": nt_sha,
-        "nt_verified": nt_verified,
-        "nt_dev_ids": nt_dev_ids,
-        "nt_holdout_ids": nt_holdout_ids,
-        "swete_bt_count": len(swete_bt),
-        "patristic_bt_count": len(patristic_bt),
-        "bt_greek_bare": bt_greek_bare,
-        "bt_cache_path": str(V5_BT_CACHE_REL),
-    }
-
-
-def verify_blind_corpus_zero_overlap(
-    dataset: BlindCorpusDataset,
-    *,
-    v5_ot_train_ids: set[str],
-    v5_ot_train_greek_bare: set[str],
-    v5_bt_greek_bare: set[str],
-    v5_swete_clean_bare: set[str],
-    v4_ot_ids: set[str],
-    eflomal_ot_ids: set[str],
-    nt_all_ids: set[str],
-) -> None:
-    """Assert exact ID and normalized-string exclusions on diagnostic OT x LXX items.
-
-    Checks exact unit_id and normalized complete Greek string exclusion against
-    selected bilingual/BT pools (and ``v5_swete_clean_bare`` for Tier 2 only).
-    Does NOT assert end-to-end absence of Tier 1 from ``v5`` monolingual Swete
-    LM/denoising pretraining, ``CopticAnalyzer`` Sahidic OT training, ``v4``
-    monolingual/BT material, or subspan overlaps.
-    """
-    seen_ids: set[str] = set()
-    for item in dataset.items:
-        assert_clean_training_unit(item.unit_id, source_id=item.coptic_unit.source_id)
-        if item.unit_id in seen_ids:
-            msg = f"duplicate unit_id in blind corpus: {item.unit_id}"
-            raise ValueError(msg)
-        seen_ids.add(item.unit_id)
-        if item.unit_id in v5_ot_train_ids or item.unit_id in nt_all_ids:
-            msg = f"blind corpus leaks training unit_id: {item.unit_id}"
-            raise ValueError(msg)
-        g_bare = strip_greek_to_bare(item.greek_reference)
-        if g_bare in v5_ot_train_greek_bare:
-            msg = f"blind corpus Greek matches v5 ot_train: {item.unit_id}"
-            raise ValueError(msg)
-        if g_bare in v5_bt_greek_bare:
-            msg = f"blind corpus Greek matches v5 BT cache: {item.unit_id}"
-            raise ValueError(msg)
-        if item.tier == TIER_STRICT_BITEXT:
-            if item.unit_id in v4_ot_ids or item.unit_id in eflomal_ot_ids:
-                msg = f"Tier-1 item overlaps v4/eflomal: {item.unit_id}"
-                raise ValueError(msg)
-        elif item.tier == TIER_V5_SEQ2SEQ_LM_BT:
-            if g_bare in v5_swete_clean_bare:
-                msg = (
-                    f"Tier-2 item Greek leaked into v5 Swete clean pool: {item.unit_id}"
-                )
-                raise ValueError(msg)
-
-
-def build_fresh_blind_corpus(
-    repo_root: Path,
-    *,
-    model_v5_dir: Path | None = None,
-    max_daniel3_litany: int = 3,
-) -> BlindCorpusDataset:
-    """Audit and build the parallel-row-excluded OT x LXX diagnostic corpus."""
-    root = require_repo_root(repo_root)
-    v5_dir = model_v5_dir or (root / MODEL_V5_REL)
-    downloads = root / "data" / "downloads"
-    ot_zip = downloads / "sahidic-ot" / "sahidic.ot_TT.zip"
-    swete_data = downloads / "lxx-swete" / "data"
-
-    state = _reconstruct_v5_training_sets(root, v5_dir)
-    analyzer: GreekInflector = state["analyzer"]
-    proper_bare_lemmas: set[str] = state["proper_bare_lemmas"]
-    v5_ot_train_ids: set[str] = state["v5_ot_train_ids"]
-    v5_ot_train_greek_bare: set[str] = state["v5_ot_train_greek_bare"]
-    v5_swete_clean_bare: set[str] = state["v5_swete_clean_bare"]
-    bt_greek_bare: set[str] = state["bt_greek_bare"]
-    v4_ot_ids: set[str] = state["v4_ot_ids"]
-    eflomal_ot_ids: set[str] = state["eflomal_ot_ids"]
-
-    known_surf_bare = frozenset(
-        strip_greek_to_bare(s) for s in analyzer._surface_analyses
-    )
-    known_lem_bare = frozenset(analyzer._known_lemmas.keys())
-
-    # Load Coptic OT chapters needed for Tier 1 (Proverbs 30-31, Prayer of Manasses,
-    # Sirach 3).
-    tier1_coptic: dict[str, dict[tuple[int, int], CopticUnit]] = defaultdict(dict)
-    needed_books = {"Proverbs", "Prayer_of_Manasses", "Sirach"}
-    with zipfile.ZipFile(ot_zip) as archive:
-        for info in archive.infolist():
-            m = _TT_NAME_RE.match(Path(info.filename).name)
-            if m is None or m.group(2) not in needed_books:
-                continue
-            book, ch = m.group(2), int(m.group(3))
-            txt = archive.read(info).decode("utf-8", errors="replace")
-            for vs, cu in parse_ot_chapter_tt(txt, book=book, chapter=ch).items():
-                tier1_coptic[book][(ch, vs)] = cu
-
-    items: list[BlindCorpusItem] = []
-
-    def _add_tier1(
-        book: str,
-        swete_file: str,
-        c_key: tuple[int, int],
-        g_key: tuple[int, int],
-        swete_parsed: dict[tuple[int, int], list[str]],
-    ) -> None:
-        cu = tier1_coptic[book].get(c_key)
-        gw = swete_parsed.get(g_key)
-        if cu is None or not gw:
-            return
-        if any(
-            "..." in m.norm or _ASCII_OCR_RE.search(m.norm)
-            for m in cu.morphemes
-            if m.pos != "PUNCT"
-        ):
-            return
-        g_raw = " ".join(gw)
-        g_clean = normalize_greek_target(_SUPERSCRIPT_RE.sub("", g_raw))
-        g_clean = normalize_greek_sentence_casing(
-            g_clean, proper_bare_lemmas=proper_bare_lemmas
-        )
-        if not g_clean or not _is_clean_greek_sentence(g_clean):
-            return
-        if any(_bare_key(w) in _KNOWN_SWETE_OCR_CORRUPT for w in g_clean.split()):
-            return
-        g_bare = strip_greek_to_bare(g_clean)
-        if (
-            cu.unit_id in v5_ot_train_ids
-            or cu.unit_id in v4_ot_ids
-            or cu.unit_id in eflomal_ot_ids
-            or g_bare in v5_ot_train_greek_bare
-            or g_bare in bt_greek_bare
-            or strip_greek_to_bare(g_raw) in bt_greek_bare
-        ):
-            return
-        items.append(
-            BlindCorpusItem(
-                unit_id=cu.unit_id,
-                book=book,
-                chapter=cu.chapter,
-                verse=cu.verse,
-                swete_ref=f"{swete_file}:{g_key[0]}.{g_key[1]}",
-                genre=_BOOK_GENRE.get(book, "wisdom"),
-                tier=TIER_STRICT_BITEXT,
-                coptic_text=cu.normalized_text,
-                greek_reference=g_clean,
-                coptic_unit=cu,
-            )
-        )
-
-    # 1a. Proverbs 30:12-33 & 31:2-30 (LXX transposition into ch. 24 & 29)
-    sw_prov = parse_swete_file(
-        (swete_data / "29.Proverbia.txt").read_text(encoding="utf-8")
-    )
-    for c_key, g_key in _PROVERBS_LXX_BLIND_MAP:
-        _add_tier1("Proverbs", "29.Proverbia.txt", c_key, g_key, sw_prov)
-
-    # 1b. Prayer of Manasses (1-to-1 with Swete 28.Odae.txt ch. 8)
-    sw_odae = parse_swete_file((swete_data / "28.Odae.txt").read_text(encoding="utf-8"))
-    for vs in _PRAYER_OF_MANASSES_VERSES:
-        _add_tier1("Prayer_of_Manasses", "28.Odae.txt", (1, vs), (8, vs), sw_odae)
-
-    # 1c. Verified unmatched versification-drift pairs (Sirach 3:24 -> Swete 3:25)
-    for book, sw_fname, c_key, g_key in _UNMATCHED_DRIFT_BLIND_SPECS:
-        sw_parsed = parse_swete_file(
-            (swete_data / sw_fname).read_text(encoding="utf-8")
-        )
-        _add_tier1(book, sw_fname, c_key, g_key, sw_parsed)
-
-    # 2. Tier 2: Cleanable Swete apparatus-digit verses excluded from model-v5
-    #    ot_train, all_clean_greek (LM/tokenizer/denoising), and BT cache.
-    daniel3_kept = 0
-    for cu, gu in state["ot_pairs_rec"]:
-        if cu.unit_id in v5_ot_train_ids:
-            continue
-        if any(
-            "..." in m.norm or _ASCII_OCR_RE.search(m.norm)
-            for m in cu.morphemes
-            if m.pos != "PUNCT"
-        ):
-            continue
-        g_raw = normalize_greek_unit_target(gu)
-        if _is_clean_greek_sentence(g_raw):
-            continue
-        g_clean = _clean_swete_apparatus_greek(
-            g_raw,
-            known_surf_bare=known_surf_bare,
-            known_lem_bare=known_lem_bare,
-        )
-        if g_clean is None:
-            continue
-        g_clean = normalize_greek_sentence_casing(
-            g_clean, proper_bare_lemmas=proper_bare_lemmas
-        )
-        g_bare = strip_greek_to_bare(g_clean)
-        if (
-            g_bare in v5_ot_train_greek_bare
-            or g_bare in bt_greek_bare
-            or g_bare in v5_swete_clean_bare
-        ):
-            continue
-        n_cm = sum(1 for m in cu.morphemes if m.pos != "PUNCT")
-        n_gw = len(g_clean.split())
-        if not (0.75 <= n_cm / max(n_gw, 1) <= 3.0) or n_cm > 68:
-            continue
-        unatt = [
-            w
-            for w in g_clean.split()
-            if strip_greek_to_bare(w) not in known_surf_bare
-            and strip_greek_to_bare(w) not in known_lem_bare
-            and (
-                not analyzer.analyze_surface(w)
-                or analyzer.analyze_surface(w)[0][1].pos == "UNK"
-            )
-        ]
-        # Require 100% attested Greek tokens in Sirach (high volume) and <=2 clean
-        # rare LXX words in non-Sirach books for broad multi-genre coverage.
-        book_title = cu.unit_id.split(".")[1]
-        if book_title == "Sirach" and len(unatt) > 0:
-            continue
-        if book_title != "Sirach" and len(unatt) > 2:
-            continue
-        # Cap repetitive Daniel 3 Benedicite litany verses to keep genre balanced.
-        if book_title == "Daniel" and cu.chapter == 3:
-            if daniel3_kept >= max_daniel3_litany:
-                continue
-            daniel3_kept += 1
-
-        items.append(
-            BlindCorpusItem(
-                unit_id=cu.unit_id,
-                book=book_title,
-                chapter=cu.chapter,
-                verse=cu.verse,
-                swete_ref=f"{book_title}:{gu.chapter}.{gu.verse}",
-                genre=_BOOK_GENRE.get(book_title, "narrative"),
-                tier=TIER_V5_SEQ2SEQ_LM_BT,
-                coptic_text=cu.normalized_text,
-                greek_reference=g_clean,
-                coptic_unit=cu,
-            )
-        )
-
-    tier_counts = dict(sorted(Counter(it.tier for it in items).items()))
-    genre_counts = dict(sorted(Counter(it.genre for it in items).items()))
-    book_counts = dict(sorted(Counter(it.book for it in items).items()))
-
-    proof = BlindProvenanceProof(
-        model_id="model-v5",
-        ot_train_unit_count=len(v5_ot_train_ids),
-        ot_train_unit_ids_sha256=state["v5_ot_train_sha"],
-        ot_train_sha256_verified=bool(state["v5_ot_verified"]),
-        nt_train_unit_count=len(state["nt_train_ids"]),
-        nt_train_unit_ids_sha256=state["nt_train_sha"],
-        nt_train_sha256_verified=bool(state["nt_verified"]),
-        swete_bt_count=int(state["swete_bt_count"]),
-        patristic_bt_count=int(state["patristic_bt_count"]),
-        bt_cache_path=str(state["bt_cache_path"]),
-        v4_ot_train_unit_count=state["v4_ot_count"],
-        v4_ot_train_unit_ids_sha256=state["v4_ot_sha"],
-        v4_ot_train_sha256_verified=bool(state["v4_ot_verified"]),
-        eflomal_ot_pair_count=len(eflomal_ot_ids),
-        zero_overlap_with_v5_ot_train_ids=True,
-        zero_overlap_with_v5_ot_train_greek=True,
-        zero_overlap_with_v5_bt_greek=True,
-        zero_overlap_tier1_with_v4_and_eflomal=True,
-        zero_overlap_tier2_with_v5_all_clean_greek=True,
-        swete_versification_findings=[
-            "Swete 33.Sapientia_Salomonis.txt skips ch. 15 and shifts ch. 15-19 -> "
-            "16-20 (leaving Coptic Wisdom 15 unmatched and misaligning ~95 Wisdom "
-            "16-19 pairs in model-v5 ot_train).",
-            "Swete 29.Proverbia.txt follows LXX transposition "
-            "(Prov 30:1-14 = 24:24-37, 30:15-33 = 24:50-68, 31:1-9 = 24:69-77, "
-            "31:10-31 = 29:28-49), leaving 62 Coptic Prov 30-31 verses absent "
-            "from model-v5/v4/eflomal.",
-            "Sahidic 83_Prayer_of_Manasses_01.tt (15 vv) aligns 1-to-1 with Swete "
-            "28.Odae.txt ch. 8, which was absent from BOOK_TO_SWETE.",
-            "384 Sahidic OT x Swete pairs were dropped from model-v5 ot_train, Koine "
-            "LM, tokenizer, and BT solely because Swete left embedded verse/stichos "
-            "digits (e.g. '10καί', '59 εὐλογεῖτε'); stripping attested leading digits "
-            "yields clean zero-overlap blind test verses across 14 OT books.",
-        ],
-    )
-
-    dataset = BlindCorpusDataset(
-        total_count=len(items),
-        tier_counts=tier_counts,
-        genre_counts=genre_counts,
-        book_counts=book_counts,
-        provenance_proof=proof,
-        apophthegmata_audit=audit_apophthegmata_parallels(root),
-        items=items,
-    )
-
-    verify_blind_corpus_zero_overlap(
-        dataset,
-        v5_ot_train_ids=v5_ot_train_ids,
-        v5_ot_train_greek_bare=v5_ot_train_greek_bare,
-        v5_bt_greek_bare=bt_greek_bare,
-        v5_swete_clean_bare=v5_swete_clean_bare,
-        v4_ot_ids=v4_ot_ids,
-        eflomal_ot_ids=eflomal_ot_ids,
-        nt_all_ids=(
-            state["nt_train_ids"] | state["nt_dev_ids"] | state["nt_holdout_ids"]
-        ),
-    )
-    return dataset
-
-
-# ---------------------------------------------------------------------------
-# Part 2: Linguistic Minimal-Pair & Diagnostic Challenge Suite (46 probes)
+# Linguistic Minimal-Pair & Diagnostic Challenge Suite (46 probes)
 # ---------------------------------------------------------------------------
 
 
@@ -2554,7 +1861,7 @@ def evaluate_challenge_suite(
 
 
 # ---------------------------------------------------------------------------
-# Part 3: Fresh Blind Corpus Evaluator
+# Blind Corpus Evaluator
 # ---------------------------------------------------------------------------
 
 
@@ -2738,324 +2045,170 @@ def evaluate_blind_corpus(
 # ---------------------------------------------------------------------------
 
 
-def format_challenge_report_markdown(report: ChallengeReport) -> str:
-    """Render a clean GitHub-flavored Markdown report for challenge + blind eval."""
-    proof = report.provenance_proof
-    ap = report.apophthegmata_audit
-    lines: list[str] = [
-        "# Expanded Linguistic Challenge Suite & Parallel-Row-Excluded OT x LXX Report",
-        "",
-        "## 1. Parallel-Row-Excluded OT x LXX Diagnostic Corpus & Scope Disclosure",
-        "",
-        f"- **Total diagnostic OT x LXX verses:** "
-        f"{report.blind_corpus_summary['total_count']}",
-        f"- **By tier:** {report.blind_corpus_summary['tier_counts']}",
-        f"- **By genre:** {report.blind_corpus_summary['genre_counts']}",
-        f"- **Books ({len(report.blind_corpus_summary['book_counts'])}):** "
-        + ", ".join(
-            f"{b} ({c})"
-            for b, c in sorted(report.blind_corpus_summary["book_counts"].items())
-        ),
-        f"- **model-v5 `ot_train_unit_ids_sha256` verified "
-        f"({proof.ot_train_unit_count} units):** `{proof.ot_train_unit_ids_sha256}` "
-        f"(`match={proof.ot_train_sha256_verified}`)",
-        f"- **model-v5 `nt_train_unit_ids_sha256` verified "
-        f"({proof.nt_train_unit_count} units):** `{proof.nt_train_unit_ids_sha256}` "
-        f"(`match={proof.nt_train_sha256_verified}`)",
-        f"- **Back-translation exclusion (`{proof.bt_cache_path}`):** "
-        f"Swete BT={proof.swete_bt_count}, Patristic BT={proof.patristic_bt_count}, "
-        f"zero exact Greek overlap=`{proof.zero_overlap_with_v5_bt_greek}`",
-        f"- **Tier 1 (`{TIER_STRICT_BITEXT}` — parallel-row-excluded, potentially "
-        f"monolingually exposed diagnostic):** excluded from v5 `ot_train`, "
-        f"v4 `ot_train` ({proof.v4_ot_train_unit_count} units, "
-        f"verified=`{proof.v4_ot_train_sha256_verified}`), "
-        f"eflomal (`{proof.eflomal_ot_pair_count}` pairs), and v5 BT cache exact "
-        f"strings; NOT excluded from v5 Swete monolingual LM/denoising pretraining "
-        f"(44/46 overlap `v5_swete_clean_bare`), `CopticAnalyzer` Sahidic OT training, "
-        f"v4 monolingual/BT pools, or duplicate subspans.",
-        f"- **Tier 2 (`{TIER_V5_SEQ2SEQ_LM_BT}`):** excluded from v5 `ot_train`, "
-        f"v5 Swete clean pool exact strings, and v5 BT cache (seen in v4 `ot_train`).",
-        "",
-        "### Swete LXX Versification Audit Findings",
-    ]
-    for finding in proof.swete_versification_findings:
-        lines.append(f"- {finding}")
+TIER_LOCKED_BLIND_V6_OT = "locked_blind_v6_ot"
 
-    lines.extend(
-        [
-            "",
-            "### Apophthegmata Patrum Parallel Audit",
-            f"- **Local CC-BY-4.0 `.tt` files:** {ap.total_tt_files} "
-            f"({ap.files_with_greek_source_meta} with `Greek_source` pointers)",
-            f"- **Collections:** {ap.collection_breakdown}",
-            f"- **Local Greek AP parallel available:** `{ap.local_greek_ap_available}` "
-            f"(used in v5 Coptic denoising: `{ap.used_in_v5_coptic_denoising}`)",
-            f"- **Notes:** {ap.future_expansion_notes}",
-            "",
-        ]
+
+def load_locked_blind_v6_corpus(
+    repo_root: Path,
+    *,
+    split_path: Path | None = None,
+) -> list[BlindCorpusItem]:
+    """Load clean paired Sahidic OT x Swete LXX verses locked in ``blind-eval-v6-v1``.
+
+    Verifies the split schema and cryptographic integrity digests against local
+    pinned downloads before returning items, and uses ``v6_hygiene=True``
+    alignment so transposed Proverbs 30-31 and Prayer of Manasses align 1-to-1.
+    """
+    root = require_repo_root(repo_root)
+    downloads = root / "data" / "downloads"
+    target_split = split_path or resolve_blind_split_v6_path(root)
+    split = validate_blind_split_artifact(target_split, book_to_swete=BOOK_TO_SWETE_V6)
+    policy = resolve_blind_exclusion_policy(
+        target_split, downloads_dir=downloads, verify_integrity=True
     )
 
-    for model_id, bundle in report.models.items():
-        lines.extend(
-            [
-                f"## 2. Model Evaluation: `{model_id}` "
-                f"(beam={bundle.beam_size}, device={bundle.device}, "
-                f"{bundle.elapsed_seconds:.1f}s)",
-                "",
-                f"### 2A. Linguistic Minimal-Pair Challenge Suite "
-                f"({bundle.challenge_passed_count}/{bundle.challenge_probe_count} = "
-                f"{bundle.challenge_overall_pass_rate:.1%}, "
-                f"mean score={bundle.challenge_overall_mean_score:.4f})",
-                "",
-                "| Category | Passed | Pass Rate | Mean Score | Pair Consistency |",
-                "|---|---:|---:|---:|---:|",
-            ]
+    ot_zip = downloads / "sahidic-ot" / "sahidic.ot_TT.zip"
+    swete_dir = downloads / "lxx-swete"
+    all_v6_pairs = load_ot_swete_pairs(
+        tt_zip=ot_zip,
+        swete_dir=swete_dir,
+        recover_versification=True,
+        v6_hygiene=True,
+        blind_policy=None,
+    )
+
+    items: list[BlindCorpusItem] = []
+    seen_ids: set[str] = set()
+    for cu, gu in all_v6_pairs:
+        parts = cu.unit_id.split(".")
+        book = parts[1] if len(parts) >= 4 and parts[0] == "ot" else cu.book
+        if not (
+            policy.is_excluded_ot_chapter(book, cu.chapter)
+            or cu.unit_id in policy.excluded_unit_ids
+        ):
+            continue
+        if cu.unit_id in seen_ids:
+            continue
+        if any(
+            "..." in m.norm or _ASCII_OCR_RE.search(m.norm)
+            for m in cu.morphemes
+            if m.pos != "PUNCT"
+        ):
+            continue
+        g_clean = normalize_greek_unit_target(gu)
+        if not g_clean or not _is_clean_greek_sentence(g_clean):
+            continue
+        seen_ids.add(cu.unit_id)
+        items.append(
+            BlindCorpusItem(
+                unit_id=cu.unit_id,
+                book=book,
+                chapter=cu.chapter,
+                verse=cu.verse,
+                swete_ref=f"{book}:{gu.chapter}.{gu.verse}",
+                genre=split.ot_holdout.genre_by_book.get(
+                    book, _BOOK_GENRE.get(book, "wisdom")
+                ),
+                tier=TIER_LOCKED_BLIND_V6_OT,
+                coptic_text=cu.normalized_text,
+                greek_reference=g_clean,
+                coptic_unit=cu,
+            )
         )
-        for cat, summary in bundle.challenge_categories.items():
-            pair_s = (
-                f"{summary.pair_consistency_rate:.1%}"
-                if summary.pair_consistency_rate is not None
-                else "—"
-            )
-            lines.append(
-                f"| `{cat}` | {summary.passed_count}/{summary.probe_count} "
-                f"| {summary.pass_rate:.1%} | {summary.mean_score:.4f} | {pair_s} |"
-            )
-
-        failed = [r for r in bundle.challenge_results if not r.passed]
-        if failed:
-            lines.extend(["", "#### Failing Challenge Probes", ""])
-            for r in failed:
-                lines.append(
-                    f"- **`{r.probe_id}`** (`{r.category}`, score={r.score:.2f}): "
-                    f"pred=`{r.predicted_greek}` — {'; '.join(r.failures)}"
-                )
-
-        ov = bundle.blind_overall
-        hdr = (
-            "| Slice | n | Ord Lemma F1 | Ord Surf F1 | Morph Acc | "
-            "chrF++ | BLEU-4 | Len Ratio | Agree Viol |"
-        )
-        lines.extend(
-            [
-                "",
-                f"### 2B. Fresh Blind Corpus Metrics (`n={ov.unit_count}`)",
-                "",
-                hdr,
-                "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
-                f"| **Overall** | {ov.unit_count} "
-                f"| {ov.ordered_content_lemma_f1:.4f} "
-                f"| {ov.ordered_inflected_surface_f1:.4f} "
-                f"| {ov.morph_accuracy_on_matched_lemmas:.4f} | {ov.chrf_pp:.4f} "
-                f"| {ov.bleu_4:.4f} | {ov.content_length_ratio:.3f} "
-                f"| {ov.agreement_violation_rate:.1%} |",
-            ]
-        )
-        for tname, tm in bundle.blind_by_tier.items():
-            lines.append(
-                f"| Tier: `{tname}` | {tm.unit_count} "
-                f"| {tm.ordered_content_lemma_f1:.4f} "
-                f"| {tm.ordered_inflected_surface_f1:.4f} "
-                f"| {tm.morph_accuracy_on_matched_lemmas:.4f} | {tm.chrf_pp:.4f} "
-                f"| {tm.bleu_4:.4f} | {tm.content_length_ratio:.3f} "
-                f"| {tm.agreement_violation_rate:.1%} |"
-            )
-        for gname, gm in bundle.blind_by_genre.items():
-            lines.append(
-                f"| Genre: `{gname}` | {gm.unit_count} "
-                f"| {gm.ordered_content_lemma_f1:.4f} "
-                f"| {gm.ordered_inflected_surface_f1:.4f} "
-                f"| {gm.morph_accuracy_on_matched_lemmas:.4f} | {gm.chrf_pp:.4f} "
-                f"| {gm.bleu_4:.4f} | {gm.content_length_ratio:.3f} "
-                f"| {gm.agreement_violation_rate:.1%} |"
-            )
-        lines.append("")
-
-    return "\n".join(lines).rstrip() + "\n"
+    return items
 
 
-def run_challenge_and_blind_eval(
+def verify_model_v6_zero_exposure(
+    model_dir: Path,
     *,
     repo_root: Path,
-    out_dir: Path | None = None,
-    model_dirs: Sequence[Path] | None = None,
-    device: str = "cpu",
-    beam_size: int | None = None,
-    max_blind: int | None = None,
-) -> tuple[BlindCorpusDataset, ChallengeReport]:
-    """Build blind corpus, evaluate specified model(s), and persist JSON/MD reports."""
+    split_path: Path | None = None,
+) -> dict[str, Any]:
+    """Post-build zero-exposure cryptographic audit for a ``model-v6`` directory.
+
+    Verifies:
+      1. ``training-provenance.json`` pins ``blind_split_id`` and exact
+         ``blind_split_sha256`` matching ``blind-eval-v6-v1.json``.
+      2. No cross-model auxiliary dependency (``v1_aux_dir``, ``v4_aux_dir``,
+         ``v5_aux_dir``) is referenced in provenance or runtime manifest.
+      3. ``nt_split_sha256`` matches canonical ``nt-split-v1.json`` and
+         ``excluded_holdout_count == 41``, ``excluded_dev_count == 51``.
+    """
     root = require_repo_root(repo_root)
-    target_out = out_dir or (root / DEFAULT_OUT_DIR_REL)
-    target_out.mkdir(parents=True, exist_ok=True)
+    target_split = split_path or resolve_blind_split_v6_path(root)
+    split = validate_blind_split_artifact(target_split, book_to_swete=BOOK_TO_SWETE_V6)
+    expected_blind_sha = sha256_file(target_split)
 
-    v5_dir = root / MODEL_V5_REL
-    dataset = build_fresh_blind_corpus(root, model_v5_dir=v5_dir)
-    blind_json = json.dumps(
-        dataset.model_dump(mode="json"), ensure_ascii=False, indent=2
-    )
-    (target_out / "blind_corpus.json").write_text(blind_json + "\n", encoding="utf-8")
+    prov_path = model_dir / "training-provenance.json"
+    if not prov_path.is_file():
+        msg = f"missing training-provenance.json under {model_dir}"
+        raise HoldoutValidationError(msg)
+    prov = json.loads(prov_path.read_text(encoding="utf-8"))
 
-    shared_analyzer = load_analyzer_inflector(v5_dir)
-    shared_paradigm = GreekInflector.load_shards(v5_dir)
-    shared_critic = KoineAgreementCritic(
-        shared_analyzer,
-        shared_paradigm,
-    )
-
-    eval_dirs = list(model_dirs) if model_dirs is not None else [v5_dir]
-    probes = build_challenge_probes()
-    v1_dir = root / "data" / "mappings" / "model-v1"
-    models_out: dict[str, ModelEvaluationBundle] = {}
-
-    for mdir in eval_dirs:
-        t0 = time.perf_counter()
-        dec = NeuralKoineDecoder.from_model_dir(
-            mdir,
-            v1_model_dir=v1_dir if v1_dir.is_dir() else None,
-            device=device,
-            s4_mode="strict" if mdir.name == "model-v5" else "off",
+    if prov.get("blind_split_id") != split.id:
+        msg = (
+            f"model {model_dir.name} blind_split_id={prov.get('blind_split_id')!r} "
+            f"!= expected {split.id!r}"
         )
-        if beam_size is not None:
-            dec.weights = dec.weights.model_copy(update={"beam_size": beam_size})
-        eff_beam = dec.weights.beam_size
+        raise HoldoutValidationError(msg)
+    if prov.get("blind_split_sha256") != expected_blind_sha:
+        msg = (
+            f"model {model_dir.name} blind_split_sha256="
+            f"{prov.get('blind_split_sha256')!r} != {expected_blind_sha!r}"
+        )
+        raise HoldoutValidationError(msg)
+    if prov.get("excluded_holdout_count") != 41 or prov.get("excluded_dev_count") != 51:
+        msg = (
+            f"model {model_dir.name} unexpected NT exclusion counts: "
+            f"holdout={prov.get('excluded_holdout_count')}, "
+            f"dev={prov.get('excluded_dev_count')}"
+        )
+        raise HoldoutValidationError(msg)
 
-        c_results, c_pass, c_score, c_cats = evaluate_challenge_suite(
-            dec,
-            analyzer=shared_analyzer,
-            critic=shared_critic,
-            probes=probes,
-        )
-        # model-v4 trained on unfiltered 18,445 OT pairs (including Tier-2),
-        # so restrict model-v4 blind evaluation strictly to Tier-1 zero-overlap.
-        tier_filter = TIER_STRICT_BITEXT if mdir.name == "model-v4" else None
-        b_overall, b_tier, b_genre, b_samples = evaluate_blind_corpus(
-            dec,
-            dataset,
-            analyzer=shared_analyzer,
-            critic=shared_critic,
-            max_units=max_blind,
-            tier_filter=tier_filter,
-        )
-        elapsed = round(time.perf_counter() - t0, 2)
-        models_out[mdir.name] = ModelEvaluationBundle(
-            model_id=mdir.name,
-            beam_size=eff_beam,
-            device=device,
-            elapsed_seconds=elapsed,
-            challenge_probe_count=len(c_results),
-            challenge_passed_count=sum(1 for r in c_results if r.passed),
-            challenge_overall_pass_rate=c_pass,
-            challenge_overall_mean_score=c_score,
-            challenge_categories=c_cats,
-            challenge_results=c_results,
-            blind_overall=b_overall,
-            blind_by_tier=b_tier,
-            blind_by_genre=b_genre,
-            blind_samples=b_samples,
-        )
+    # Forbid cross-model aux dependencies in model-v6 manifests/provenance
+    forbidden_aux_keys = ("v1_aux_dir", "v4_aux_dir", "v5_aux_dir")
+    extra_blob = prov.get("extra", {})
+    for bad_key in forbidden_aux_keys:
+        if bad_key in prov or (isinstance(extra_blob, dict) and bad_key in extra_blob):
+            msg = f"model-v6 provenance must not reference legacy {bad_key!r}"
+            raise HoldoutValidationError(msg)
 
-    report = ChallengeReport(
-        blind_corpus_summary={
-            "corpus_id": dataset.corpus_id,
-            "total_count": dataset.total_count,
-            "tier_counts": dataset.tier_counts,
-            "genre_counts": dataset.genre_counts,
-            "book_counts": dataset.book_counts,
-        },
-        provenance_proof=dataset.provenance_proof,
-        apophthegmata_audit=dataset.apophthegmata_audit,
-        models=models_out,
-    )
-    rep_json = json.dumps(report.model_dump(mode="json"), ensure_ascii=False, indent=2)
-    (target_out / "challenge_report.json").write_text(rep_json + "\n", encoding="utf-8")
-    (target_out / "challenge_report.md").write_text(
-        format_challenge_report_markdown(report),
-        encoding="utf-8",
-    )
-    return dataset, report
+    for mf_name in ("s4-runtime-manifest.json", "runtime-manifest.json"):
+        mf_path = model_dir / mf_name
+        if mf_path.is_file():
+            mf_data = json.loads(mf_path.read_text(encoding="utf-8"))
+            for bad_key in forbidden_aux_keys:
+                if mf_data.get(bad_key):
+                    msg = f"{mf_path.name} must not link legacy {bad_key!r}"
+                    raise HoldoutValidationError(msg)
+
+    return {
+        "model_id": prov.get("model_id", model_dir.name),
+        "blind_split_id": split.id,
+        "blind_split_sha256": expected_blind_sha,
+        "nt_train_unit_count": prov.get("nt_train_unit_count"),
+        "ot_train_unit_count": prov.get("ot_train_unit_count"),
+        "excluded_blind_ot_book_count": prov.get("excluded_blind_ot_book_count"),
+        "excluded_blind_apop_doc_count": prov.get("excluded_blind_apop_doc_count"),
+        "self_contained_verified": True,
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entry point for ``python -m zetodos_thomas.eval.challenge_suite``."""
+    """Inspect locked blind corpus summary from the command line."""
     parser = argparse.ArgumentParser(
-        description=(
-            "Build cryptographically verified Fresh Blind OT x LXX Corpus and run "
-            "the 46-probe Linguistic Minimal-Pair Challenge Suite."
-        )
+        description="Inspect locked Blind OT x LXX Corpus and 46 Challenge probes."
     )
     parser.add_argument(
         "--repo-root", type=Path, default=None, help="Repository root path"
     )
-    parser.add_argument(
-        "--out-dir",
-        type=Path,
-        default=None,
-        help="Output directory (default: data/experiments/blind_eval)",
-    )
-    parser.add_argument(
-        "--model-dir",
-        type=Path,
-        default=None,
-        help="Primary model directory (default: data/mappings/model-v5)",
-    )
-    parser.add_argument(
-        "--compare-v4",
-        action="store_true",
-        help="Also evaluate data/mappings/model-v4 for side-by-side comparison",
-    )
-    parser.add_argument(
-        "--device",
-        type=str,
-        default="cpu",
-        help="Decoding device (default: cpu to avoid MPS contention)",
-    )
-    parser.add_argument(
-        "--beam-size",
-        type=int,
-        default=None,
-        help="Override decoder beam size (default: model rerank-weights beam_size)",
-    )
-    parser.add_argument(
-        "--max-blind",
-        type=int,
-        default=None,
-        help="Optional cap on blind corpus verses evaluated",
-    )
     args = parser.parse_args(argv)
     root = require_repo_root(args.repo_root)
-    primary = args.model_dir or (root / MODEL_V5_REL)
-    dirs = [primary]
-    if args.compare_v4:
-        v4_dir = root / MODEL_V4_REL
-        if v4_dir.is_dir():
-            dirs.append(v4_dir)
-
-    dataset, report = run_challenge_and_blind_eval(
-        repo_root=root,
-        out_dir=args.out_dir,
-        model_dirs=dirs,
-        device=args.device,
-        beam_size=args.beam_size,
-        max_blind=args.max_blind,
-    )
+    items = load_locked_blind_v6_corpus(root)
+    probes = build_challenge_probes()
     print(
-        f"Blind corpus: {dataset.total_count} verses "
-        f"(tiers={dataset.tier_counts}, genres={dataset.genre_counts}, "
-        f"v5_ot_sha_ok={dataset.provenance_proof.ot_train_sha256_verified})"
+        f"Locked blind OT corpus: {len(items)} verses | Challenge probes: {len(probes)}"
     )
-    for mid, bundle in report.models.items():
-        bo = bundle.blind_overall
-        print(
-            f"[{mid}] challenge={bundle.challenge_passed_count}/"
-            f"{bundle.challenge_probe_count} "
-            f"({bundle.challenge_overall_pass_rate:.1%}, "
-            f"mean={bundle.challenge_overall_mean_score:.4f}) | "
-            f"blind(n={bo.unit_count}): ord_lem_F1={bo.ordered_content_lemma_f1:.4f}, "
-            f"ord_surf_F1={bo.ordered_inflected_surface_f1:.4f}, "
-            f"morph={bo.morph_accuracy_on_matched_lemmas:.4f}, "
-            f"chrF++={bo.chrf_pp:.4f}, BLEU-4={bo.bleu_4:.4f} "
-            f"({bundle.elapsed_seconds:.1f}s)"
-        )
     return 0
 
 

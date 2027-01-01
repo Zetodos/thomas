@@ -18,7 +18,6 @@ from zetodos_thomas.schemas.attestation import (
     SayingKind,
     audit_catalog,
     export_tables,
-    saying_filename,
 )
 from zetodos_thomas.schemas.evidence import (
     EvidenceRecord,
@@ -41,7 +40,6 @@ from zetodos_thomas.schemas.fragment import (
     FragmentWord,
 )
 from zetodos_thomas.schemas.generated import (
-    GeneratedCorpus,
     GeneratedToken,
     GeneratedUnit,
     TokenAlternative,
@@ -78,14 +76,10 @@ from zetodos_thomas.schemas.linguistic import (
     GreekMorphFeatures,
     GreekToken,
     GreekUnit,
-    ParallelVerse,
 )
-from zetodos_thomas.schemas.package import PackageInfo
 from zetodos_thomas.schemas.source import (
     GATED_DEFAULT_SOURCE_IDS,
     AvailabilityMode,
-    ParallelUnit,
-    PilotCorpus,
     SourceManifest,
     TextUnit,
     UnitKind,
@@ -118,7 +112,6 @@ __all__ = [
     "FragmentToken",
     "FragmentTranscription",
     "FragmentWord",
-    "GeneratedCorpus",
     "GeneratedToken",
     "GeneratedUnit",
     "GreekMorphFeatures",
@@ -128,17 +121,13 @@ __all__ = [
     "OmissionFixtureKind",
     "OmissionFixtureSet",
     "OmissionUnit",
-    "PackageInfo",
     "Parallel",
     "ParallelRelation",
-    "ParallelUnit",
-    "ParallelVerse",
     "ParsedParallelId",
     "ParsedSpanId",
     "ParsedTokenId",
     "PassageRef",
     "PassageRole",
-    "PilotCorpus",
     "PilotEvidenceSet",
     "PilotSaying",
     "SayingFile",
@@ -159,7 +148,6 @@ __all__ = [
     "parse_parallel_id",
     "parse_span_id",
     "parse_token_id",
-    "saying_filename",
     "scheme_version_of",
     "span_id",
     "token_id",

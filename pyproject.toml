@@ -28,6 +28,7 @@ thomas = "zetodos_thomas.cli.app:app"
 dev = [
     "pre-commit>=4.0",
     "pytest>=8.3",
+    "pytest-cov>=7.0",
     "pysword>=0.2.8",
     "ruff>=0.9",
     "ty>=0.0.1",
@@ -46,6 +47,8 @@ packages = ["python/zetodos_thomas"]
 # Map redistributable data directly from data/ into the wheel without duplicating files in git.
 [tool.hatch.build.targets.wheel.force-include]
 "data/manifests/apostolic-fathers.json" = "zetodos_thomas/data/manifests/apostolic-fathers.json"
+"data/manifests/bowphs-greta.json" = "zetodos_thomas/data/manifests/bowphs-greta.json"
+"data/manifests/bowphs-philta.json" = "zetodos_thomas/data/manifests/bowphs-philta.json"
 "data/manifests/ccl-ddglc-tei.json" = "zetodos_thomas/data/manifests/ccl-ddglc-tei.json"
 "data/manifests/copsahhorner.json" = "zetodos_thomas/data/manifests/copsahhorner.json"
 "data/manifests/dclp-poxy-1.json" = "zetodos_thomas/data/manifests/dclp-poxy-1.json"
@@ -55,6 +58,7 @@ packages = ["python/zetodos_thomas"]
 "data/manifests/first1k-koine-prose.json" = "zetodos_thomas/data/manifests/first1k-koine-prose.json"
 "data/manifests/morphgnt-sblgnt.json" = "zetodos_thomas/data/manifests/morphgnt-sblgnt.json"
 "data/manifests/scriptorium-apophthegmata.json" = "zetodos_thomas/data/manifests/scriptorium-apophthegmata.json"
+"data/manifests/scriptorium-sahidic-lit.json" = "zetodos_thomas/data/manifests/scriptorium-sahidic-lit.json"
 "data/manifests/scriptorium-sahidic-ot.json" = "zetodos_thomas/data/manifests/scriptorium-sahidic-ot.json"
 "data/manifests/strongs-greek.json" = "zetodos_thomas/data/manifests/strongs-greek.json"
 "data/manifests/swete-lxx.json" = "zetodos_thomas/data/manifests/swete-lxx.json"
@@ -70,6 +74,16 @@ packages = ["python/zetodos_thomas"]
 [tool.uv]
 package = true
 default-groups = ["dev"]
+
+# PyPI's Linux torch wheels pull in about 3 GB of CUDA packages. To train on a CUDA
+# machine, point this index at a CUDA build (e.g. .../whl/cu132) and re-lock.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [tool.ruff]
 target-version = "py312"
@@ -92,12 +106,11 @@ select = [
 "tests/**" = ["ANN", "RUF001", "RUF003"]
 "python/zetodos_thomas/cli/**" = ["B008", "RUF001"]
 "python/zetodos_thomas/ingest/**" = ["RUF001"]
+"python/zetodos_thomas/coptic/**" = ["RUF001", "RUF002", "RUF003"]
+"python/zetodos_thomas/greek/**" = ["RUF001", "RUF002", "RUF003"]
 "python/zetodos_thomas/morphology/**" = ["RUF001", "RUF003"]
-"python/zetodos_thomas/align/**" = ["RUF001"]
-"python/zetodos_thomas/integrations/aligners/**" = ["RUF001"]
-"python/zetodos_thomas/lexicon/**" = ["RUF001", "RUF003"]
-"python/zetodos_thomas/reconstruct/**" = ["RUF001", "RUF003"]
-"python/zetodos_thomas/neural/**" = ["RUF001", "RUF003"]
+"python/zetodos_thomas/lexicon/**" = ["RUF001", "RUF002", "RUF003"]
+"python/zetodos_thomas/mt/**" = ["RUF001", "RUF002", "RUF003"]
 "python/zetodos_thomas/eval/**" = ["RUF001", "RUF003"]
 "python/zetodos_thomas/schemas/**" = ["RUF001"]
 
@@ -107,7 +120,22 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-q"]
+addopts = ["-q", "--strict-markers"]
+markers = [
+    "corpus: needs gitignored data/downloads; runs on pre-push, not on commit or in CI",
+]
+
+# Measured by the fast suite (`-m "not corpus"`), so local and CI numbers agree.
+[tool.coverage.run]
+source = ["zetodos_thomas"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = true
+skip_empty = true
+precision = 1
+fail_under = 61
+exclude_also = ["if TYPE_CHECKING:", "if __name__ == .__main__.:"]
 
 [tool.ty.environment]
 python-version = "3.12"

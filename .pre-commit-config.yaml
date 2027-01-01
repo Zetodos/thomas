@@ -5,6 +5,9 @@
 default_language_version:
   python: python3.12
 
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -47,12 +50,31 @@ repos:
         pass_filenames: false
         types_or: [python, pyi]
 
+      # Coverage floors are ratchets: raise them as coverage grows, never lower them.
       - id: pytest-fast
-        name: pytest (fast suite)
-        entry: uv run pytest
+        name: pytest (fast suite, total coverage floor)
+        entry: uv run pytest -m "not corpus" --cov --cov-report=term
         language: system
         pass_filenames: false
-        types_or: [python, pyi]
+        files: &test-inputs ^(python|tests|scripts|data/(manifests|evidence|sources|training)|docs/attestations)/|^(pyproject\.toml|uv\.lock)$
+
+      - id: coverage-leakage-guards
+        name: coverage floor for zero-leakage guards
+        entry: >-
+          uv run coverage report --fail-under=69
+          --include=*/ingest/holdouts.py,*/ingest/blind_split.py,*/schemas/holdout.py
+        language: system
+        pass_filenames: false
+        files: *test-inputs
+
+      # Skips itself when data/downloads is absent.
+      - id: pytest-corpus
+        name: pytest (real corpora)
+        entry: uv run pytest -m corpus
+        language: system
+        pass_filenames: false
+        files: *test-inputs
+        stages: [pre-push]
 
       - id: spdx-headers
         name: SPDX license headers

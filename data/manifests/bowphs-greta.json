@@ -1,0 +1,22 @@
+{
+  "id": "bowphs-greta",
+  "title": "GreTa — Pure Ancient Greek Pretrained T5-base (bowphs/GreTa)",
+  "version": "8fe5b7aa66ddda9fe7a7b8a397f0edd1ac5b5041",
+  "url": "https://huggingface.co/bowphs/GreTa/tree/8fe5b7aa66ddda9fe7a7b8a397f0edd1ac5b5041",
+  "spdx_or_custom": "Apache-2.0",
+  "attribution": "Patrick J. Burns (bowphs), GreTa (Greek T5 Ancient Greek T5 v1.1 base), Hugging Face Hub. Licensed Apache-2.0.",
+  "mode": "setup-download",
+  "checksum": "sha256:e39718365d83115e51f1ab7a2c501ea5e2ae259a162e25ac5cd20efbef9dd92f",
+  "notes": "247.5M parameter T5 v1.1 base pretrained exclusively on Ancient Greek (32,103 pure Greek Unigram vocab). 100% Thomas-blind (zero Coptic, zero Dilley Thomas, zero P.Oxy. 1/654/655 papyri; minor Patrologia Graeca indirect-quote caveat). Greek-side pretrained (nt_exposed=True, swete_lxx=EXPOSED); Coptic-side exposure is strictly zero on Locked Blind OT, NT Holdout, and Thomas. Checksum pins model.safetensors at revision 8fe5b7aa66ddda9fe7a7b8a397f0edd1ac5b5041.",
+  "editor": "Patrick J. Burns (bowphs)",
+  "language": "grc",
+  "dialect": "Ancient & Koine Greek",
+  "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+  "local_path": "data/downloads/greta/",
+  "redistributable": true,
+  "gate": null,
+  "module_name": null,
+  "sword_version_date": null,
+  "text_source": "Hugging Face bowphs/GreTa @ 8fe5b7aa66ddda9fe7a7b8a397f0edd1ac5b5041",
+  "counterpart_source_id": null
+}

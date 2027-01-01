@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for source manifests, MorphGNT/OT/Dilley ingest, and CLI checks."""
+"""Tests for source manifests, MorphGNT ingest, path resolution, and CLI checks."""
 
 from __future__ import annotations
 
-import json
 import tomllib
 from pathlib import Path
 
@@ -11,16 +10,7 @@ import pytest
 from typer.testing import CliRunner
 
 from zetodos_thomas.cli.app import app
-from zetodos_thomas.ingest.dilley_thomas import (
-    EXPECTED_LOGIA,
-    INGEST_LEVEL,
-    TT_TAG_URL,
-    expected_unit_ids,
-    load_thomas_corpus,
-)
-from zetodos_thomas.ingest.dilley_thomas import (
-    SOURCE_ID as DILLEY_SOURCE_ID,
-)
+from zetodos_thomas.ingest.dilley_thomas import TT_TAG_URL
 from zetodos_thomas.ingest.download import (
     DownloadError,
     verify_checksum,
@@ -32,26 +22,27 @@ from zetodos_thomas.ingest.manifests import (
 )
 from zetodos_thomas.ingest.morphgnt import MORPHGNT_BOOKS, load_morphgnt_nt
 from zetodos_thomas.ingest.normalize import normalize_coptic, normalize_greek
-from zetodos_thomas.ingest.ot_swete import load_ot_swete_pairs, load_sahidic_ot_chapters
 from zetodos_thomas.ingest.paths import (
     find_repo_root,
+    resolve_evidence_pilot_path,
+    resolve_fragments_corpus_path,
     resolve_manifests_dir,
     resolve_thomas_path,
 )
 from zetodos_thomas.ingest.verify_inputs import verify_downloaded_sources
-from zetodos_thomas.schemas.ids import ID_SCHEME_VERSION
 from zetodos_thomas.schemas.source import (
     GATED_DEFAULT_SOURCE_IDS,
     AvailabilityMode,
     SourceManifest,
-    UnitKind,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS_DIR = REPO_ROOT / "data" / "manifests"
-DOWNLOADS_DIR = REPO_ROOT / "data" / "downloads"
 THOMAS_PATH = REPO_ROOT / "data" / "sources" / "thomas" / "dilley-thomas-v6.2.0.json"
-FIXTURES = Path(__file__).parent / "fixtures"
+FRAGMENTS_PATH = (
+    REPO_ROOT / "data" / "sources" / "fragments" / "greek-thomas-fragments.json"
+)
+EVIDENCE_PATH = REPO_ROOT / "data" / "evidence" / "pilot" / "thomas-7-17-30-77.json"
 
 
 def test_normalize_coptic_strips_overlines() -> None:
@@ -68,6 +59,8 @@ def test_committed_manifests_validate() -> None:
     ids = {m.id for m in manifests}
     assert ids == {
         "apostolic-fathers",
+        "bowphs-greta",
+        "bowphs-philta",
         "ccl-ddglc-tei",
         "copsahhorner",
         "dclp-poxy-1",
@@ -77,6 +70,7 @@ def test_committed_manifests_validate() -> None:
         "first1k-koine-prose",
         "morphgnt-sblgnt",
         "scriptorium-apophthegmata",
+        "scriptorium-sahidic-lit",
         "scriptorium-sahidic-ot",
         "strongs-greek",
         "swete-lxx",
@@ -159,34 +153,10 @@ def test_empty_checksum_rejected() -> None:
     assert any("checksum" in p for p in problems)
 
 
-def test_thomas_corpus_committed() -> None:
-    corpus = load_thomas_corpus(THOMAS_PATH)
-    assert corpus.source_id == DILLEY_SOURCE_ID
-    assert corpus.id_scheme_version == ID_SCHEME_VERSION
-    assert corpus.annotation_level == INGEST_LEVEL
-    assert [u.unit_id for u in corpus.units] == expected_unit_ids()
-    assert [u.chapter for u in corpus.units] == list(range(EXPECTED_LOGIA + 1))
-    assert all(u.original_text for u in corpus.units)
-    assert all(u.normalized_text for u in corpus.units)
-    assert all(u.morphemes for u in corpus.units)
-
-    prologue = corpus.units[0]
-    assert prologue.unit_id == "thomas.0"
-    assert prologue.chapter == 0
-    assert prologue.kind is UnitKind.PROLOGUE
-    assert "ⲛⲁⲉⲓ" in prologue.original_text
-    assert prologue.normalized_text.split()[0] == "ⲛⲁⲓ"
-    assert corpus.units[7].unit_id == "thomas.7"
-    assert corpus.units[7].kind is UnitKind.LOGION
-    assert corpus.units[114].unit_id == "thomas.114"
-
-
-def test_morphgnt_nt_loads_all_27_books() -> None:
-    mg_dir = DOWNLOADS_DIR / "morphgnt-sblgnt"
-    if not mg_dir.is_dir():
-        pytest.skip("MorphGNT not downloaded in this test environment")
+@pytest.mark.corpus
+def test_morphgnt_nt_loads_all_27_books(morphgnt_dir: Path) -> None:
     assert len(MORPHGNT_BOOKS) == 27
-    units = load_morphgnt_nt(mg_dir)
+    units = load_morphgnt_nt(morphgnt_dir)
     assert len(units) > 7900
     john1_1 = units["john.1.1"]
     assert john1_1.tokens[0].lemma == "ἐν"
@@ -194,42 +164,34 @@ def test_morphgnt_nt_loads_all_27_books() -> None:
     assert any(t.lemma == "λόγος" and t.morph.case == "N" for t in john1_1.tokens)
 
 
-def test_sahidic_ot_and_swete_lxx_pairs() -> None:
-    ot_zip = DOWNLOADS_DIR / "sahidic-ot" / "sahidic.ot_TT.zip"
-    swete_dir = DOWNLOADS_DIR / "lxx-swete"
-    if not (ot_zip.is_file() and swete_dir.is_dir()):
-        pytest.skip("Sahidic OT or Swete LXX not downloaded in this test environment")
-    ot = load_sahidic_ot_chapters(ot_zip)
-    assert len(ot["Ruth"]) >= 80
-    assert len(ot["Jonah"]) >= 45
-    pairs = load_ot_swete_pairs(tt_zip=ot_zip, swete_dir=swete_dir)
-    assert len(pairs) >= 15000
-    gen1_1 = next(g for c, g in pairs if c.unit_id == "ot.Genesis.1.1")
-    assert gen1_1.tokens[0].normalized == "εν"
-    assert gen1_1.tokens[2].normalized == "ἐποίησεν"
-    assert gen1_1.tokens[4].normalized == "θεὸς"
-
-
-def test_cli_sources_validate() -> None:
-    runner = CliRunner()
-    result = runner.invoke(app, ["sources", "validate"])
-    assert result.exit_code == 0, result.stdout + result.stderr
-    assert "copsahhorner" in result.stdout
-    assert "morphgnt-sblgnt" in result.stdout
-    assert "scriptorium-sahidic-ot" in result.stdout
-    assert "swete-lxx" in result.stdout
-    assert "dilley-thomas" in result.stdout
-    assert "thomas.0..thomas.114" in result.stdout
-    assert "token-complete" in result.stdout
-    assert "fragments" in result.stdout.lower()
-    assert "evidence pilot" in result.stdout.lower()
-    assert "Sahidica" in result.stdout
+@pytest.mark.parametrize("extra_args", [[], ["--repo-root", str(REPO_ROOT)]])
+def test_cli_sources_validate(extra_args: list[str]) -> None:
+    result = CliRunner().invoke(app, ["sources", "validate", *extra_args])
+    assert result.exit_code == 0, result.output
+    for expected in (
+        "copsahhorner",
+        "morphgnt-sblgnt",
+        "scriptorium-sahidic-ot",
+        "swete-lxx",
+        "dilley-thomas",
+        "dclp-poxy-1",
+        "thomas.0..thomas.114",
+        "token-complete",
+        "Sahidica",
+        "OK: fragments",
+        "OK: evidence pilot thomas-pilot-evidence-7-17-30-77-v1",
+        "split horner-morphgnt-nt-split-v1",
+        "omissions=11",
+        "blind split blind-eval-v6-v1",
+    ):
+        assert expected in result.output
 
 
 def test_cli_help_lists_commands() -> None:
     runner = CliRunner()
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
+    assert "thomas" in result.stdout.lower()
     assert "setup" in result.stdout
     assert "sources" in result.stdout
 
@@ -245,18 +207,15 @@ def test_verify_checksum(tmp_path: Path) -> None:
         path,
         "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
     )
-
-
-def test_fixture_manifest_roundtrip() -> None:
-    path = FIXTURES / "sample_manifest.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    manifest = SourceManifest.model_validate(data)
-    assert manifest.id == "copsahhorner"
+    with pytest.raises(DownloadError, match="checksum mismatch"):
+        verify_checksum(path, "sha256:" + "0" * 64)
 
 
 def test_resolve_paths_prefer_checkout() -> None:
     assert resolve_manifests_dir(REPO_ROOT) == MANIFESTS_DIR
     assert resolve_thomas_path(REPO_ROOT) == THOMAS_PATH
+    assert resolve_fragments_corpus_path(REPO_ROOT) == FRAGMENTS_PATH
+    assert resolve_evidence_pilot_path(REPO_ROOT) == EVIDENCE_PATH
 
 
 def test_verify_downloaded_sources_rejects_missing_dir(tmp_path: Path) -> None:

@@ -146,13 +146,3 @@ class GreekUnit(BaseModel):
     original_text: str
     normalized_text: str
     tokens: list[GreekToken] = Field(default_factory=list)
-
-
-class ParallelVerse(BaseModel):
-    """Paired Coptic and Greek verse with split role and domain label."""
-
-    unit_id: str
-    coptic: CopticUnit
-    greek: GreekUnit
-    split_role: str = "train"
-    domain: str = "nt"

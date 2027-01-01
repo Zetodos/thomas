@@ -3,33 +3,22 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
+from collections.abc import Callable
 
 import pytest
 
 from zetodos_thomas.eval.challenge_suite import (
-    MODEL_V5_REL,
-    TIER_STRICT_BITEXT,
-    TIER_V5_SEQ2SEQ_LM_BT,
     ApophthegmataParallelAudit,
     BlindCorpusDataset,
     BlindCorpusItem,
     BlindProvenanceProof,
-    ChallengeReport,
-    ModelEvaluationBundle,
-    _clean_swete_apparatus_greek,
-    audit_apophthegmata_parallels,
+    ProbeResult,
     build_challenge_probes,
-    build_fresh_blind_corpus,
     evaluate_blind_corpus,
-    format_challenge_report_markdown,
     score_probe_output,
     summarize_challenge_results,
-    verify_blind_corpus_zero_overlap,
 )
 from zetodos_thomas.ingest.holdouts import (
-    HoldoutValidationError,
     assert_clean_training_unit,
 )
 from zetodos_thomas.morphology.agreement import KoineAgreementCritic
@@ -40,7 +29,7 @@ from zetodos_thomas.schemas.linguistic import (
     CopticUnit,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+ProbeScorer = Callable[[str, str], ProbeResult]
 
 
 def _make_mini_inflector() -> tuple[GreekInflector, KoineAgreementCritic]:
@@ -151,6 +140,15 @@ def _make_mini_inflector() -> tuple[GreekInflector, KoineAgreementCritic]:
     return inf, critic
 
 
+@pytest.fixture(scope="module")
+def probe_scorer() -> ProbeScorer:
+    inf, critic = _make_mini_inflector()
+    probes = {p.probe_id: p for p in build_challenge_probes()}
+    return lambda probe_id, output: score_probe_output(
+        probes[probe_id], output, analyzer=inf, critic=critic
+    )
+
+
 def test_challenge_probes_structure_and_coverage() -> None:
     probes = build_challenge_probes()
     assert 35 <= len(probes) <= 50
@@ -191,243 +189,99 @@ def test_challenge_probes_structure_and_coverage() -> None:
         assert all(cnt == 2 for cnt in groups.values())
 
 
-def test_scorers_proper_names_and_role_swaps() -> None:
-    inf, critic = _make_mini_inflector()
-    probes = {p.probe_id: p for p in build_challenge_probes()}
-
-    # Category 1: Proper-name case & entity parity
-    r_ok = score_probe_output(
-        probes["pn_jesus_nom"], "εἶπεν Ἰησοῦς", analyzer=inf, critic=critic
-    )
-    assert r_ok.passed and r_ok.score == 1.0
-
-    r_dup = score_probe_output(
-        probes["pn_jesus_nom"], "εἶπεν Ἰησοῦς Ἰησοῦς", analyzer=inf, critic=critic
-    )
-    assert not r_dup.passed and any("count=2" in f for f in r_dup.failures)
-
-    r_obl_wrong = score_probe_output(
-        probes["pn_jesus_nom"], "εἶπεν τῷ Ἰησοῦ", analyzer=inf, critic=critic
-    )
-    assert not r_obl_wrong.passed
-
-    r_dat_ok = score_probe_output(
-        probes["pn_jesus_dat"], "εἶπον τῷ Ἰησοῦ", analyzer=inf, critic=critic
-    )
-    assert r_dat_ok.passed
-
-    r_salome_pl = score_probe_output(
-        probes["pn_salome_nom"], "εἶπεν Σαλωμών", analyzer=inf, critic=critic
-    )
-    assert not r_salome_pl.passed
-
-    r_halluc_name = score_probe_output(
-        probes["pn_adam_nom"], "Ἀδάμ καὶ Μωϋσῆς", analyzer=inf, critic=critic
-    )
-    assert not r_halluc_name.passed
-    assert any("spurious" in f for f in r_halluc_name.failures)
-
-    # Category 2: Agent / Patient role swap
-    r_swap_a = score_probe_output(
-        probes["swap_lion_eats_man"],
-        "ὁ λέων φάγεται τὸν ἄνθρωπον",
-        analyzer=inf,
-        critic=critic,
-    )
-    r_swap_b = score_probe_output(
-        probes["swap_man_eats_lion"],
-        "ὁ ἄνθρωπος φάγεται τὸν λέοντα",
-        analyzer=inf,
-        critic=critic,
-    )
-    assert r_swap_a.passed and r_swap_b.passed
-
-    # Swapping cases on lion-eats-man must FAIL
-    r_swap_reversed = score_probe_output(
-        probes["swap_lion_eats_man"],
-        "ὁ ἄνθρωπος φάγεται τὸν λέοντα",
-        analyzer=inf,
-        critic=critic,
-    )
-    assert not r_swap_reversed.passed
-
-    _, _, cats_good = summarize_challenge_results([r_swap_a, r_swap_b])
-    assert cats_good["agent_patient_role_swap"].pair_consistency_rate == 1.0
-    _, _, cats_bad = summarize_challenge_results([r_swap_reversed, r_swap_b])
-    assert cats_bad["agent_patient_role_swap"].pair_consistency_rate == 0.0
+@pytest.mark.parametrize(
+    ("probe_id", "output", "passes"),
+    [
+        # Category 1: Proper-name case & entity parity
+        ("pn_jesus_nom", "εἶπεν Ἰησοῦς", True),
+        ("pn_jesus_nom", "εἶπεν τῷ Ἰησοῦ", False),
+        ("pn_jesus_dat", "εἶπον τῷ Ἰησοῦ", True),
+        ("pn_salome_nom", "εἶπεν Σαλωμών", False),
+        # Category 2: Agent / patient role swap
+        ("swap_lion_eats_man", "ὁ λέων φάγεται τὸν ἄνθρωπον", True),
+        ("swap_lion_eats_man", "ὁ ἄνθρωπος φάγεται τὸν λέοντα", False),
+        ("swap_man_eats_lion", "ὁ ἄνθρωπος φάγεται τὸν λέοντα", True),
+        # Category 3: Polarity & negation scope
+        ("pol_aff_know", "οἶδα τὸν λόγον", True),
+        ("pol_aff_know", "οὐκ οἶδα τὸν λόγον", False),
+        ("pol_neg_an_know", "οὐκ οἶδα τὸν λόγον", True),
+        ("pol_neg_an_know", "μὴ οἶδα τὸν λόγον", False),
+        ("pol_prohib_mpr", "μὴ φοβοῦ", True),
+        ("pol_prohib_mpr", "οὐ φοβοῦ", False),
+        ("pol_conj_mepos", "μήπως πέσητε", True),
+        ("pol_conj_mepos", "οὐ πέσητε", False),
+        ("pol_double_neg", "οὐκ εἶδεν καὶ οὐκ ἔδωκεν", True),
+        ("pol_double_neg", "οὐκ εἶδεν καὶ ἔδωκεν", False),
+        # Category 4: Morphological contrasts
+        ("morph_1sg_verb", "λέγω", True),
+        ("morph_1sg_verb", "λέγει", False),
+        ("morph_pred_masc", "μακάριος ὁ ἄνθρωπος", True),
+        ("morph_pred_masc", "μακαρία ὁ ἄνθρωπος", False),
+        ("morph_pred_fem", "μακαρία ἡ κοιλία", True),
+        ("morph_imp_and_fut", "ζητεῖτε καὶ εὑρήσετε", True),
+        ("morph_cond_eshope", "ἐὰν ἀκούσῃ ζήσεται", True),
+        # Category 5: Polysemous word-sense pairs
+        ("sense_he_find", "εὗρεν", True),
+        ("sense_he_find", "ἔπεσεν", False),
+        ("sense_he_fall_pit", "ἔπεσεν", True),
+        ("sense_noeik_loaves", "ἄρτους", True),
+        ("sense_noeik_loaves", "μοιχός", False),
+        ("sense_noeik_adulterer", "μοιχός", True),
+        ("sense_poh_split", "ἔσχισεν", True),
+        ("sense_poh_reach", "ἔφθασεν", True),
+        ("sense_mou_noun", "ὁ θάνατος τῶν ἀνθρώπων", True),
+        ("sense_mou_noun", "ἀποθανεῖται", False),
+        ("sense_mou_verb", "ἀποθανεῖται", True),
+        # Category 6: Hallucination & omission
+        ("ho_short_god_light", "ὁ θεὸς φῶς ἐστίν", True),
+        ("ho_short_god_light", "ὁ θεὸς φῶς ἐστίν Μωϋσῆς", False),
+        (
+            "ho_multiclause_3_city_bread",
+            "ὁ ἄνθρωπος πόλιν ἠγόρασεν ἄρτον καὶ ἔδωκεν τοῖς πτωχοῖς",
+            True,
+        ),
+    ],
+)
+def test_probe_scorer_verdicts(
+    probe_scorer: ProbeScorer, probe_id: str, output: str, passes: bool
+) -> None:
+    result = probe_scorer(probe_id, output)
+    assert result.passed is passes, result.failures
 
 
-def test_scorers_polarity_morph_senses_and_hallucination() -> None:
-    inf, critic = _make_mini_inflector()
-    probes = {p.probe_id: p for p in build_challenge_probes()}
-
-    # Category 3: Polarity & negation scope
-    assert score_probe_output(
-        probes["pol_aff_know"], "οἶδα τὸν λόγον", analyzer=inf, critic=critic
-    ).passed
-    assert not score_probe_output(
-        probes["pol_aff_know"], "οὐκ οἶδα τὸν λόγον", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["pol_neg_an_know"], "οὐκ οἶδα τὸν λόγον", analyzer=inf, critic=critic
-    ).passed
-    assert not score_probe_output(
-        probes["pol_neg_an_know"], "μὴ οἶδα τὸν λόγον", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["pol_prohib_mpr"], "μὴ φοβοῦ", analyzer=inf, critic=critic
-    ).passed
-    assert not score_probe_output(
-        probes["pol_prohib_mpr"], "οὐ φοβοῦ", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["pol_conj_mepos"], "μήπως πέσητε", analyzer=inf, critic=critic
-    ).passed
-    assert not score_probe_output(
-        probes["pol_conj_mepos"], "οὐ πέσητε", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["pol_double_neg"],
-        "οὐκ εἶδεν καὶ οὐκ ἔδωκεν",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-    assert not score_probe_output(
-        probes["pol_double_neg"], "οὐκ εἶδεν καὶ ἔδωκεν", analyzer=inf, critic=critic
-    ).passed
-
-    # Category 4: Morphological contrasts
-    assert score_probe_output(
-        probes["morph_1sg_verb"], "λέγω", analyzer=inf, critic=critic
-    ).passed
-    assert not score_probe_output(
-        probes["morph_1sg_verb"], "λέγει", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["morph_pred_masc"],
-        "μακάριος ὁ ἄνθρωπος",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-    assert not score_probe_output(
-        probes["morph_pred_masc"],
-        "μακαρία ὁ ἄνθρωπος",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-    assert score_probe_output(
-        probes["morph_pred_fem"],
-        "μακαρία ἡ κοιλία",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-    assert score_probe_output(
-        probes["morph_imp_and_fut"],
-        "ζητεῖτε καὶ εὑρήσετε",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-    assert score_probe_output(
-        probes["morph_cond_eshope"],
-        "ἐὰν ἀκούσῃ ζήσεται",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-
-    # Category 5: Polysemous word-sense pairs
-    assert score_probe_output(
-        probes["sense_he_find"], "εὗρεν", analyzer=inf, critic=critic
-    ).passed
-    assert not score_probe_output(
-        probes["sense_he_find"], "ἔπεσεν", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["sense_he_fall_pit"], "ἔπεσεν", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["sense_noeik_loaves"], "ἄρτους", analyzer=inf, critic=critic
-    ).passed
-    assert not score_probe_output(
-        probes["sense_noeik_loaves"], "μοιχός", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["sense_noeik_adulterer"], "μοιχός", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["sense_poh_split"], "ἔσχισεν", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["sense_poh_reach"], "ἔφθασεν", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["sense_mou_noun"], "ὁ θάνατος τῶν ἀνθρώπων", analyzer=inf, critic=critic
-    ).passed
-    assert not score_probe_output(
-        probes["sense_mou_noun"], "ἀποθανεῖται", analyzer=inf, critic=critic
-    ).passed
-    assert score_probe_output(
-        probes["sense_mou_verb"], "ἀποθανεῖται", analyzer=inf, critic=critic
-    ).passed
-
-    # Category 6: Hallucination & omission
-    assert score_probe_output(
-        probes["ho_short_god_light"],
-        "ὁ θεὸς φῶς ἐστίν",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-    assert not score_probe_output(
-        probes["ho_short_god_light"],
-        "ὁ θεὸς φῶς ἐστίν Μωϋσῆς",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-    assert score_probe_output(
-        probes["ho_multiclause_3_city_bread"],
-        "ὁ ἄνθρωπος πόλιν ἠγόρασεν ἄρτον καὶ ἔδωκεν τοῖς πτωχοῖς",
-        analyzer=inf,
-        critic=critic,
-    ).passed
-    # Dropping the third clause must fail
-    r_drop = score_probe_output(
-        probes["ho_multiclause_3_city_bread"],
-        "ὁ ἄνθρωπος πόλιν ἠγόρασεν ἄρτον",
-        analyzer=inf,
-        critic=critic,
-    )
-    assert not r_drop.passed and any("dropped clause 3" in f for f in r_drop.failures)
+@pytest.mark.parametrize(
+    ("probe_id", "output", "failure"),
+    [
+        ("pn_jesus_nom", "εἶπεν Ἰησοῦς Ἰησοῦς", "count=2"),
+        ("pn_adam_nom", "Ἀδάμ καὶ Μωϋσῆς", "spurious"),
+        (
+            "ho_multiclause_3_city_bread",
+            "ὁ ἄνθρωπος πόλιν ἠγόρασεν ἄρτον",
+            "dropped clause 3",
+        ),
+    ],
+)
+def test_probe_scorer_explains_failures(
+    probe_scorer: ProbeScorer, probe_id: str, output: str, failure: str
+) -> None:
+    result = probe_scorer(probe_id, output)
+    assert not result.passed
+    assert any(failure in f for f in result.failures)
 
 
-def test_clean_swete_apparatus_greek_filters_corrupt_ocr() -> None:
-    known = frozenset({"και", "ειδεν", "ο", "θεος", "κυριος", "δοξα", "λογος"})
-    # Valid standalone and attested leading verse digits are stripped cleanly
-    clean = _clean_swete_apparatus_greek(
-        "59 καί εἶδεν 10ὁ θεός κύριος δόξα",
-        known_surf_bare=known,
-        known_lem_bare=known,
-    )
-    assert clean == "καί εἶδεν ὁ θεός κύριος δόξα"
-    # OCR-corrupted leading digit '6δόν' where 'δόν' is unattested is rejected
-    assert (
-        _clean_swete_apparatus_greek(
-            "καί εἶδεν 6δόν θεός κύριος δόξα",
-            known_surf_bare=known,
-            known_lem_bare=known,
-        )
-        is None
-    )
-    # Known OCR typo word is rejected
-    assert (
-        _clean_swete_apparatus_greek(
-            "καί εἶδεν ὁ θεός κυρίρυ λόγος",
-            known_surf_bare=known,
-            known_lem_bare=known,
-        )
-        is None
-    )
+def test_probe_scores_and_pair_consistency(probe_scorer: ProbeScorer) -> None:
+    lion = probe_scorer("swap_lion_eats_man", "ὁ λέων φάγεται τὸν ἄνθρωπον")
+    reversed_lion = probe_scorer("swap_lion_eats_man", "ὁ ἄνθρωπος φάγεται τὸν λέοντα")
+    man = probe_scorer("swap_man_eats_lion", "ὁ ἄνθρωπος φάγεται τὸν λέοντα")
+    assert probe_scorer("pn_jesus_nom", "εἶπεν Ἰησοῦς").score == 1.0
+
+    _, _, consistent = summarize_challenge_results([lion, man])
+    assert consistent["agent_patient_role_swap"].pair_consistency_rate == 1.0
+    _, _, inconsistent = summarize_challenge_results([reversed_lion, man])
+    assert inconsistent["agent_patient_role_swap"].pair_consistency_rate == 0.0
 
 
-def test_verify_blind_corpus_zero_overlap_catches_leaks_and_evaluates_mock() -> None:
+def test_evaluate_blind_corpus_scores_perfect_echo_decoder() -> None:
     inf, critic = _make_mini_inflector()
     cu = CopticUnit(
         unit_id="ot.Proverbs.30.12",
@@ -474,71 +328,20 @@ def test_verify_blind_corpus_zero_overlap_catches_leaks_and_evaluates_mock() -> 
         verse=12,
         swete_ref="29.Proverbia.txt:24.35",
         genre="wisdom",
-        tier=TIER_STRICT_BITEXT,
+        tier="strict_unseen_bitext",
         coptic_text="ⲡ ⲛⲟⲩⲧⲉ",
         greek_reference="ὁ θεός φῶς ἐστίν",
         coptic_unit=cu,
     )
     ds = BlindCorpusDataset(
         total_count=1,
-        tier_counts={TIER_STRICT_BITEXT: 1},
+        tier_counts={"strict_unseen_bitext": 1},
         genre_counts={"wisdom": 1},
         book_counts={"Proverbs": 1},
         provenance_proof=proof,
         apophthegmata_audit=ap_audit,
         items=[item],
     )
-
-    # Clean verification passes
-    verify_blind_corpus_zero_overlap(
-        ds,
-        v5_ot_train_ids={"ot.Genesis.1.1"},
-        v5_ot_train_greek_bare={"εν αρχη"},
-        v5_bt_greek_bare={"αλλος λογος"},
-        v5_swete_clean_bare=set(),
-        v4_ot_ids={"ot.Genesis.1.1"},
-        eflomal_ot_ids={"ot.Genesis.1.1"},
-        nt_all_ids={"john.1.1"},
-    )
-    # Injected overlap with v5 ot_train ID raises
-    with pytest.raises(ValueError, match="leaks training unit_id"):
-        verify_blind_corpus_zero_overlap(
-            ds,
-            v5_ot_train_ids={"ot.Proverbs.30.12"},
-            v5_ot_train_greek_bare=set(),
-            v5_bt_greek_bare=set(),
-            v5_swete_clean_bare=set(),
-            v4_ot_ids=set(),
-            eflomal_ot_ids=set(),
-            nt_all_ids=set(),
-        )
-    # Injected overlap with v5 BT Greek raises
-    with pytest.raises(ValueError, match="matches v5 BT cache"):
-        verify_blind_corpus_zero_overlap(
-            ds,
-            v5_ot_train_ids=set(),
-            v5_ot_train_greek_bare=set(),
-            v5_bt_greek_bare={"ο θεος φως εστιν"},
-            v5_swete_clean_bare=set(),
-            v4_ot_ids=set(),
-            eflomal_ot_ids=set(),
-            nt_all_ids=set(),
-        )
-    # Injected Thomas unit raises HoldoutValidationError
-    bad_ds = ds.model_copy(
-        update={"items": [item.model_copy(update={"unit_id": "thomas.1"})]}
-    )
-    with pytest.raises(HoldoutValidationError):
-        verify_blind_corpus_zero_overlap(
-            bad_ds,
-            v5_ot_train_ids=set(),
-            v5_ot_train_greek_bare=set(),
-            v5_bt_greek_bare=set(),
-            v5_swete_clean_bare=set(),
-            v4_ot_ids=set(),
-            eflomal_ot_ids=set(),
-            nt_all_ids=set(),
-        )
 
     # Mock perfect echo decoder scores 1.0 across ordered lemma F1, surface F1, chrF++
     class _EchoDecoder:
@@ -568,77 +371,6 @@ def test_verify_blind_corpus_zero_overlap_catches_leaks_and_evaluates_mock() -> 
     assert ov.ordered_content_lemma_f1 == 1.0
     assert ov.ordered_inflected_surface_f1 == 1.0
     assert ov.chrf_pp == 1.0
-    assert TIER_STRICT_BITEXT in by_tier
+    assert "strict_unseen_bitext" in by_tier
     assert "wisdom" in by_genre
     assert len(samples) == 1
-
-    # Markdown formatter renders cleanly
-    report = ChallengeReport(
-        blind_corpus_summary={
-            "total_count": 1,
-            "tier_counts": ds.tier_counts,
-            "genre_counts": ds.genre_counts,
-            "book_counts": ds.book_counts,
-        },
-        provenance_proof=proof,
-        apophthegmata_audit=ap_audit,
-        models={
-            "mock": ModelEvaluationBundle(
-                model_id="mock",
-                beam_size=4,
-                device="cpu",
-                elapsed_seconds=0.1,
-                challenge_probe_count=0,
-                challenge_passed_count=0,
-                challenge_overall_pass_rate=0.0,
-                challenge_overall_mean_score=0.0,
-                blind_overall=ov,
-                blind_by_tier=by_tier,
-                blind_by_genre=by_genre,
-            )
-        },
-    )
-    md = format_challenge_report_markdown(report)
-    assert "Fresh Blind Corpus" in md
-    assert "mock" in md
-
-
-def test_real_blind_corpus_cryptographic_zero_overlap_against_model_v5() -> None:
-    """Verify live Fresh Blind Corpus against model-v5 provenance SHA-256 & BT cache."""
-    v5_prov_path = REPO_ROOT / MODEL_V5_REL / "training-provenance.json"
-    ot_zip = REPO_ROOT / "data/downloads/sahidic-ot/sahidic.ot_TT.zip"
-    bt_cache = REPO_ROOT / "data/downloads/.cache-bt-v5-clean-pat1-b3-ex0.json"
-    if not (v5_prov_path.is_file() and ot_zip.is_file() and bt_cache.is_file()):
-        pytest.skip("Local downloads or model-v5 provenance unavailable")
-
-    prov = json.loads(v5_prov_path.read_text(encoding="utf-8"))
-    ds = build_fresh_blind_corpus(REPO_ROOT)
-
-    assert ds.total_count >= 80
-    assert ds.tier_counts.get(TIER_STRICT_BITEXT, 0) >= 40
-    assert ds.tier_counts.get(TIER_V5_SEQ2SEQ_LM_BT, 0) >= 40
-    assert len(ds.genre_counts) == 4
-    assert len(ds.book_counts) >= 10
-
-    # Cryptographic provenance parity with frozen model-v5/training-provenance.json
-    assert ds.provenance_proof.ot_train_sha256_verified is True
-    assert ds.provenance_proof.ot_train_unit_count == prov["ot_train_unit_count"]
-    assert (
-        ds.provenance_proof.ot_train_unit_ids_sha256 == prov["ot_train_unit_ids_sha256"]
-    )
-    assert ds.provenance_proof.nt_train_sha256_verified is True
-    assert (
-        ds.provenance_proof.nt_train_unit_ids_sha256 == prov["nt_train_unit_ids_sha256"]
-    )
-    assert ds.provenance_proof.swete_bt_count == prov["extra"]["swete_bt_count"]
-    assert ds.provenance_proof.patristic_bt_count == prov["extra"]["patristic_bt_count"]
-    assert ds.provenance_proof.zero_overlap_with_v5_ot_train_ids is True
-    assert ds.provenance_proof.zero_overlap_with_v5_bt_greek is True
-    assert ds.provenance_proof.zero_overlap_tier1_with_v4_and_eflomal is True
-    assert ds.provenance_proof.zero_overlap_tier2_with_v5_all_clean_greek is True
-
-    # Apophthegmata audit confirms local CC-BY-4.0 files & Greek parallel metadata
-    ap = audit_apophthegmata_parallels(REPO_ROOT)
-    assert ap.total_tt_files == 126
-    assert ap.files_with_greek_source_meta >= 80
-    assert ap.local_greek_ap_available is False

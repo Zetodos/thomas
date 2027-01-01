@@ -35,7 +35,6 @@ from zetodos_thomas.schemas.ids import ID_SCHEME_VERSION, parse_span_id
 
 ATTESTATION_SCHEMA_VERSION = "2"
 SAYING_COUNT = 114
-SAYINGS_DIR = "docs/attestations/sayings"
 
 THOMAS_MANUSCRIPT_SOURCE_IDS: frozenset[str] = frozenset(
     {"dilley-thomas", "dclp-poxy-1", "dclp-poxy-654", "dclp-poxy-655"}
@@ -204,17 +203,6 @@ class CatalogState(StrEnum):
 class SayingKind(StrEnum):
     PROLOGUE = "prologue"
     LOGION = "logion"
-
-
-def saying_filename(saying: int) -> str:
-    """Return ``thomas-NNN.json`` using ASCII digits."""
-    if not isinstance(saying, int) or isinstance(saying, bool):
-        msg = "saying must be an int"
-        raise TypeError(msg)
-    if not 0 <= saying <= SAYING_COUNT:
-        msg = f"saying must be 0..{SAYING_COUNT}"
-        raise ValueError(msg)
-    return f"thomas-{saying:03d}.json"
 
 
 def _slug(value: str, *, label: str) -> str:

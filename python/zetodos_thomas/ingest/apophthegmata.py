@@ -14,7 +14,10 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from zetodos_thomas.ingest.holdouts import assert_clean_training_unit
+from zetodos_thomas.ingest.holdouts import (
+    BlindExclusionPolicy,
+    assert_clean_training_unit,
+)
 from zetodos_thomas.schemas.ids import token_id
 from zetodos_thomas.schemas.linguistic import CopticMorpheme, CopticUnit
 from zetodos_thomas.schemas.source import UnitKind
@@ -318,8 +321,52 @@ def parse_apophthegmata_tt(text: str, *, doc_id: str) -> list[ApophthegmataUnit]
     return units
 
 
-def load_apophthegmata_corpus(ap_root: Path) -> list[ApophthegmataUnit]:
-    """Load all Sahidic Apophthegmata Patrum units + English translations."""
+_META_TAG_RE = re.compile(r"<meta\b([^>]*)>")
+_GREEK_PARALLEL_META_KEYS = ("Greek_source", "Greek_edition", "Greek")
+_NON_PARALLEL_META_VALUES = frozenset(
+    {
+        "",
+        "none",
+        "none known",
+        "none identified",
+        "not identified",
+        "unidentified",
+        "unknown",
+        "n/a",
+        "na",
+    }
+)
+
+
+def extract_apophthegmata_greek_parallel(text: str) -> str:
+    """Return Greek parallel metadata value from a ``.tt`` header, or ``""``.
+
+    Checks ``Greek_source``, ``Greek_edition``, and ``Greek`` attributes on the
+    leading ``<meta ...>`` element, ignoring negative placeholders such as
+    ``"none"`` or ``"unidentified"``.
+    """
+    m = _META_TAG_RE.search(text[:4000])
+    if m is None:
+        return ""
+    attrs = _parse_attrs(m.group(1))
+    for key in _GREEK_PARALLEL_META_KEYS:
+        val = attrs.get(key, "").strip()
+        if val and val.lower() not in _NON_PARALLEL_META_VALUES:
+            return val
+    return ""
+
+
+def load_apophthegmata_corpus(
+    ap_root: Path,
+    *,
+    blind_policy: BlindExclusionPolicy | None = None,
+) -> list[ApophthegmataUnit]:
+    """Load Sahidic Apophthegmata Patrum units + English translations.
+
+    When ``blind_policy`` is provided, skips any excluded Apophthegmata
+    document before parsing and filters any unit matching blocked IDs or
+    Coptic n-grams.
+    """
     tt_dir = ap_root / "AP" / "apophthegmata.patrum_TT"
     if not tt_dir.is_dir():
         tt_dir = ap_root
@@ -330,6 +377,13 @@ def load_apophthegmata_corpus(ap_root: Path) -> list[ApophthegmataUnit]:
     units: list[ApophthegmataUnit] = []
     for tt_path in sorted(tt_dir.rglob("*.tt")):
         doc_id = tt_path.stem.replace(" ", "_")
+        if blind_policy is not None and blind_policy.is_excluded_apop_doc(doc_id):
+            continue
         text = tt_path.read_text(encoding="utf-8", errors="replace")
-        units.extend(parse_apophthegmata_tt(text, doc_id=doc_id))
+        for ap_u in parse_apophthegmata_tt(text, doc_id=doc_id):
+            if blind_policy is not None and blind_policy.should_exclude_coptic_unit(
+                ap_u.coptic
+            ):
+                continue
+            units.append(ap_u)
     return units

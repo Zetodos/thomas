@@ -32,7 +32,6 @@ jobs:
   package:
     name: package
     runs-on: ubuntu-latest
-    needs: [pre-commit]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -41,9 +40,8 @@ jobs:
         uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-
-      - name: Sync dependencies
-        run: uv sync --locked
+          # Same cache key as the pre-commit job, which installs a superset.
+          save-cache: false
 
       - name: Build wheel
         run: uv build
@@ -54,5 +52,5 @@ jobs:
           WHEEL="$(ls -1 dist/zetodos_thomas-*.whl | head -n 1)"
           test -n "${WHEEL}"
           uv venv .venv-wheel
-          uv pip install --python .venv-wheel "${WHEEL}"
+          uv pip install --python .venv-wheel --torch-backend cpu "${WHEEL}"
           .venv-wheel/bin/thomas --help

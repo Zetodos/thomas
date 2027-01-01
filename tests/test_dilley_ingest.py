@@ -8,13 +8,16 @@ from pathlib import Path
 import pytest
 
 from zetodos_thomas.ingest.dilley_thomas import (
+    EXPECTED_LOGIA,
     INGEST_LEVEL,
+    SOURCE_ID,
     expected_unit_ids,
     load_thomas_corpus,
     parse_tt,
     validate_thomas_unit_sequence,
     write_thomas_corpus,
 )
+from zetodos_thomas.schemas.ids import ID_SCHEME_VERSION
 from zetodos_thomas.schemas.linguistic import CopticCorpus
 from zetodos_thomas.schemas.source import UnitKind
 
@@ -60,8 +63,14 @@ def test_parse_dilley_fixture_preserves_full_layers() -> None:
 def test_committed_dilley_corpus_roundtrip_under_1024kib(tmp_path: Path) -> None:
     assert THOMAS_PATH.stat().st_size < 1024 * 1024
     corpus = load_thomas_corpus(THOMAS_PATH)
-    assert len(corpus.units) == 115
+    assert corpus.source_id == SOURCE_ID
+    assert corpus.id_scheme_version == ID_SCHEME_VERSION
+    assert corpus.annotation_level == INGEST_LEVEL
     assert [u.unit_id for u in corpus.units] == expected_unit_ids()
+    assert [u.chapter for u in corpus.units] == list(range(EXPECTED_LOGIA + 1))
+    assert all(u.original_text and u.normalized_text for u in corpus.units)
+    assert corpus.units[0].kind is UnitKind.PROLOGUE
+    assert all(u.kind is UnitKind.LOGION for u in corpus.units[1:])
 
     total_morphemes = sum(len(u.morphemes) for u in corpus.units)
     assert total_morphemes > 6000
